@@ -1,0 +1,48 @@
+package com.omadometer.app
+
+import android.app.Application
+import com.omadometer.app.data.local.OmadDatabase
+import com.omadometer.app.data.preferences.SettingsRepository
+import com.omadometer.app.data.remote.FoodAiClient
+import com.omadometer.app.data.remote.GeminiInteractionsClient
+import com.omadometer.app.data.repository.FoodConversionRepository
+import com.omadometer.app.data.repository.FoodConversionStore
+import com.omadometer.app.data.repository.MealRepository
+import com.omadometer.app.notifications.OmadReminderScheduler
+import com.omadometer.app.util.ImageStorageHelper
+import java.time.LocalDate
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+class AppContainer(application: Application) {
+    val database: OmadDatabase = OmadDatabase.create(application)
+    val settingsRepository: SettingsRepository = SettingsRepository(application)
+    val foodConversionRepository: FoodConversionStore = FoodConversionRepository(database.foodConversionDao())
+    val mealRepository: MealRepository = MealRepository(database)
+    val foodAiClient: FoodAiClient = GeminiInteractionsClient()
+    val imageStorageHelper: ImageStorageHelper = ImageStorageHelper(application)
+    val reminderScheduler: OmadReminderScheduler = OmadReminderScheduler(application)
+}
+
+class OmadApplication : Application() {
+    lateinit var container: AppContainer
+        private set
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun onCreate() {
+        super.onCreate()
+        container = AppContainer(this)
+        container.reminderScheduler.ensureNotificationChannel()
+        appScope.launch {
+            val settings = container.settingsRepository.getCurrentSettings()
+            container.mealRepository.ensureTodayInitialized(
+                today = LocalDate.now(),
+                schedule = settings.omadSchedule,
+                targets = settings.targets
+            )
+        }
+    }
+}

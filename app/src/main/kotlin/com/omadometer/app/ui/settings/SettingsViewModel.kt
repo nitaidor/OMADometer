@@ -1,0 +1,217 @@
+package com.omadometer.app.ui.settings
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.omadometer.app.data.local.SavedFoodConversionEntity
+import com.omadometer.app.data.preferences.AppSettings
+import com.omadometer.app.data.preferences.SettingsRepository
+import com.omadometer.app.data.remote.FoodAiClient
+import com.omadometer.app.data.repository.FoodConversionStore
+import com.omadometer.app.data.repository.MealRepository
+import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.DashboardVisibilityConfig
+import com.omadometer.app.domain.model.DateFormatPreference
+import com.omadometer.app.domain.model.NutritionTargets
+import com.omadometer.app.domain.model.OmadScheduleConfig
+import com.omadometer.app.domain.model.TimeFormatPreference
+import com.omadometer.app.notifications.OmadReminderScheduler
+import java.time.LocalDate
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class SettingsUiState(
+    val settings: AppSettings = AppSettings(),
+    val savedChartItems: List<SavedFoodConversionEntity> = emptyList(),
+    val statusMessage: String? = null
+)
+
+class SettingsViewModel(
+    private val settingsRepository: SettingsRepository,
+    private val mealRepository: MealRepository,
+    private val foodConversionRepository: FoodConversionStore,
+    private val foodAiClient: FoodAiClient,
+    private val reminderScheduler: OmadReminderScheduler
+) : ViewModel() {
+
+    private val statusMessageFlow = MutableStateFlow<String?>(null)
+
+    val uiState: StateFlow<SettingsUiState> = combine(
+        settingsRepository.settingsFlow,
+        foodConversionRepository.observeAll(),
+        statusMessageFlow
+    ) { settings, chartItems, message ->
+        SettingsUiState(
+            settings = settings,
+            savedChartItems = chartItems,
+            statusMessage = message
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+
+    fun dismissStatusMessage() {
+        statusMessageFlow.value = null
+    }
+
+    fun addApiKey(plainKey: String, friendlyName: String?) {
+        val trimmed = plainKey.trim()
+        if (trimmed.isEmpty()) {
+            statusMessageFlow.value = "API key cannot be empty."
+            return
+        }
+        viewModelScope.launch {
+            runCatching {
+                settingsRepository.addApiKey(trimmed, friendlyName)
+            }.onSuccess { created ->
+                statusMessageFlow.value = "Saved \"${created.friendlyName}\". Checking key..."
+                verifyKeyById(created.id)
+            }.onFailure { err ->
+                statusMessageFlow.value = err.localizedMessage ?: "Could not encrypt API key."
+            }
+        }
+    }
+
+    fun renameApiKey(id: String, newName: String) {
+        viewModelScope.launch {
+            settingsRepository.renameApiKey(id, newName)
+        }
+    }
+
+    fun setActiveApiKey(id: String) {
+        viewModelScope.launch {
+            settingsRepository.setActiveApiKey(id)
+            verifyKeyById(id)
+        }
+    }
+
+    fun checkApiKey(id: String) {
+        viewModelScope.launch {
+            verifyKeyById(id)
+        }
+    }
+
+    fun checkActiveApiKey() {
+        val activeId = uiState.value.settings.activeApiKeyId ?: return
+        checkApiKey(activeId)
+    }
+
+    private suspend fun verifyKeyById(id: String) {
+        settingsRepository.updateApiKeyStatus(
+            id = id,
+            status = ApiKeyValidationStatus.CHECKING,
+            message = "Checking API key..."
+        )
+        val plain = settingsRepository.getPlainApiKeyById(id)
+        if (plain.isNullOrBlank()) {
+            settingsRepository.updateApiKeyStatus(
+                id = id,
+                status = ApiKeyValidationStatus.INVALID,
+                message = "Could not decrypt stored key."
+            )
+            return
+        }
+        val result = foodAiClient.validateApiKey(plain)
+        settingsRepository.updateApiKeyStatus(
+            id = id,
+            status = result.status,
+            message = result.message
+        )
+    }
+
+    fun deleteApiKey(id: String) {
+        viewModelScope.launch {
+            settingsRepository.deleteApiKey(id)
+        }
+    }
+
+    fun updateTargets(newTargets: NutritionTargets) {
+        viewModelScope.launch {
+            val current = settingsRepository.getCurrentSettings()
+            mealRepository.updateTodayAndFreezePastDays(
+                today = LocalDate.now(),
+                previousSchedule = current.omadSchedule,
+                previousTargets = current.targets,
+                newSchedule = current.omadSchedule,
+                newTargets = newTargets
+            )
+            settingsRepository.updateTargets(newTargets)
+            statusMessageFlow.value = "Daily targets saved."
+        }
+    }
+
+    fun updateDashboardVisibility(config: DashboardVisibilityConfig) {
+        viewModelScope.launch {
+            settingsRepository.updateDashboardVisibility(config)
+        }
+    }
+
+    fun updateTimeFormat(preference: TimeFormatPreference) {
+        viewModelScope.launch {
+            val current = settingsRepository.getCurrentSettings()
+            settingsRepository.updateTimeFormat(preference)
+            reminderScheduler.rescheduleAll(
+                config = current.omadSchedule,
+                timeFormat = preference
+            )
+        }
+    }
+
+    fun updateDateFormat(preference: DateFormatPreference) {
+        viewModelScope.launch {
+            settingsRepository.updateDateFormat(preference)
+        }
+    }
+
+    fun updateOmadSchedule(newSchedule: OmadScheduleConfig) {
+        viewModelScope.launch {
+            val current = settingsRepository.getCurrentSettings()
+            mealRepository.updateTodayAndFreezePastDays(
+                today = LocalDate.now(),
+                previousSchedule = current.omadSchedule,
+                previousTargets = current.targets,
+                newSchedule = newSchedule,
+                newTargets = current.targets
+            )
+            settingsRepository.updateOmadSchedule(newSchedule)
+            reminderScheduler.rescheduleAll(
+                config = newSchedule,
+                timeFormat = current.timeFormat
+            )
+        }
+    }
+
+    fun deleteSavedFood(normalizedName: String) {
+        viewModelScope.launch {
+            foodConversionRepository.deleteEntry(normalizedName)
+        }
+    }
+
+    fun clearSavedChart() {
+        viewModelScope.launch {
+            foodConversionRepository.clearAll()
+            statusMessageFlow.value = "Saved conversion chart cleared."
+        }
+    }
+
+    class Factory(
+        private val settingsRepository: SettingsRepository,
+        private val mealRepository: MealRepository,
+        private val foodConversionRepository: FoodConversionStore,
+        private val foodAiClient: FoodAiClient,
+        private val reminderScheduler: OmadReminderScheduler
+    ) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            return SettingsViewModel(
+                settingsRepository = settingsRepository,
+                mealRepository = mealRepository,
+                foodConversionRepository = foodConversionRepository,
+                foodAiClient = foodAiClient,
+                reminderScheduler = reminderScheduler
+            ) as T
+        }
+    }
+}

@@ -1,0 +1,85 @@
+package com.omadometer.app.domain.logic
+
+import com.omadometer.app.domain.model.EditableFoodItem
+import com.omadometer.app.domain.model.FoodBaseline
+import com.omadometer.app.domain.model.NutritionTotals
+import com.omadometer.app.domain.model.PortionViewMode
+import java.math.BigDecimal
+import java.math.RoundingMode
+import kotlin.math.abs
+
+object PortionRatioEngine {
+
+    fun scaleFactorFromInput(
+        inputAmount: Double?,
+        mode: PortionViewMode,
+        baseline: FoodBaseline
+    ): Double? {
+        if (inputAmount == null || !inputAmount.isFinite() || inputAmount < 0.0) return null
+        val safeBaseline = baseline.sanitized()
+        val divisor = when (mode) {
+            PortionViewMode.FRIENDLY -> safeBaseline.friendlyAmount
+            PortionViewMode.DETAILED -> safeBaseline.detailedAmount
+        }
+        return if (divisor > 0.0) inputAmount / divisor else null
+    }
+
+    fun displayAmount(
+        scaleFactor: Double?,
+        mode: PortionViewMode,
+        baseline: FoodBaseline
+    ): Double? {
+        val factor = scaleFactor ?: return null
+        if (!factor.isFinite() || factor < 0.0) return null
+        val safeBaseline = baseline.sanitized()
+        return when (mode) {
+            PortionViewMode.FRIENDLY -> safeBaseline.friendlyAmount * factor
+            PortionViewMode.DETAILED -> safeBaseline.detailedAmount * factor
+        }
+    }
+
+    fun scaledNutrition(
+        scaleFactor: Double?,
+        baseline: FoodBaseline
+    ): NutritionTotals {
+        val factor = scaleFactor?.takeIf { it.isFinite() && it >= 0.0 } ?: return NutritionTotals.ZERO
+        val safeBaseline = baseline.sanitized()
+        return NutritionTotals(
+            calories = safeBaseline.calories * factor,
+            proteinGrams = safeBaseline.proteinGrams * factor,
+            carbsGrams = safeBaseline.carbsGrams * factor,
+            fatGrams = safeBaseline.fatGrams * factor
+        )
+    }
+
+    fun sumMealTotals(items: List<EditableFoodItem>): NutritionTotals {
+        return items.fold(NutritionTotals.ZERO) { acc, item ->
+            val baseline = item.baseline ?: return@fold acc
+            acc + scaledNutrition(item.scaleFactor, baseline)
+        }
+    }
+
+    fun formatQuantity(value: Double?): String {
+        if (value == null || !value.isFinite()) return ""
+        val rounded = BigDecimal.valueOf(value)
+            .setScale(2, RoundingMode.HALF_UP)
+            .stripTrailingZeros()
+        val normalized = if (rounded.compareTo(BigDecimal.ZERO) == 0) BigDecimal.ZERO else rounded
+        return normalized.toPlainString()
+    }
+
+    fun formatMacro(value: Double): String {
+        if (!value.isFinite() || value <= 0.0) return "0"
+        val rounded = BigDecimal.valueOf(value)
+            .setScale(1, RoundingMode.HALF_UP)
+            .stripTrailingZeros()
+        return if (abs(rounded.toDouble()) < 0.05) "0" else rounded.toPlainString()
+    }
+
+    fun formatCalories(value: Double): String {
+        if (!value.isFinite() || value <= 0.0) return "0"
+        return BigDecimal.valueOf(value)
+            .setScale(0, RoundingMode.HALF_UP)
+            .toPlainString()
+    }
+}

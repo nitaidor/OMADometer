@@ -1,0 +1,353 @@
+package com.omadometer.app.data.preferences
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.omadometer.app.data.security.ApiKeyCrypto
+import com.omadometer.app.data.security.SecretCipher
+import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.DashboardVisibilityConfig
+import com.omadometer.app.domain.model.DateFormatPreference
+import com.omadometer.app.domain.model.NutritionTargets
+import com.omadometer.app.domain.model.OmadMode
+import com.omadometer.app.domain.model.OmadScheduleConfig
+import com.omadometer.app.domain.model.PortionViewMode
+import com.omadometer.app.domain.model.SavedApiKeyUi
+import com.omadometer.app.domain.model.TimeFormatPreference
+import java.util.UUID
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+private val Context.omadSettingsDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "omadometer_settings"
+)
+
+@Serializable
+data class SavedApiKeyRecord(
+    val id: String,
+    val friendlyName: String,
+    val encryptedKeyBase64: String,
+    val ivBase64: String,
+    val last4Chars: String,
+    val prefixHint: String,
+    val createdAtEpochMs: Long,
+    val validationStatus: ApiKeyValidationStatus = ApiKeyValidationStatus.UNCHECKED,
+    val validationMessage: String? = null
+)
+
+@Serializable
+private data class OmadSchedulePayload(
+    val mode: OmadMode = OmadMode.EATING_WINDOW,
+    val startMinutesOfDay: Int = 17 * 60,
+    val endMinutesOfDay: Int? = 19 * 60,
+    val notifyBeforeMealEnabled: Boolean = false,
+    val mealLeadMinutes: List<Int> = listOf(15),
+    val notifyBeforeWindowStartEnabled: Boolean = false,
+    val windowStartLeadMinutes: List<Int> = listOf(15),
+    val notifyBeforeWindowCloseEnabled: Boolean = false,
+    val windowCloseLeadMinutes: List<Int> = listOf(15)
+) {
+    fun toDomain() = OmadScheduleConfig(
+        mode = mode,
+        startMinutesOfDay = startMinutesOfDay,
+        endMinutesOfDay = endMinutesOfDay,
+        notifyBeforeMealEnabled = notifyBeforeMealEnabled,
+        mealLeadMinutes = mealLeadMinutes,
+        notifyBeforeWindowStartEnabled = notifyBeforeWindowStartEnabled,
+        windowStartLeadMinutes = windowStartLeadMinutes,
+        notifyBeforeWindowCloseEnabled = notifyBeforeWindowCloseEnabled,
+        windowCloseLeadMinutes = windowCloseLeadMinutes
+    )
+
+    companion object {
+        fun fromDomain(config: OmadScheduleConfig) = OmadSchedulePayload(
+            mode = config.mode,
+            startMinutesOfDay = config.startMinutesOfDay,
+            endMinutesOfDay = config.endMinutesOfDay,
+            notifyBeforeMealEnabled = config.notifyBeforeMealEnabled,
+            mealLeadMinutes = config.mealLeadMinutes,
+            notifyBeforeWindowStartEnabled = config.notifyBeforeWindowStartEnabled,
+            windowStartLeadMinutes = config.windowStartLeadMinutes,
+            notifyBeforeWindowCloseEnabled = config.notifyBeforeWindowCloseEnabled,
+            windowCloseLeadMinutes = config.windowCloseLeadMinutes
+        )
+    }
+}
+
+data class AppSettings(
+    val apiKeys: List<SavedApiKeyUi> = emptyList(),
+    val activeApiKeyId: String? = null,
+    val targets: NutritionTargets = NutritionTargets(),
+    val dashboardVisibility: DashboardVisibilityConfig = DashboardVisibilityConfig(),
+    val timeFormat: TimeFormatPreference = TimeFormatPreference.MATCH_SYSTEM,
+    val dateFormat: DateFormatPreference = DateFormatPreference.MATCH_SYSTEM,
+    val omadSchedule: OmadScheduleConfig = OmadScheduleConfig(),
+    val portionViewMode: PortionViewMode = PortionViewMode.FRIENDLY
+)
+
+class SettingsRepository(
+    context: Context,
+    private val cipher: SecretCipher = ApiKeyCrypto()
+) {
+    private val dataStore = context.applicationContext.omadSettingsDataStore
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+    private object Keys {
+        val API_KEYS_JSON = stringPreferencesKey("encrypted_api_keys_json")
+        val ACTIVE_KEY_ID = stringPreferencesKey("active_api_key_id")
+        val TARGET_CALORIES = intPreferencesKey("target_calories")
+        val TARGET_PROTEIN = intPreferencesKey("target_protein")
+        val TARGET_CARBS = intPreferencesKey("target_carbs")
+        val TARGET_FAT = intPreferencesKey("target_fat")
+        val SHOW_CALORIES = booleanPreferencesKey("show_calories")
+        val SHOW_PROTEIN = booleanPreferencesKey("show_protein")
+        val SHOW_CARBS = booleanPreferencesKey("show_carbs")
+        val SHOW_FAT = booleanPreferencesKey("show_fat")
+        val TIME_FORMAT = stringPreferencesKey("time_format")
+        val DATE_FORMAT = stringPreferencesKey("date_format")
+        val OMAD_SCHEDULE_JSON = stringPreferencesKey("omad_schedule_json")
+        val PORTION_VIEW_MODE = stringPreferencesKey("portion_view_mode")
+    }
+
+    val settingsFlow: Flow<AppSettings> = dataStore.data.map { prefs ->
+        parseSettings(prefs)
+    }
+
+    suspend fun getCurrentSettings(): AppSettings = settingsFlow.first()
+
+    suspend fun addApiKey(plainKey: String, friendlyName: String?): SavedApiKeyUi {
+        val trimmedKey = plainKey.trim()
+        require(trimmedKey.isNotEmpty()) { "API key cannot be empty" }
+
+        val encrypted = cipher.encrypt(trimmedKey)
+        lateinit var createdUi: SavedApiKeyUi
+
+        dataStore.edit { prefs ->
+            val records = decodeKeyRecords(prefs[Keys.API_KEYS_JSON]).toMutableList()
+            val resolvedName = friendlyName?.trim()?.takeIf { it.isNotEmpty() }
+                ?: "Key #${records.size + 1}"
+            val id = UUID.randomUUID().toString()
+            val now = System.currentTimeMillis()
+            val prefix = if (trimmedKey.length > 8) trimmedKey.take(4) else ""
+            val last4 = trimmedKey.takeLast(minOf(4, trimmedKey.length))
+            val record = SavedApiKeyRecord(
+                id = id,
+                friendlyName = resolvedName,
+                encryptedKeyBase64 = encrypted.ciphertextBase64,
+                ivBase64 = encrypted.ivBase64,
+                last4Chars = last4,
+                prefixHint = prefix,
+                createdAtEpochMs = now,
+                validationStatus = ApiKeyValidationStatus.UNCHECKED,
+                validationMessage = null
+            )
+            records += record
+            val activeId = prefs[Keys.ACTIVE_KEY_ID]?.takeIf { existing ->
+                records.any { it.id == existing }
+            } ?: id
+            prefs[Keys.API_KEYS_JSON] = json.encodeToString(records)
+            prefs[Keys.ACTIVE_KEY_ID] = activeId
+            createdUi = record.toUi(isActive = activeId == id)
+        }
+        return createdUi
+    }
+
+    suspend fun renameApiKey(id: String, newFriendlyName: String) {
+        val cleaned = newFriendlyName.trim()
+        if (cleaned.isEmpty()) return
+        dataStore.edit { prefs ->
+            val records = decodeKeyRecords(prefs[Keys.API_KEYS_JSON]).map { record ->
+                if (record.id == id) record.copy(friendlyName = cleaned) else record
+            }
+            prefs[Keys.API_KEYS_JSON] = json.encodeToString(records)
+        }
+    }
+
+    suspend fun setActiveApiKey(id: String) {
+        dataStore.edit { prefs ->
+            val records = decodeKeyRecords(prefs[Keys.API_KEYS_JSON])
+            if (records.any { it.id == id }) {
+                prefs[Keys.ACTIVE_KEY_ID] = id
+            }
+        }
+    }
+
+    suspend fun updateApiKeyStatus(
+        id: String,
+        status: ApiKeyValidationStatus,
+        message: String?
+    ) {
+        dataStore.edit { prefs ->
+            val records = decodeKeyRecords(prefs[Keys.API_KEYS_JSON]).map { record ->
+                if (record.id == id) {
+                    record.copy(validationStatus = status, validationMessage = message)
+                } else {
+                    record
+                }
+            }
+            prefs[Keys.API_KEYS_JSON] = json.encodeToString(records)
+        }
+    }
+
+    suspend fun deleteApiKey(id: String) {
+        dataStore.edit { prefs ->
+            val remaining = decodeKeyRecords(prefs[Keys.API_KEYS_JSON]).filterNot { it.id == id }
+            prefs[Keys.API_KEYS_JSON] = json.encodeToString(remaining)
+            if (prefs[Keys.ACTIVE_KEY_ID] == id) {
+                val nextId = remaining.firstOrNull()?.id
+                if (nextId != null) {
+                    prefs[Keys.ACTIVE_KEY_ID] = nextId
+                } else {
+                    prefs.remove(Keys.ACTIVE_KEY_ID)
+                }
+            }
+        }
+    }
+
+    suspend fun getPlainApiKeyById(id: String): String? {
+        val prefs = dataStore.data.first()
+        val records = decodeKeyRecords(prefs[Keys.API_KEYS_JSON])
+        val target = records.firstOrNull { it.id == id } ?: return null
+        return runCatching {
+            cipher.decrypt(target.encryptedKeyBase64, target.ivBase64)
+        }.getOrNull()
+    }
+
+    suspend fun getActivePlainApiKey(): String? {
+        val prefs = dataStore.data.first()
+        val records = decodeKeyRecords(prefs[Keys.API_KEYS_JSON])
+        if (records.isEmpty()) return null
+        val activeId = prefs[Keys.ACTIVE_KEY_ID]
+        val activeRecord = records.firstOrNull { it.id == activeId } ?: records.first()
+        return runCatching {
+            cipher.decrypt(activeRecord.encryptedKeyBase64, activeRecord.ivBase64)
+        }.getOrNull()
+    }
+
+    suspend fun updateTargets(targets: NutritionTargets) {
+        dataStore.edit { prefs ->
+            setOrRemoveInt(prefs, Keys.TARGET_CALORIES, targets.calories)
+            setOrRemoveInt(prefs, Keys.TARGET_PROTEIN, targets.proteinGrams)
+            setOrRemoveInt(prefs, Keys.TARGET_CARBS, targets.carbsGrams)
+            setOrRemoveInt(prefs, Keys.TARGET_FAT, targets.fatGrams)
+        }
+    }
+
+    suspend fun updateDashboardVisibility(config: DashboardVisibilityConfig) {
+        dataStore.edit { prefs ->
+            prefs[Keys.SHOW_CALORIES] = config.showCalories
+            prefs[Keys.SHOW_PROTEIN] = config.showProtein
+            prefs[Keys.SHOW_CARBS] = config.showCarbs
+            prefs[Keys.SHOW_FAT] = config.showFat
+        }
+    }
+
+    suspend fun updateTimeFormat(preference: TimeFormatPreference) {
+        dataStore.edit { prefs -> prefs[Keys.TIME_FORMAT] = preference.name }
+    }
+
+    suspend fun updateDateFormat(preference: DateFormatPreference) {
+        dataStore.edit { prefs -> prefs[Keys.DATE_FORMAT] = preference.name }
+    }
+
+    suspend fun updateOmadSchedule(schedule: OmadScheduleConfig) {
+        dataStore.edit { prefs ->
+            prefs[Keys.OMAD_SCHEDULE_JSON] = json.encodeToString(OmadSchedulePayload.fromDomain(schedule))
+        }
+    }
+
+    suspend fun updatePortionViewMode(mode: PortionViewMode) {
+        dataStore.edit { prefs -> prefs[Keys.PORTION_VIEW_MODE] = mode.name }
+    }
+
+    private fun parseSettings(prefs: Preferences): AppSettings {
+        val records = decodeKeyRecords(prefs[Keys.API_KEYS_JSON])
+        val activeId = prefs[Keys.ACTIVE_KEY_ID]?.takeIf { id -> records.any { it.id == id } }
+            ?: records.firstOrNull()?.id
+
+        val targets = NutritionTargets(
+            calories = prefs[Keys.TARGET_CALORIES],
+            proteinGrams = prefs[Keys.TARGET_PROTEIN],
+            carbsGrams = prefs[Keys.TARGET_CARBS],
+            fatGrams = prefs[Keys.TARGET_FAT]
+        )
+
+        val visibility = DashboardVisibilityConfig(
+            showCalories = prefs[Keys.SHOW_CALORIES] ?: true,
+            showProtein = prefs[Keys.SHOW_PROTEIN] ?: true,
+            showCarbs = prefs[Keys.SHOW_CARBS] ?: true,
+            showFat = prefs[Keys.SHOW_FAT] ?: true
+        )
+
+        val timeFormat = prefs[Keys.TIME_FORMAT]
+            ?.let { raw -> runCatching { TimeFormatPreference.valueOf(raw) }.getOrNull() }
+            ?: TimeFormatPreference.MATCH_SYSTEM
+
+        val dateFormat = prefs[Keys.DATE_FORMAT]
+            ?.let { raw -> runCatching { DateFormatPreference.valueOf(raw) }.getOrNull() }
+            ?: DateFormatPreference.MATCH_SYSTEM
+
+        val schedule = prefs[Keys.OMAD_SCHEDULE_JSON]
+            ?.let { raw -> runCatching { json.decodeFromString<OmadSchedulePayload>(raw).toDomain() }.getOrNull() }
+            ?: OmadScheduleConfig()
+
+        val portionViewMode = prefs[Keys.PORTION_VIEW_MODE]
+            ?.let { raw -> runCatching { PortionViewMode.valueOf(raw) }.getOrNull() }
+            ?: PortionViewMode.FRIENDLY
+
+        return AppSettings(
+            apiKeys = records.map { it.toUi(isActive = it.id == activeId) },
+            activeApiKeyId = activeId,
+            targets = targets,
+            dashboardVisibility = visibility,
+            timeFormat = timeFormat,
+            dateFormat = dateFormat,
+            omadSchedule = schedule,
+            portionViewMode = portionViewMode
+        )
+    }
+
+    private fun decodeKeyRecords(raw: String?): List<SavedApiKeyRecord> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return runCatching { json.decodeFromString<List<SavedApiKeyRecord>>(raw) }
+            .getOrDefault(emptyList())
+    }
+
+    private fun SavedApiKeyRecord.toUi(isActive: Boolean): SavedApiKeyUi {
+        val masked = if (prefixHint.isNotEmpty()) {
+            "${prefixHint}\u2022\u2022\u2022\u2022${last4Chars}"
+        } else {
+            "\u2022\u2022\u2022\u2022${last4Chars}"
+        }
+        return SavedApiKeyUi(
+            id = id,
+            friendlyName = friendlyName,
+            maskedPreview = masked,
+            isActive = isActive,
+            createdAtEpochMs = createdAtEpochMs,
+            validationStatus = validationStatus,
+            validationMessage = validationMessage
+        )
+    }
+
+    private fun setOrRemoveInt(
+        prefs: androidx.datastore.preferences.core.MutablePreferences,
+        key: Preferences.Key<Int>,
+        value: Int?
+    ) {
+        if (value != null && value >= 0) {
+            prefs[key] = value
+        } else {
+            prefs.remove(key)
+        }
+    }
+}

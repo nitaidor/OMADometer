@@ -1,0 +1,779 @@
+package com.omadometer.app.ui.meal
+
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.omadometer.app.EditorLaunchMode
+import com.omadometer.app.MealEditorRoute
+import com.omadometer.app.data.local.MealEntity
+import com.omadometer.app.data.local.MealItemEntity
+import com.omadometer.app.data.preferences.SettingsRepository
+import com.omadometer.app.data.remote.FoodAiClient
+import com.omadometer.app.data.remote.GeminiApiException
+import com.omadometer.app.data.remote.GeminiErrorKind
+import com.omadometer.app.data.repository.FoodConversionStore
+import com.omadometer.app.data.repository.MealRepository
+import com.omadometer.app.data.repository.toBaseline
+import com.omadometer.app.domain.logic.FoodNameNormalizer
+import com.omadometer.app.domain.logic.OmadTimerCalculator
+import com.omadometer.app.domain.logic.ParsedAddFoodInput
+import com.omadometer.app.domain.logic.PortionRatioEngine
+import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.DateFormatPreference
+import com.omadometer.app.domain.model.EditableFoodItem
+import com.omadometer.app.domain.model.FoodBaseline
+import com.omadometer.app.domain.model.ItemLoadState
+import com.omadometer.app.domain.model.NutritionTotals
+import com.omadometer.app.domain.model.PortionViewMode
+import com.omadometer.app.domain.model.TimeFormatPreference
+import com.omadometer.app.util.ImageStorageHelper
+import com.omadometer.app.util.ProcessedMealImage
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+import java.util.UUID
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+sealed interface InitialLoadState {
+    data object Loading : InitialLoadState
+    data object Ready : InitialLoadState
+    data class Error(
+        val message: String,
+        val canOpenSettings: Boolean
+    ) : InitialLoadState
+}
+
+data class MealEditorUiState(
+    val initialLoadState: InitialLoadState = InitialLoadState.Loading,
+    val isExistingMeal: Boolean = false,
+    val mealId: String = UUID.randomUUID().toString(),
+    val mealTitle: String = "",
+    val mealDate: LocalDate = LocalDate.now(),
+    val minutesOfDay: Int = LocalTime.now().let { it.hour * 60 + it.minute },
+    val thumbnailPath: String? = null,
+    val sourceType: String = "MANUAL",
+    val portionViewMode: PortionViewMode = PortionViewMode.FRIENDLY,
+    val items: List<EditableFoodItem> = emptyList(),
+    val totals: NutritionTotals = NutritionTotals.ZERO,
+    val addFoodInput: String = "",
+    val scrollToItemId: String? = null,
+    val dateFormat: DateFormatPreference = DateFormatPreference.MATCH_SYSTEM,
+    val timeFormat: TimeFormatPreference = TimeFormatPreference.MATCH_SYSTEM,
+    val isSaving: Boolean = false,
+    val isDeleting: Boolean = false,
+    val bannerMessage: String? = null,
+    val completedAndExit: Boolean = false
+)
+
+class MealEditorViewModel(
+    private val route: MealEditorRoute,
+    private val mealRepository: MealRepository,
+    private val foodConversionRepository: FoodConversionStore,
+    private val settingsRepository: SettingsRepository,
+    private val foodAiClient: FoodAiClient,
+    private val imageStorageHelper: ImageStorageHelper
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(
+        MealEditorUiState(
+            mealId = route.mealId ?: UUID.randomUUID().toString(),
+            mealDate = runCatching { LocalDate.parse(route.targetDateIso) }.getOrDefault(LocalDate.now()),
+            isExistingMeal = route.mode == EditorLaunchMode.EDIT_EXISTING
+        )
+    )
+    val uiState: StateFlow<MealEditorUiState> = _uiState.asStateFlow()
+
+    private var cachedProcessedPhoto: ProcessedMealImage? = null
+    private val pendingParsedInputs = mutableMapOf<String, ParsedAddFoodInput>()
+
+    init {
+        viewModelScope.launch {
+            settingsRepository.settingsFlow.collect { settings ->
+                _uiState.update { state ->
+                    state.copy(
+                        dateFormat = settings.dateFormat,
+                        timeFormat = settings.timeFormat
+                    )
+                }
+            }
+        }
+        runInitialLoad()
+    }
+
+    fun retryInitialLoad() {
+        runInitialLoad()
+    }
+
+    fun consumeScrollTarget() {
+        _uiState.update { it.copy(scrollToItemId = null) }
+    }
+
+    private fun runInitialLoad() {
+        viewModelScope.launch {
+            val settings = settingsRepository.getCurrentSettings()
+            val preferredMode = settings.portionViewMode
+            _uiState.update {
+                it.copy(
+                    initialLoadState = InitialLoadState.Loading,
+                    portionViewMode = preferredMode,
+                    dateFormat = settings.dateFormat,
+                    timeFormat = settings.timeFormat
+                )
+            }
+
+            when (route.mode) {
+                EditorLaunchMode.EDIT_EXISTING -> loadExistingMeal(preferredMode)
+                EditorLaunchMode.PHOTO_SCAN -> runPhotoScan(preferredMode)
+                EditorLaunchMode.TEXT_BATCH -> runTextBatch(preferredMode)
+            }
+        }
+    }
+
+    private suspend fun syncActiveKeyStatusFromAiResult(kind: GeminiErrorKind?, message: String?) {
+        val activeId = settingsRepository.getCurrentSettings().activeApiKeyId ?: return
+        when (kind) {
+            null -> settingsRepository.updateApiKeyStatus(
+                id = activeId,
+                status = ApiKeyValidationStatus.VALID,
+                message = "Key is valid and working."
+            )
+            GeminiErrorKind.UNAUTHORIZED -> settingsRepository.updateApiKeyStatus(
+                id = activeId,
+                status = ApiKeyValidationStatus.INVALID,
+                message = message ?: "API key rejected."
+            )
+            GeminiErrorKind.RATE_LIMITED -> settingsRepository.updateApiKeyStatus(
+                id = activeId,
+                status = ApiKeyValidationStatus.RATE_LIMITED,
+                message = message ?: "Rate limit reached."
+            )
+            else -> Unit
+        }
+    }
+
+    private suspend fun loadExistingMeal(viewMode: PortionViewMode) {
+        val mealId = route.mealId
+        if (mealId.isNullOrBlank()) {
+            _uiState.update {
+                it.copy(
+                    initialLoadState = InitialLoadState.Error(
+                        message = "Missing meal identifier.",
+                        canOpenSettings = false
+                    )
+                )
+            }
+            return
+        }
+        val mealWithItems = mealRepository.getMealWithItems(mealId)
+        if (mealWithItems == null) {
+            _uiState.update {
+                it.copy(
+                    initialLoadState = InitialLoadState.Error(
+                        message = "Meal could not be found.",
+                        canOpenSettings = false
+                    )
+                )
+            }
+            return
+        }
+
+        val sortedItems = mealWithItems.items.sortedBy { it.sortOrder }.map { entity ->
+            val baseline = entity.toBaseline()
+            val displayAmount = PortionRatioEngine.displayAmount(entity.scaleFactor, viewMode, baseline)
+            EditableFoodItem(
+                id = entity.id,
+                name = entity.name,
+                baseline = baseline,
+                scaleFactor = entity.scaleFactor,
+                rawInputText = PortionRatioEngine.formatQuantity(displayAmount),
+                loadState = ItemLoadState.Ready,
+                fromSavedChart = false
+            )
+        }
+
+        _uiState.update { state ->
+            state.copy(
+                initialLoadState = InitialLoadState.Ready,
+                isExistingMeal = true,
+                mealId = mealWithItems.meal.id,
+                mealTitle = mealWithItems.meal.title,
+                mealDate = runCatching { LocalDate.parse(mealWithItems.meal.dateIso) }
+                    .getOrDefault(LocalDate.now()),
+                minutesOfDay = mealWithItems.meal.minutesOfDay,
+                thumbnailPath = mealWithItems.meal.thumbnailPath,
+                sourceType = mealWithItems.meal.sourceType,
+                items = sortedItems,
+                totals = PortionRatioEngine.sumMealTotals(sortedItems)
+            )
+        }
+    }
+
+    private suspend fun runPhotoScan(viewMode: PortionViewMode) {
+        val uriString = route.pendingPhotoUri
+        if (uriString.isNullOrBlank()) {
+            _uiState.update {
+                it.copy(
+                    initialLoadState = InitialLoadState.Error(
+                        message = "No meal photo was selected.",
+                        canOpenSettings = false
+                    )
+                )
+            }
+            return
+        }
+
+        val processed = try {
+            cachedProcessedPhoto ?: imageStorageHelper.processImageUri(Uri.parse(uriString)).also {
+                cachedProcessedPhoto = it
+            }
+        } catch (e: Exception) {
+            _uiState.update {
+                it.copy(
+                    initialLoadState = InitialLoadState.Error(
+                        message = "Could not read photo: ${e.localizedMessage ?: "unknown error"}",
+                        canOpenSettings = false
+                    )
+                )
+            }
+            return
+        }
+
+        _uiState.update {
+            it.copy(
+                thumbnailPath = processed.thumbnailPath,
+                sourceType = "PHOTO_SCAN"
+            )
+        }
+
+        val apiKey = settingsRepository.getActivePlainApiKey()
+        if (apiKey.isNullOrBlank()) {
+            _uiState.update {
+                it.copy(
+                    initialLoadState = InitialLoadState.Error(
+                        message = "No active Gemini API key configured. Add a key in Settings, then tap Retry.",
+                        canOpenSettings = true
+                    )
+                )
+            }
+            return
+        }
+
+        try {
+            val scanResult = foodAiClient.scanMealPhoto(
+                apiKey = apiKey,
+                jpegBase64 = processed.jpegBase64ForAi
+            )
+            syncActiveKeyStatusFromAiResult(null, null)
+
+            val baselinePairs = scanResult.items.map { it.name to it.toBaseline() }
+            foodConversionRepository.overwriteFromInitialAi(baselinePairs)
+
+            val editableItems = scanResult.items.map { dto ->
+                val baseline = dto.toBaseline()
+                val scaleFactor = 1.0
+                val displayAmount = PortionRatioEngine.displayAmount(scaleFactor, viewMode, baseline)
+                EditableFoodItem(
+                    id = UUID.randomUUID().toString(),
+                    name = dto.name.trim(),
+                    baseline = baseline,
+                    scaleFactor = scaleFactor,
+                    rawInputText = PortionRatioEngine.formatQuantity(displayAmount),
+                    loadState = ItemLoadState.Ready,
+                    fromSavedChart = false
+                )
+            }
+
+            _uiState.update { state ->
+                state.copy(
+                    initialLoadState = InitialLoadState.Ready,
+                    mealTitle = scanResult.mealTitle.ifBlank { "Scanned Meal" },
+                    items = editableItems,
+                    totals = PortionRatioEngine.sumMealTotals(editableItems)
+                )
+            }
+        } catch (e: GeminiApiException) {
+            syncActiveKeyStatusFromAiResult(e.kind, e.message)
+            _uiState.update {
+                it.copy(
+                    initialLoadState = InitialLoadState.Error(
+                        message = e.message,
+                        canOpenSettings = e.kind == GeminiErrorKind.MISSING_API_KEY ||
+                            e.kind == GeminiErrorKind.UNAUTHORIZED ||
+                            e.kind == GeminiErrorKind.RATE_LIMITED
+                    )
+                )
+            }
+        } catch (e: Exception) {
+            _uiState.update {
+                it.copy(
+                    initialLoadState = InitialLoadState.Error(
+                        message = e.localizedMessage ?: "Failed to analyze photo.",
+                        canOpenSettings = false
+                    )
+                )
+            }
+        }
+    }
+
+    private suspend fun runTextBatch(viewMode: PortionViewMode) {
+        val rawFoodsText = route.initialFoodsText?.trim().orEmpty()
+        if (rawFoodsText.isEmpty()) {
+            _uiState.update {
+                it.copy(
+                    initialLoadState = InitialLoadState.Error(
+                        message = "No food text provided.",
+                        canOpenSettings = false
+                    )
+                )
+            }
+            return
+        }
+
+        _uiState.update { it.copy(sourceType = "TEXT_BATCH") }
+
+        val apiKey = settingsRepository.getActivePlainApiKey()
+        if (apiKey.isNullOrBlank()) {
+            _uiState.update {
+                it.copy(
+                    initialLoadState = InitialLoadState.Error(
+                        message = "No active Gemini API key configured. Add a key in Settings, then tap Retry.",
+                        canOpenSettings = true
+                    )
+                )
+            }
+            return
+        }
+
+        try {
+            val batchResult = foodAiClient.analyzeTextMealList(
+                apiKey = apiKey,
+                rawFoodsText = rawFoodsText
+            )
+            syncActiveKeyStatusFromAiResult(null, null)
+
+            val baselinePairs = batchResult.items.map { it.name to it.toBaseline() }
+            foodConversionRepository.overwriteFromInitialAi(baselinePairs)
+
+            val editableItems = batchResult.items.map { dto ->
+                val baseline = dto.toBaseline()
+                val explicit = dto.explicitAmount?.takeIf { it.isFinite() && it >= 0.0 }
+                val scaleFactor = if (explicit != null) {
+                    val inputMode = if (dto.explicitUnitKind.equals("detailed", ignoreCase = true)) {
+                        PortionViewMode.DETAILED
+                    } else {
+                        PortionViewMode.FRIENDLY
+                    }
+                    PortionRatioEngine.scaleFactorFromInput(explicit, inputMode, baseline)
+                } else {
+                    null
+                }
+                val rawInput = if (scaleFactor != null) {
+                    val shown = PortionRatioEngine.displayAmount(scaleFactor, viewMode, baseline)
+                    PortionRatioEngine.formatQuantity(shown)
+                } else {
+                    ""
+                }
+
+                EditableFoodItem(
+                    id = UUID.randomUUID().toString(),
+                    name = dto.name.trim(),
+                    baseline = baseline,
+                    scaleFactor = scaleFactor,
+                    rawInputText = rawInput,
+                    loadState = ItemLoadState.Ready,
+                    fromSavedChart = false
+                )
+            }
+
+            _uiState.update { state ->
+                state.copy(
+                    initialLoadState = InitialLoadState.Ready,
+                    mealTitle = batchResult.mealTitle.ifBlank { "Logged Meal" },
+                    items = editableItems,
+                    totals = PortionRatioEngine.sumMealTotals(editableItems)
+                )
+            }
+        } catch (e: GeminiApiException) {
+            syncActiveKeyStatusFromAiResult(e.kind, e.message)
+            _uiState.update {
+                it.copy(
+                    initialLoadState = InitialLoadState.Error(
+                        message = e.message,
+                        canOpenSettings = e.kind == GeminiErrorKind.MISSING_API_KEY ||
+                            e.kind == GeminiErrorKind.UNAUTHORIZED ||
+                            e.kind == GeminiErrorKind.RATE_LIMITED
+                    )
+                )
+            }
+        } catch (e: Exception) {
+            _uiState.update {
+                it.copy(
+                    initialLoadState = InitialLoadState.Error(
+                        message = e.localizedMessage ?: "Failed to analyze foods.",
+                        canOpenSettings = false
+                    )
+                )
+            }
+        }
+    }
+
+    fun onTitleChanged(title: String) {
+        _uiState.update { it.copy(mealTitle = title) }
+    }
+
+    fun onDateChanged(date: LocalDate) {
+        _uiState.update { it.copy(mealDate = date) }
+    }
+
+    fun onMinutesOfDayChanged(minutes: Int) {
+        _uiState.update { it.copy(minutesOfDay = ((minutes % 1440) + 1440) % 1440) }
+    }
+
+    fun onPortionViewModeChanged(newMode: PortionViewMode) {
+        if (_uiState.value.portionViewMode == newMode) return
+        viewModelScope.launch {
+            settingsRepository.updatePortionViewMode(newMode)
+        }
+        _uiState.update { state ->
+            val updatedItems = state.items.map { item ->
+                val baseline = item.baseline ?: return@map item
+                val newText = if (item.scaleFactor != null) {
+                    val displayed = PortionRatioEngine.displayAmount(item.scaleFactor, newMode, baseline)
+                    PortionRatioEngine.formatQuantity(displayed)
+                } else {
+                    ""
+                }
+                item.copy(rawInputText = newText)
+            }
+            state.copy(
+                portionViewMode = newMode,
+                items = updatedItems,
+                totals = PortionRatioEngine.sumMealTotals(updatedItems)
+            )
+        }
+    }
+
+    fun onItemQuantityChanged(itemId: String, rawText: String) {
+        _uiState.update { state ->
+            val mode = state.portionViewMode
+            val updatedItems = state.items.map { item ->
+                if (item.id != itemId) return@map item
+                val baseline = item.baseline ?: return@map item
+                val normalizedText = rawText.replace(',', '.')
+                val parsed = if (normalizedText.isBlank()) {
+                    null
+                } else {
+                    normalizedText.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
+                }
+                val newScaleFactor = PortionRatioEngine.scaleFactorFromInput(parsed, mode, baseline)
+                item.copy(
+                    rawInputText = rawText,
+                    scaleFactor = newScaleFactor
+                )
+            }
+            state.copy(
+                items = updatedItems,
+                totals = PortionRatioEngine.sumMealTotals(updatedItems)
+            )
+        }
+    }
+
+    fun removeItem(itemId: String) {
+        pendingParsedInputs.remove(itemId)
+        _uiState.update { state ->
+            val remaining = state.items.filterNot { it.id == itemId }
+            state.copy(
+                items = remaining,
+                totals = PortionRatioEngine.sumMealTotals(remaining)
+            )
+        }
+    }
+
+    fun onAddFoodInputChanged(text: String) {
+        _uiState.update { it.copy(addFoodInput = text) }
+    }
+
+    fun submitAddFood() {
+        val rawInput = _uiState.value.addFoodInput.trim()
+        if (rawInput.isEmpty()) return
+
+        val parsed = FoodNameNormalizer.parseAddFoodInput(rawInput)
+        val foodQuery = parsed.foodQuery.ifEmpty { rawInput }
+
+        _uiState.update { it.copy(addFoodInput = "") }
+
+        viewModelScope.launch {
+            val cached = foodConversionRepository.findConversion(foodQuery)
+            if (cached != null) {
+                val baseline = cached.toBaseline()
+                val activeMode = _uiState.value.portionViewMode
+                val (scaleFactor, rawText) = resolveInitialQuantity(parsed, baseline, activeMode)
+                val newId = UUID.randomUUID().toString()
+                val newItem = EditableFoodItem(
+                    id = newId,
+                    name = cached.displayName,
+                    baseline = baseline,
+                    scaleFactor = scaleFactor,
+                    rawInputText = rawText,
+                    loadState = ItemLoadState.Ready,
+                    fromSavedChart = true
+                )
+                _uiState.update { state ->
+                    val updated = state.items + newItem
+                    state.copy(
+                        items = updated,
+                        totals = PortionRatioEngine.sumMealTotals(updated),
+                        scrollToItemId = newId
+                    )
+                }
+                return@launch
+            }
+
+            val pendingId = UUID.randomUUID().toString()
+            pendingParsedInputs[pendingId] = parsed
+            val pendingRow = EditableFoodItem(
+                id = pendingId,
+                name = rawInput,
+                baseline = null,
+                scaleFactor = null,
+                rawInputText = "",
+                loadState = ItemLoadState.Loading,
+                fromSavedChart = false
+            )
+            _uiState.update { state ->
+                state.copy(
+                    items = state.items + pendingRow,
+                    scrollToItemId = pendingId
+                )
+            }
+
+            fetchAndPopulateAddRow(pendingId, parsed)
+        }
+    }
+
+    fun retryAddItem(itemId: String) {
+        val target = _uiState.value.items.firstOrNull { it.id == itemId } ?: return
+        val parsed = pendingParsedInputs[itemId] ?: FoodNameNormalizer.parseAddFoodInput(target.name)
+        pendingParsedInputs[itemId] = parsed
+
+        _uiState.update { state ->
+            state.copy(
+                items = state.items.map { item ->
+                    if (item.id == itemId) item.copy(loadState = ItemLoadState.Loading) else item
+                }
+            )
+        }
+        viewModelScope.launch {
+            fetchAndPopulateAddRow(itemId, parsed)
+        }
+    }
+
+    private suspend fun fetchAndPopulateAddRow(rowId: String, parsed: ParsedAddFoodInput) {
+        val apiKey = settingsRepository.getActivePlainApiKey()
+        if (apiKey.isNullOrBlank()) {
+            markAddRowError(rowId, "No active API key. Add one in Settings.")
+            return
+        }
+
+        val queryFood = parsed.foodQuery.ifEmpty { parsed.originalInput }
+        try {
+            val dto = foodAiClient.fetchSingleFoodRatio(apiKey = apiKey, foodName = queryFood)
+            syncActiveKeyStatusFromAiResult(null, null)
+
+            val baseline = dto.toBaseline()
+            val displayName = dto.name.trim().ifEmpty { queryFood }
+            foodConversionRepository.saveFromAddLookup(queryFood, baseline)
+            if (FoodNameNormalizer.normalize(displayName) != FoodNameNormalizer.normalize(queryFood)) {
+                foodConversionRepository.saveFromAddLookup(displayName, baseline)
+            }
+
+            pendingParsedInputs.remove(rowId)
+            _uiState.update { state ->
+                val (scaleFactor, rawText) = resolveInitialQuantity(
+                    parsed = parsed,
+                    baseline = baseline,
+                    activeMode = state.portionViewMode
+                )
+                val updated = state.items.map { item ->
+                    if (item.id != rowId) return@map item
+                    item.copy(
+                        name = displayName,
+                        baseline = baseline,
+                        scaleFactor = scaleFactor,
+                        rawInputText = rawText,
+                        loadState = ItemLoadState.Ready,
+                        fromSavedChart = false
+                    )
+                }
+                state.copy(
+                    items = updated,
+                    totals = PortionRatioEngine.sumMealTotals(updated)
+                )
+            }
+        } catch (e: GeminiApiException) {
+            syncActiveKeyStatusFromAiResult(e.kind, e.message)
+            markAddRowError(rowId, e.message)
+        } catch (e: Exception) {
+            markAddRowError(rowId, e.localizedMessage ?: "Failed to fetch food ratio.")
+        }
+    }
+
+    private fun resolveInitialQuantity(
+        parsed: ParsedAddFoodInput,
+        baseline: FoodBaseline,
+        activeMode: PortionViewMode
+    ): Pair<Double?, String> {
+        val amount = parsed.explicitAmount?.takeIf { it.isFinite() && it > 0.0 } ?: return null to ""
+        val inputMode = parsed.explicitUnitKind ?: PortionViewMode.FRIENDLY
+        val factor = PortionRatioEngine.scaleFactorFromInput(amount, inputMode, baseline) ?: return null to ""
+        val displayed = PortionRatioEngine.displayAmount(factor, activeMode, baseline)
+        return factor to PortionRatioEngine.formatQuantity(displayed)
+    }
+
+    private fun markAddRowError(rowId: String, message: String) {
+        _uiState.update { state ->
+            state.copy(
+                items = state.items.map { item ->
+                    if (item.id == rowId) item.copy(loadState = ItemLoadState.Error(message)) else item
+                }
+            )
+        }
+    }
+
+    fun dismissBanner() {
+        _uiState.update { it.copy(bannerMessage = null) }
+    }
+
+    fun saveMeal() {
+        val state = _uiState.value
+        if (state.isSaving || state.isDeleting) return
+
+        if (state.items.any { it.loadState is ItemLoadState.Loading }) {
+            _uiState.update {
+                it.copy(bannerMessage = "Please wait for loading food items to finish, or remove them.")
+            }
+            return
+        }
+
+        val readyItems = state.items.filter { item ->
+            item.loadState is ItemLoadState.Ready &&
+                item.baseline != null &&
+                (item.scaleFactor ?: 0.0) > 0.0
+        }
+
+        if (readyItems.isEmpty()) {
+            _uiState.update {
+                it.copy(bannerMessage = "Enter a quantity greater than 0 for at least one food item.")
+            }
+            return
+        }
+
+        _uiState.update { it.copy(isSaving = true, bannerMessage = null) }
+
+        viewModelScope.launch {
+            try {
+                val settings = settingsRepository.getCurrentSettings()
+                val time = OmadTimerCalculator.minutesToLocalTime(state.minutesOfDay)
+                val epochMs = LocalDateTime.of(state.mealDate, time)
+                    .atZone(ZoneId.systemDefault())
+                    .toInstant()
+                    .toEpochMilli()
+
+                val resolvedTitle = state.mealTitle.trim().ifEmpty {
+                    readyItems.take(3).joinToString(", ") { it.name }.ifEmpty { "Meal" }
+                }
+
+                val mealEntity = MealEntity(
+                    id = state.mealId,
+                    dateIso = state.mealDate.toString(),
+                    timestampEpochMs = epochMs,
+                    minutesOfDay = state.minutesOfDay,
+                    title = resolvedTitle,
+                    thumbnailPath = state.thumbnailPath,
+                    sourceType = state.sourceType
+                )
+
+                val itemEntities = readyItems.mapIndexed { index, item ->
+                    val baseline = item.baseline!!.sanitized()
+                    MealItemEntity(
+                        id = item.id,
+                        mealId = state.mealId,
+                        sortOrder = index,
+                        name = item.name,
+                        friendlyUnit = baseline.friendlyUnit,
+                        baselineFriendlyAmount = baseline.friendlyAmount,
+                        detailedUnit = baseline.detailedUnit,
+                        baselineDetailedAmount = baseline.detailedAmount,
+                        baselineCalories = baseline.calories,
+                        baselineProteinGrams = baseline.proteinGrams,
+                        baselineCarbsGrams = baseline.carbsGrams,
+                        baselineFatGrams = baseline.fatGrams,
+                        scaleFactor = item.scaleFactor!!
+                    )
+                }
+
+                mealRepository.saveMeal(
+                    meal = mealEntity,
+                    items = itemEntities,
+                    fallbackSchedule = settings.omadSchedule,
+                    fallbackTargets = settings.targets
+                )
+
+                _uiState.update { it.copy(isSaving = false, completedAndExit = true) }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isSaving = false,
+                        bannerMessage = e.localizedMessage ?: "Could not save meal."
+                    )
+                }
+            }
+        }
+    }
+
+    fun deleteMeal() {
+        val state = _uiState.value
+        if (!state.isExistingMeal || state.isDeleting || state.isSaving) return
+        _uiState.update { it.copy(isDeleting = true) }
+        viewModelScope.launch {
+            try {
+                mealRepository.deleteMeal(state.mealId)
+                _uiState.update { it.copy(isDeleting = false, completedAndExit = true) }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isDeleting = false,
+                        bannerMessage = e.localizedMessage ?: "Failed to delete meal."
+                    )
+                }
+            }
+        }
+    }
+
+    class Factory(
+        private val route: MealEditorRoute,
+        private val mealRepository: MealRepository,
+        private val foodConversionRepository: FoodConversionStore,
+        private val settingsRepository: SettingsRepository,
+        private val foodAiClient: FoodAiClient,
+        private val imageStorageHelper: ImageStorageHelper
+    ) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            return MealEditorViewModel(
+                route = route,
+                mealRepository = mealRepository,
+                foodConversionRepository = foodConversionRepository,
+                settingsRepository = settingsRepository,
+                foodAiClient = foodAiClient,
+                imageStorageHelper = imageStorageHelper
+            ) as T
+        }
+    }
+}

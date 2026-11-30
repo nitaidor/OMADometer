@@ -1,0 +1,41 @@
+package com.omadometer.app
+
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
+
+@Serializable
+enum class EditorLaunchMode {
+    PHOTO_SCAN,
+    TEXT_BATCH,
+    EDIT_EXISTING
+}
+
+@Serializable
+data object TodayRoute : NavKey
+
+@Serializable
+data object CalendarRoute : NavKey
+
+@Serializable
+data object SettingsRoute : NavKey
+
+@Serializable
+data class DayTimelineRoute(val dateIso: String) : NavKey
+
+@Serializable
+data class CameraCaptureRoute(val targetDateIso: String) : NavKey
+
+@Serializable
+data class TextBatchEntryRoute(val targetDateIso: String) : NavKey
+
+@Serializable
+data class MealEditorRoute(
+    val mode: EditorLaunchMode,
+    val targetDateIso: String,
+    val mealId: String? = null,
+    val pendingPhotoUri: String? = null,
+    val initialFoodsText: String? = null
+) : NavKey
+
+@Serializable
+data object SavedChartRoute : NavKey

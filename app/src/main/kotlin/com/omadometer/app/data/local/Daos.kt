@@ -1,0 +1,98 @@
+package com.omadometer.app.data.local
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface MealDao {
+
+    @Transaction
+    @Query("SELECT * FROM meals WHERE dateIso = :dateIso ORDER BY minutesOfDay ASC, timestampEpochMs ASC")
+    fun observeMealsWithItemsForDate(dateIso: String): Flow<List<MealWithItems>>
+
+    @Transaction
+    @Query("SELECT * FROM meals WHERE dateIso BETWEEN :startDateIso AND :endDateIso ORDER BY dateIso ASC, minutesOfDay ASC")
+    fun observeMealsWithItemsInRange(startDateIso: String, endDateIso: String): Flow<List<MealWithItems>>
+
+    @Transaction
+    @Query("SELECT * FROM meals WHERE id = :mealId LIMIT 1")
+    suspend fun getMealWithItems(mealId: String): MealWithItems?
+
+    @Query("SELECT * FROM meals WHERE id = :mealId LIMIT 1")
+    suspend fun getMeal(mealId: String): MealEntity?
+
+    @Query("SELECT MIN(dateIso) FROM meals")
+    suspend fun getEarliestMealDate(): String?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertMeal(meal: MealEntity)
+
+    @Query("DELETE FROM meal_items WHERE mealId = :mealId")
+    suspend fun deleteItemsForMeal(mealId: String)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertItems(items: List<MealItemEntity>)
+
+    @Transaction
+    suspend fun saveMealWithItems(meal: MealEntity, items: List<MealItemEntity>) {
+        upsertMeal(meal)
+        deleteItemsForMeal(meal.id)
+        if (items.isNotEmpty()) {
+            insertItems(items)
+        }
+    }
+
+    @Query("DELETE FROM meals WHERE id = :mealId")
+    suspend fun deleteMealById(mealId: String)
+}
+
+@Dao
+interface DailyDaySnapshotDao {
+
+    @Query("SELECT * FROM daily_day_snapshots WHERE dateIso = :dateIso LIMIT 1")
+    fun observeSnapshot(dateIso: String): Flow<DailyDaySnapshotEntity?>
+
+    @Query("SELECT * FROM daily_day_snapshots WHERE dateIso BETWEEN :startDateIso AND :endDateIso")
+    fun observeSnapshotsInRange(startDateIso: String, endDateIso: String): Flow<List<DailyDaySnapshotEntity>>
+
+    @Query("SELECT * FROM daily_day_snapshots WHERE dateIso = :dateIso LIMIT 1")
+    suspend fun getSnapshot(dateIso: String): DailyDaySnapshotEntity?
+
+    @Query("SELECT MIN(dateIso) FROM daily_day_snapshots")
+    suspend fun getEarliestSnapshotDate(): String?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertSnapshot(snapshot: DailyDaySnapshotEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIfAbsent(snapshot: DailyDaySnapshotEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertAllIfAbsent(snapshots: List<DailyDaySnapshotEntity>)
+}
+
+@Dao
+interface FoodConversionDao {
+
+    @Query("SELECT * FROM saved_food_conversions ORDER BY displayName COLLATE NOCASE ASC")
+    fun observeAll(): Flow<List<SavedFoodConversionEntity>>
+
+    @Query("SELECT * FROM saved_food_conversions WHERE normalizedName IN (:keys)")
+    suspend fun findByNormalizedNames(keys: List<String>): List<SavedFoodConversionEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(entity: SavedFoodConversionEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(entities: List<SavedFoodConversionEntity>)
+
+    @Query("DELETE FROM saved_food_conversions WHERE normalizedName = :normalizedName")
+    suspend fun deleteByNormalizedName(normalizedName: String)
+
+    @Query("DELETE FROM saved_food_conversions")
+    suspend fun clearAll()
+}

@@ -1,0 +1,162 @@
+package com.omadometer.app.ui
+
+import android.app.Application
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.omadometer.app.EditorLaunchMode
+import com.omadometer.app.MealEditorRoute
+import com.omadometer.app.data.local.OmadDatabase
+import com.omadometer.app.data.preferences.SettingsRepository
+import com.omadometer.app.data.remote.AiFoodRatioDto
+import com.omadometer.app.data.remote.ApiKeyCheckResult
+import com.omadometer.app.data.remote.FoodAiClient
+import com.omadometer.app.data.remote.PhotoMealScanDto
+import com.omadometer.app.data.remote.TextBatchFoodDto
+import com.omadometer.app.data.remote.TextBatchMealDto
+import com.omadometer.app.data.repository.FoodConversionRepository
+import com.omadometer.app.data.repository.MealRepository
+import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.FoodBaseline
+import com.omadometer.app.ui.meal.MealEditorScreen
+import com.omadometer.app.ui.meal.MealEditorViewModel
+import com.omadometer.app.ui.theme.OMADometerTheme
+import com.omadometer.app.util.ImageStorageHelper
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+private class FakeFoodAiClient : FoodAiClient {
+    var singleCalls = 0
+    val avocadoGate = CompletableDeferred<Unit>()
+
+    override suspend fun validateApiKey(apiKey: String) =
+        ApiKeyCheckResult(ApiKeyValidationStatus.VALID, "Key is valid and ready.")
+
+    override suspend fun scanMealPhoto(apiKey: String, jpegBase64: String, mimeType: String) =
+        PhotoMealScanDto("Meal", emptyList())
+
+    override suspend fun analyzeTextMealList(apiKey: String, rawFoodsText: String) =
+        TextBatchMealDto(
+            mealTitle = "Test Meal",
+            items = listOf(
+                TextBatchFoodDto(
+                    name = "Cooked Rice",
+                    friendlyAmount = 3.0,
+                    friendlyUnit = "spoons",
+                    detailedAmount = 30.0,
+                    detailedUnit = "g",
+                    calories = 39.0,
+                    proteinG = 0.8,
+                    carbsG = 8.4,
+                    fatG = 0.1,
+                    explicitAmount = 3.0,
+                    explicitUnitKind = "friendly"
+                )
+            )
+        )
+
+    override suspend fun fetchSingleFoodRatio(apiKey: String, foodName: String): AiFoodRatioDto {
+        singleCalls++
+        avocadoGate.await()
+        return AiFoodRatioDto("Avocado", 1.0, "half", 75.0, "g", 120.0, 1.5, 6.0, 11.0)
+    }
+}
+
+class MealEditorScreenTest {
+
+    @get:Rule
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun cacheHitAdd_isInstant_andCacheMissShowsPerRowSpinner() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val db = Room.inMemoryDatabaseBuilder(app, OmadDatabase::class.java)
+            .allowMainThreadQueries().build()
+        val settingsRepo = SettingsRepository(app)
+        val chartRepo = FoodConversionRepository(db.foodConversionDao())
+        val mealRepo = MealRepository(db)
+        val fakeAi = FakeFoodAiClient()
+
+        val testKey = runBlocking {
+            val saved = settingsRepo.addApiKey("test-key-12345", "Test")
+            chartRepo.saveFromAddLookup(
+                "Boiled Egg",
+                FoodBaseline(1.0, "egg", 50.0, "g", 78.0, 6.3, 0.6, 5.3)
+            )
+            saved
+        }
+
+        try {
+            val vm = MealEditorViewModel(
+                route = MealEditorRoute(
+                    mode = EditorLaunchMode.TEXT_BATCH,
+                    targetDateIso = "2026-11-30",
+                    initialFoodsText = "3 spoons rice"
+                ),
+                mealRepository = mealRepo,
+                foodConversionRepository = chartRepo,
+                settingsRepository = settingsRepo,
+                foodAiClient = fakeAi,
+                imageStorageHelper = ImageStorageHelper(app)
+            )
+
+            composeRule.setContent {
+                OMADometerTheme {
+                    MealEditorScreen(viewModel = vm, onBack = {}, onOpenSettings = {})
+                }
+            }
+
+            composeRule.waitUntil(5_000) {
+                try {
+                    composeRule.onNodeWithText("Cooked Rice").assertIsDisplayed()
+                    true
+                } catch (_: Throwable) {
+                    false
+                }
+            }
+
+            // Toggle Friendly <-> Detailed updates Cooked Rice from 3 -> 30
+            composeRule.onNodeWithText("Detailed (g / ml)").performClick()
+            composeRule.onNodeWithText("30").assertIsDisplayed()
+
+            // + Add cache hit ("Boiled Egg") -> zero AI call
+            composeRule.onNodeWithTag("add_food_input").performTextReplacement("boiled egg")
+            composeRule.onNodeWithTag("add_food_submit").performClick()
+            composeRule.onNodeWithText("Boiled Egg").assertIsDisplayed()
+            assertEquals(0, fakeAi.singleCalls)
+
+            // + Add cache miss ("Avocado") -> shows per-row spinner while Rice stays editable
+            composeRule.onNodeWithTag("add_food_input").performTextReplacement("Avocado")
+            composeRule.onNodeWithTag("add_food_submit").performClick()
+            composeRule.onNodeWithTag("row_spinner_Avocado").assertIsDisplayed()
+            composeRule.onNodeWithTag("qty_input_Cooked Rice").performTextReplacement("60")
+            composeRule.onAllNodesWithText("78 kcal").onFirst().assertIsDisplayed()
+
+            // Complete AI response -> row becomes ready
+            fakeAi.avocadoGate.complete(Unit)
+            composeRule.waitUntil(5_000) {
+                try {
+                    composeRule.onNodeWithTag("qty_input_Avocado").assertIsDisplayed()
+                    true
+                } catch (_: Throwable) {
+                    false
+                }
+            }
+            assertEquals(1, fakeAi.singleCalls)
+        } finally {
+            runBlocking { settingsRepo.deleteApiKey(testKey.id) }
+            db.close()
+        }
+    }
+}
