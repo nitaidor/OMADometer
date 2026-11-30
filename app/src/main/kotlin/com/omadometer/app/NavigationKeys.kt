@@ -11,7 +11,10 @@ enum class EditorLaunchMode {
 }
 
 @Serializable
-data object TodayRoute : NavKey
+data object HomeRoute : NavKey
+
+@Serializable
+data object TodayTimelineRoute : NavKey
 
 @Serializable
 data object CalendarRoute : NavKey

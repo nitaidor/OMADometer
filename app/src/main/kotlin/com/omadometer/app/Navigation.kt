@@ -6,8 +6,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -39,20 +40,22 @@ import com.omadometer.app.ui.settings.SettingsViewModel
 import com.omadometer.app.ui.today.TodayScreen
 import com.omadometer.app.ui.today.TodayViewModel
 import com.omadometer.app.util.DateTimeFormatters
+import java.time.LocalDate
 import java.util.UUID
 
 @Composable
 fun MainNavigation() {
     val app = LocalContext.current.applicationContext as OmadApplication
     val container = app.container
-    val backStack = rememberNavBackStack(TodayRoute)
+    val backStack = rememberNavBackStack(HomeRoute)
     val currentKey = backStack.lastOrNull()
 
     val isSubFlow = backStack.dropLast(1).any {
-        it is MealEditorRoute || it is TextBatchEntryRoute || it is DayTimelineRoute
+        it is MealEditorRoute || it is TextBatchEntryRoute || it is DayTimelineRoute || it is CameraCaptureRoute
     }
     val showBottomBar = !isSubFlow && (
-        currentKey is TodayRoute ||
+        currentKey is HomeRoute ||
+            currentKey is TodayTimelineRoute ||
             currentKey is CalendarRoute ||
             currentKey is SettingsRoute
         )
@@ -62,7 +65,7 @@ fun MainNavigation() {
         while (backStack.size > 1) {
             backStack.removeLastOrNull()
         }
-        if (target != TodayRoute) {
+        if (target != HomeRoute) {
             backStack.add(target)
         }
     }
@@ -72,9 +75,15 @@ fun MainNavigation() {
             if (showBottomBar) {
                 NavigationBar {
                     NavigationBarItem(
-                        selected = currentKey is TodayRoute,
-                        onClick = { navigateTopLevel(TodayRoute) },
-                        icon = { Icon(Icons.Default.Today, contentDescription = "Today") },
+                        selected = currentKey is HomeRoute,
+                        onClick = { navigateTopLevel(HomeRoute) },
+                        icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
+                        label = { Text("Home") }
+                    )
+                    NavigationBarItem(
+                        selected = currentKey is TodayTimelineRoute,
+                        onClick = { navigateTopLevel(TodayTimelineRoute) },
+                        icon = { Icon(Icons.Default.Schedule, contentDescription = "Today") },
                         label = { Text("Today") }
                     )
                     NavigationBarItem(
@@ -103,7 +112,7 @@ fun MainNavigation() {
                 backStack = backStack,
                 onBack = { backStack.removeLastOrNull() },
                 entryProvider = entryProvider {
-                    entry<TodayRoute> {
+                    entry<HomeRoute> {
                         val vm: TodayViewModel = viewModel(
                             factory = TodayViewModel.Factory(
                                 settingsRepository = container.settingsRepository,
@@ -136,8 +145,49 @@ fun MainNavigation() {
                                     )
                                 )
                             },
-                            onOpenDayTimeline = { dateIso ->
-                                backStack.add(DayTimelineRoute(dateIso = dateIso))
+                            onOpenSettings = {
+                                navigateTopLevel(SettingsRoute)
+                            }
+                        )
+                    }
+
+                    entry<TodayTimelineRoute> {
+                        val todayIso = LocalDate.now().toString()
+                        val instanceKey = rememberSaveable { UUID.randomUUID().toString() }
+                        val vm: DayTimelineViewModel = viewModel(
+                            key = "day_timeline_${todayIso}_$instanceKey",
+                            factory = DayTimelineViewModel.Factory(
+                                dateIso = todayIso,
+                                mealRepository = container.mealRepository,
+                                settingsRepository = container.settingsRepository
+                            )
+                        )
+                        DayTimelineScreen(
+                            viewModel = vm,
+                            onBack = { navigateTopLevel(HomeRoute) },
+                            onMealClick = { mealId ->
+                                backStack.add(
+                                    MealEditorRoute(
+                                        mode = EditorLaunchMode.EDIT_EXISTING,
+                                        targetDateIso = todayIso,
+                                        mealId = mealId
+                                    )
+                                )
+                            },
+                            onTakePhotoClick = { dateIso ->
+                                backStack.add(CameraCaptureRoute(targetDateIso = dateIso))
+                            },
+                            onPickGalleryResult = { dateIso, uri ->
+                                backStack.add(
+                                    MealEditorRoute(
+                                        mode = EditorLaunchMode.PHOTO_SCAN,
+                                        targetDateIso = dateIso,
+                                        pendingPhotoUri = uri.toString()
+                                    )
+                                )
+                            },
+                            onLogWithoutPhotoClick = { dateIso ->
+                                backStack.add(TextBatchEntryRoute(targetDateIso = dateIso))
                             },
                             onOpenSettings = {
                                 navigateTopLevel(SettingsRoute)

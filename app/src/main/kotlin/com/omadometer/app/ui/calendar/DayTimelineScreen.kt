@@ -71,6 +71,8 @@ import com.omadometer.app.ui.theme.WindowBandBorder
 import com.omadometer.app.ui.theme.WindowBandLight
 import com.omadometer.app.util.DateTimeFormatters
 import java.io.File
+import java.time.LocalDate
+import java.time.LocalTime
 import kotlin.math.roundToInt
 
 private val BASE_HOUR_HEIGHT: Dp = 56.dp
@@ -126,13 +128,23 @@ fun DayTimelineScreen(
         computeDynamicTimelineLayout(state.meals)
     }
 
-    LaunchedEffect(state.dateIso) {
-        val anchorMinute = state.meals.minOfOrNull { it.meal.minutesOfDay }
-            ?: schedule?.takeIf { it.mode != OmadMode.OFF }?.startMinutesOfDay
-            ?: (8 * 60)
-        val anchorY = timelineLayout.minuteToY((anchorMinute - 90).coerceAtLeast(0))
+    // Auto-scroll: current hour if today; last meal or end of day if not today
+    val isToday = state.date == LocalDate.now()
+    var hasAutoScrolled by remember(state.dateIso) { mutableStateOf(false) }
+
+    LaunchedEffect(state.dateIso, state.meals.size, timelineLayout.totalHeight) {
+        if (hasAutoScrolled || timelineLayout.totalHeight <= 0.dp) return@LaunchedEffect
+        val targetMinute = if (isToday) {
+            val nowTime = LocalTime.now()
+            nowTime.hour * 60 + nowTime.minute
+        } else {
+            val lastMeal = state.meals.maxOfOrNull { it.meal.minutesOfDay }
+            lastMeal ?: 1439
+        }
+        val anchorY = timelineLayout.minuteToY((targetMinute - 60).coerceAtLeast(0))
         val targetPx = with(density) { anchorY.toPx() }.roundToInt()
         scrollState.scrollTo(targetPx)
+        hasAutoScrolled = true
     }
 
     Scaffold(

@@ -69,7 +69,6 @@ fun TodayScreen(
     onPickGalleryResult: (dateIso: String, uri: Uri) -> Unit,
     onLogWithoutPhotoClick: (dateIso: String) -> Unit,
     onMealClick: (dateIso: String, mealId: String) -> Unit,
-    onOpenDayTimeline: (dateIso: String) -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -96,7 +95,6 @@ fun TodayScreen(
         },
         onLogWithoutPhotoClick = { onLogWithoutPhotoClick(state.todayDate.toString()) },
         onMealClick = { mealId -> onMealClick(state.todayDate.toString(), mealId) },
-        onOpenDayTimeline = { onOpenDayTimeline(state.todayDate.toString()) },
         onOpenSettings = onOpenSettings,
         modifier = modifier
     )
@@ -110,7 +108,6 @@ fun TodayContent(
     onPickGalleryClick: () -> Unit,
     onLogWithoutPhotoClick: () -> Unit,
     onMealClick: (String) -> Unit,
-    onOpenDayTimeline: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -140,26 +137,17 @@ fun TodayContent(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        text = "OMADometer",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Today \u00B7 $dateFormatted",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                TextButton(onClick = onOpenDayTimeline) {
-                    Text("24h View")
-                }
+            Column {
+                Text(
+                    text = "OMADometer",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "Home \u00B7 $dateFormatted",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 
@@ -430,7 +418,6 @@ fun TodayContentPreview() {
             onPickGalleryClick = {},
             onLogWithoutPhotoClick = {},
             onMealClick = {},
-            onOpenDayTimeline = {},
             onOpenSettings = {}
         )
     }

@@ -16,6 +16,29 @@ object FoodNameNormalizer {
     private val leadingNumberUnitRegex =
         Regex("^(\\d+/\\d+|\\d+(?:[.,]\\d+)?)(\\s*)(?:([a-zA-Z]+)\\b)?\\s*(.*)$")
 
+    private val wordNumbers = mapOf(
+        "half" to 0.5,
+        "quarter" to 0.25,
+        "a" to 1.0,
+        "an" to 1.0,
+        "one" to 1.0,
+        "two" to 2.0,
+        "three" to 3.0,
+        "four" to 4.0,
+        "five" to 5.0,
+        "six" to 6.0,
+        "seven" to 7.0,
+        "eight" to 8.0,
+        "nine" to 9.0,
+        "ten" to 10.0,
+        "eleven" to 11.0,
+        "twelve" to 12.0,
+        "twenty" to 20.0,
+        "thirty" to 30.0,
+        "forty" to 40.0,
+        "fifty" to 50.0
+    )
+
     private val detailedUnits = mapOf(
         "g" to 1.0,
         "gram" to 1.0,
@@ -70,52 +93,90 @@ object FoodNameNormalizer {
             return ParsedAddFoodInput(raw, "", null, null)
         }
 
+        // 1. Try parsing numeric digits or fraction at start (e.g. "3 boiled eggs", "1/2 avocado", "150g steak")
         val match = leadingNumberUnitRegex.matchEntire(collapsed)
-            ?: return ParsedAddFoodInput(
-                originalInput = collapsed,
-                foodQuery = collapsed,
-                explicitAmount = null,
-                explicitUnitKind = null
-            )
+        if (match != null) {
+            val numberRaw = match.groupValues[1]
+            val spaceAfterNumber = match.groupValues[2]
+            val firstWord = match.groupValues[3]
+            val rest = match.groupValues[4].trim()
 
-        val numberRaw = match.groupValues[1]
-        val spaceAfterNumber = match.groupValues[2]
-        val firstWord = match.groupValues[3]
-        val rest = match.groupValues[4].trim()
+            val parsedAmount = parseNumberOrFraction(numberRaw)
+                ?.takeIf { it.isFinite() && it > 0.0 }
 
-        val parsedAmount = parseNumberOrFraction(numberRaw)
-            ?.takeIf { it.isFinite() && it > 0.0 }
-            ?: return ParsedAddFoodInput(
-                originalInput = collapsed,
-                foodQuery = collapsed,
-                explicitAmount = null,
-                explicitUnitKind = null
-            )
+            if (parsedAmount != null && firstWord.isNotEmpty()) {
+                val firstLower = firstWord.lowercase()
+                val metricMultiplier = detailedUnits[firstLower]
+                val strippedRest = rest.removePrefix("of ").removePrefix("OF ").trim()
 
-        if (firstWord.isEmpty()) {
-            // e.g. "7-up" or "100% chocolate" -> treat as plain food name
-            return ParsedAddFoodInput(
-                originalInput = collapsed,
-                foodQuery = collapsed,
-                explicitAmount = null,
-                explicitUnitKind = null
+                if (spaceAfterNumber.isNotEmpty() || metricMultiplier != null) {
+                    return resolveUnitAndFood(
+                        collapsed = collapsed,
+                        parsedAmount = parsedAmount,
+                        firstLower = firstLower,
+                        metricMultiplier = metricMultiplier,
+                        strippedRest = strippedRest,
+                        firstWord = firstWord,
+                        rest = rest
+                    )
+                }
+            }
+        }
+
+        // 2. Try parsing written English number word at start (e.g. "four boiled eggs", "half an avocado", "two slices pizza")
+        val tokens = collapsed.split(' ')
+        val firstTokenLower = tokens.first().lowercase()
+        val wordAmount = wordNumbers[firstTokenLower]
+
+        if (wordAmount != null && tokens.size > 1) {
+            val remainingTokens = tokens.drop(1)
+            var candidateWord = remainingTokens.first()
+            var candidateRest = remainingTokens.drop(1).joinToString(" ")
+
+            // Handle e.g. "half an avocado" -> candidateWord is "an", skip it to get "avocado"
+            if ((candidateWord.equals("a", ignoreCase = true) ||
+                    candidateWord.equals("an", ignoreCase = true) ||
+                    candidateWord.equals("of", ignoreCase = true)) &&
+                candidateRest.isNotEmpty()
+            ) {
+                val restTokens = candidateRest.split(' ')
+                candidateWord = restTokens.first()
+                candidateRest = restTokens.drop(1).joinToString(" ")
+            }
+
+            val candidateLower = candidateWord.lowercase()
+            val metricMultiplier = detailedUnits[candidateLower]
+            val strippedRest = candidateRest.removePrefix("of ").removePrefix("OF ").trim()
+
+            return resolveUnitAndFood(
+                collapsed = collapsed,
+                parsedAmount = wordAmount,
+                firstLower = candidateLower,
+                metricMultiplier = metricMultiplier,
+                strippedRest = strippedRest,
+                firstWord = candidateWord,
+                rest = candidateRest
             )
         }
 
-        val firstLower = firstWord.lowercase()
-        val metricMultiplier = detailedUnits[firstLower]
-        val strippedRest = rest.removePrefix("of ").removePrefix("OF ").trim()
+        // 3. Fallback: No quantity detected
+        return ParsedAddFoodInput(
+            originalInput = collapsed,
+            foodQuery = collapsed,
+            explicitAmount = null,
+            explicitUnitKind = null
+        )
+    }
 
-        // If no space between digits and letters (like "7up"), only treat as quantity if it's a known metric unit (like "150g steak")
-        if (spaceAfterNumber.isEmpty() && metricMultiplier == null) {
-            return ParsedAddFoodInput(
-                originalInput = collapsed,
-                foodQuery = collapsed,
-                explicitAmount = null,
-                explicitUnitKind = null
-            )
-        }
-
+    private fun resolveUnitAndFood(
+        collapsed: String,
+        parsedAmount: Double,
+        firstLower: String,
+        metricMultiplier: Double?,
+        strippedRest: String,
+        firstWord: String,
+        rest: String
+    ): ParsedAddFoodInput {
         return when {
             metricMultiplier != null && strippedRest.isNotEmpty() -> ParsedAddFoodInput(
                 originalInput = collapsed,

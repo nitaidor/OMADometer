@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -14,8 +15,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Key
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -70,6 +71,7 @@ fun TextBatchEntryScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -130,7 +132,7 @@ fun TextBatchEntryScreen(
                     )
                     Text(
                         text = "List items separated by commas or new lines. One AI request will fetch the friendly units, metric ratios, calories, and macros for everything at once.\n" +
-                            "\u2022 Write \"2 boiled eggs\" to pre-fill 2.\n" +
+                            "\u2022 Write \"four boiled eggs\" or \"2 eggs\" to pre-fill the quantity.\n" +
                             "\u2022 Write \"cooked rice, steak\" without amounts to leave them blank until you enter quantities.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -142,7 +144,7 @@ fun TextBatchEntryScreen(
                 value = foodsText,
                 onValueChange = { foodsText = it },
                 label = { Text("Foods you ate") },
-                placeholder = { Text("e.g. steak, cooked white rice, 2 boiled eggs, olive oil") },
+                placeholder = { Text("e.g. steak, cooked white rice, four boiled eggs, olive oil") },
                 minLines = 5,
                 maxLines = 10,
                 modifier = Modifier.fillMaxWidth(),
@@ -150,7 +152,7 @@ fun TextBatchEntryScreen(
             )
 
             OutlinedButton(
-                onClick = { foodsText = "steak, cooked white rice, 2 boiled eggs, avocado" },
+                onClick = { foodsText = "steak, cooked white rice, four boiled eggs, avocado" },
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text("Fill Example List")
@@ -166,7 +168,7 @@ fun TextBatchEntryScreen(
                     .height(52.dp),
                 shape = RoundedCornerShape(16.dp)
             ) {
-                Icon(Icons.Default.Send, contentDescription = null)
+                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Get Foods & Ratios")
             }

@@ -205,8 +205,8 @@ class GeminiInteractionsClient(
             The user entered a list of foods they ate (without a photo).
             For EVERY food item in the list:
             1. Return a clean baseline conversion entry with a food-appropriate friendly unit (e.g., spoons, egg, slice, cup, piece) and precise metric unit (e.g., g, mg, ml), plus calories, protein_g, carbs_g, and fat_g for that baseline portion (friendly_amount > 0, detailed_amount > 0).
-            2. CRITICAL: Check whether the user explicitly typed a numeric quantity for that specific food:
-               - If they wrote a quantity (e.g., '2 boiled eggs' or '150g steak' or '3 spoons rice'), set explicit_amount to that number and explicit_unit_kind to 'friendly' or 'detailed' matching the unit they wrote (and ensure the food's unit matches).
+            2. CRITICAL: Check whether the user explicitly typed a quantity for that specific food, written as digits OR English words (e.g., '2 boiled eggs', 'four boiled eggs', 'half an avocado', 'two slices of pizza', '150g steak', '3 spoons rice'):
+               - If they wrote a quantity (whether in digits or English words like 'one', 'two', 'three', 'four', 'half', etc.), convert that quantity into a numeric Double for explicit_amount (e.g., 4.0 for 'four boiled eggs', 0.5 for 'half an avocado', 2.0 for 'two slices pizza') and set explicit_unit_kind to 'friendly' or 'detailed' matching the unit they wrote (and ensure the food's unit matches).
                - If they wrote NO quantity (e.g., 'boiled eggs', 'steak', 'rice'), set explicit_amount to null and explicit_unit_kind to null.
         """.trimIndent()
 
@@ -315,7 +315,6 @@ class GeminiInteractionsClient(
                 }
 
                 val mapped = mapHttpError(res.code, bodyString)
-                // Only fall back to another Flash model on temporary overload (503) or missing model (404)
                 if (res.code == 503 || res.code == 404) {
                     lastException = mapped
                 } else {
