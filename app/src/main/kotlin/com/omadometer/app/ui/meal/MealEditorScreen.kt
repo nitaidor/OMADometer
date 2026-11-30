@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -54,6 +56,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -108,6 +111,8 @@ fun MealEditorScreen(
     var showTimePicker by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showSavedFoodsSheet by remember { mutableStateOf(false) }
+
+    val savedFoodsSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     LaunchedEffect(state.completedAndExit) {
         if (state.completedAndExit) {
@@ -180,7 +185,10 @@ fun MealEditorScreen(
     }
 
     if (showSavedFoodsSheet) {
-        ModalBottomSheet(onDismissRequest = { showSavedFoodsSheet = false }) {
+        ModalBottomSheet(
+            sheetState = savedFoodsSheetState,
+            onDismissRequest = { showSavedFoodsSheet = false }
+        ) {
             var search by remember { mutableStateOf("") }
             val filtered = remember(savedFoods, search) {
                 if (search.isBlank()) savedFoods else savedFoods.filter {
@@ -191,7 +199,8 @@ fun MealEditorScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .navigationBarsPadding(),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
@@ -226,7 +235,8 @@ fun MealEditorScreen(
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(280.dp),
+                            .weight(1f, fill = false)
+                            .heightIn(max = 300.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         items(filtered, key = { it.normalizedName }) { food ->
@@ -255,7 +265,7 @@ fun MealEditorScreen(
                                             fontWeight = FontWeight.SemiBold
                                         )
                                         Text(
-                                            text = "${PortionRatioEngine.formatQuantity(food.baselineFriendlyAmount)} ${food.friendlyUnit} = ${PortionRatioEngine.formatQuantity(food.baselineDetailedAmount)} ${food.detailedUnit}",
+                                            text = "1 ${food.friendlyUnit} = ${PortionRatioEngine.formatQuantity(food.baselineDetailedAmount)} ${food.detailedUnit}",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -271,7 +281,15 @@ fun MealEditorScreen(
                         }
                     }
                 }
-                Spacer(modifier = Modifier.height(16.dp))
+
+                Button(
+                    onClick = { showSavedFoodsSheet = false },
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Close")
+                }
+                Spacer(modifier = Modifier.height(8.dp))
             }
         }
     }

@@ -68,6 +68,14 @@ object PortionRatioEngine {
         return normalized.toPlainString()
     }
 
+    fun formatPreciseNumber(value: Double, maxDecimals: Int = 2): String {
+        if (!value.isFinite() || value <= 0.0) return "0"
+        return BigDecimal.valueOf(value)
+            .setScale(maxDecimals, RoundingMode.HALF_UP)
+            .stripTrailingZeros()
+            .toPlainString()
+    }
+
     fun formatMacro(value: Double): String {
         if (!value.isFinite() || value <= 0.0) return "0"
         val rounded = BigDecimal.valueOf(value)
@@ -78,8 +86,12 @@ object PortionRatioEngine {
 
     fun formatCalories(value: Double): String {
         if (!value.isFinite() || value <= 0.0) return "0"
-        return BigDecimal.valueOf(value)
-            .setScale(0, RoundingMode.HALF_UP)
-            .toPlainString()
+        // If whole or large number, display as integer; if fractional small number, show precision
+        val rounded = BigDecimal.valueOf(value).setScale(1, RoundingMode.HALF_UP).stripTrailingZeros()
+        return if (value >= 10.0 || rounded.scale() <= 0) {
+            BigDecimal.valueOf(value).setScale(0, RoundingMode.HALF_UP).toPlainString()
+        } else {
+            rounded.toPlainString()
+        }
     }
 }

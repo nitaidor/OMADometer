@@ -207,7 +207,6 @@ private fun SavedConversionRow(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    // Normalize to 1.0 unit display even for older legacy records
     val factor = if (item.baselineFriendlyAmount > 0.0) item.baselineFriendlyAmount else 1.0
     val normalizedDetailed = item.baselineDetailedAmount / factor
     val normalizedCal = item.baselineCalories / factor
@@ -285,12 +284,13 @@ fun EditSavedFoodDialog(
     var name by remember { mutableStateOf(entity.displayName) }
     var friendlyAmount by remember { mutableStateOf("1") }
     var friendlyUnit by remember { mutableStateOf(entity.friendlyUnit) }
-    var detailedAmount by remember { mutableStateOf(PortionRatioEngine.formatQuantity(entity.baselineDetailedAmount / factor)) }
+    var detailedAmount by remember { mutableStateOf(PortionRatioEngine.formatPreciseNumber(entity.baselineDetailedAmount / factor, maxDecimals = 2)) }
     var detailedUnit by remember { mutableStateOf(entity.detailedUnit) }
-    var calories by remember { mutableStateOf(PortionRatioEngine.formatCalories(entity.baselineCalories / factor)) }
-    var protein by remember { mutableStateOf(PortionRatioEngine.formatMacro(entity.baselineProteinGrams / factor)) }
-    var carbs by remember { mutableStateOf(PortionRatioEngine.formatMacro(entity.baselineCarbsGrams / factor)) }
-    var fat by remember { mutableStateOf(PortionRatioEngine.formatMacro(entity.baselineFatGrams / factor)) }
+    // Exact decimal values so small per-unit numbers like 5.625 are NEVER truncated to 6!
+    var calories by remember { mutableStateOf(PortionRatioEngine.formatPreciseNumber(entity.baselineCalories / factor, maxDecimals = 3)) }
+    var protein by remember { mutableStateOf(PortionRatioEngine.formatPreciseNumber(entity.baselineProteinGrams / factor, maxDecimals = 2)) }
+    var carbs by remember { mutableStateOf(PortionRatioEngine.formatPreciseNumber(entity.baselineCarbsGrams / factor, maxDecimals = 2)) }
+    var fat by remember { mutableStateOf(PortionRatioEngine.formatPreciseNumber(entity.baselineFatGrams / factor, maxDecimals = 2)) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -402,7 +402,6 @@ fun EditSavedFoodDialog(
 
                     val normFactor = if (fAmt > 0.0) fAmt else 1.0
 
-                    // Always normalize baseline to exactly 1.0 friendly unit
                     val baseline = FoodBaseline(
                         friendlyAmount = 1.0,
                         friendlyUnit = friendlyUnit.trim().ifEmpty { "serving" },

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -44,6 +45,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -80,8 +82,13 @@ fun TextBatchEntryScreen(
     val selectedSaved = remember { mutableStateListOf<SavedFoodConversionEntity>() }
     var showSavedMenuSheet by remember { mutableStateOf(false) }
 
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
     if (showSavedMenuSheet) {
-        ModalBottomSheet(onDismissRequest = { showSavedMenuSheet = false }) {
+        ModalBottomSheet(
+            sheetState = sheetState,
+            onDismissRequest = { showSavedMenuSheet = false }
+        ) {
             var search by remember { mutableStateOf("") }
             val filtered = remember(savedFoods, search) {
                 if (search.isBlank()) savedFoods else savedFoods.filter {
@@ -92,7 +99,8 @@ fun TextBatchEntryScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .navigationBarsPadding(),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
@@ -128,7 +136,7 @@ fun TextBatchEntryScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f, fill = false)
-                            .heightIn(max = 320.dp),
+                            .heightIn(max = 300.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         items(filtered, key = { it.normalizedName }) { food ->
@@ -161,7 +169,7 @@ fun TextBatchEntryScreen(
                                             fontWeight = FontWeight.SemiBold
                                         )
                                         Text(
-                                            text = "${PortionRatioEngine.formatQuantity(food.baselineFriendlyAmount)} ${food.friendlyUnit} = ${PortionRatioEngine.formatQuantity(food.baselineDetailedAmount)} ${food.detailedUnit}",
+                                            text = "1 ${food.friendlyUnit} = ${PortionRatioEngine.formatQuantity(food.baselineDetailedAmount)} ${food.detailedUnit}",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -189,7 +197,7 @@ fun TextBatchEntryScreen(
                     }
                 }
 
-                // PINNED DONE BUTTON (ALWAYS VISIBLE AT BOTTOM OF SHEET)
+                // PINNED DONE BUTTON: Always visible at bottom, never cut off
                 Button(
                     onClick = { showSavedMenuSheet = false },
                     modifier = Modifier
@@ -199,7 +207,7 @@ fun TextBatchEntryScreen(
                 ) {
                     Text("Done (${selectedSaved.size} selected)")
                 }
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(8.dp))
             }
         }
     }
