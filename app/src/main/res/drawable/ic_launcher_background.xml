@@ -4,8 +4,15 @@
     android:height="108dp"
     android:viewportWidth="512"
     android:viewportHeight="512">
-    <!-- Pitch Black Background (#000000) -->
+
+    <!-- Solid Electric Blue Base (fills the entire outer rim - no black can ever leak outside) -->
+    <path
+        android:fillColor="#3577F6"
+        android:pathData="M0,0h512v512h-512z" />
+
+    <!-- Pure Black Circular Plate in the Center -->
     <path
         android:fillColor="#000000"
-        android:pathData="M0,0h512v512h-512z" />
+        android:pathData="M 256,114 A 142,142 0 1,1 255.9,114 Z" />
+
 </vector>
