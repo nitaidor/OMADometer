@@ -43,8 +43,9 @@ class FoodConversionRepository(
     }
 
     /**
-     * Initial Photo Scan and Batch Text entries now ONLY insert new foods.
+     * Initial Photo Scan and Batch Text entries ONLY insert new foods.
      * Any food already saved in your conversion chart is preserved and NEVER overwritten.
+     * All entries are normalized so friendlyAmount is saved as 1.0 (e.g. 1 slice, 1 egg).
      */
     override suspend fun saveNewFromInitialAi(items: List<Pair<String, FoodBaseline>>) {
         val now = clockMs()
@@ -57,8 +58,7 @@ class FoodConversionRepository(
     }
 
     /**
-     * When adding an item or editing an entry in the conversion chart,
-     * this updates or creates the saved ratio locally.
+     * Updates or creates the saved ratio locally, normalizing to 1.0 friendly unit.
      */
     override suspend fun saveFromAddLookup(rawName: String, baseline: FoodBaseline) {
         val entity = toEntity(rawName, baseline, clockMs()) ?: return
@@ -81,17 +81,21 @@ class FoodConversionRepository(
         val normalized = FoodNameNormalizer.normalize(rawName)
         if (normalized.isEmpty()) return null
         val safe = baseline.sanitized()
+
+        // Normalize ratio to exactly 1.0 friendly unit (e.g. 2 slices = 20g -> 1 slice = 10g)
+        val factor = if (safe.friendlyAmount > 0.0) safe.friendlyAmount else 1.0
+
         return SavedFoodConversionEntity(
             normalizedName = normalized,
             displayName = rawName.trim().replace(Regex("\\s+"), " "),
             friendlyUnit = safe.friendlyUnit,
-            baselineFriendlyAmount = safe.friendlyAmount,
+            baselineFriendlyAmount = 1.0,
             detailedUnit = safe.detailedUnit,
-            baselineDetailedAmount = safe.detailedAmount,
-            baselineCalories = safe.calories,
-            baselineProteinGrams = safe.proteinGrams,
-            baselineCarbsGrams = safe.carbsGrams,
-            baselineFatGrams = safe.fatGrams,
+            baselineDetailedAmount = safe.detailedAmount / factor,
+            baselineCalories = safe.calories / factor,
+            baselineProteinGrams = safe.proteinGrams / factor,
+            baselineCarbsGrams = safe.carbsGrams / factor,
+            baselineFatGrams = safe.fatGrams / factor,
             updatedAtEpochMs = timestampMs
         )
     }

@@ -174,7 +174,7 @@ fun SavedChartScreen(
                 ) {
                     Text(
                         text = if (state.savedChartItems.isEmpty()) {
-                            "No saved conversions yet. Initial photo scans, no-photo batch entries, and + Add AI lookups automatically save ratios here."
+                            "No saved conversions yet. Scanned foods and + Add entries automatically save here, normalized to 1 unit."
                         } else {
                             "No saved foods match \"$searchQuery\"."
                         },
@@ -207,10 +207,16 @@ private fun SavedConversionRow(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val friendlyPart =
-        "${PortionRatioEngine.formatQuantity(item.baselineFriendlyAmount)} ${item.friendlyUnit}"
-    val detailedPart =
-        "${PortionRatioEngine.formatQuantity(item.baselineDetailedAmount)} ${item.detailedUnit}"
+    // Normalize to 1.0 unit display even for older legacy records
+    val factor = if (item.baselineFriendlyAmount > 0.0) item.baselineFriendlyAmount else 1.0
+    val normalizedDetailed = item.baselineDetailedAmount / factor
+    val normalizedCal = item.baselineCalories / factor
+    val normalizedP = item.baselineProteinGrams / factor
+    val normalizedC = item.baselineCarbsGrams / factor
+    val normalizedF = item.baselineFatGrams / factor
+
+    val friendlyPart = "1 ${item.friendlyUnit}"
+    val detailedPart = "${PortionRatioEngine.formatQuantity(normalizedDetailed)} ${item.detailedUnit}"
 
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -236,13 +242,14 @@ private fun SavedConversionRow(
                 Text(
                     text = "$friendlyPart = $detailedPart",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Medium
                 )
                 Text(
-                    text = "${PortionRatioEngine.formatCalories(item.baselineCalories)} kcal \u00B7 " +
-                        "P ${PortionRatioEngine.formatMacro(item.baselineProteinGrams)}g \u00B7 " +
-                        "C ${PortionRatioEngine.formatMacro(item.baselineCarbsGrams)}g \u00B7 " +
-                        "F ${PortionRatioEngine.formatMacro(item.baselineFatGrams)}g",
+                    text = "${PortionRatioEngine.formatCalories(normalizedCal)} kcal \u00B7 " +
+                        "P ${PortionRatioEngine.formatMacro(normalizedP)}g \u00B7 " +
+                        "C ${PortionRatioEngine.formatMacro(normalizedC)}g \u00B7 " +
+                        "F ${PortionRatioEngine.formatMacro(normalizedF)}g",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -273,15 +280,17 @@ fun EditSavedFoodDialog(
     onDismiss: () -> Unit,
     onSave: (displayName: String, baseline: FoodBaseline) -> Unit
 ) {
+    val factor = if (entity.baselineFriendlyAmount > 0.0) entity.baselineFriendlyAmount else 1.0
+
     var name by remember { mutableStateOf(entity.displayName) }
-    var friendlyAmount by remember { mutableStateOf(PortionRatioEngine.formatQuantity(entity.baselineFriendlyAmount)) }
+    var friendlyAmount by remember { mutableStateOf("1") }
     var friendlyUnit by remember { mutableStateOf(entity.friendlyUnit) }
-    var detailedAmount by remember { mutableStateOf(PortionRatioEngine.formatQuantity(entity.baselineDetailedAmount)) }
+    var detailedAmount by remember { mutableStateOf(PortionRatioEngine.formatQuantity(entity.baselineDetailedAmount / factor)) }
     var detailedUnit by remember { mutableStateOf(entity.detailedUnit) }
-    var calories by remember { mutableStateOf(PortionRatioEngine.formatCalories(entity.baselineCalories)) }
-    var protein by remember { mutableStateOf(PortionRatioEngine.formatMacro(entity.baselineProteinGrams)) }
-    var carbs by remember { mutableStateOf(PortionRatioEngine.formatMacro(entity.baselineCarbsGrams)) }
-    var fat by remember { mutableStateOf(PortionRatioEngine.formatMacro(entity.baselineFatGrams)) }
+    var calories by remember { mutableStateOf(PortionRatioEngine.formatCalories(entity.baselineCalories / factor)) }
+    var protein by remember { mutableStateOf(PortionRatioEngine.formatMacro(entity.baselineProteinGrams / factor)) }
+    var carbs by remember { mutableStateOf(PortionRatioEngine.formatMacro(entity.baselineCarbsGrams / factor)) }
+    var fat by remember { mutableStateOf(PortionRatioEngine.formatMacro(entity.baselineFatGrams / factor)) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -294,6 +303,12 @@ fun EditSavedFoodDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                Text(
+                    text = "Ratio is saved per 1 ${friendlyUnit.ifBlank { "unit" }} for uniform display.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -385,15 +400,18 @@ fun EditSavedFoodDialog(
                     val c = carbs.replace(',', '.').toDoubleOrNull() ?: 0.0
                     val f = fat.replace(',', '.').toDoubleOrNull() ?: 0.0
 
+                    val normFactor = if (fAmt > 0.0) fAmt else 1.0
+
+                    // Always normalize baseline to exactly 1.0 friendly unit
                     val baseline = FoodBaseline(
-                        friendlyAmount = fAmt,
+                        friendlyAmount = 1.0,
                         friendlyUnit = friendlyUnit.trim().ifEmpty { "serving" },
-                        detailedAmount = dAmt,
+                        detailedAmount = dAmt / normFactor,
                         detailedUnit = detailedUnit.trim().ifEmpty { "g" },
-                        calories = cal,
-                        proteinGrams = p,
-                        carbsGrams = c,
-                        fatGrams = f
+                        calories = cal / normFactor,
+                        proteinGrams = p / normFactor,
+                        carbsGrams = c / normFactor,
+                        fatGrams = f / normFactor
                     ).sanitized()
 
                     onSave(name.trim().ifEmpty { entity.displayName }, baseline)
