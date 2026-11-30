@@ -29,6 +29,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.Button
@@ -53,6 +54,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,13 +64,16 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.omadometer.app.OmadApplication
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.DateFormatPreference
 import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.OmadMode
+import com.omadometer.app.domain.model.ThemePreference
 import com.omadometer.app.domain.model.TimeFormatPreference
 import com.omadometer.app.ui.components.OmadTimePickerDialog
 import com.omadometer.app.util.DateTimeFormatters
+import kotlinx.coroutines.launch
 
 private val LEAD_MINUTE_OPTIONS = listOf(5, 10, 15, 30, 60)
 
@@ -90,6 +95,8 @@ fun SettingsScreen(
     val schedule = settings.omadSchedule
 
     val context = LocalContext.current
+    val app = context.applicationContext as OmadApplication
+    val scope = rememberCoroutineScope()
     val isSystem24Hour = DateFormat.is24HourFormat(context)
     val is24HourDisplay = DateTimeFormatters.is24Hour(settings.timeFormat, isSystem24Hour)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -207,7 +214,33 @@ fun SettingsScreen(
                 )
             }
 
-            // 1. Gemini API Keys (whole card opens dialog; Check Key stays independent)
+            // 1. Theme Selection
+            item {
+                SettingsSectionCard(title = "Appearance & Theme") {
+                    val themeOptions = listOf(
+                        ThemePreference.MATCH_SYSTEM to "System",
+                        ThemePreference.LIGHT to "Light",
+                        ThemePreference.DARK to "Dark"
+                    )
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        themeOptions.forEachIndexed { idx, (pref, label) ->
+                            SegmentedButton(
+                                selected = settings.themePreference == pref,
+                                onClick = {
+                                    scope.launch {
+                                        app.container.settingsRepository.updateThemePreference(pref)
+                                    }
+                                },
+                                shape = SegmentedButtonDefaults.itemShape(idx, themeOptions.size)
+                            ) {
+                                Text(label, maxLines = 1)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 2. Gemini API Keys (whole card opens dialog; Check Key stays independent)
             item {
                 val activeKey = settings.apiKeys.firstOrNull { it.isActive }
                 Surface(
@@ -272,7 +305,7 @@ fun SettingsScreen(
                 }
             }
 
-            // 2. OMAD / Fasting Schedule & Alerts
+            // 3. OMAD / Fasting Schedule & Alerts
             item {
                 SettingsSectionCard(title = "OMAD & Fasting Schedule") {
                     val modeOptions = listOf(
@@ -478,7 +511,7 @@ fun SettingsScreen(
                 }
             }
 
-            // 3. Daily Nutrition Targets
+            // 4. Daily Nutrition Targets
             item {
                 SettingsSectionCard(title = "Daily Nutrition Targets") {
                     Text(
@@ -556,7 +589,7 @@ fun SettingsScreen(
                 }
             }
 
-            // 4. Home Dashboard Visibility
+            // 5. Home Dashboard Visibility
             item {
                 val vis = settings.dashboardVisibility
                 SettingsSectionCard(title = "Home Dashboard Visibility") {
@@ -580,7 +613,7 @@ fun SettingsScreen(
                 }
             }
 
-            // 5. Date & Time Display
+            // 6. Date & Time Display
             item {
                 SettingsSectionCard(title = "Date & Time Display") {
                     Text("Clock Format", style = MaterialTheme.typography.labelLarge)
@@ -622,7 +655,7 @@ fun SettingsScreen(
                 }
             }
 
-            // 6. Saved Food Conversion Chart
+            // 7. Saved Food Conversion Chart
             item {
                 Surface(
                     shape = RoundedCornerShape(20.dp),

@@ -1,6 +1,7 @@
 package com.omadometer.app.ui.meal
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,17 +27,21 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -67,6 +73,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.omadometer.app.OmadApplication
 import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.domain.model.EditableFoodItem
 import com.omadometer.app.domain.model.ItemLoadState
@@ -89,6 +96,10 @@ fun MealEditorScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val app = context.applicationContext as OmadApplication
+    val savedFoods by app.container.foodConversionRepository.observeAll()
+        .collectAsStateWithLifecycle(emptyList())
+
     val isSystem24Hour = DateFormat.is24HourFormat(context)
     val snackbarHostState = remember { SnackbarHostState() }
     val listState = rememberLazyListState()
@@ -96,6 +107,7 @@ fun MealEditorScreen(
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showSavedFoodsSheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.completedAndExit) {
         if (state.completedAndExit) {
@@ -115,8 +127,7 @@ fun MealEditorScreen(
         val targetId = state.scrollToItemId ?: return@LaunchedEffect
         val itemIndex = state.items.indexOfFirst { it.id == targetId }
         if (itemIndex >= 0) {
-            val lazyIndex = 2 + itemIndex
-            listState.animateScrollToItem(lazyIndex)
+            listState.animateScrollToItem(itemIndex)
             viewModel.consumeScrollTarget()
         }
     }
@@ -166,6 +177,103 @@ fun MealEditorScreen(
                 }
             }
         )
+    }
+
+    if (showSavedFoodsSheet) {
+        ModalBottomSheet(onDismissRequest = { showSavedFoodsSheet = false }) {
+            var search by remember { mutableStateOf("") }
+            val filtered = remember(savedFoods, search) {
+                if (search.isBlank()) savedFoods else savedFoods.filter {
+                    it.displayName.contains(search, ignoreCase = true)
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = "Pick From Saved Foods",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                OutlinedTextField(
+                    value = search,
+                    onValueChange = { search = it },
+                    placeholder = { Text("Search saved food...") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                )
+
+                if (filtered.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (savedFoods.isEmpty()) "No saved foods in your conversion chart yet." else "No foods match \"$search\".",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(280.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        items(filtered, key = { it.normalizedName }) { food ->
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                tonalElevation = 1.dp,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        showSavedFoodsSheet = false
+                                        viewModel.onAddFoodInputChanged(food.displayName)
+                                        viewModel.submitAddFood()
+                                    }
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column {
+                                        Text(
+                                            text = food.displayName,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Text(
+                                            text = "${PortionRatioEngine.formatQuantity(food.baselineFriendlyAmount)} ${food.friendlyUnit} = ${PortionRatioEngine.formatQuantity(food.baselineDetailedAmount)} ${food.detailedUnit}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Text(
+                                        text = "${PortionRatioEngine.formatCalories(food.baselineCalories)} kcal",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+        }
     }
 
     Scaffold(
@@ -244,6 +352,11 @@ fun MealEditorScreen(
                             modifier = Modifier.testTag("add_food_submit")
                         ) {
                             Icon(Icons.Default.Add, contentDescription = "Add food")
+                        }
+                        if (savedFoods.isNotEmpty()) {
+                            IconButton(onClick = { showSavedFoodsSheet = true }) {
+                                Icon(Icons.Default.MenuBook, contentDescription = "Saved Foods")
+                            }
                         }
                     }
                 }
@@ -324,105 +437,104 @@ fun MealEditorScreen(
                 )
                 val thumbFile = state.thumbnailPath?.let { File(it) }?.takeIf { it.exists() }
 
-                LazyColumn(
-                    state = listState,
+                Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(innerPadding),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                        .padding(innerPadding)
                 ) {
-                    item {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                if (thumbFile != null) {
-                                    AsyncImage(
-                                        model = thumbFile,
-                                        contentDescription = state.mealTitle,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier
-                                            .size(64.dp)
-                                            .clip(RoundedCornerShape(14.dp))
+                    // FIXED STICKY TOP SECTION
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (thumbFile != null) {
+                                AsyncImage(
+                                    model = thumbFile,
+                                    contentDescription = state.mealTitle,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(56.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                )
+                            }
+                            OutlinedTextField(
+                                value = state.mealTitle,
+                                onValueChange = viewModel::onTitleChanged,
+                                label = { Text("Meal Title") },
+                                minLines = 1,
+                                maxLines = 2,
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            AssistChip(
+                                onClick = { showDatePicker = true },
+                                label = { Text(dateLabel) },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Default.CalendarToday,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
                                     )
                                 }
-                                OutlinedTextField(
-                                    value = state.mealTitle,
-                                    onValueChange = viewModel::onTitleChanged,
-                                    label = { Text("Meal Title") },
-                                    minLines = 1,
-                                    maxLines = 3,
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(14.dp)
-                                )
-                            }
+                            )
+                            AssistChip(
+                                onClick = { showTimePicker = true },
+                                label = { Text(timeLabel) },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Default.Schedule,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            )
+                        }
 
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                AssistChip(
-                                    onClick = { showDatePicker = true },
-                                    label = { Text(dateLabel) },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Default.CalendarToday,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                    }
-                                )
-                                AssistChip(
-                                    onClick = { showTimePicker = true },
-                                    label = { Text(timeLabel) },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Default.Schedule,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                    }
-                                )
-                            }
-
-                            SingleChoiceSegmentedButtonRow(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .testTag("portion_mode_toggle")
-                            ) {
-                                val options = listOf(
-                                    PortionViewMode.FRIENDLY to "Friendly Units",
-                                    PortionViewMode.DETAILED to "Detailed (g / ml)"
-                                )
-                                options.forEachIndexed { index, (mode, label) ->
-                                    SegmentedButton(
-                                        selected = state.portionViewMode == mode,
-                                        onClick = { viewModel.onPortionViewModeChanged(mode) },
-                                        shape = SegmentedButtonDefaults.itemShape(
-                                            index = index,
-                                            count = options.size
-                                        )
-                                    ) {
-                                        Text(label)
-                                    }
+                        SingleChoiceSegmentedButtonRow(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("portion_mode_toggle")
+                        ) {
+                            val options = listOf(
+                                PortionViewMode.FRIENDLY to "Friendly Units",
+                                PortionViewMode.DETAILED to "Detailed (g / ml)"
+                            )
+                            options.forEachIndexed { index, (mode, label) ->
+                                SegmentedButton(
+                                    selected = state.portionViewMode == mode,
+                                    onClick = { viewModel.onPortionViewModeChanged(mode) },
+                                    shape = SegmentedButtonDefaults.itemShape(
+                                        index = index,
+                                        count = options.size
+                                    )
+                                ) {
+                                    Text(label)
                                 }
                             }
                         }
-                    }
 
-                    item {
                         Surface(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(14.dp),
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -434,12 +546,12 @@ fun MealEditorScreen(
                                     )
                                     Text(
                                         text = "${PortionRatioEngine.formatCalories(state.totals.calories)} kcal",
-                                        style = MaterialTheme.typography.titleLarge,
+                                        style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
                                 }
-                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     MacroBadge("P", state.totals.proteinGrams, ProteinAccent)
                                     MacroBadge("C", state.totals.carbsGrams, CarbsAccent)
                                     MacroBadge("F", state.totals.fatGrams, FatAccent)
@@ -448,8 +560,15 @@ fun MealEditorScreen(
                         }
                     }
 
+                    // SCROLLABLE FOOD ITEMS LIST
                     if (state.items.isEmpty()) {
-                        item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f)
+                                .padding(16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
                             Surface(
                                 shape = RoundedCornerShape(16.dp),
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
@@ -464,14 +583,23 @@ fun MealEditorScreen(
                             }
                         }
                     } else {
-                        items(state.items, key = { it.id }) { item ->
-                            EditableFoodItemRow(
-                                item = item,
-                                portionViewMode = state.portionViewMode,
-                                onQuantityChange = { viewModel.onItemQuantityChanged(item.id, it) },
-                                onRetry = { viewModel.retryAddItem(item.id) },
-                                onRemove = { viewModel.removeItem(item.id) }
-                            )
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            items(state.items, key = { it.id }) { item ->
+                                EditableFoodItemRow(
+                                    item = item,
+                                    portionViewMode = state.portionViewMode,
+                                    onQuantityChange = { viewModel.onItemQuantityChanged(item.id, it) },
+                                    onRetry = { viewModel.retryAddItem(item.id) },
+                                    onRemove = { viewModel.removeItem(item.id) }
+                                )
+                            }
                         }
                     }
                 }

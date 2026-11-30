@@ -4,15 +4,24 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,14 +38,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.omadometer.app.OmadApplication
 import com.omadometer.app.data.local.SavedFoodConversionEntity
+import com.omadometer.app.domain.logic.FoodNameNormalizer
 import com.omadometer.app.domain.logic.PortionRatioEngine
+import com.omadometer.app.domain.model.FoodBaseline
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,8 +62,13 @@ fun SavedChartScreen(
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val app = context.applicationContext as OmadApplication
+    val scope = rememberCoroutineScope()
+
     var searchQuery by remember { mutableStateOf("") }
     var showClearConfirm by remember { mutableStateOf(false) }
+    var itemToEdit by remember { mutableStateOf<SavedFoodConversionEntity?>(null) }
 
     val filteredItems = remember(state.savedChartItems, searchQuery) {
         val q = searchQuery.trim().lowercase()
@@ -81,6 +102,24 @@ fun SavedChartScreen(
                 TextButton(onClick = { showClearConfirm = false }) {
                     Text("Cancel")
                 }
+            }
+        )
+    }
+
+    itemToEdit?.let { entity ->
+        EditSavedFoodDialog(
+            entity = entity,
+            onDismiss = { itemToEdit = null },
+            onSave = { updatedName, updatedBaseline ->
+                scope.launch {
+                    val oldNorm = entity.normalizedName
+                    val newNorm = FoodNameNormalizer.normalize(updatedName)
+                    if (newNorm != oldNorm) {
+                        app.container.foodConversionRepository.deleteEntry(oldNorm)
+                    }
+                    app.container.foodConversionRepository.saveFromAddLookup(updatedName, updatedBaseline)
+                }
+                itemToEdit = null
             }
         )
     }
@@ -152,6 +191,7 @@ fun SavedChartScreen(
                     items(filteredItems, key = { it.normalizedName }) { item ->
                         SavedConversionRow(
                             item = item,
+                            onEdit = { itemToEdit = item },
                             onDelete = { viewModel.deleteSavedFood(item.normalizedName) }
                         )
                     }
@@ -164,6 +204,7 @@ fun SavedChartScreen(
 @Composable
 private fun SavedConversionRow(
     item: SavedFoodConversionEntity,
+    onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
     val friendlyPart =
@@ -206,9 +247,165 @@ private fun SavedConversionRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            IconButton(onClick = onDelete) {
-                Icon(Icons.Default.Delete, contentDescription = "Remove ${item.displayName}")
+            Row {
+                IconButton(onClick = onEdit) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = "Edit ${item.displayName}",
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Remove ${item.displayName}",
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
         }
     }
+}
+
+@Composable
+fun EditSavedFoodDialog(
+    entity: SavedFoodConversionEntity,
+    onDismiss: () -> Unit,
+    onSave: (displayName: String, baseline: FoodBaseline) -> Unit
+) {
+    var name by remember { mutableStateOf(entity.displayName) }
+    var friendlyAmount by remember { mutableStateOf(PortionRatioEngine.formatQuantity(entity.baselineFriendlyAmount)) }
+    var friendlyUnit by remember { mutableStateOf(entity.friendlyUnit) }
+    var detailedAmount by remember { mutableStateOf(PortionRatioEngine.formatQuantity(entity.baselineDetailedAmount)) }
+    var detailedUnit by remember { mutableStateOf(entity.detailedUnit) }
+    var calories by remember { mutableStateOf(PortionRatioEngine.formatCalories(entity.baselineCalories)) }
+    var protein by remember { mutableStateOf(PortionRatioEngine.formatMacro(entity.baselineProteinGrams)) }
+    var carbs by remember { mutableStateOf(PortionRatioEngine.formatMacro(entity.baselineCarbsGrams)) }
+    var fat by remember { mutableStateOf(PortionRatioEngine.formatMacro(entity.baselineFatGrams)) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Edit Saved Food Ratio") },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 420.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Food Name") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = friendlyAmount,
+                        onValueChange = { friendlyAmount = it },
+                        label = { Text("Friendly Qty") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = friendlyUnit,
+                        onValueChange = { friendlyUnit = it },
+                        label = { Text("Friendly Unit") },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = detailedAmount,
+                        onValueChange = { detailedAmount = it },
+                        label = { Text("Exact Qty") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = detailedUnit,
+                        onValueChange = { detailedUnit = it },
+                        label = { Text("Exact Unit") },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                OutlinedTextField(
+                    value = calories,
+                    onValueChange = { calories = it },
+                    label = { Text("Calories (kcal)") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedTextField(
+                        value = protein,
+                        onValueChange = { protein = it },
+                        label = { Text("Protein (g)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = carbs,
+                        onValueChange = { carbs = it },
+                        label = { Text("Carbs (g)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = fat,
+                        onValueChange = { fat = it },
+                        label = { Text("Fat (g)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val fAmt = friendlyAmount.replace(',', '.').toDoubleOrNull() ?: 1.0
+                    val dAmt = detailedAmount.replace(',', '.').toDoubleOrNull() ?: 100.0
+                    val cal = calories.replace(',', '.').toDoubleOrNull() ?: 0.0
+                    val p = protein.replace(',', '.').toDoubleOrNull() ?: 0.0
+                    val c = carbs.replace(',', '.').toDoubleOrNull() ?: 0.0
+                    val f = fat.replace(',', '.').toDoubleOrNull() ?: 0.0
+
+                    val baseline = FoodBaseline(
+                        friendlyAmount = fAmt,
+                        friendlyUnit = friendlyUnit.trim().ifEmpty { "serving" },
+                        detailedAmount = dAmt,
+                        detailedUnit = detailedUnit.trim().ifEmpty { "g" },
+                        calories = cal,
+                        proteinGrams = p,
+                        carbsGrams = c,
+                        fatGrams = f
+                    ).sanitized()
+
+                    onSave(name.trim().ifEmpty { entity.displayName }, baseline)
+                }
+            ) {
+                Text("Save")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
 }

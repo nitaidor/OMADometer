@@ -2,6 +2,8 @@ package com.omadometer.app.ui.meal
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,10 +39,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.omadometer.app.OmadApplication
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun TextBatchEntryScreen(
     targetDateLabel: String,
@@ -49,6 +55,11 @@ fun TextBatchEntryScreen(
     onAnalyzeFoods: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val app = context.applicationContext as OmadApplication
+    val savedFoods by app.container.foodConversionRepository.observeAll()
+        .collectAsStateWithLifecycle(emptyList())
+
     var foodsText by rememberSaveable { mutableStateOf("") }
 
     Scaffold(
@@ -140,13 +151,37 @@ fun TextBatchEntryScreen(
                 }
             }
 
+            if (savedFoods.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "Quick-add from your saved foods:",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        savedFoods.take(8).forEach { food ->
+                            SuggestionChip(
+                                onClick = {
+                                    val toAdd = food.displayName
+                                    foodsText = if (foodsText.isBlank()) toAdd else "$foodsText, $toAdd"
+                                },
+                                label = { Text("+ ${food.displayName}") }
+                            )
+                        }
+                    }
+                }
+            }
+
             OutlinedTextField(
                 value = foodsText,
                 onValueChange = { foodsText = it },
                 label = { Text("Foods you ate") },
                 placeholder = { Text("e.g. steak, cooked white rice, four boiled eggs, olive oil") },
-                minLines = 5,
-                maxLines = 10,
+                minLines = 4,
+                maxLines = 8,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp)
             )

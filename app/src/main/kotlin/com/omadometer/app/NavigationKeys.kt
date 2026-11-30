@@ -32,6 +32,12 @@ data class CameraCaptureRoute(val targetDateIso: String) : NavKey
 data class TextBatchEntryRoute(val targetDateIso: String) : NavKey
 
 @Serializable
+data class MealDetailsRoute(
+    val mealId: String,
+    val targetDateIso: String
+) : NavKey
+
+@Serializable
 data class MealEditorRoute(
     val mode: EditorLaunchMode,
     val targetDateIso: String,

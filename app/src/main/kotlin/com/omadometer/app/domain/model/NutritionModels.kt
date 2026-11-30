@@ -5,6 +5,12 @@ enum class PortionViewMode {
     DETAILED
 }
 
+enum class ThemePreference {
+    MATCH_SYSTEM,
+    LIGHT,
+    DARK
+}
+
 data class NutritionTotals(
     val calories: Double = 0.0,
     val proteinGrams: Double = 0.0,

@@ -31,6 +31,8 @@ import com.omadometer.app.ui.calendar.CalendarViewModel
 import com.omadometer.app.ui.calendar.DayTimelineScreen
 import com.omadometer.app.ui.calendar.DayTimelineViewModel
 import com.omadometer.app.ui.meal.CameraCaptureScreen
+import com.omadometer.app.ui.meal.MealDetailsScreen
+import com.omadometer.app.ui.meal.MealDetailsViewModel
 import com.omadometer.app.ui.meal.MealEditorScreen
 import com.omadometer.app.ui.meal.MealEditorViewModel
 import com.omadometer.app.ui.meal.TextBatchEntryScreen
@@ -51,7 +53,7 @@ fun MainNavigation() {
     val currentKey = backStack.lastOrNull()
 
     val isSubFlow = backStack.dropLast(1).any {
-        it is MealEditorRoute || it is TextBatchEntryRoute || it is DayTimelineRoute || it is CameraCaptureRoute
+        it is MealEditorRoute || it is MealDetailsRoute || it is TextBatchEntryRoute || it is DayTimelineRoute || it is CameraCaptureRoute
     }
     val showBottomBar = !isSubFlow && (
         currentKey is HomeRoute ||
@@ -138,10 +140,9 @@ fun MainNavigation() {
                             },
                             onMealClick = { dateIso, mealId ->
                                 backStack.add(
-                                    MealEditorRoute(
-                                        mode = EditorLaunchMode.EDIT_EXISTING,
-                                        targetDateIso = dateIso,
-                                        mealId = mealId
+                                    MealDetailsRoute(
+                                        mealId = mealId,
+                                        targetDateIso = dateIso
                                     )
                                 )
                             },
@@ -167,10 +168,9 @@ fun MainNavigation() {
                             onBack = { navigateTopLevel(HomeRoute) },
                             onMealClick = { mealId ->
                                 backStack.add(
-                                    MealEditorRoute(
-                                        mode = EditorLaunchMode.EDIT_EXISTING,
-                                        targetDateIso = todayIso,
-                                        mealId = mealId
+                                    MealDetailsRoute(
+                                        mealId = mealId,
+                                        targetDateIso = todayIso
                                     )
                                 )
                             },
@@ -225,10 +225,9 @@ fun MainNavigation() {
                             onBack = { backStack.removeLastOrNull() },
                             onMealClick = { mealId ->
                                 backStack.add(
-                                    MealEditorRoute(
-                                        mode = EditorLaunchMode.EDIT_EXISTING,
-                                        targetDateIso = route.dateIso,
-                                        mealId = mealId
+                                    MealDetailsRoute(
+                                        mealId = mealId,
+                                        targetDateIso = route.dateIso
                                     )
                                 )
                             },
@@ -249,6 +248,30 @@ fun MainNavigation() {
                             },
                             onOpenSettings = {
                                 backStack.add(SettingsRoute)
+                            }
+                        )
+                    }
+
+                    entry<MealDetailsRoute> { route ->
+                        val vm: MealDetailsViewModel = viewModel(
+                            key = "meal_details_${route.mealId}",
+                            factory = MealDetailsViewModel.Factory(
+                                mealId = route.mealId,
+                                mealRepository = container.mealRepository,
+                                settingsRepository = container.settingsRepository
+                            )
+                        )
+                        MealDetailsScreen(
+                            viewModel = vm,
+                            onBack = { backStack.removeLastOrNull() },
+                            onEditMeal = { mealId, dateIso ->
+                                backStack.add(
+                                    MealEditorRoute(
+                                        mode = EditorLaunchMode.EDIT_EXISTING,
+                                        targetDateIso = dateIso,
+                                        mealId = mealId
+                                    )
+                                )
                             }
                         )
                     }

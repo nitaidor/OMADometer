@@ -128,12 +128,13 @@ fun DayTimelineScreen(
         computeDynamicTimelineLayout(state.meals)
     }
 
-    // Auto-scroll: current hour if today; last meal or end of day if not today
     val isToday = state.date == LocalDate.now()
     var hasAutoScrolled by remember(state.dateIso) { mutableStateOf(false) }
 
-    LaunchedEffect(state.dateIso, state.meals.size, timelineLayout.totalHeight) {
+    LaunchedEffect(state.dateIso, state.isMealsLoaded, timelineLayout.totalHeight) {
         if (hasAutoScrolled || timelineLayout.totalHeight <= 0.dp) return@LaunchedEffect
+        if (!isToday && !state.isMealsLoaded) return@LaunchedEffect
+
         val targetMinute = if (isToday) {
             val nowTime = LocalTime.now()
             nowTime.hour * 60 + nowTime.minute
@@ -174,47 +175,47 @@ fun DayTimelineScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(scrollState)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            DailyNutritionSummaryCard(
-                consumed = state.consumedTotals,
-                targets = schedule?.targets ?: NutritionTargets(),
-                visibility = state.settings.dashboardVisibility,
-                onMissingTargetClick = onOpenSettings
-            )
+            // FIXED STICKY TOP SECTION
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                DailyNutritionSummaryCard(
+                    consumed = state.consumedTotals,
+                    targets = schedule?.targets ?: NutritionTargets(),
+                    visibility = state.settings.dashboardVisibility,
+                    onMissingTargetClick = onOpenSettings
+                )
 
-            ScheduleSnapshotBanner(
-                schedule = schedule,
-                timeFormat = state.settings.timeFormat,
-                isSystem24Hour = isSystem24Hour
-            )
-
-            if (state.meals.isEmpty()) {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "No meals logged on this day. Tap + Log Meal to add one.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(14.dp)
-                    )
-                }
+                ScheduleSnapshotBanner(
+                    schedule = schedule,
+                    timeFormat = state.settings.timeFormat,
+                    isSystem24Hour = isSystem24Hour
+                )
             }
 
-            Vertical24HourTimeline(
-                layout = timelineLayout,
-                schedule = schedule,
-                timeFormat = state.settings.timeFormat,
-                isSystem24Hour = isSystem24Hour,
-                onMealClick = onMealClick
-            )
-
-            Spacer(modifier = Modifier.height(72.dp))
+            // SCROLLABLE 24-HOUR TIMELINE
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(scrollState)
+                    .padding(horizontal = 16.dp, vertical = 6.dp)
+            ) {
+                Column {
+                    Vertical24HourTimeline(
+                        layout = timelineLayout,
+                        schedule = schedule,
+                        timeFormat = state.settings.timeFormat,
+                        isSystem24Hour = isSystem24Hour,
+                        onMealClick = onMealClick
+                    )
+                    Spacer(modifier = Modifier.height(72.dp))
+                }
+            }
         }
     }
 }

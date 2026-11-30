@@ -22,7 +22,8 @@ data class DayTimelineUiState(
     val consumedTotals: NutritionTotals = NutritionTotals.ZERO,
     val dayScheduleAndTargets: DayScheduleAndTargets? = null,
     val hasFrozenSnapshot: Boolean = false,
-    val settings: AppSettings = AppSettings()
+    val settings: AppSettings = AppSettings(),
+    val isMealsLoaded: Boolean = false
 )
 
 class DayTimelineViewModel(
@@ -53,12 +54,13 @@ class DayTimelineViewModel(
             consumedTotals = MealRepository.computeTotals(meals),
             dayScheduleAndTargets = resolvedSchedule,
             hasFrozenSnapshot = snapshot != null,
-            settings = settings
+            settings = settings,
+            isMealsLoaded = true
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = DayTimelineUiState(dateIso = dateIso, date = parsedDate)
+        initialValue = DayTimelineUiState(dateIso = dateIso, date = parsedDate, isMealsLoaded = false)
     )
 
     class Factory(

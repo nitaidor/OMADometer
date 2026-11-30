@@ -18,6 +18,7 @@ import com.omadometer.app.domain.model.OmadMode
 import com.omadometer.app.domain.model.OmadScheduleConfig
 import com.omadometer.app.domain.model.PortionViewMode
 import com.omadometer.app.domain.model.SavedApiKeyUi
+import com.omadometer.app.domain.model.ThemePreference
 import com.omadometer.app.domain.model.TimeFormatPreference
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
@@ -90,6 +91,7 @@ data class AppSettings(
     val dashboardVisibility: DashboardVisibilityConfig = DashboardVisibilityConfig(),
     val timeFormat: TimeFormatPreference = TimeFormatPreference.MATCH_SYSTEM,
     val dateFormat: DateFormatPreference = DateFormatPreference.MATCH_SYSTEM,
+    val themePreference: ThemePreference = ThemePreference.MATCH_SYSTEM,
     val omadSchedule: OmadScheduleConfig = OmadScheduleConfig(),
     val portionViewMode: PortionViewMode = PortionViewMode.FRIENDLY
 )
@@ -114,6 +116,7 @@ class SettingsRepository(
         val SHOW_FAT = booleanPreferencesKey("show_fat")
         val TIME_FORMAT = stringPreferencesKey("time_format")
         val DATE_FORMAT = stringPreferencesKey("date_format")
+        val THEME_PREFERENCE = stringPreferencesKey("theme_preference")
         val OMAD_SCHEDULE_JSON = stringPreferencesKey("omad_schedule_json")
         val PORTION_VIEW_MODE = stringPreferencesKey("portion_view_mode")
     }
@@ -259,6 +262,10 @@ class SettingsRepository(
         dataStore.edit { prefs -> prefs[Keys.DATE_FORMAT] = preference.name }
     }
 
+    suspend fun updateThemePreference(preference: ThemePreference) {
+        dataStore.edit { prefs -> prefs[Keys.THEME_PREFERENCE] = preference.name }
+    }
+
     suspend fun updateOmadSchedule(schedule: OmadScheduleConfig) {
         dataStore.edit { prefs ->
             prefs[Keys.OMAD_SCHEDULE_JSON] = json.encodeToString(OmadSchedulePayload.fromDomain(schedule))
@@ -296,6 +303,10 @@ class SettingsRepository(
             ?.let { raw -> runCatching { DateFormatPreference.valueOf(raw) }.getOrNull() }
             ?: DateFormatPreference.MATCH_SYSTEM
 
+        val themePreference = prefs[Keys.THEME_PREFERENCE]
+            ?.let { raw -> runCatching { ThemePreference.valueOf(raw) }.getOrNull() }
+            ?: ThemePreference.MATCH_SYSTEM
+
         val schedule = prefs[Keys.OMAD_SCHEDULE_JSON]
             ?.let { raw -> runCatching { json.decodeFromString<OmadSchedulePayload>(raw).toDomain() }.getOrNull() }
             ?: OmadScheduleConfig()
@@ -311,6 +322,7 @@ class SettingsRepository(
             dashboardVisibility = visibility,
             timeFormat = timeFormat,
             dateFormat = dateFormat,
+            themePreference = themePreference,
             omadSchedule = schedule,
             portionViewMode = portionViewMode
         )
