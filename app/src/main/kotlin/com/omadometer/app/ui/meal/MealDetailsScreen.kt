@@ -75,6 +75,8 @@ import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -98,17 +100,20 @@ class MealDetailsViewModel(
 
     init {
         viewModelScope.launch {
-            val settings = settingsRepository.getCurrentSettings()
-            val meal = mealRepository.getMealWithItems(mealId)
-            _uiState.update {
-                it.copy(
-                    isLoading = false,
-                    mealWithItems = meal,
-                    portionViewMode = settings.portionViewMode,
-                    timeFormat = settings.timeFormat,
-                    dateFormat = settings.dateFormat
-                )
-            }
+            combine(
+                settingsRepository.settingsFlow,
+                mealRepository.observeMealWithItems(mealId)
+            ) { settings, meal ->
+                _uiState.update { current ->
+                    current.copy(
+                        isLoading = false,
+                        mealWithItems = meal,
+                        portionViewMode = if (current.isLoading) settings.portionViewMode else current.portionViewMode,
+                        timeFormat = settings.timeFormat,
+                        dateFormat = settings.dateFormat
+                    )
+                }
+            }.collectLatest {}
         }
     }
 
@@ -257,108 +262,110 @@ fun MealDetailsScreen(
         val timeLabel = DateTimeFormatters.formatTime(meal.minutesOfDay, state.timeFormat, isSystem24Hour)
         val thumbFile = meal.thumbnailPath?.let { File(it) }?.takeIf { it.exists() }
 
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(innerPadding)
         ) {
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (thumbFile != null) {
-                            AsyncImage(
-                                model = thumbFile,
-                                contentDescription = meal.title,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .size(72.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                            )
-                        } else {
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                modifier = Modifier.size(72.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Default.Restaurant,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.size(32.dp)
-                                    )
-                                }
-                            }
-                        }
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = meal.title.ifBlank { "Meal" },
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                AssistChip(
-                                    onClick = {},
-                                    label = { Text(dateLabel) },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Default.CalendarToday,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(14.dp)
-                                        )
-                                    }
-                                )
-                                AssistChip(
-                                    onClick = {},
-                                    label = { Text(timeLabel) },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Default.Schedule,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(14.dp)
-                                        )
-                                    }
+            // FIXED STICKY TOP SUMMARY SECTION
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (thumbFile != null) {
+                        AsyncImage(
+                            model = thumbFile,
+                            contentDescription = meal.title,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(64.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                        )
+                    } else {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            modifier = Modifier.size(64.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.Restaurant,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(28.dp)
                                 )
                             }
                         }
                     }
 
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        val options = listOf(
-                            PortionViewMode.FRIENDLY to "Friendly Units",
-                            PortionViewMode.DETAILED to "Detailed (g / ml)"
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = meal.title.ifBlank { "Meal" },
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
-                        options.forEachIndexed { index, (mode, label) ->
-                            SegmentedButton(
-                                selected = state.portionViewMode == mode,
-                                onClick = { viewModel.setPortionViewMode(mode) },
-                                shape = SegmentedButtonDefaults.itemShape(index, options.size)
-                            ) {
-                                Text(label)
-                            }
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            AssistChip(
+                                onClick = {},
+                                label = { Text(dateLabel) },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Default.CalendarToday,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
+                            )
+                            AssistChip(
+                                onClick = {},
+                                label = { Text(timeLabel) },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Default.Schedule,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
+                            )
                         }
                     }
                 }
-            }
 
-            item {
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    val options = listOf(
+                        PortionViewMode.FRIENDLY to "Friendly Units",
+                        PortionViewMode.DETAILED to "Detailed (g / ml)"
+                    )
+                    options.forEachIndexed { index, (mode, label) ->
+                        SegmentedButton(
+                            selected = state.portionViewMode == mode,
+                            onClick = { viewModel.setPortionViewMode(mode) },
+                            shape = SegmentedButtonDefaults.itemShape(index, options.size)
+                        ) {
+                            Text(label)
+                        }
+                    }
+                }
+
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(14.dp),
                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -375,16 +382,14 @@ fun MealDetailsScreen(
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             MacroColumn("P", totals.proteinGrams, ProteinAccent)
                             MacroColumn("C", totals.carbsGrams, CarbsAccent)
                             MacroColumn("F", totals.fatGrams, FatAccent)
                         }
                     }
                 }
-            }
 
-            item {
                 Text(
                     text = "Food Items (${mealWithItems.items.size})",
                     style = MaterialTheme.typography.titleMedium,
@@ -392,11 +397,20 @@ fun MealDetailsScreen(
                 )
             }
 
-            items(mealWithItems.items, key = { it.id }) { item ->
-                ReadOnlyFoodItemCard(
-                    item = item,
-                    viewMode = state.portionViewMode
-                )
+            // SCROLLABLE FOOD ITEMS LIST
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                items(mealWithItems.items, key = { it.id }) { item ->
+                    ReadOnlyFoodItemCard(
+                        item = item,
+                        viewMode = state.portionViewMode
+                    )
+                }
             }
         }
     }

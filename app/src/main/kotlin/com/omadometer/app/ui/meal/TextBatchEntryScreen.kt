@@ -1,6 +1,8 @@
 package com.omadometer.app.ui.meal
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -11,30 +13,41 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,6 +57,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omadometer.app.OmadApplication
+import com.omadometer.app.data.local.SavedFoodConversionEntity
+import com.omadometer.app.domain.logic.PortionRatioEngine
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -52,7 +67,7 @@ fun TextBatchEntryScreen(
     hasActiveApiKey: Boolean,
     onBack: () -> Unit,
     onOpenSettings: () -> Unit,
-    onAnalyzeFoods: (String) -> Unit,
+    onProceed: (newFoodsText: String, preSelectedSavedNames: List<String>) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -61,6 +76,128 @@ fun TextBatchEntryScreen(
         .collectAsStateWithLifecycle(emptyList())
 
     var foodsText by rememberSaveable { mutableStateOf("") }
+    val selectedSaved = remember { mutableStateListOf<SavedFoodConversionEntity>() }
+    var showSavedMenuSheet by remember { mutableStateOf(false) }
+
+    if (showSavedMenuSheet) {
+        ModalBottomSheet(onDismissRequest = { showSavedMenuSheet = false }) {
+            var search by remember { mutableStateOf("") }
+            val filtered = remember(savedFoods, search) {
+                if (search.isBlank()) savedFoods else savedFoods.filter {
+                    it.displayName.contains(search, ignoreCase = true)
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = "Pick From Saved Foods",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                OutlinedTextField(
+                    value = search,
+                    onValueChange = { search = it },
+                    placeholder = { Text("Search saved food...") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                )
+
+                if (filtered.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (savedFoods.isEmpty()) "No saved foods in your conversion chart yet." else "No foods match \"$search\".",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(280.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        items(filtered, key = { it.normalizedName }) { food ->
+                            val isSelected = selectedSaved.any { it.normalizedName == food.normalizedName }
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                tonalElevation = if (isSelected) 3.dp else 1.dp,
+                                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surface,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        if (isSelected) {
+                                            selectedSaved.removeAll { it.normalizedName == food.normalizedName }
+                                        } else {
+                                            selectedSaved.add(food)
+                                        }
+                                    }
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = food.displayName,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Text(
+                                            text = "${PortionRatioEngine.formatQuantity(food.baselineFriendlyAmount)} ${food.friendlyUnit} = ${PortionRatioEngine.formatQuantity(food.baselineDetailedAmount)} ${food.detailedUnit}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            text = "${PortionRatioEngine.formatCalories(food.baselineCalories)} kcal",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        if (isSelected) {
+                                            Icon(
+                                                imageVector = Icons.Default.Check,
+                                                contentDescription = "Selected",
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Button(
+                    onClick = { showSavedMenuSheet = false },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Done (${selectedSaved.size} selected)")
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+        }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -93,7 +230,7 @@ fun TextBatchEntryScreen(
                 color = MaterialTheme.colorScheme.primary
             )
 
-            if (!hasActiveApiKey) {
+            if (!hasActiveApiKey && foodsText.isNotBlank()) {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = MaterialTheme.colorScheme.tertiaryContainer
@@ -116,7 +253,7 @@ fun TextBatchEntryScreen(
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "Add a Gemini API key in Settings before analyzing foods.",
+                                text = "Add a Gemini API key in Settings before analyzing new foods.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
@@ -137,75 +274,125 @@ fun TextBatchEntryScreen(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Enter all foods in one batch",
+                        text = "Pick saved foods or enter new items",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = "List items separated by commas or new lines. One AI request will fetch the friendly units, metric ratios, calories, and macros for everything at once.\n" +
-                            "\u2022 Write \"four boiled eggs\" or \"2 eggs\" to pre-fill the quantity.\n" +
-                            "\u2022 Write \"cooked rice, steak\" without amounts to leave them blank until you enter quantities.",
+                        text = "\u2022 If you only pick foods from your saved chart below, NO AI call is made (0 tokens, instant!).\n" +
+                            "\u2022 If you enter new foods in the text box, Gemini AI will fetch their ratios in one batch.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
 
-            if (savedFoods.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            // SECTION 1: PICK FROM SAVED CONVERSIONS MENU
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
-                        text = "Quick-add from your saved foods:",
+                        text = "Saved Foods Chart",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    FilledTonalButton(
+                        onClick = { showSavedMenuSheet = true },
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(if (selectedSaved.isEmpty()) "Browse Saved Foods" else "Browse (${selectedSaved.size})")
+                    }
+                }
+
+                if (selectedSaved.isNotEmpty()) {
+                    Text(
+                        text = "Selected from saved chart (${selectedSaved.size}):",
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.primary
                     )
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        savedFoods.take(8).forEach { food ->
-                            SuggestionChip(
-                                onClick = {
-                                    val toAdd = food.displayName
-                                    foodsText = if (foodsText.isBlank()) toAdd else "$foodsText, $toAdd"
-                                },
-                                label = { Text("+ ${food.displayName}") }
+                        selectedSaved.forEach { food ->
+                            InputChip(
+                                selected = true,
+                                onClick = {},
+                                label = { Text(food.displayName) },
+                                trailingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = "Remove",
+                                        modifier = Modifier
+                                            .size(16.dp)
+                                            .clickable { selectedSaved.remove(food) }
+                                    )
+                                }
                             )
                         }
                     }
                 }
             }
 
-            OutlinedTextField(
-                value = foodsText,
-                onValueChange = { foodsText = it },
-                label = { Text("Foods you ate") },
-                placeholder = { Text("e.g. steak, cooked white rice, four boiled eggs, olive oil") },
-                minLines = 4,
-                maxLines = 8,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp)
-            )
-
-            OutlinedButton(
-                onClick = { foodsText = "steak, cooked white rice, four boiled eggs, avocado" },
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text("Fill Example List")
+            // SECTION 2: NEW FOODS TEXT BOX
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = "New foods (will ask Gemini AI):",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                OutlinedTextField(
+                    value = foodsText,
+                    onValueChange = { foodsText = it },
+                    label = { Text("Unsaved new foods (optional if using saved foods above)") },
+                    placeholder = { Text("e.g. steak, cooked white rice, four boiled eggs") },
+                    minLines = 3,
+                    maxLines = 6,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp)
+                )
+                OutlinedButton(
+                    onClick = { foodsText = "steak, cooked white rice, four boiled eggs" },
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Fill Example Text")
+                }
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(6.dp))
+
+            // ACTION BUTTON: DYNAMIC DEPENDING ON AI OR ZERO-AI
+            val hasText = foodsText.isNotBlank()
+            val hasSaved = selectedSaved.isNotEmpty()
+            val canProceed = hasText || hasSaved
 
             Button(
-                onClick = { onAnalyzeFoods(foodsText.trim()) },
-                enabled = foodsText.isNotBlank(),
+                onClick = {
+                    onProceed(
+                        foodsText.trim(),
+                        selectedSaved.map { it.displayName }
+                    )
+                },
+                enabled = canProceed,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
                 shape = RoundedCornerShape(16.dp)
             ) {
-                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Get Foods & Ratios")
+                if (!hasText && hasSaved) {
+                    Icon(Icons.Default.Check, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Continue with Saved Foods (No AI call)")
+                } else {
+                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(if (hasSaved) "Get Foods (AI for new + ${selectedSaved.size} saved)" else "Get Foods & Ratios")
+                }
             }
         }
     }

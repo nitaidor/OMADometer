@@ -20,6 +20,10 @@ interface MealDao {
 
     @Transaction
     @Query("SELECT * FROM meals WHERE id = :mealId LIMIT 1")
+    fun observeMealWithItems(mealId: String): Flow<MealWithItems?>
+
+    @Transaction
+    @Query("SELECT * FROM meals WHERE id = :mealId LIMIT 1")
     suspend fun getMealWithItems(mealId: String): MealWithItems?
 
     @Query("SELECT * FROM meals WHERE id = :mealId LIMIT 1")
@@ -89,6 +93,9 @@ interface FoodConversionDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(entities: List<SavedFoodConversionEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertAllIfAbsent(entities: List<SavedFoodConversionEntity>)
 
     @Query("DELETE FROM saved_food_conversions WHERE normalizedName = :normalizedName")
     suspend fun deleteByNormalizedName(normalizedName: String)

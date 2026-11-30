@@ -33,6 +33,15 @@ private class FakeFoodConversionDao : FoodConversionDao {
         flow.value = store.values.toList()
     }
 
+    override suspend fun insertAllIfAbsent(entities: List<SavedFoodConversionEntity>) {
+        entities.forEach { entity ->
+            if (!store.containsKey(entity.normalizedName)) {
+                store[entity.normalizedName] = entity
+            }
+        }
+        flow.value = store.values.toList()
+    }
+
     override suspend fun deleteByNormalizedName(normalizedName: String) {
         store.remove(normalizedName)
         flow.value = store.values.toList()
@@ -47,19 +56,34 @@ private class FakeFoodConversionDao : FoodConversionDao {
 class FoodConversionCacheTest {
 
     @Test
-    fun initialAiScan_overwritesExistingEntry_andAddLookupMatchesVariants() = runTest {
+    fun initialAiScan_doesNotOverwriteExistingSavedEntry_butAddsNewFoods() = runTest {
         val repo = FoodConversionRepository(FakeFoodConversionDao(), clockMs = { 1000L })
 
-        val oldRice = FoodBaseline(3.0, "spoons", 30.0, "g", 39.0, 0.8, 8.4, 0.1)
-        repo.saveFromAddLookup("Cooked Rice", oldRice)
+        // User customizes steak in their conversion chart
+        val customSteak = FoodBaseline(1.0, "fillet", 250.0, "g", 500.0, 55.0, 0.0, 30.0)
+        repo.saveFromAddLookup("Steak", customSteak)
 
-        val newRice = FoodBaseline(1.0, "cup", 158.0, "g", 205.0, 4.3, 44.5, 0.4)
-        repo.overwriteFromInitialAi(listOf("  cooked   rice " to newRice))
+        // Later AI scan returns steak with different numbers + a new food (Broccoli)
+        val aiSteak = FoodBaseline(1.0, "piece", 150.0, "g", 300.0, 35.0, 0.0, 18.0)
+        val aiBroccoli = FoodBaseline(1.0, "cup", 91.0, "g", 31.0, 2.5, 6.0, 0.4)
+        repo.saveNewFromInitialAi(listOf("Steak" to aiSteak, "Broccoli" to aiBroccoli))
 
-        val hit = repo.findConversion("COOKED RICE")
-        assertNotNull(hit)
-        assertEquals("cup", hit!!.friendlyUnit)
-        assertEquals(205.0, hit.baselineCalories, 0.001)
+        // Existing Steak MUST preserve the user's custom units and macros!
+        val steakHit = repo.findConversion("steak")
+        assertNotNull(steakHit)
+        assertEquals("fillet", steakHit!!.friendlyUnit)
+        assertEquals(500.0, steakHit.baselineCalories, 0.001)
+
+        // New Broccoli IS successfully added to the chart
+        val broccoliHit = repo.findConversion("broccoli")
+        assertNotNull(broccoliHit)
+        assertEquals("cup", broccoliHit!!.friendlyUnit)
+        assertEquals(31.0, broccoliHit.baselineCalories, 0.001)
+    }
+
+    @Test
+    fun addLookup_matchesSingularPluralVariants() = runTest {
+        val repo = FoodConversionRepository(FakeFoodConversionDao(), clockMs = { 1000L })
 
         val egg = FoodBaseline(1.0, "egg", 50.0, "g", 78.0, 6.3, 0.6, 5.3)
         repo.saveFromAddLookup("Boiled Eggs", egg)

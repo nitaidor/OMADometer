@@ -8,6 +8,7 @@ import com.omadometer.app.EditorLaunchMode
 import com.omadometer.app.MealEditorRoute
 import com.omadometer.app.data.local.MealEntity
 import com.omadometer.app.data.local.MealItemEntity
+import com.omadometer.app.data.local.SavedFoodConversionEntity
 import com.omadometer.app.data.preferences.SettingsRepository
 import com.omadometer.app.data.remote.FoodAiClient
 import com.omadometer.app.data.remote.GeminiApiException
@@ -132,6 +133,12 @@ class MealEditorViewModel(
                 EditorLaunchMode.PHOTO_SCAN -> runPhotoScan(preferredMode)
                 EditorLaunchMode.TEXT_BATCH -> runTextBatch(preferredMode)
             }
+        }
+    }
+
+    private fun buildSavedFoodsContext(saved: List<SavedFoodConversionEntity>): String {
+        return saved.joinToString("\n") {
+            "${it.displayName}: ${PortionRatioEngine.formatQuantity(it.baselineFriendlyAmount)} ${it.friendlyUnit} = ${PortionRatioEngine.formatQuantity(it.baselineDetailedAmount)} ${it.detailedUnit}, ${PortionRatioEngine.formatCalories(it.baselineCalories)} kcal (P:${PortionRatioEngine.formatMacro(it.baselineProteinGrams)}g, C:${PortionRatioEngine.formatMacro(it.baselineCarbsGrams)}g, F:${PortionRatioEngine.formatMacro(it.baselineFatGrams)}g)"
         }
     }
 
@@ -265,29 +272,37 @@ class MealEditorViewModel(
         }
 
         try {
+            val savedList = foodConversionRepository.getAllList()
+            val savedContext = buildSavedFoodsContext(savedList)
+
             val scanResult = foodAiClient.scanMealPhoto(
                 apiKey = apiKey,
-                jpegBase64 = processed.jpegBase64ForAi
+                jpegBase64 = processed.jpegBase64ForAi,
+                savedFoodsContext = savedContext.ifEmpty { null }
             )
             syncActiveKeyStatusFromAiResult(null, null)
 
-            val baselinePairs = scanResult.items.map { it.name to it.toBaseline() }
-            foodConversionRepository.overwriteFromInitialAi(baselinePairs)
-
             val editableItems = scanResult.items.map { dto ->
-                val baseline = dto.toBaseline()
+                val cached = foodConversionRepository.findConversion(dto.name)
+                val baseline = cached?.toBaseline() ?: dto.toBaseline()
                 val scaleFactor = 1.0
                 val displayAmount = PortionRatioEngine.displayAmount(scaleFactor, viewMode, baseline)
                 EditableFoodItem(
                     id = UUID.randomUUID().toString(),
-                    name = dto.name.trim(),
+                    name = cached?.displayName ?: dto.name.trim(),
                     baseline = baseline,
                     scaleFactor = scaleFactor,
                     rawInputText = PortionRatioEngine.formatQuantity(displayAmount),
                     loadState = ItemLoadState.Ready,
-                    fromSavedChart = false
+                    fromSavedChart = cached != null
                 )
             }
+
+            // Only insert NEW foods; never overwrite existing chart entries!
+            val newBaselinePairs = scanResult.items
+                .filter { foodConversionRepository.findConversion(it.name) == null }
+                .map { it.name to it.toBaseline() }
+            foodConversionRepository.saveNewFromInitialAi(newBaselinePairs)
 
             _uiState.update { state ->
                 state.copy(
@@ -323,19 +338,47 @@ class MealEditorViewModel(
 
     private suspend fun runTextBatch(viewMode: PortionViewMode) {
         val rawFoodsText = route.initialFoodsText?.trim().orEmpty()
-        if (rawFoodsText.isEmpty()) {
+        val preSelected = route.preSelectedSavedFoodNames
+        _uiState.update { it.copy(sourceType = "TEXT_BATCH") }
+
+        // FAST PATH: Zero-AI call if user only selected saved foods!
+        if (rawFoodsText.isEmpty() && preSelected.isNotEmpty()) {
+            val preSelectedItems = preSelected.mapNotNull { foodName ->
+                val cached = foodConversionRepository.findConversion(foodName) ?: return@mapNotNull null
+                val baseline = cached.toBaseline()
+                EditableFoodItem(
+                    id = UUID.randomUUID().toString(),
+                    name = cached.displayName,
+                    baseline = baseline,
+                    scaleFactor = null,
+                    rawInputText = "",
+                    loadState = ItemLoadState.Ready,
+                    fromSavedChart = true
+                )
+            }
+
+            _uiState.update { state ->
+                state.copy(
+                    initialLoadState = InitialLoadState.Ready,
+                    mealTitle = "Logged Meal",
+                    items = preSelectedItems,
+                    totals = PortionRatioEngine.sumMealTotals(preSelectedItems)
+                )
+            }
+            return
+        }
+
+        if (rawFoodsText.isEmpty() && preSelected.isEmpty()) {
             _uiState.update {
                 it.copy(
                     initialLoadState = InitialLoadState.Error(
-                        message = "No food text provided.",
+                        message = "No food items selected or entered.",
                         canOpenSettings = false
                     )
                 )
             }
             return
         }
-
-        _uiState.update { it.copy(sourceType = "TEXT_BATCH") }
 
         val apiKey = settingsRepository.getActivePlainApiKey()
         if (apiKey.isNullOrBlank()) {
@@ -351,17 +394,19 @@ class MealEditorViewModel(
         }
 
         try {
+            val savedList = foodConversionRepository.getAllList()
+            val savedContext = buildSavedFoodsContext(savedList)
+
             val batchResult = foodAiClient.analyzeTextMealList(
                 apiKey = apiKey,
-                rawFoodsText = rawFoodsText
+                rawFoodsText = rawFoodsText,
+                savedFoodsContext = savedContext.ifEmpty { null }
             )
             syncActiveKeyStatusFromAiResult(null, null)
 
-            val baselinePairs = batchResult.items.map { it.name to it.toBaseline() }
-            foodConversionRepository.overwriteFromInitialAi(baselinePairs)
-
-            val editableItems = batchResult.items.map { dto ->
-                val baseline = dto.toBaseline()
+            val aiEditableItems = batchResult.items.map { dto ->
+                val cached = foodConversionRepository.findConversion(dto.name)
+                val baseline = cached?.toBaseline() ?: dto.toBaseline()
                 val explicit = dto.explicitAmount?.takeIf { it.isFinite() && it >= 0.0 }
                 val scaleFactor = if (explicit != null) {
                     val inputMode = if (dto.explicitUnitKind.equals("detailed", ignoreCase = true)) {
@@ -382,21 +427,45 @@ class MealEditorViewModel(
 
                 EditableFoodItem(
                     id = UUID.randomUUID().toString(),
-                    name = dto.name.trim(),
+                    name = cached?.displayName ?: dto.name.trim(),
                     baseline = baseline,
                     scaleFactor = scaleFactor,
                     rawInputText = rawInput,
                     loadState = ItemLoadState.Ready,
-                    fromSavedChart = false
+                    fromSavedChart = cached != null
                 )
             }
+
+            // Append any pre-selected saved chart foods that weren't in the typed text
+            val preSelectedItems = preSelected
+                .filter { foodName -> aiEditableItems.none { it.name.equals(foodName, ignoreCase = true) } }
+                .mapNotNull { foodName ->
+                    val cached = foodConversionRepository.findConversion(foodName) ?: return@mapNotNull null
+                    EditableFoodItem(
+                        id = UUID.randomUUID().toString(),
+                        name = cached.displayName,
+                        baseline = cached.toBaseline(),
+                        scaleFactor = null,
+                        rawInputText = "",
+                        loadState = ItemLoadState.Ready,
+                        fromSavedChart = true
+                    )
+                }
+
+            // Only insert NEW foods; never overwrite existing chart entries!
+            val newBaselinePairs = batchResult.items
+                .filter { foodConversionRepository.findConversion(it.name) == null }
+                .map { it.name to it.toBaseline() }
+            foodConversionRepository.saveNewFromInitialAi(newBaselinePairs)
+
+            val combinedItems = preSelectedItems + aiEditableItems
 
             _uiState.update { state ->
                 state.copy(
                     initialLoadState = InitialLoadState.Ready,
                     mealTitle = batchResult.mealTitle.ifBlank { "Logged Meal" },
-                    items = editableItems,
-                    totals = PortionRatioEngine.sumMealTotals(editableItems)
+                    items = combinedItems,
+                    totals = PortionRatioEngine.sumMealTotals(combinedItems)
                 )
             }
         } catch (e: GeminiApiException) {

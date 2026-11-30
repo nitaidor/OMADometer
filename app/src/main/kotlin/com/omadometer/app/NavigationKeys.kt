@@ -43,7 +43,8 @@ data class MealEditorRoute(
     val targetDateIso: String,
     val mealId: String? = null,
     val pendingPhotoUri: String? = null,
-    val initialFoodsText: String? = null
+    val initialFoodsText: String? = null,
+    val preSelectedSavedFoodNames: List<String> = emptyList()
 ) : NavKey
 
 @Serializable

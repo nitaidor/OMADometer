@@ -314,13 +314,14 @@ fun MainNavigation() {
                             hasActiveApiKey = settings.apiKeys.isNotEmpty(),
                             onBack = { backStack.removeLastOrNull() },
                             onOpenSettings = { backStack.add(SettingsRoute) },
-                            onAnalyzeFoods = { foodsText ->
+                            onProceed = { newFoodsText, preSelectedSavedNames ->
                                 backStack.removeLastOrNull()
                                 backStack.add(
                                     MealEditorRoute(
                                         mode = EditorLaunchMode.TEXT_BATCH,
                                         targetDateIso = route.targetDateIso,
-                                        initialFoodsText = foodsText
+                                        initialFoodsText = newFoodsText.ifBlank { null },
+                                        preSelectedSavedFoodNames = preSelectedSavedNames
                                     )
                                 )
                             }

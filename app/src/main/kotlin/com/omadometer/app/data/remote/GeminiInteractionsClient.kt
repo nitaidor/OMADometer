@@ -47,12 +47,14 @@ interface FoodAiClient {
     suspend fun scanMealPhoto(
         apiKey: String,
         jpegBase64: String,
-        mimeType: String = "image/jpeg"
+        mimeType: String = "image/jpeg",
+        savedFoodsContext: String? = null
     ): PhotoMealScanDto
 
     suspend fun analyzeTextMealList(
         apiKey: String,
-        rawFoodsText: String
+        rawFoodsText: String,
+        savedFoodsContext: String? = null
     ): TextBatchMealDto
 
     suspend fun fetchSingleFoodRatio(
@@ -162,8 +164,15 @@ class GeminiInteractionsClient(
     override suspend fun scanMealPhoto(
         apiKey: String,
         jpegBase64: String,
-        mimeType: String
+        mimeType: String,
+        savedFoodsContext: String?
     ): PhotoMealScanDto {
+        val chartContextPrompt = if (!savedFoodsContext.isNullOrBlank()) {
+            "\n\nUSER'S SAVED FOOD CONVERSION CHART:\n$savedFoodsContext\nCRITICAL: If any detected food item matches a food in the user's saved chart above, you MUST use that exact food name, friendly unit, detailed unit, and baseline calories/macros."
+        } else {
+            ""
+        }
+
         val systemInstruction = """
             You are a nutrition and portion estimation assistant.
             Analyze the meal photo and identify each distinct food visible.
@@ -172,7 +181,7 @@ class GeminiInteractionsClient(
                - a natural household/friendly unit tailored to that specific food (e.g., spoons, teaspoons, cup, slice, egg, piece, fillet)
                - an appropriate precise metric unit tailored to that specific food (e.g., g, mg, ml)
             2. Provide realistic calories, protein_g, carbs_g, and fat_g for that estimated visible portion.
-            3. Ensure friendly_amount > 0 and detailed_amount > 0.
+            3. Ensure friendly_amount > 0 and detailed_amount > 0.$chartContextPrompt
         """.trimIndent()
 
         val input = buildJsonArray {
@@ -198,8 +207,15 @@ class GeminiInteractionsClient(
 
     override suspend fun analyzeTextMealList(
         apiKey: String,
-        rawFoodsText: String
+        rawFoodsText: String,
+        savedFoodsContext: String?
     ): TextBatchMealDto {
+        val chartContextPrompt = if (!savedFoodsContext.isNullOrBlank()) {
+            "\n\nUSER'S SAVED FOOD CONVERSION CHART:\n$savedFoodsContext\nCRITICAL: If any item matches a food in the user's saved chart above, use that exact food name, friendly unit, detailed unit, and baseline calories/macros."
+        } else {
+            ""
+        }
+
         val systemInstruction = """
             You are a nutrition and portion ratio assistant.
             The user entered a list of foods they ate (without a photo).
@@ -207,7 +223,7 @@ class GeminiInteractionsClient(
             1. Return a clean baseline conversion entry with a food-appropriate friendly unit (e.g., spoons, egg, slice, cup, piece) and precise metric unit (e.g., g, mg, ml), plus calories, protein_g, carbs_g, and fat_g for that baseline portion (friendly_amount > 0, detailed_amount > 0).
             2. CRITICAL: Check whether the user explicitly typed a quantity for that specific food, written as digits OR English words (e.g., '2 boiled eggs', 'four boiled eggs', 'half an avocado', 'two slices of pizza', '150g steak', '3 spoons rice'):
                - If they wrote a quantity (whether in digits or English words like 'one', 'two', 'three', 'four', 'half', etc.), convert that quantity into a numeric Double for explicit_amount (e.g., 4.0 for 'four boiled eggs', 0.5 for 'half an avocado', 2.0 for 'two slices pizza') and set explicit_unit_kind to 'friendly' or 'detailed' matching the unit they wrote (and ensure the food's unit matches).
-               - If they wrote NO quantity (e.g., 'boiled eggs', 'steak', 'rice'), set explicit_amount to null and explicit_unit_kind to null.
+               - If they wrote NO quantity (e.g., 'boiled eggs', 'steak', 'rice'), set explicit_amount to null and explicit_unit_kind to null.$chartContextPrompt
         """.trimIndent()
 
         val input = buildJsonArray {

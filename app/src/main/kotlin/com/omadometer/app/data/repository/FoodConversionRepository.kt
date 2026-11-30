@@ -5,11 +5,16 @@ import com.omadometer.app.data.local.SavedFoodConversionEntity
 import com.omadometer.app.domain.logic.FoodNameNormalizer
 import com.omadometer.app.domain.model.FoodBaseline
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 
 interface FoodConversionStore {
     fun observeAll(): Flow<List<SavedFoodConversionEntity>>
+    suspend fun getAllList(): List<SavedFoodConversionEntity>
     suspend fun findConversion(rawName: String): SavedFoodConversionEntity?
-    suspend fun overwriteFromInitialAi(items: List<Pair<String, FoodBaseline>>)
+    suspend fun saveNewFromInitialAi(items: List<Pair<String, FoodBaseline>>)
+    suspend fun overwriteFromInitialAi(items: List<Pair<String, FoodBaseline>>) {
+        saveNewFromInitialAi(items)
+    }
     suspend fun saveFromAddLookup(rawName: String, baseline: FoodBaseline)
     suspend fun deleteEntry(normalizedName: String)
     suspend fun clearAll()
@@ -21,6 +26,8 @@ class FoodConversionRepository(
 ) : FoodConversionStore {
 
     override fun observeAll(): Flow<List<SavedFoodConversionEntity>> = dao.observeAll()
+
+    override suspend fun getAllList(): List<SavedFoodConversionEntity> = dao.observeAll().first()
 
     override suspend fun findConversion(rawName: String): SavedFoodConversionEntity? {
         val candidates = FoodNameNormalizer.candidateKeys(rawName)
@@ -36,22 +43,22 @@ class FoodConversionRepository(
     }
 
     /**
-     * Initial Photo Scan and Batch Text entries always call AI and overwrite any
-     * previously saved conversion ratio for each returned food.
+     * Initial Photo Scan and Batch Text entries now ONLY insert new foods.
+     * Any food already saved in your conversion chart is preserved and NEVER overwritten.
      */
-    override suspend fun overwriteFromInitialAi(items: List<Pair<String, FoodBaseline>>) {
+    override suspend fun saveNewFromInitialAi(items: List<Pair<String, FoodBaseline>>) {
         val now = clockMs()
         val entities = items.mapNotNull { (rawName, baseline) ->
             toEntity(rawName, baseline, now)
         }
         if (entities.isNotEmpty()) {
-            dao.upsertAll(entities)
+            dao.insertAllIfAbsent(entities)
         }
     }
 
     /**
-     * When '+ Add' has a cache miss and calls Gemini, save the resulting conversion
-     * ratio locally so subsequent '+ Add' lookups resolve offline/immediately.
+     * When adding an item or editing an entry in the conversion chart,
+     * this updates or creates the saved ratio locally.
      */
     override suspend fun saveFromAddLookup(rawName: String, baseline: FoodBaseline) {
         val entity = toEntity(rawName, baseline, clockMs()) ?: return

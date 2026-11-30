@@ -32,6 +32,9 @@ class MealRepository(
     fun observeMealsInRange(startDateIso: String, endDateIso: String): Flow<List<MealWithItems>> =
         mealDao.observeMealsWithItemsInRange(startDateIso, endDateIso)
 
+    fun observeMealWithItems(mealId: String): Flow<MealWithItems?> =
+        mealDao.observeMealWithItems(mealId)
+
     fun observeDaySnapshot(dateIso: String): Flow<DayScheduleAndTargets?> =
         snapshotDao.observeSnapshot(dateIso).map { it?.toDomain() }
 
