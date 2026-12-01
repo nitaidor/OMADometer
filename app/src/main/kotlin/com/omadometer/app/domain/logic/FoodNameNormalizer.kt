@@ -13,6 +13,8 @@ data class ParsedAddFoodInput(
 object FoodNameNormalizer {
 
     private val whitespaceRegex = Regex("\\s+")
+    private val apostropheRegex = Regex("['\u2019]")
+    private val nonWordCharsRegex = Regex("[^\\p{L}\\p{N}\\s]")
     private val leadingNumberUnitRegex =
         Regex("^(\\d+/\\d+|\\d+(?:[.,]\\d+)?)(\\s*)(?:([a-zA-Z]+)\\b)?\\s*(.*)$")
 
@@ -82,7 +84,9 @@ object FoodNameNormalizer {
     )
 
     fun normalize(raw: String): String {
-        return raw.trim()
+        return raw.replace(apostropheRegex, "")
+            .replace(nonWordCharsRegex, " ")
+            .trim()
             .replace(whitespaceRegex, " ")
             .lowercase()
     }
@@ -133,7 +137,6 @@ object FoodNameNormalizer {
             var candidateWord = remainingTokens.first()
             var candidateRest = remainingTokens.drop(1).joinToString(" ")
 
-            // Handle e.g. "half an avocado" -> candidateWord is "an", skip it to get "avocado"
             if ((candidateWord.equals("a", ignoreCase = true) ||
                     candidateWord.equals("an", ignoreCase = true) ||
                     candidateWord.equals("of", ignoreCase = true)) &&

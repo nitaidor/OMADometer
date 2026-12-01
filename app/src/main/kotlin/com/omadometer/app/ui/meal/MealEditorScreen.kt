@@ -39,7 +39,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -258,11 +257,13 @@ fun MealEditorScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Column {
+                                    Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = food.displayName,
                                             style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.SemiBold
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
                                             text = "1 ${food.friendlyUnit} = ${PortionRatioEngine.formatQuantity(food.baselineDetailedAmount)} ${food.detailedUnit}",
@@ -270,6 +271,7 @@ fun MealEditorScreen(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
+                                    Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = "${PortionRatioEngine.formatCalories(food.baselineCalories)} kcal",
                                         style = MaterialTheme.typography.labelMedium,
@@ -553,10 +555,10 @@ fun MealEditorScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 14.dp, vertical = 10.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = "Meal Total",
                                         style = MaterialTheme.typography.labelMedium,
@@ -566,13 +568,19 @@ fun MealEditorScreen(
                                         text = "${PortionRatioEngine.formatCalories(state.totals.calories)} kcal",
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
-                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    MacroBadge("P", state.totals.proteinGrams, ProteinAccent)
-                                    MacroBadge("C", state.totals.carbsGrams, CarbsAccent)
-                                    MacroBadge("F", state.totals.fatGrams, FatAccent)
+                                Row(
+                                    modifier = Modifier.weight(1f),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    MacroBadge("P", state.totals.proteinGrams, ProteinAccent, Modifier.weight(1f))
+                                    MacroBadge("C", state.totals.carbsGrams, CarbsAccent, Modifier.weight(1f))
+                                    MacroBadge("F", state.totals.fatGrams, FatAccent, Modifier.weight(1f))
                                 }
                             }
                         }
@@ -630,19 +638,27 @@ fun MealEditorScreen(
 private fun MacroBadge(
     label: String,
     grams: Double,
-    color: androidx.compose.ui.graphics.Color
+    color: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
             color = color,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            maxLines = 1
         )
         Text(
             text = "${PortionRatioEngine.formatMacro(grams)}g",
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -833,13 +849,17 @@ private fun EditableFoodItemRow(
                             Text(
                                 text = "${PortionRatioEngine.formatCalories(nutrition.calories)} kcal",
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = if (otherAmount != null) "\u2248 $otherFormatted" else otherFormatted,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
+                                softWrap = false,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
@@ -847,7 +867,10 @@ private fun EditableFoodItemRow(
                                     "C ${PortionRatioEngine.formatMacro(nutrition.carbsGrams)}g \u00B7 " +
                                     "F ${PortionRatioEngine.formatMacro(nutrition.fatGrams)}g",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }

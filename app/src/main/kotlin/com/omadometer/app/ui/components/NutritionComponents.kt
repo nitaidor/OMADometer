@@ -139,25 +139,19 @@ private fun CaloriesHeadlineSection(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("calories_section"),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
+        // Header row: short labels only so huge calorie numbers below never crush the target column
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Bottom
+            verticalAlignment = Alignment.Top
         ) {
-            Column {
-                Text(
-                    text = "Calories",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = "${PortionRatioEngine.formatCalories(consumedKcal)} kcal",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+            Text(
+                text = "Calories",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
             if (targetKcal != null && targetKcal > 0) {
                 val remaining = targetKcal - consumedRounded
@@ -208,6 +202,16 @@ private fun CaloriesHeadlineSection(
                 }
             }
         }
+
+        // Full-width calorie value underneath: wraps cleanly for giant numbers with zero blank space
+        Text(
+            text = "${PortionRatioEngine.formatCalories(consumedKcal)} kcal",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(2.dp))
 
         if (targetKcal != null && targetKcal > 0) {
             val progress = (consumedKcal / targetKcal.toDouble()).toFloat().coerceIn(0f, 1f)
@@ -384,7 +388,9 @@ fun MealSummaryCard(
                         "C ${PortionRatioEngine.formatMacro(totals.carbsGrams)}g \u00B7 " +
                         "F ${PortionRatioEngine.formatMacro(totals.fatGrams)}g",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = "${mealWithItems.items.size} item${if (mealWithItems.items.size == 1) "" else "s"}",

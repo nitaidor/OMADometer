@@ -248,16 +248,10 @@ class GeminiInteractionsClient(
         foodName: String,
         savedFoodsContext: String?
     ): AiFoodRatioDto {
-        val chartContextPrompt = if (!savedFoodsContext.isNullOrBlank()) {
-            "\n\nUSER'S SAVED FOOD CONVERSION CHART:\n$savedFoodsContext\nCRITICAL: If the requested food matches or is a synonym/variant of a food in the user's saved chart above, you MUST return that exact saved food name, friendly unit, detailed unit, and baseline calories/macros."
-        } else {
-            ""
-        }
-
         val systemInstruction = """
             You are a nutrition ratio assistant.
             Given a single food item name, return ONE standard baseline conversion unit (typically 1 natural friendly unit such as 1 egg, 1 spoon, 1 slice, 1 cup, or 1 serving) along with its exact metric weight/volume equivalent (g, mg, or ml), calories, protein_g, carbs_g, and fat_g.
-            Ensure friendly_amount > 0 and detailed_amount > 0.$chartContextPrompt
+            Ensure friendly_amount > 0 and detailed_amount > 0.
         """.trimIndent()
 
         val input = buildJsonArray {

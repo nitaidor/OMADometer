@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -353,10 +354,10 @@ fun MealDetailsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 14.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "Total Nutrition",
                                 style = MaterialTheme.typography.labelMedium,
@@ -366,13 +367,19 @@ fun MealDetailsScreen(
                                 text = "${PortionRatioEngine.formatCalories(totals.calories)} kcal",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            MacroColumn("P", totals.proteinGrams, ProteinAccent)
-                            MacroColumn("C", totals.carbsGrams, CarbsAccent)
-                            MacroColumn("F", totals.fatGrams, FatAccent)
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            MacroColumn("P", totals.proteinGrams, ProteinAccent, Modifier.weight(1f))
+                            MacroColumn("C", totals.carbsGrams, CarbsAccent, Modifier.weight(1f))
+                            MacroColumn("F", totals.fatGrams, FatAccent, Modifier.weight(1f))
                         }
                     }
                 }
@@ -438,19 +445,27 @@ private fun ReadOnlyInfoPill(
 private fun MacroColumn(
     label: String,
     grams: Double,
-    color: androidx.compose.ui.graphics.Color
+    color: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
             color = color,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            maxLines = 1
         )
         Text(
             text = "${PortionRatioEngine.formatMacro(grams)}g",
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -488,7 +503,7 @@ private fun ReadOnlyFoodItemCard(
                 .fillMaxWidth()
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Column(
                 modifier = Modifier.weight(1f),
@@ -506,25 +521,34 @@ private fun ReadOnlyFoodItemCard(
                         if (otherAmount != null) " (\u2248 ${PortionRatioEngine.formatQuantity(otherAmount)} $otherUnit)" else "",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
             Column(
                 horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(2.dp)
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier.widthIn(max = 170.dp)
             ) {
                 Text(
                     text = "${PortionRatioEngine.formatCalories(nutrition.calories)} kcal",
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = "P ${PortionRatioEngine.formatMacro(nutrition.proteinGrams)}g \u00B7 " +
                         "C ${PortionRatioEngine.formatMacro(nutrition.carbsGrams)}g \u00B7 " +
                         "F ${PortionRatioEngine.formatMacro(nutrition.fatGrams)}g",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

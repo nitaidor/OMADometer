@@ -3,9 +3,17 @@ package com.omadometer.app.domain.logic
 import com.omadometer.app.domain.model.PortionViewMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FoodNameNormalizerTest {
+
+    @Test
+    fun normalize_stripsPunctuationAndExtraWhitespace() {
+        assertEquals("boiled egg", FoodNameNormalizer.normalize("*boiled egg*"))
+        assertEquals("boiled egg", FoodNameNormalizer.normalize("  (Boiled   Egg)! "))
+        assertTrue(FoodNameNormalizer.candidateKeys("*boiled eggs*").contains("boiled egg"))
+    }
 
     @Test
     fun parseAddFoodInput_handlesExplicitNumbersUnitsAndBlankItems() {

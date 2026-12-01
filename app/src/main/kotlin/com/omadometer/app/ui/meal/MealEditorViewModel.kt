@@ -650,13 +650,9 @@ class MealEditorViewModel(
 
         val queryFood = parsed.foodQuery.ifEmpty { parsed.originalInput }
         try {
-            val savedList = foodConversionRepository.getAllList()
-            val savedContext = buildSavedFoodsContext(savedList)
-
             val dto = foodAiClient.fetchSingleFoodRatio(
                 apiKey = apiKey,
-                foodName = queryFood,
-                savedFoodsContext = savedContext.ifEmpty { null }
+                foodName = queryFood
             )
             syncActiveKeyStatusFromAiResult(null, null)
 
