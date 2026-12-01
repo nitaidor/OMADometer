@@ -29,7 +29,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Key
-import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.Button
@@ -50,11 +49,13 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,6 +64,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omadometer.app.OmadApplication
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
@@ -97,6 +101,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val app = context.applicationContext as OmadApplication
     val scope = rememberCoroutineScope()
+    val lifecycleOwner = LocalLifecycleOwner.current
     val isSystem24Hour = DateFormat.is24HourFormat(context)
     val is24HourDisplay = DateTimeFormatters.is24Hour(settings.timeFormat, isSystem24Hour)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -104,6 +109,41 @@ fun SettingsScreen(
     var showApiKeysDialog by remember { mutableStateOf(false) }
     var timePickerTarget by remember { mutableStateOf<ActiveTimePickerTarget?>(null) }
     var pendingNotificationAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    var canScheduleExactAlarms by remember {
+        mutableStateOf(
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                context.getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() ?: true
+            } else {
+                true
+            }
+        )
+    }
+
+    val latestSettings by rememberUpdatedState(settings)
+
+    // Re-check exact alarm permission whenever returning to the app from System Settings
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val nowAllowed =
+                    context.getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() ?: true
+                if (nowAllowed != canScheduleExactAlarms) {
+                    canScheduleExactAlarms = nowAllowed
+                    if (nowAllowed) {
+                        app.container.reminderScheduler.rescheduleAll(
+                            config = latestSettings.omadSchedule,
+                            timeFormat = latestSettings.timeFormat
+                        )
+                    }
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -480,31 +520,34 @@ fun SettingsScreen(
                         OmadMode.EATING_WINDOW ->
                             schedule.notifyBeforeWindowStartEnabled || schedule.notifyBeforeWindowCloseEnabled
                     }
-                    if (anyAlertsEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        val alarmManager = context.getSystemService(AlarmManager::class.java)
-                        if (alarmManager != null && !alarmManager.canScheduleExactAlarms()) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = "Exact alarms permission is off (alerts may vary by a few minutes).",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                TextButton(
-                                    onClick = {
-                                        val intent = Intent(
-                                            AndroidSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                    if (anyAlertsEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !canScheduleExactAlarms) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "Exact alarms permission is off (alerts may vary by a few minutes).",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f)
+                            )
+                            TextButton(
+                                onClick = {
+                                    val exactIntent = Intent(
+                                        AndroidSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                        Uri.parse("package:${context.packageName}")
+                                    )
+                                    runCatching { context.startActivity(exactIntent) }.onFailure {
+                                        val appDetailsIntent = Intent(
+                                            AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS,
                                             Uri.parse("package:${context.packageName}")
                                         )
-                                        runCatching { context.startActivity(intent) }
+                                        runCatching { context.startActivity(appDetailsIntent) }
                                     }
-                                ) {
-                                    Text("Allow")
                                 }
+                            ) {
+                                Text("Allow")
                             }
                         }
                     }
