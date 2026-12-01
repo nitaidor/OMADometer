@@ -18,11 +18,37 @@ android {
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
+  signingConfigs {
+    create("release") {
+      val envStorePath = System.getenv("SIGNING_KEYSTORE_PATH")
+      val envStorePassword = System.getenv("SIGNING_KEYSTORE_PASSWORD")
+      val envKeyAlias = System.getenv("SIGNING_KEY_ALIAS")
+      val envKeyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+
+      if (!envStorePath.isNullOrBlank() && file(envStorePath).exists()) {
+        // Used in GitHub Actions (reads key decoded from GitHub Secrets)
+        storeFile = file(envStorePath)
+        storePassword = envStorePassword
+        keyAlias = envKeyAlias
+        keyPassword = envKeyPassword
+      } else if (file("omadometer-release.jks").exists()) {
+        // Used locally on your PC if the file is present
+        storeFile = file("omadometer-release.jks")
+        storePassword = envStorePassword ?: ""
+        keyAlias = envKeyAlias ?: "omadometer"
+        keyPassword = envKeyPassword ?: ""
+      } else {
+        // Safe fallback for local debug builds
+        initWith(signingConfigs.getByName("debug"))
+      }
+    }
+  }
+
   buildTypes {
     release {
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      signingConfig = signingConfigs.getByName("debug")
+      signingConfig = signingConfigs.getByName("release")
     }
   }
 

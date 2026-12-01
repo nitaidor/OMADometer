@@ -38,13 +38,27 @@ jobs:
       - name: Run Unit Tests
         run: ./gradlew testDebugUnitTest --no-daemon
 
-      - name: Build Debug-Signed APK
-        run: ./gradlew assembleDebug --no-daemon
+      # 1. Decode your private keystore from GitHub Secrets into an uncommitted temp file
+      - name: Decode Keystore from Secret
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > app/omadometer-release.jks
+
+      # 2. Build the Release APK signed with your secret key
+      - name: Build Signed Release APK
+        env:
+          SIGNING_KEYSTORE_PATH: "omadometer-release.jks"
+          SIGNING_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon
+
+      # 3. Clean up the decoded keystore from the runner
+      - name: Secure Cleanup Keystore
+        run: rm -f app/omadometer-release.jks
 
       - name: Determine Version Name & Package APK
         id: determine_version
         run: |
-          # Use manual input if provided, otherwise use git tag/branch name
           TAG="${{ github.event.inputs.release_tag }}"
           if [ -z "$TAG" ]; then
             TAG="${{ github.ref_name }}"
@@ -52,16 +66,14 @@ jobs:
           echo "tag_name=$TAG" >> $GITHUB_OUTPUT
 
           mkdir -p build-artifacts
-          cp app/build/outputs/apk/debug/app-debug.apk build-artifacts/OMADometer-${TAG}.apk
+          cp app/build/outputs/apk/release/*.apk build-artifacts/OMADometer-${TAG}.apk
 
-      # Always saves the APK under the Actions run tab so you can download it anytime
       - name: Save APK as Action Artifact
         uses: actions/upload-artifact@v4
         with:
           name: OMADometer-${{ steps.determine_version.outputs.tag_name }}
           path: build-artifacts/OMADometer-${{ steps.determine_version.outputs.tag_name }}.apk
 
-      # ONLY attaches to an existing release; NEVER creates a release
       - name: Attach APK to Release (If Release Exists)
         run: |
           TARGET_TAG="${{ steps.determine_version.outputs.tag_name }}"
