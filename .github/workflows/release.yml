@@ -1,0 +1,75 @@
+name: Build APK on Version Tag
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag to attach APK to (optional, e.g. v1.0.0)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant Execute Permission for Gradlew
+        run: chmod +x gradlew
+
+      - name: Run Unit Tests
+        run: ./gradlew testDebugUnitTest --no-daemon
+
+      - name: Build Debug-Signed APK
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Determine Version Name & Package APK
+        id: determine_version
+        run: |
+          # Use manual input if provided, otherwise use git tag/branch name
+          TAG="${{ github.event.inputs.release_tag }}"
+          if [ -z "$TAG" ]; then
+            TAG="${{ github.ref_name }}"
+          fi
+          echo "tag_name=$TAG" >> $GITHUB_OUTPUT
+
+          mkdir -p build-artifacts
+          cp app/build/outputs/apk/debug/app-debug.apk build-artifacts/OMADometer-${TAG}.apk
+
+      # Always saves the APK under the Actions run tab so you can download it anytime
+      - name: Save APK as Action Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OMADometer-${{ steps.determine_version.outputs.tag_name }}
+          path: build-artifacts/OMADometer-${{ steps.determine_version.outputs.tag_name }}.apk
+
+      # ONLY attaches to an existing release; NEVER creates a release
+      - name: Attach APK to Release (If Release Exists)
+        run: |
+          TARGET_TAG="${{ steps.determine_version.outputs.tag_name }}"
+          if gh release view "$TARGET_TAG" >/dev/null 2>&1; then
+            echo "Release found for $TARGET_TAG. Attaching APK..."
+            gh release upload "$TARGET_TAG" build-artifacts/*.apk --clobber
+          else
+            echo "No release exists for $TARGET_TAG. Skipping attachment (APK is available as an artifact above)."
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
