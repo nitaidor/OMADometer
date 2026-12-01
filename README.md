@@ -63,10 +63,39 @@ The compiled APK will be generated at `app/build/outputs/apk/debug/app-debug.apk
   ```bash
   ./gradlew connectedDebugAndroidTest
   ```
-* **Build release APK:**
-  ```bash
-  ./gradlew assembleRelease
+* **Release Builds & Emulator Launch:**
+
+   **Note:** Building a release-signed APK requires a private `omadometer-release.jks` keystore file in the project root, which is excluded from Git for security. If you cloned this repository, generate your own keystore once before running the release commands below (or use `installDebug` above for standard debug testing):
   ```
+  keytool -genkey -v -keystore omadometer-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias omadometer
+  ```
+  *(If you run `./gradlew assembleRelease` without a keystore configured, Gradle falls back to debug signing.)*
+
+  * **Build the signed release APK:**
+    ```powershell
+    # Windows
+    $pw = Read-Host "Keystore password (hidden)" -AsSecureString
+    $plainPw = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($pw))
+    $env:SIGNING_KEYSTORE_PATH = (Resolve-Path "omadometer-release.jks").Path
+    $env:SIGNING_KEYSTORE_PASSWORD = $plainPw
+    $env:SIGNING_KEY_ALIAS = "omadometer"
+    $env:SIGNING_KEY_PASSWORD = $plainPw
+    .\gradlew.bat assembleRelease
+    ```
+    ```bash
+    # Linux / macOS
+    SIGNING_KEYSTORE_PATH="$(pwd)/omadometer-release.jks" \
+    SIGNING_KEYSTORE_PASSWORD="your-password" \
+    SIGNING_KEY_ALIAS="omadometer" \
+    SIGNING_KEY_PASSWORD="your-password" \
+    ./gradlew assembleRelease
+    ```
+    The signed APK will be generated at `app/build/outputs/apk/release/app-release.apk`.
+
+  * **Build, sign, and launch on the Windows `medium_phone` emulator:**
+    ```powershell
+    .\run-emulator.ps1
+    ```
 
 ## License
 Distributed under the MIT License. See `LICENSE` for more information.
