@@ -650,14 +650,34 @@ class MealEditorViewModel(
 
         val queryFood = parsed.foodQuery.ifEmpty { parsed.originalInput }
         try {
-            val dto = foodAiClient.fetchSingleFoodRatio(apiKey = apiKey, foodName = queryFood)
+            val savedList = foodConversionRepository.getAllList()
+            val savedContext = buildSavedFoodsContext(savedList)
+
+            val dto = foodAiClient.fetchSingleFoodRatio(
+                apiKey = apiKey,
+                foodName = queryFood,
+                savedFoodsContext = savedContext.ifEmpty { null }
+            )
             syncActiveKeyStatusFromAiResult(null, null)
 
-            val baseline = dto.toBaseline()
-            val displayName = dto.name.trim().ifEmpty { queryFood }
-            foodConversionRepository.saveFromAddLookup(queryFood, baseline)
-            if (FoodNameNormalizer.normalize(displayName) != FoodNameNormalizer.normalize(queryFood)) {
-                foodConversionRepository.saveFromAddLookup(displayName, baseline)
+            val rawDisplayName = dto.name.trim().ifEmpty { queryFood }
+            val matchedExisting = foodConversionRepository.findConversion(rawDisplayName)
+            val baseline = matchedExisting?.toBaseline() ?: dto.toBaseline()
+            val displayName = matchedExisting?.displayName ?: rawDisplayName
+
+            // Only insert NEW entries; never overwrite any existing saved chart item!
+            val newEntries = buildList {
+                if (foodConversionRepository.findConversion(queryFood) == null) {
+                    add(queryFood to baseline)
+                }
+                if (matchedExisting == null &&
+                    FoodNameNormalizer.normalize(displayName) != FoodNameNormalizer.normalize(queryFood)
+                ) {
+                    add(displayName to baseline)
+                }
+            }
+            if (newEntries.isNotEmpty()) {
+                foodConversionRepository.saveNewFromInitialAi(newEntries)
             }
 
             pendingParsedInputs.remove(rowId)
@@ -675,7 +695,7 @@ class MealEditorViewModel(
                         scaleFactor = scaleFactor,
                         rawInputText = rawText,
                         loadState = ItemLoadState.Ready,
-                        fromSavedChart = false
+                        fromSavedChart = matchedExisting != null
                     )
                 }
                 state.copy(

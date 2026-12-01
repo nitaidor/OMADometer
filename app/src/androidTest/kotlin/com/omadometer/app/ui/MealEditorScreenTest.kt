@@ -43,30 +43,41 @@ private class FakeFoodAiClient : FoodAiClient {
     override suspend fun validateApiKey(apiKey: String) =
         ApiKeyCheckResult(ApiKeyValidationStatus.VALID, "Key is valid and ready.")
 
-    override suspend fun scanMealPhoto(apiKey: String, jpegBase64: String, mimeType: String) =
-        PhotoMealScanDto("Meal", emptyList())
+    override suspend fun scanMealPhoto(
+        apiKey: String,
+        jpegBase64: String,
+        mimeType: String,
+        savedFoodsContext: String?
+    ) = PhotoMealScanDto("Meal", emptyList())
 
-    override suspend fun analyzeTextMealList(apiKey: String, rawFoodsText: String) =
-        TextBatchMealDto(
-            mealTitle = "Test Meal",
-            items = listOf(
-                TextBatchFoodDto(
-                    name = "Cooked Rice",
-                    friendlyAmount = 3.0,
-                    friendlyUnit = "spoons",
-                    detailedAmount = 30.0,
-                    detailedUnit = "g",
-                    calories = 39.0,
-                    proteinG = 0.8,
-                    carbsG = 8.4,
-                    fatG = 0.1,
-                    explicitAmount = 3.0,
-                    explicitUnitKind = "friendly"
-                )
+    override suspend fun analyzeTextMealList(
+        apiKey: String,
+        rawFoodsText: String,
+        savedFoodsContext: String?
+    ) = TextBatchMealDto(
+        mealTitle = "Test Meal",
+        items = listOf(
+            TextBatchFoodDto(
+                name = "Cooked Rice",
+                friendlyAmount = 3.0,
+                friendlyUnit = "spoons",
+                detailedAmount = 30.0,
+                detailedUnit = "g",
+                calories = 39.0,
+                proteinG = 0.8,
+                carbsG = 8.4,
+                fatG = 0.1,
+                explicitAmount = 3.0,
+                explicitUnitKind = "friendly"
             )
         )
+    )
 
-    override suspend fun fetchSingleFoodRatio(apiKey: String, foodName: String): AiFoodRatioDto {
+    override suspend fun fetchSingleFoodRatio(
+        apiKey: String,
+        foodName: String,
+        savedFoodsContext: String?
+    ): AiFoodRatioDto {
         singleCalls++
         avocadoGate.await()
         return AiFoodRatioDto("Avocado", 1.0, "half", 75.0, "g", 120.0, 1.5, 6.0, 11.0)
