@@ -79,6 +79,8 @@ private val MINUTE_HEIGHT: Dp = 1.dp
 private val CARD_HEIGHT: Dp = 74.dp
 private val CARD_VERTICAL_MARGIN: Dp = 4.dp
 private val SLOT_HEIGHT: Dp = CARD_HEIGHT + CARD_VERTICAL_MARGIN * 2
+private val OMAD_SLOT_HEIGHT: Dp = 24.dp
+private val TIMELINE_TOP_PAD: Dp = 10.dp
 private const val TOTAL_TIMELINE_HOURS = 24
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -124,8 +126,8 @@ fun DayTimelineScreen(
     val scrollState = rememberScrollState()
     val density = LocalDensity.current
 
-    val timelineLayout = remember(state.meals) {
-        computeZeroDurationTimelineLayout(state.meals)
+    val timelineLayout = remember(state.meals, schedule) {
+        computeZeroDurationTimelineLayout(state.meals, schedule)
     }
 
     val isToday = state.date == LocalDate.now()
@@ -226,43 +228,78 @@ fun DayTimelineScreen(
 
 private data class TimelineLayoutData(
     val sortedMeals: List<MealWithItems>,
+    val omadMarkerMinute: Int?,
+    val omadMarkerTopDp: Dp?,
     val hourTops: List<Dp>,
     val totalHeight: Dp,
     val positionedMeals: List<Pair<MealWithItems, Dp>>
 ) {
     /**
      * Exact chronological Y position at [minute]:
-     * Real clock minutes (1 dp/min) + zero-duration card height for every meal strictly before [minute].
+     * Real clock minutes (1 dp/min) + zero-duration slot heights for earlier meals & OMAD marker.
      */
     fun minuteToY(minute: Int): Dp {
         val clamped = minute.coerceIn(0, 1440)
         val mealsBefore = sortedMeals.count { it.meal.minutesOfDay.coerceIn(0, 1439) < clamped }
-        return (MINUTE_HEIGHT * clamped) + (SLOT_HEIGHT * mealsBefore)
+        val omadBefore = if (omadMarkerMinute != null && omadMarkerMinute < clamped) {
+            OMAD_SLOT_HEIGHT
+        } else {
+            0.dp
+        }
+        return (MINUTE_HEIGHT * clamped) + (SLOT_HEIGHT * mealsBefore) + omadBefore
     }
 }
 
-private fun computeZeroDurationTimelineLayout(meals: List<MealWithItems>): TimelineLayoutData {
+private fun computeZeroDurationTimelineLayout(
+    meals: List<MealWithItems>,
+    schedule: DayScheduleAndTargets?
+): TimelineLayoutData {
     val sortedMeals = meals.sortedWith(
         compareBy<MealWithItems> { it.meal.minutesOfDay.coerceIn(0, 1439) }
             .thenBy { it.meal.timestampEpochMs }
     )
 
+    val omadMarkerMinute = if (schedule?.mode == OmadMode.SINGLE_MEAL_TIME) {
+        schedule.startMinutesOfDay.coerceIn(0, 1439)
+    } else {
+        null
+    }
+
+    val omadMarkerTopDp = omadMarkerMinute?.let { m ->
+        val mealsBefore = sortedMeals.count { it.meal.minutesOfDay.coerceIn(0, 1439) < m }
+        (MINUTE_HEIGHT * m) + (SLOT_HEIGHT * mealsBefore)
+    }
+
     val positionedMeals = sortedMeals.mapIndexed { index, meal ->
         val minute = meal.meal.minutesOfDay.coerceIn(0, 1439)
-        val topDp = (MINUTE_HEIGHT * minute) + (SLOT_HEIGHT * index) + CARD_VERTICAL_MARGIN
+        val omadBefore = if (omadMarkerMinute != null && omadMarkerMinute <= minute) {
+            OMAD_SLOT_HEIGHT
+        } else {
+            0.dp
+        }
+        val topDp = (MINUTE_HEIGHT * minute) + (SLOT_HEIGHT * index) + omadBefore + CARD_VERTICAL_MARGIN
         meal to topDp
     }
 
     val hourTops = (0 until TOTAL_TIMELINE_HOURS).map { h ->
         val hourStart = h * 60
         val mealsBefore = sortedMeals.count { it.meal.minutesOfDay.coerceIn(0, 1439) < hourStart }
-        (MINUTE_HEIGHT * hourStart) + (SLOT_HEIGHT * mealsBefore)
+        val omadBefore = if (omadMarkerMinute != null && omadMarkerMinute < hourStart) {
+            OMAD_SLOT_HEIGHT
+        } else {
+            0.dp
+        }
+        (MINUTE_HEIGHT * hourStart) + (SLOT_HEIGHT * mealsBefore) + omadBefore
     }
 
-    val totalHeight = (MINUTE_HEIGHT * 1440) + (SLOT_HEIGHT * sortedMeals.size)
+    val totalHeight = (MINUTE_HEIGHT * 1440) +
+        (SLOT_HEIGHT * sortedMeals.size) +
+        (if (omadMarkerMinute != null) OMAD_SLOT_HEIGHT else 0.dp)
 
     return TimelineLayoutData(
         sortedMeals = sortedMeals,
+        omadMarkerMinute = omadMarkerMinute,
+        omadMarkerTopDp = omadMarkerTopDp,
         hourTops = hourTops,
         totalHeight = totalHeight,
         positionedMeals = positionedMeals
@@ -336,44 +373,41 @@ private fun Vertical24HourTimeline(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(layout.totalHeight + 16.dp)
+            .height(layout.totalHeight + TIMELINE_TOP_PAD + 16.dp)
             .testTag("timeline_24h")
     ) {
+        // Hour labels centered vertically on exact divider y-positions
         for (hour in 0 until TOTAL_TIMELINE_HOURS) {
-            val yOffset = layout.hourTops[hour]
-            Row(
+            val exactLineY = layout.hourTops[hour] + TIMELINE_TOP_PAD
+            Text(
+                text = DateTimeFormatters.formatHourLabel(hour, timeFormat, isSystem24Hour),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .width(56.dp)
+                    .offset(y = exactLineY - 8.dp)
+            )
+            HorizontalDivider(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .offset(y = yOffset),
-                verticalAlignment = Alignment.Top
-            ) {
-                Text(
-                    text = DateTimeFormatters.formatHourLabel(hour, timeFormat, isSystem24Hour),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.width(56.dp)
-                )
-                HorizontalDivider(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(top = 6.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-                )
-            }
+                    .padding(start = 56.dp)
+                    .offset(y = exactLineY),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+            )
         }
         HorizontalDivider(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 56.dp)
-                .offset(y = layout.totalHeight),
+                .offset(y = layout.totalHeight + TIMELINE_TOP_PAD),
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
         )
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(start = 60.dp, top = TIMELINE_TOP_PAD)
                 .height(layout.totalHeight)
-                .padding(start = 60.dp)
         ) {
             when (schedule?.mode) {
                 OmadMode.EATING_WINDOW -> {
@@ -415,30 +449,33 @@ private fun Vertical24HourTimeline(
                 }
 
                 OmadMode.SINGLE_MEAL_TIME -> {
-                    val lineTop = layout.minuteToY(schedule.startMinutesOfDay.coerceIn(0, 1439))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .offset(y = lineTop)
-                            .testTag("timeline_omad_marker"),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        HorizontalDivider(
-                            modifier = Modifier.weight(1f),
-                            thickness = 2.dp,
-                            color = WindowBandBorder
-                        )
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer
+                    val lineTop = layout.omadMarkerTopDp
+                    if (lineTop != null) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .offset(y = lineTop)
+                                .height(OMAD_SLOT_HEIGHT)
+                                .testTag("timeline_omad_marker"),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = "OMAD",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            HorizontalDivider(
+                                modifier = Modifier.weight(1f),
+                                thickness = 2.dp,
+                                color = WindowBandBorder
                             )
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer
+                            ) {
+                                Text(
+                                    text = "OMAD",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
                         }
                     }
                 }
