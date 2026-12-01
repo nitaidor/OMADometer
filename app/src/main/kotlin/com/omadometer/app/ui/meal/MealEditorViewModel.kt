@@ -661,19 +661,10 @@ class MealEditorViewModel(
             val baseline = matchedExisting?.toBaseline() ?: dto.toBaseline()
             val displayName = matchedExisting?.displayName ?: rawDisplayName
 
-            // Only insert NEW entries; never overwrite any existing saved chart item!
-            val newEntries = buildList {
-                if (foodConversionRepository.findConversion(queryFood) == null) {
-                    add(queryFood to baseline)
-                }
-                if (matchedExisting == null &&
-                    FoodNameNormalizer.normalize(displayName) != FoodNameNormalizer.normalize(queryFood)
-                ) {
-                    add(displayName to baseline)
-                }
-            }
-            if (newEntries.isNotEmpty()) {
-                foodConversionRepository.saveNewFromInitialAi(newEntries)
+            // Only save Gemini's clean displayName when it isn't already in the chart.
+            // Never save raw typo inputs (e.g. "boild egg") or overwrite existing entries!
+            if (matchedExisting == null) {
+                foodConversionRepository.saveNewFromInitialAi(listOf(displayName to baseline))
             }
 
             pendingParsedInputs.remove(rowId)
