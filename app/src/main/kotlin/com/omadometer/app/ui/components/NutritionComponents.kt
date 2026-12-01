@@ -68,6 +68,7 @@ fun DailyNutritionSummaryCard(
     targets: NutritionTargets,
     visibility: DashboardVisibilityConfig,
     modifier: Modifier = Modifier,
+    unsetTargetSubtitle: String = "For this date",
     onMissingTargetClick: (() -> Unit)? = null
 ) {
     val anyVisible = visibility.showCalories || visibility.showProtein ||
@@ -95,6 +96,7 @@ fun DailyNutritionSummaryCard(
                 CaloriesHeadlineSection(
                     consumedKcal = consumed.calories,
                     targetKcal = targets.calories,
+                    unsetTargetSubtitle = unsetTargetSubtitle,
                     onMissingTargetClick = onMissingTargetClick
                 )
             }
@@ -129,6 +131,7 @@ fun DailyNutritionSummaryCard(
 private fun CaloriesHeadlineSection(
     consumedKcal: Double,
     targetKcal: Int?,
+    unsetTargetSubtitle: String,
     onMissingTargetClick: (() -> Unit)?
 ) {
     val consumedRounded = consumedKcal.roundToInt()
@@ -178,6 +181,7 @@ private fun CaloriesHeadlineSection(
                     )
                 }
             } else {
+                val subtitle = if (onMissingTargetClick != null) "Tap to configure" else unsetTargetSubtitle
                 Column(
                     horizontalAlignment = Alignment.End,
                     modifier = Modifier
@@ -197,7 +201,7 @@ private fun CaloriesHeadlineSection(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "Tap to configure",
+                        text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

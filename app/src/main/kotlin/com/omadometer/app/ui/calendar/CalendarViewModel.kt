@@ -56,6 +56,7 @@ class CalendarViewModel(
             )
         }
     ) { month, settings, mealsInMonth, snapshotsInMonth ->
+        val today = LocalDate.now()
         val mealsByDate = mealsInMonth.groupBy { it.meal.dateIso }
         val summaries = mutableMapOf<LocalDate, CalendarDaySummary>()
         var loggedDays = 0
@@ -66,7 +67,11 @@ class CalendarViewModel(
             val dateIso = date.toString()
             val dayMeals = mealsByDate[dateIso].orEmpty()
             val dayCalories = MealRepository.computeTotals(dayMeals).calories
-            val targetCal = snapshotsInMonth[dateIso]?.targets?.calories ?: settings.targets.calories
+            val targetCal = if (date.isAfter(today)) {
+                settings.targets.calories
+            } else {
+                snapshotsInMonth[dateIso]?.targets?.calories ?: settings.targets.calories
+            }
             if (dayMeals.isNotEmpty()) {
                 loggedDays++
                 monthCalories += dayCalories
@@ -81,7 +86,7 @@ class CalendarViewModel(
 
         CalendarUiState(
             displayedMonth = month,
-            today = LocalDate.now(),
+            today = today,
             daySummaries = summaries,
             loggedDaysCount = loggedDays,
             monthTotalCalories = monthCalories,

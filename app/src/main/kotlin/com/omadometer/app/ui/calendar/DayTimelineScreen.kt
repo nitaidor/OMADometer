@@ -130,7 +130,9 @@ fun DayTimelineScreen(
         computeZeroDurationTimelineLayout(state.meals, schedule)
     }
 
-    val isToday = state.date == LocalDate.now()
+    val today = LocalDate.now()
+    val isToday = state.date == today
+    val canConfigureTargets = !state.date.isBefore(today)
     var hasAutoScrolled by remember(state.dateIso) { mutableStateOf(false) }
 
     LaunchedEffect(state.dateIso, state.isMealsLoaded, timelineLayout.totalHeight) {
@@ -193,7 +195,7 @@ fun DayTimelineScreen(
                     consumed = state.consumedTotals,
                     targets = schedule?.targets ?: NutritionTargets(),
                     visibility = state.settings.dashboardVisibility,
-                    onMissingTargetClick = onOpenSettings
+                    onMissingTargetClick = if (canConfigureTargets) onOpenSettings else null
                 )
 
                 ScheduleSnapshotBanner(
@@ -376,7 +378,6 @@ private fun Vertical24HourTimeline(
             .height(layout.totalHeight + TIMELINE_TOP_PAD + 16.dp)
             .testTag("timeline_24h")
     ) {
-        // Hour labels centered vertically on exact divider y-positions
         for (hour in 0 until TOTAL_TIMELINE_HOURS) {
             val exactLineY = layout.hourTops[hour] + TIMELINE_TOP_PAD
             Text(

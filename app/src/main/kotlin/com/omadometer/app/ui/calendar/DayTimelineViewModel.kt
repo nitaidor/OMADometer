@@ -40,20 +40,25 @@ class DayTimelineViewModel(
         mealRepository.observeDaySnapshot(dateIso),
         settingsRepository.settingsFlow
     ) { meals, snapshot, settings ->
-        val resolvedSchedule = snapshot ?: DayScheduleAndTargets(
-            dateIso = dateIso,
-            mode = settings.omadSchedule.mode,
-            startMinutesOfDay = settings.omadSchedule.startMinutesOfDay,
-            endMinutesOfDay = settings.omadSchedule.endMinutesOfDay,
-            targets = settings.targets
-        )
+        val isFutureDate = parsedDate.isAfter(LocalDate.now())
+        val resolvedSchedule = if (!isFutureDate && snapshot != null) {
+            snapshot
+        } else {
+            DayScheduleAndTargets(
+                dateIso = dateIso,
+                mode = settings.omadSchedule.mode,
+                startMinutesOfDay = settings.omadSchedule.startMinutesOfDay,
+                endMinutesOfDay = settings.omadSchedule.endMinutesOfDay,
+                targets = settings.targets
+            )
+        }
         DayTimelineUiState(
             dateIso = dateIso,
             date = parsedDate,
             meals = meals,
             consumedTotals = MealRepository.computeTotals(meals),
             dayScheduleAndTargets = resolvedSchedule,
-            hasFrozenSnapshot = snapshot != null,
+            hasFrozenSnapshot = !isFutureDate && snapshot != null,
             settings = settings,
             isMealsLoaded = true
         )

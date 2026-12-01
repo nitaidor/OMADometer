@@ -349,6 +349,7 @@ fun MainNavigation() {
                     }
 
                     entry<SettingsRoute> {
+                        val startedInSubFlow = rememberSaveable { isSubFlow }
                         val vm: SettingsViewModel = viewModel(
                             factory = SettingsViewModel.Factory(
                                 settingsRepository = container.settingsRepository,
@@ -360,7 +361,16 @@ fun MainNavigation() {
                         )
                         SettingsScreen(
                             viewModel = vm,
-                            onOpenSavedChart = { backStack.add(SavedChartRoute) }
+                            onOpenSavedChart = { backStack.add(SavedChartRoute) },
+                            onBack = if (startedInSubFlow) {
+                                {
+                                    if (backStack.lastOrNull() is SettingsRoute) {
+                                        backStack.removeLastOrNull()
+                                    }
+                                }
+                            } else {
+                                null
+                            }
                         )
                     }
 
