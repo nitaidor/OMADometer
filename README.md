@@ -27,7 +27,7 @@ Tracking meals and sticking to an intermittent fasting or One Meal A Day (OMAD) 
 ## Installation
 
 ### Option 1: Download Pre-Built APK
-Download the latest installable APK directly from the [Releases page](https://github.com/nitaidor/OMADometer/releases).
+Download the latest installable APK directly from the [Releases page](https://github.com/nitaidor/OMADometer/releases/latest).
 
 ### Option 2: Build from Source
 Ensure you have **JDK 17+** and the **Android SDK** (API 37) installed on your system.
