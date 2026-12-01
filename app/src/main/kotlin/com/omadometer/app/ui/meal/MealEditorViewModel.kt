@@ -17,7 +17,6 @@ import com.omadometer.app.data.repository.FoodConversionStore
 import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.data.repository.toBaseline
 import com.omadometer.app.domain.logic.FoodNameNormalizer
-import com.omadometer.app.domain.logic.OmadTimerCalculator
 import com.omadometer.app.domain.logic.ParsedAddFoodInput
 import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
@@ -31,9 +30,7 @@ import com.omadometer.app.domain.model.TimeFormatPreference
 import com.omadometer.app.util.ImageStorageHelper
 import com.omadometer.app.util.ProcessedMealImage
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.LocalTime
-import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -91,6 +88,7 @@ class MealEditorViewModel(
     val uiState: StateFlow<MealEditorUiState> = _uiState.asStateFlow()
 
     private var cachedProcessedPhoto: ProcessedMealImage? = null
+    private var existingTimestampEpochMs: Long? = null
     private val pendingParsedInputs = mutableMapOf<String, ParsedAddFoodInput>()
 
     init {
@@ -189,6 +187,8 @@ class MealEditorViewModel(
             }
             return
         }
+
+        existingTimestampEpochMs = mealWithItems.meal.timestampEpochMs
 
         val sortedItems = mealWithItems.items.sortedBy { it.sortOrder }.map { entity ->
             val baseline = entity.toBaseline()
@@ -436,7 +436,6 @@ class MealEditorViewModel(
                 )
             }
 
-            // Append any pre-selected saved chart foods that weren't in the typed text
             val preSelectedItems = preSelected
                 .filter { foodName -> aiEditableItems.none { it.name.equals(foodName, ignoreCase = true) } }
                 .mapNotNull { foodName ->
@@ -452,7 +451,6 @@ class MealEditorViewModel(
                     )
                 }
 
-            // Only insert NEW foods; never overwrite existing chart entries!
             val newBaselinePairs = batchResult.items
                 .filter { foodConversionRepository.findConversion(it.name) == null }
                 .map { it.name to it.toBaseline() }
@@ -748,11 +746,7 @@ class MealEditorViewModel(
         viewModelScope.launch {
             try {
                 val settings = settingsRepository.getCurrentSettings()
-                val time = OmadTimerCalculator.minutesToLocalTime(state.minutesOfDay)
-                val epochMs = LocalDateTime.of(state.mealDate, time)
-                    .atZone(ZoneId.systemDefault())
-                    .toInstant()
-                    .toEpochMilli()
+                val epochMs = existingTimestampEpochMs ?: System.currentTimeMillis()
 
                 val resolvedTitle = state.mealTitle.trim().ifEmpty {
                     readyItems.take(3).joinToString(", ") { it.name }.ifEmpty { "Meal" }

@@ -75,10 +75,10 @@ import java.time.LocalDate
 import java.time.LocalTime
 import kotlin.math.roundToInt
 
-private val BASE_HOUR_HEIGHT: Dp = 56.dp
+private val MINUTE_HEIGHT: Dp = 1.dp
 private val CARD_HEIGHT: Dp = 74.dp
-private val CARD_GAP: Dp = 6.dp
-private val HOUR_TOP_BOTTOM_PAD: Dp = 6.dp
+private val CARD_VERTICAL_MARGIN: Dp = 4.dp
+private val SLOT_HEIGHT: Dp = CARD_HEIGHT + CARD_VERTICAL_MARGIN * 2
 private const val TOTAL_TIMELINE_HOURS = 24
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -125,7 +125,7 @@ fun DayTimelineScreen(
     val density = LocalDensity.current
 
     val timelineLayout = remember(state.meals) {
-        computeDynamicTimelineLayout(state.meals)
+        computeZeroDurationTimelineLayout(state.meals)
     }
 
     val isToday = state.date == LocalDate.now()
@@ -135,15 +135,19 @@ fun DayTimelineScreen(
         if (hasAutoScrolled || timelineLayout.totalHeight <= 0.dp) return@LaunchedEffect
         if (!isToday && !state.isMealsLoaded) return@LaunchedEffect
 
-        val targetMinute = if (isToday) {
+        val targetY = if (isToday) {
             val nowTime = LocalTime.now()
-            nowTime.hour * 60 + nowTime.minute
+            (timelineLayout.minuteToY(nowTime.hour * 60 + nowTime.minute) - 100.dp)
+                .coerceAtLeast(0.dp)
         } else {
-            val lastMeal = state.meals.maxOfOrNull { it.meal.minutesOfDay }
-            lastMeal ?: 1439
+            val lastMealTop = timelineLayout.positionedMeals.lastOrNull()?.second
+            if (lastMealTop != null) {
+                (lastMealTop - 80.dp).coerceAtLeast(0.dp)
+            } else {
+                (timelineLayout.minuteToY(1440) - 240.dp).coerceAtLeast(0.dp)
+            }
         }
-        val anchorY = timelineLayout.minuteToY((targetMinute - 60).coerceAtLeast(0))
-        val targetPx = with(density) { anchorY.toPx() }.roundToInt()
+        val targetPx = with(density) { targetY.toPx() }.roundToInt()
         scrollState.scrollTo(targetPx)
         hasAutoScrolled = true
     }
@@ -221,67 +225,45 @@ fun DayTimelineScreen(
 }
 
 private data class TimelineLayoutData(
+    val sortedMeals: List<MealWithItems>,
     val hourTops: List<Dp>,
-    val hourHeights: List<Dp>,
     val totalHeight: Dp,
     val positionedMeals: List<Pair<MealWithItems, Dp>>
 ) {
+    /**
+     * Exact chronological Y position at [minute]:
+     * Real clock minutes (1 dp/min) + zero-duration card height for every meal strictly before [minute].
+     */
     fun minuteToY(minute: Int): Dp {
         val clamped = minute.coerceIn(0, 1440)
-        if (clamped == 1440) return totalHeight
-        val h = clamped / 60
-        val frac = (clamped % 60) / 60f
-        return hourTops[h] + hourHeights[h] * frac
+        val mealsBefore = sortedMeals.count { it.meal.minutesOfDay.coerceIn(0, 1439) < clamped }
+        return (MINUTE_HEIGHT * clamped) + (SLOT_HEIGHT * mealsBefore)
     }
 }
 
-private fun computeDynamicTimelineLayout(meals: List<MealWithItems>): TimelineLayoutData {
-    val mealsByHour = meals
-        .sortedWith(compareBy<MealWithItems> { it.meal.minutesOfDay }.thenBy { it.meal.timestampEpochMs })
-        .groupBy { (it.meal.minutesOfDay / 60).coerceIn(0, TOTAL_TIMELINE_HOURS - 1) }
+private fun computeZeroDurationTimelineLayout(meals: List<MealWithItems>): TimelineLayoutData {
+    val sortedMeals = meals.sortedWith(
+        compareBy<MealWithItems> { it.meal.minutesOfDay.coerceIn(0, 1439) }
+            .thenBy { it.meal.timestampEpochMs }
+    )
 
-    val hourHeights = MutableList(TOTAL_TIMELINE_HOURS) { BASE_HOUR_HEIGHT }
-    for (h in 0 until TOTAL_TIMELINE_HOURS) {
-        val count = mealsByHour[h]?.size ?: 0
-        if (count > 0) {
-            val cardsStackHeight = CARD_HEIGHT * count + CARD_GAP * (count - 1) + HOUR_TOP_BOTTOM_PAD * 2
-            val minWithSingle = if (count == 1) cardsStackHeight + 8.dp else cardsStackHeight
-            hourHeights[h] = maxOf(BASE_HOUR_HEIGHT, minWithSingle)
-        }
+    val positionedMeals = sortedMeals.mapIndexed { index, meal ->
+        val minute = meal.meal.minutesOfDay.coerceIn(0, 1439)
+        val topDp = (MINUTE_HEIGHT * minute) + (SLOT_HEIGHT * index) + CARD_VERTICAL_MARGIN
+        meal to topDp
     }
 
-    val hourTops = MutableList(TOTAL_TIMELINE_HOURS) { 0.dp }
-    var runningTop = 0.dp
-    for (h in 0 until TOTAL_TIMELINE_HOURS) {
-        hourTops[h] = runningTop
-        runningTop += hourHeights[h]
+    val hourTops = (0 until TOTAL_TIMELINE_HOURS).map { h ->
+        val hourStart = h * 60
+        val mealsBefore = sortedMeals.count { it.meal.minutesOfDay.coerceIn(0, 1439) < hourStart }
+        (MINUTE_HEIGHT * hourStart) + (SLOT_HEIGHT * mealsBefore)
     }
-    val totalHeight = runningTop
 
-    val positionedMeals = mutableListOf<Pair<MealWithItems, Dp>>()
-    for (h in 0 until TOTAL_TIMELINE_HOURS) {
-        val hourMeals = mealsByHour[h].orEmpty()
-        if (hourMeals.isEmpty()) continue
-        val hTop = hourTops[h]
-        val hHeight = hourHeights[h]
-        if (hourMeals.size == 1) {
-            val m = hourMeals.first()
-            val minuteFrac = (m.meal.minutesOfDay % 60) / 60f
-            val availableSlack = (hHeight - CARD_HEIGHT - HOUR_TOP_BOTTOM_PAD * 2).coerceAtLeast(0.dp)
-            val top = hTop + HOUR_TOP_BOTTOM_PAD + availableSlack * minuteFrac
-            positionedMeals += m to top
-        } else {
-            var cursorTop = hTop + HOUR_TOP_BOTTOM_PAD
-            for (m in hourMeals) {
-                positionedMeals += m to cursorTop
-                cursorTop += CARD_HEIGHT + CARD_GAP
-            }
-        }
-    }
+    val totalHeight = (MINUTE_HEIGHT * 1440) + (SLOT_HEIGHT * sortedMeals.size)
 
     return TimelineLayoutData(
+        sortedMeals = sortedMeals,
         hourTops = hourTops,
-        hourHeights = hourHeights,
         totalHeight = totalHeight,
         positionedMeals = positionedMeals
     )

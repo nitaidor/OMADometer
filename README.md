@@ -94,7 +94,7 @@ The compiled APK will be generated at `app/build/outputs/apk/debug/app-debug.apk
 
   * **Build, sign, and launch on the Windows `medium_phone` emulator:**
     ```powershell
-    .\run-emulator.ps1
+    .\run-emulator.bat
     ```
 
 ## License
