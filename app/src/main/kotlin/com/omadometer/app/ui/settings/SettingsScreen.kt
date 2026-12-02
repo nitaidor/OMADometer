@@ -64,6 +64,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -73,7 +74,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.omadometer.app.BuildConfig
 import com.omadometer.app.OmadApplication
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.DateFormatPreference
@@ -744,7 +744,7 @@ fun SettingsScreen(
                 SettingsNavigationRowCard(
                     icon = Icons.Default.Info,
                     title = "About OMADometer",
-                    subtitle = "Version ${BuildConfig.VERSION_NAME} \u00B7 MIT License & GitHub",
+                    subtitle = null,
                     onClick = { showAboutDialog = true }
                 )
             }
@@ -754,7 +754,7 @@ fun SettingsScreen(
                 SettingsNavigationRowCard(
                     icon = Icons.Default.SystemUpdate,
                     title = "Check for Updates",
-                    subtitle = "Installed: v${BuildConfig.VERSION_NAME}",
+                    subtitle = null,
                     onClick = { app.container.updateManager.checkForUpdatesManual() }
                 )
             }
@@ -764,9 +764,9 @@ fun SettingsScreen(
 
 @Composable
 private fun SettingsNavigationRowCard(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     title: String,
-    subtitle: String,
+    subtitle: String? = null,
     onClick: () -> Unit
 ) {
     Surface(
@@ -795,11 +795,13 @@ private fun SettingsNavigationRowCard(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    if (!subtitle.isNullOrBlank()) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
             Icon(

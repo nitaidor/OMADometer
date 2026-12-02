@@ -7,6 +7,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -48,6 +49,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -336,16 +338,21 @@ fun UpdateStatusDialog(
                             ) {
                                 OutlinedButton(
                                     onClick = onDismiss,
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(12.dp)
+                                    modifier = Modifier.weight(0.75f),
+                                    shape = RoundedCornerShape(12.dp),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
                                 ) {
-                                    Text("Later")
+                                    Text("Later", maxLines = 1, softWrap = false)
                                 }
                                 Button(
                                     onClick = { onStartUpdate(info) },
-                                    modifier = Modifier.weight(1.4f),
+                                    modifier = Modifier.weight(1.45f),
                                     shape = RoundedCornerShape(12.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = BrandBlue)
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = BrandBlue,
+                                        contentColor = Color.White
+                                    )
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.AutoAwesome,
@@ -353,7 +360,12 @@ fun UpdateStatusDialog(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Update to ${info.latestTag}", maxLines = 1)
+                                    Text(
+                                        text = "Update to ${info.latestTag}",
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                 }
                             }
                         }
@@ -419,18 +431,23 @@ fun UpdateStatusDialog(
                             ) {
                                 OutlinedButton(
                                     onClick = onDismiss,
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(12.dp)
+                                    modifier = Modifier.weight(0.8f),
+                                    shape = RoundedCornerShape(12.dp),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
                                 ) {
-                                    Text("Cancel")
+                                    Text("Cancel", maxLines = 1, softWrap = false)
                                 }
                                 Button(
                                     onClick = onOpenInstallSettings,
                                     modifier = Modifier.weight(1.4f),
                                     shape = RoundedCornerShape(12.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = BrandBlue)
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = BrandBlue,
+                                        contentColor = Color.White
+                                    )
                                 ) {
-                                    Text("Allow & Install")
+                                    Text("Allow & Install", maxLines = 1, softWrap = false)
                                 }
                             }
                         }
