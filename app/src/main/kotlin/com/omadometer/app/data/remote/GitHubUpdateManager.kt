@@ -1,0 +1,399 @@
+package com.omadometer.app.data.remote
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.core.content.FileProvider
+import com.omadometer.app.BuildConfig
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import okhttp3.OkHttpClient
+import okhttp3.Request
+
+@Serializable
+data class GitHubAssetDto(
+    val name: String,
+    @SerialName("browser_download_url") val browserDownloadUrl: String,
+    val size: Long = 0L,
+    @SerialName("content_type") val contentType: String? = null
+)
+
+@Serializable
+data class GitHubReleaseDto(
+    @SerialName("tag_name") val tagName: String,
+    val name: String? = null,
+    val draft: Boolean = false,
+    val prerelease: Boolean = false,
+    @SerialName("published_at") val publishedAt: String? = null,
+    @SerialName("html_url") val htmlUrl: String? = null,
+    val assets: List<GitHubAssetDto> = emptyList()
+)
+
+data class AvailableUpdateInfo(
+    val currentVersionTag: String,
+    val latestTag: String,
+    val releaseTitle: String,
+    val publishedDateLabel: String?,
+    val apkAssetName: String,
+    val apkDownloadUrl: String,
+    val releaseHtmlUrl: String
+)
+
+sealed interface UpdateDialogState {
+    data object Hidden : UpdateDialogState
+    data object Checking : UpdateDialogState
+    data class UpToDate(val currentVersionTag: String) : UpdateDialogState
+    data class UpdateAvailable(val info: AvailableUpdateInfo) : UpdateDialogState
+    data class Downloading(val info: AvailableUpdateInfo, val progressPercent: Int?) : UpdateDialogState
+    data class PermissionRequired(val info: AvailableUpdateInfo, val apkFilePath: String) : UpdateDialogState
+    data class Error(val message: String, val retryInfo: AvailableUpdateInfo? = null) : UpdateDialogState
+}
+
+class GitHubUpdateManager(
+    private val context: Context? = null,
+    private val repoOwner: String = DEFAULT_REPO_OWNER,
+    private val repoName: String = DEFAULT_REPO_NAME,
+    private val currentVersionProvider: () -> String = { BuildConfig.VERSION_NAME },
+    private val releasesApiBaseUrl: String = DEFAULT_API_BASE_URL,
+    private val httpClient: OkHttpClient = defaultHttpClient()
+) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val coldStartStarted = AtomicBoolean(false)
+    private val json = Json { ignoreUnknownKeys = true }
+
+    private val _dialogState = MutableStateFlow<UpdateDialogState>(UpdateDialogState.Hidden)
+    val dialogState: StateFlow<UpdateDialogState> = _dialogState.asStateFlow()
+
+    val currentVersionDisplay: String
+        get() = formatVersionTag(currentVersionProvider())
+
+    fun checkOnColdStartIfNeeded() {
+        if (!coldStartStarted.compareAndSet(false, true)) return
+        scope.launch {
+            val result = fetchBestNewerReleaseSafe()
+            if (result != null) {
+                _dialogState.value = UpdateDialogState.UpdateAvailable(result)
+            }
+        }
+    }
+
+    fun checkForUpdatesManual() {
+        val current = _dialogState.value
+        if (current is UpdateDialogState.Checking || current is UpdateDialogState.Downloading) return
+
+        _dialogState.value = UpdateDialogState.Checking
+        scope.launch {
+            try {
+                val update = fetchBestNewerRelease()
+                if (_dialogState.value !is UpdateDialogState.Checking) return@launch
+
+                if (update != null) {
+                    _dialogState.value = UpdateDialogState.UpdateAvailable(update)
+                } else {
+                    _dialogState.value = UpdateDialogState.UpToDate(currentVersionDisplay)
+                }
+            } catch (e: Exception) {
+                if (_dialogState.value !is UpdateDialogState.Checking) return@launch
+                _dialogState.value = UpdateDialogState.Error(
+                    message = e.localizedMessage ?: "Could not connect to GitHub to check for updates."
+                )
+            }
+        }
+    }
+
+    fun startDownloadAndInstall(info: AvailableUpdateInfo) {
+        val appContext = context?.applicationContext ?: return
+        if (_dialogState.value is UpdateDialogState.Downloading) return
+
+        _dialogState.value = UpdateDialogState.Downloading(info, progressPercent = 0)
+        scope.launch {
+            try {
+                val apkFile = downloadApkToCache(appContext, info) { pct ->
+                    if (_dialogState.value is UpdateDialogState.Downloading) {
+                        _dialogState.value = UpdateDialogState.Downloading(info, pct)
+                    }
+                }
+                if (_dialogState.value !is UpdateDialogState.Downloading) return@launch
+
+                if (canInstallPackages(appContext)) {
+                    _dialogState.value = UpdateDialogState.Hidden
+                    withContext(Dispatchers.Main) {
+                        launchApkInstaller(appContext, apkFile)
+                    }
+                } else {
+                    _dialogState.value = UpdateDialogState.PermissionRequired(
+                        info = info,
+                        apkFilePath = apkFile.absolutePath
+                    )
+                }
+            } catch (e: Exception) {
+                _dialogState.value = UpdateDialogState.Error(
+                    message = e.localizedMessage ?: "Failed to download APK update.",
+                    retryInfo = info
+                )
+            }
+        }
+    }
+
+    fun onResumeFromPermissionSettings() {
+        val state = _dialogState.value as? UpdateDialogState.PermissionRequired ?: return
+        val appContext = context?.applicationContext ?: return
+        if (canInstallPackages(appContext)) {
+            val file = File(state.apkFilePath)
+            if (file.exists()) {
+                _dialogState.value = UpdateDialogState.Hidden
+                launchApkInstaller(appContext, file)
+            } else {
+                startDownloadAndInstall(state.info)
+            }
+        }
+    }
+
+    fun openInstallUnknownAppsSettings(uiContext: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val intent = Intent(
+                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:${uiContext.packageName}")
+            )
+            runCatching { uiContext.startActivity(intent) }
+        }
+    }
+
+    fun dismissDialog() {
+        _dialogState.value = UpdateDialogState.Hidden
+    }
+
+    private suspend fun fetchBestNewerReleaseSafe(): AvailableUpdateInfo? {
+        return runCatching { fetchBestNewerRelease() }.getOrNull()
+    }
+
+    internal suspend fun fetchBestNewerRelease(): AvailableUpdateInfo? = withContext(Dispatchers.IO) {
+        val url = "${releasesApiBaseUrl.trimEnd('/')}/repos/$repoOwner/$repoName/releases?per_page=20"
+        val request = Request.Builder()
+            .url(url)
+            .addHeader("Accept", "application/vnd.github+json")
+            .addHeader("User-Agent", "OMADometer-Android")
+            .get()
+            .build()
+
+        val response = try {
+            httpClient.newCall(request).execute()
+        } catch (io: IOException) {
+            throw IOException("Network error contacting GitHub: ${io.localizedMessage ?: "offline"}", io)
+        }
+
+        response.use { res ->
+            if (!res.isSuccessful) {
+                throw IOException("GitHub returned HTTP ${res.code} while checking releases.")
+            }
+            val body = res.body.string()
+            val releases = json.decodeFromString<List<GitHubReleaseDto>>(body)
+            return@withContext selectBestNewerRelease(
+                releases = releases,
+                currentVersionName = currentVersionProvider(),
+                repoOwner = repoOwner,
+                repoName = repoName
+            )
+        }
+    }
+
+    private suspend fun downloadApkToCache(
+        appContext: Context,
+        info: AvailableUpdateInfo,
+        onProgress: (Int?) -> Unit
+    ): File = withContext(Dispatchers.IO) {
+        val updatesDir = File(appContext.cacheDir, "updates").apply { mkdirs() }
+        updatesDir.listFiles()?.forEach { old ->
+            runCatching { old.delete() }
+        }
+
+        val safeFileName = info.apkAssetName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+        val targetFile = File(updatesDir, safeFileName)
+
+        val request = Request.Builder()
+            .url(info.apkDownloadUrl)
+            .addHeader("Accept", "application/octet-stream")
+            .addHeader("User-Agent", "OMADometer-Android")
+            .get()
+            .build()
+
+        httpClient.newCall(request).execute().use { res ->
+            if (!res.isSuccessful) {
+                throw IOException("Download failed (HTTP ${res.code}).")
+            }
+            val body = res.body
+            val totalBytes = body.contentLength()
+            body.byteStream().use { input ->
+                FileOutputStream(targetFile).use { output ->
+                    val buffer = ByteArray(8 * 1024)
+                    var downloaded = 0L
+                    var lastReportedPct = -1
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read == -1) break
+                        output.write(buffer, 0, read)
+                        downloaded += read
+                        if (totalBytes > 0) {
+                            val pct = ((downloaded * 100L) / totalBytes).toInt().coerceIn(0, 100)
+                            if (pct != lastReportedPct) {
+                                lastReportedPct = pct
+                                onProgress(pct)
+                            }
+                        } else if (lastReportedPct == -1) {
+                            lastReportedPct = 0
+                            onProgress(null)
+                        }
+                    }
+                    output.flush()
+                }
+            }
+        }
+        targetFile
+    }
+
+    private fun canInstallPackages(appContext: Context): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            appContext.packageManager.canRequestPackageInstalls()
+        } else {
+            true
+        }
+    }
+
+    private fun launchApkInstaller(appContext: Context, apkFile: File) {
+        val uri = FileProvider.getUriForFile(
+            appContext,
+            "${appContext.packageName}.fileprovider",
+            apkFile
+        )
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, "application/vnd.android.package-archive")
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        appContext.startActivity(intent)
+    }
+
+    companion object {
+        const val DEFAULT_REPO_OWNER = "nitaidor"
+        const val DEFAULT_REPO_NAME = "OMADometer"
+        const val DEFAULT_API_BASE_URL = "https://api.github.com"
+        const val REPO_HTML_URL = "https://github.com/nitaidor/OMADometer"
+
+        fun defaultHttpClient(): OkHttpClient = OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .followRedirects(true)
+            .followSslRedirects(true)
+            .build()
+
+        fun formatVersionTag(raw: String): String {
+            val trimmed = raw.trim()
+            return if (trimmed.startsWith("v", ignoreCase = true)) {
+                "v${trimmed.drop(1)}"
+            } else {
+                "v$trimmed"
+            }
+        }
+
+        fun isVersionTag(tag: String): Boolean {
+            val trimmed = tag.trim()
+            return trimmed.startsWith("v", ignoreCase = true) && parseSemVerParts(trimmed) != null
+        }
+
+        fun parseSemVerParts(raw: String): List<Int>? {
+            val cleaned = raw.trim()
+                .removePrefix("v")
+                .removePrefix("V")
+                .substringBefore('-')
+                .substringBefore('+')
+                .trim()
+            if (cleaned.isEmpty()) return null
+            val segments = cleaned.split('.')
+            val parsed = segments.map { part ->
+                part.toIntOrNull()?.takeIf { it >= 0 } ?: return null
+            }
+            return parsed.takeIf { it.isNotEmpty() }
+        }
+
+        fun compareVersionParts(a: List<Int>, b: List<Int>): Int {
+            val maxLen = maxOf(a.size, b.size)
+            for (i in 0 until maxLen) {
+                val va = a.getOrElse(i) { 0 }
+                val vb = b.getOrElse(i) { 0 }
+                if (va != vb) return va.compareTo(vb)
+            }
+            return 0
+        }
+
+        fun isRemoteNewer(remoteTag: String, currentVersionName: String): Boolean {
+            if (!isVersionTag(remoteTag)) return false
+            val remoteParts = parseSemVerParts(remoteTag) ?: return false
+            val currentParts = parseSemVerParts(currentVersionName) ?: return false
+            return compareVersionParts(remoteParts, currentParts) > 0
+        }
+
+        fun selectBestNewerRelease(
+            releases: List<GitHubReleaseDto>,
+            currentVersionName: String,
+            repoOwner: String = DEFAULT_REPO_OWNER,
+            repoName: String = DEFAULT_REPO_NAME
+        ): AvailableUpdateInfo? {
+            val candidates = releases.mapNotNull { release ->
+                if (release.draft) return@mapNotNull null
+                if (!isVersionTag(release.tagName)) return@mapNotNull null
+                val parts = parseSemVerParts(release.tagName) ?: return@mapNotNull null
+                val apkAsset = release.assets.firstOrNull { asset ->
+                    asset.name.endsWith(".apk", ignoreCase = true) &&
+                        asset.browserDownloadUrl.isNotBlank()
+                } ?: return@mapNotNull null
+                Triple(release, parts, apkAsset)
+            }
+
+            val best = candidates.maxWithOrNull { a, b ->
+                compareVersionParts(a.second, b.second)
+            } ?: return null
+
+            val (release, _, apkAsset) = best
+            if (!isRemoteNewer(release.tagName, currentVersionName)) return null
+
+            val formattedDate = release.publishedAt?.let { iso ->
+                runCatching {
+                    val date = Instant.parse(iso).atZone(ZoneId.systemDefault()).toLocalDate()
+                    date.format(DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US))
+                }.getOrNull()
+            }
+
+            return AvailableUpdateInfo(
+                currentVersionTag = formatVersionTag(currentVersionName),
+                latestTag = formatVersionTag(release.tagName),
+                releaseTitle = release.name?.trim().takeIf { !it.isNullOrEmpty() }
+                    ?: "OMADometer ${formatVersionTag(release.tagName)}",
+                publishedDateLabel = formattedDate,
+                apkAssetName = apkAsset.name,
+                apkDownloadUrl = apkAsset.browserDownloadUrl,
+                releaseHtmlUrl = release.htmlUrl
+                    ?: "https://github.com/$repoOwner/$repoName/releases/tag/${release.tagName}"
+            )
+        }
+    }
+}

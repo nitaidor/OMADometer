@@ -29,8 +29,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -71,6 +73,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.omadometer.app.BuildConfig
 import com.omadometer.app.OmadApplication
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.DateFormatPreference
@@ -111,6 +114,7 @@ fun SettingsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     var showApiKeysDialog by remember { mutableStateOf(false) }
+    var showAboutDialog by remember { mutableStateOf(false) }
     var timePickerTarget by remember { mutableStateOf<ActiveTimePickerTarget?>(null) }
     var pendingNotificationAction by remember { mutableStateOf<(() -> Unit)?>(null) }
 
@@ -192,6 +196,12 @@ fun SettingsScreen(
             onCheckKey = viewModel::checkApiKey,
             onRenameKey = viewModel::renameApiKey,
             onDeleteKey = viewModel::deleteApiKey
+        )
+    }
+
+    if (showAboutDialog) {
+        AboutOmadometerDialog(
+            onDismiss = { showAboutDialog = false }
         )
     }
 
@@ -721,46 +731,81 @@ fun SettingsScreen(
 
             // 7. Saved Food Conversion Chart
             item {
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    tonalElevation = 2.dp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onOpenSavedChart)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(Icons.Default.TableChart, contentDescription = null)
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column {
-                                Text(
-                                    text = "Saved Food Conversion Chart",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    text = "${state.savedChartItems.size} food ratio${if (state.savedChartItems.size == 1) "" else "s"} cached for instant + Add",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null
-                        )
-                    }
+                SettingsNavigationRowCard(
+                    icon = Icons.Default.TableChart,
+                    title = "Saved Food Conversion Chart",
+                    subtitle = "${state.savedChartItems.size} food ratio${if (state.savedChartItems.size == 1) "" else "s"} cached for instant + Add",
+                    onClick = onOpenSavedChart
+                )
+            }
+
+            // 8. About OMADometer
+            item {
+                SettingsNavigationRowCard(
+                    icon = Icons.Default.Info,
+                    title = "About OMADometer",
+                    subtitle = "Version ${BuildConfig.VERSION_NAME} \u00B7 MIT License & GitHub",
+                    onClick = { showAboutDialog = true }
+                )
+            }
+
+            // 9. Check for Updates
+            item {
+                SettingsNavigationRowCard(
+                    icon = Icons.Default.SystemUpdate,
+                    title = "Check for Updates",
+                    subtitle = "Installed: v${BuildConfig.VERSION_NAME}",
+                    onClick = { app.container.updateManager.checkForUpdatesManual() }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsNavigationRowCard(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        tonalElevation = 2.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(icon, contentDescription = null)
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null
+            )
         }
     }
 }

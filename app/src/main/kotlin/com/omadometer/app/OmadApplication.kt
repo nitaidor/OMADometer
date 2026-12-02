@@ -5,6 +5,7 @@ import com.omadometer.app.data.local.OmadDatabase
 import com.omadometer.app.data.preferences.SettingsRepository
 import com.omadometer.app.data.remote.FoodAiClient
 import com.omadometer.app.data.remote.GeminiInteractionsClient
+import com.omadometer.app.data.remote.GitHubUpdateManager
 import com.omadometer.app.data.repository.FoodConversionRepository
 import com.omadometer.app.data.repository.FoodConversionStore
 import com.omadometer.app.data.repository.MealRepository
@@ -24,6 +25,7 @@ class AppContainer(application: Application) {
     val foodAiClient: FoodAiClient = GeminiInteractionsClient()
     val imageStorageHelper: ImageStorageHelper = ImageStorageHelper(application)
     val reminderScheduler: OmadReminderScheduler = OmadReminderScheduler(application)
+    val updateManager: GitHubUpdateManager = GitHubUpdateManager(application)
 }
 
 class OmadApplication : Application() {
@@ -36,6 +38,7 @@ class OmadApplication : Application() {
         super.onCreate()
         container = AppContainer(this)
         container.reminderScheduler.ensureNotificationChannel()
+        container.updateManager.checkOnColdStartIfNeeded()
         appScope.launch {
             val settings = container.settingsRepository.getCurrentSettings()
             container.mealRepository.ensureTodayInitialized(

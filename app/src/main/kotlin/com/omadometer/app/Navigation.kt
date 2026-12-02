@@ -39,6 +39,7 @@ import com.omadometer.app.ui.meal.TextBatchEntryScreen
 import com.omadometer.app.ui.settings.SavedChartScreen
 import com.omadometer.app.ui.settings.SettingsScreen
 import com.omadometer.app.ui.settings.SettingsViewModel
+import com.omadometer.app.ui.settings.UpdateStatusDialog
 import com.omadometer.app.ui.today.TodayScreen
 import com.omadometer.app.ui.today.TodayViewModel
 import com.omadometer.app.util.DateTimeFormatters
@@ -47,10 +48,13 @@ import java.util.UUID
 
 @Composable
 fun MainNavigation() {
-    val app = LocalContext.current.applicationContext as OmadApplication
+    val context = LocalContext.current
+    val app = context.applicationContext as OmadApplication
     val container = app.container
     val backStack = rememberNavBackStack(HomeRoute)
     val currentKey = backStack.lastOrNull()
+
+    val updateDialogState by container.updateManager.dialogState.collectAsStateWithLifecycle()
 
     val isSubFlow = backStack.dropLast(1).any {
         it is MealEditorRoute || it is MealDetailsRoute || it is TextBatchEntryRoute || it is DayTimelineRoute || it is CameraCaptureRoute
@@ -71,6 +75,17 @@ fun MainNavigation() {
             backStack.add(target)
         }
     }
+
+    UpdateStatusDialog(
+        state = updateDialogState,
+        onDismiss = container.updateManager::dismissDialog,
+        onRetryCheck = container.updateManager::checkForUpdatesManual,
+        onStartUpdate = container.updateManager::startDownloadAndInstall,
+        onOpenInstallSettings = {
+            container.updateManager.openInstallUnknownAppsSettings(context)
+        },
+        onResumeFromInstallSettings = container.updateManager::onResumeFromPermissionSettings
+    )
 
     Scaffold(
         bottomBar = {
