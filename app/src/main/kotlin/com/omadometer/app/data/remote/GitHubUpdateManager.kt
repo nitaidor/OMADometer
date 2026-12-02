@@ -16,17 +16,23 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
@@ -81,6 +87,15 @@ class GitHubUpdateManager(
     private val coldStartStarted = AtomicBoolean(false)
     private val json = Json { ignoreUnknownKeys = true }
 
+    @Volatile
+    private var activeCheckJob: Job? = null
+
+    @Volatile
+    private var activeDownloadJob: Job? = null
+
+    @Volatile
+    private var activeDownloadCall: Call? = null
+
     private val _dialogState = MutableStateFlow<UpdateDialogState>(UpdateDialogState.Hidden)
     val dialogState: StateFlow<UpdateDialogState> = _dialogState.asStateFlow()
 
@@ -91,7 +106,7 @@ class GitHubUpdateManager(
         if (!coldStartStarted.compareAndSet(false, true)) return
         scope.launch {
             val result = fetchBestNewerReleaseSafe()
-            if (result != null) {
+            if (result != null && _dialogState.value is UpdateDialogState.Hidden) {
                 _dialogState.value = UpdateDialogState.UpdateAvailable(result)
             }
         }
@@ -101,39 +116,58 @@ class GitHubUpdateManager(
         val current = _dialogState.value
         if (current is UpdateDialogState.Checking || current is UpdateDialogState.Downloading) return
 
+        activeCheckJob?.cancel()
         _dialogState.value = UpdateDialogState.Checking
-        scope.launch {
+
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            val myJob = coroutineContext[Job]
             try {
                 val update = fetchBestNewerRelease()
-                if (_dialogState.value !is UpdateDialogState.Checking) return@launch
+                if (!isActive || activeCheckJob !== myJob) return@launch
 
                 if (update != null) {
                     _dialogState.value = UpdateDialogState.UpdateAvailable(update)
                 } else {
                     _dialogState.value = UpdateDialogState.UpToDate(currentVersionDisplay)
                 }
+            } catch (c: CancellationException) {
+                throw c
+            } catch (e: IOException) {
+                if (activeCheckJob === myJob) {
+                    _dialogState.value = UpdateDialogState.Error(
+                        message = e.message ?: "No connection"
+                    )
+                }
             } catch (e: Exception) {
-                if (_dialogState.value !is UpdateDialogState.Checking) return@launch
-                _dialogState.value = UpdateDialogState.Error(
-                    message = e.localizedMessage ?: "Could not connect to GitHub to check for updates."
-                )
+                if (activeCheckJob === myJob) {
+                    _dialogState.value = UpdateDialogState.Error(
+                        message = e.localizedMessage ?: "No connection"
+                    )
+                }
             }
         }
+        activeCheckJob = job
+        job.start()
     }
 
     fun startDownloadAndInstall(info: AvailableUpdateInfo) {
         val appContext = context?.applicationContext ?: return
-        if (_dialogState.value is UpdateDialogState.Downloading) return
+
+        activeDownloadCall?.cancel()
+        activeDownloadCall = null
+        activeDownloadJob?.cancel()
 
         _dialogState.value = UpdateDialogState.Downloading(info, progressPercent = 0)
-        scope.launch {
+
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            val myJob = coroutineContext[Job]
             try {
                 val apkFile = downloadApkToCache(appContext, info) { pct ->
-                    if (_dialogState.value is UpdateDialogState.Downloading) {
+                    if (activeDownloadJob === myJob && _dialogState.value is UpdateDialogState.Downloading) {
                         _dialogState.value = UpdateDialogState.Downloading(info, pct)
                     }
                 }
-                if (_dialogState.value !is UpdateDialogState.Downloading) return@launch
+                if (!isActive || activeDownloadJob !== myJob) return@launch
 
                 if (canInstallPackages(appContext)) {
                     _dialogState.value = UpdateDialogState.Hidden
@@ -146,13 +180,26 @@ class GitHubUpdateManager(
                         apkFilePath = apkFile.absolutePath
                     )
                 }
+            } catch (c: CancellationException) {
+                throw c
+            } catch (e: IOException) {
+                if (activeDownloadJob === myJob) {
+                    _dialogState.value = UpdateDialogState.Error(
+                        message = e.message ?: "No connection",
+                        retryInfo = info
+                    )
+                }
             } catch (e: Exception) {
-                _dialogState.value = UpdateDialogState.Error(
-                    message = e.localizedMessage ?: "Failed to download APK update.",
-                    retryInfo = info
-                )
+                if (activeDownloadJob === myJob) {
+                    _dialogState.value = UpdateDialogState.Error(
+                        message = e.localizedMessage ?: "Failed to download APK update.",
+                        retryInfo = info
+                    )
+                }
             }
         }
+        activeDownloadJob = job
+        job.start()
     }
 
     fun onResumeFromPermissionSettings() {
@@ -180,6 +227,12 @@ class GitHubUpdateManager(
     }
 
     fun dismissDialog() {
+        activeCheckJob?.cancel()
+        activeCheckJob = null
+        activeDownloadCall?.cancel()
+        activeDownloadCall = null
+        activeDownloadJob?.cancel()
+        activeDownloadJob = null
         _dialogState.value = UpdateDialogState.Hidden
     }
 
@@ -199,7 +252,7 @@ class GitHubUpdateManager(
         val response = try {
             httpClient.newCall(request).execute()
         } catch (io: IOException) {
-            throw IOException("Network error contacting GitHub: ${io.localizedMessage ?: "offline"}", io)
+            throw IOException("No connection", io)
         }
 
         response.use { res ->
@@ -228,6 +281,7 @@ class GitHubUpdateManager(
         }
 
         val safeFileName = info.apkAssetName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+        val partFile = File(updatesDir, "$safeFileName.part")
         val targetFile = File(updatesDir, safeFileName)
 
         val request = Request.Builder()
@@ -237,38 +291,74 @@ class GitHubUpdateManager(
             .get()
             .build()
 
-        httpClient.newCall(request).execute().use { res ->
-            if (!res.isSuccessful) {
-                throw IOException("Download failed (HTTP ${res.code}).")
+        val call = httpClient.newCall(request)
+        activeDownloadCall = call
+
+        val response = try {
+            call.execute()
+        } catch (io: IOException) {
+            if (call.isCanceled() || !currentCoroutineContext().isActive) {
+                throw CancellationException("Download cancelled", io)
             }
-            val body = res.body
-            val totalBytes = body.contentLength()
-            body.byteStream().use { input ->
-                FileOutputStream(targetFile).use { output ->
-                    val buffer = ByteArray(8 * 1024)
-                    var downloaded = 0L
-                    var lastReportedPct = -1
-                    while (true) {
-                        val read = input.read(buffer)
-                        if (read == -1) break
-                        output.write(buffer, 0, read)
-                        downloaded += read
-                        if (totalBytes > 0) {
-                            val pct = ((downloaded * 100L) / totalBytes).toInt().coerceIn(0, 100)
-                            if (pct != lastReportedPct) {
-                                lastReportedPct = pct
-                                onProgress(pct)
+            throw IOException("No connection", io)
+        }
+
+        try {
+            response.use { res ->
+                if (!res.isSuccessful) {
+                    throw IOException("Download failed (HTTP ${res.code}).")
+                }
+                val body = res.body
+                val totalBytes = body.contentLength()
+                body.byteStream().use { input ->
+                    FileOutputStream(partFile).use { output ->
+                        val buffer = ByteArray(8 * 1024)
+                        var downloaded = 0L
+                        var lastReportedPct = -1
+                        while (true) {
+                            if (!currentCoroutineContext().isActive || call.isCanceled()) {
+                                throw CancellationException("Download cancelled")
                             }
-                        } else if (lastReportedPct == -1) {
-                            lastReportedPct = 0
-                            onProgress(null)
+                            val read = input.read(buffer)
+                            if (read == -1) break
+                            output.write(buffer, 0, read)
+                            downloaded += read
+                            if (totalBytes > 0) {
+                                val pct = ((downloaded * 100L) / totalBytes).toInt().coerceIn(0, 100)
+                                if (pct != lastReportedPct) {
+                                    lastReportedPct = pct
+                                    onProgress(pct)
+                                }
+                            } else if (lastReportedPct == -1) {
+                                lastReportedPct = 0
+                                onProgress(null)
+                            }
                         }
+                        output.flush()
                     }
-                    output.flush()
                 }
             }
+
+            if (targetFile.exists()) targetFile.delete()
+            if (!partFile.renameTo(targetFile)) {
+                partFile.copyTo(targetFile, overwrite = true)
+                partFile.delete()
+            }
+            targetFile
+        } catch (t: Throwable) {
+            runCatching { partFile.delete() }
+            if (t is IOException && (call.isCanceled() || !currentCoroutineContext().isActive)) {
+                throw CancellationException("Download cancelled", t)
+            }
+            if (t is IOException && t.message == null) {
+                throw IOException("No connection", t)
+            }
+            throw t
+        } finally {
+            if (activeDownloadCall === call) {
+                activeDownloadCall = null
+            }
         }
-        targetFile
     }
 
     private fun canInstallPackages(appContext: Context): Boolean {

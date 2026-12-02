@@ -387,7 +387,8 @@ fun UpdateStatusDialog(
                                         .fillMaxWidth()
                                         .height(8.dp)
                                         .clip(RoundedCornerShape(4.dp)),
-                                    color = BrandBlue
+                                    color = BrandBlue,
+                                    drawStopIndicator = {}
                                 )
                                 Text(
                                     text = "$pct% \u00B7 ${info.apkAssetName}",
