@@ -1,0 +1,390 @@
+package com.omadometer.app.data.remote
+
+import com.omadometer.app.domain.model.AiProvider
+import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.BiologicalSex
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+
+@Serializable
+private data class OpenAiChatResponseDto(
+    val choices: List<OpenAiChoiceDto> = emptyList()
+)
+
+@Serializable
+private data class OpenAiChoiceDto(
+    val message: OpenAiMessageDto? = null
+)
+
+@Serializable
+private data class OpenAiMessageDto(
+    val content: String? = null,
+    val refusal: String? = null
+)
+
+class OpenAiFoodClient(
+    private val baseUrl: String = DEFAULT_BASE_URL,
+    private val modelName: String = DEFAULT_MODEL,
+    private val httpClient: OkHttpClient = GeminiInteractionsClient.defaultHttpClient()
+) : FoodAiClient {
+
+    private val json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+    }
+
+    override suspend fun validateApiKey(
+        apiKey: String,
+        provider: AiProvider
+    ): ApiKeyCheckResult = withContext(Dispatchers.IO) {
+        val trimmedKey = apiKey.trim()
+        if (trimmedKey.isEmpty()) {
+            return@withContext ApiKeyCheckResult(
+                status = ApiKeyValidationStatus.INVALID,
+                message = "API key is empty."
+            )
+        }
+
+        val endpoint = baseUrl.trimEnd('/') + "/v1/models"
+        val request = Request.Builder()
+            .url(endpoint)
+            .addHeader("Authorization", "Bearer $trimmedKey")
+            .get()
+            .build()
+
+        val response = try {
+            httpClient.newCall(request).execute()
+        } catch (io: IOException) {
+            return@withContext ApiKeyCheckResult(
+                status = ApiKeyValidationStatus.NETWORK_ERROR,
+                message = "Network error while checking ChatGPT key: ${io.localizedMessage ?: "connection failed"}"
+            )
+        }
+
+        response.use { res ->
+            val bodyString = res.body.string()
+            if (res.isSuccessful) {
+                return@withContext ApiKeyCheckResult(
+                    status = ApiKeyValidationStatus.VALID,
+                    message = "ChatGPT key is valid and ready."
+                )
+            }
+
+            val snippet = extractErrorMessageSnippet(bodyString)
+            return@withContext when {
+                res.code == 401 || res.code == 403 ->
+                    ApiKeyCheckResult(
+                        status = ApiKeyValidationStatus.INVALID,
+                        message = snippet.ifEmpty { "Invalid or unauthorized OpenAI API key (HTTP ${res.code})." }
+                    )
+                res.code == 429 ->
+                    ApiKeyCheckResult(
+                        status = ApiKeyValidationStatus.RATE_LIMITED,
+                        message = "OpenAI quota or rate limit reached (HTTP 429)."
+                    )
+                res.code >= 500 ->
+                    ApiKeyCheckResult(
+                        status = ApiKeyValidationStatus.NETWORK_ERROR,
+                        message = "OpenAI server error (HTTP ${res.code}) while validating."
+                    )
+                else ->
+                    ApiKeyCheckResult(
+                        status = ApiKeyValidationStatus.INVALID,
+                        message = snippet.ifEmpty { "OpenAI key rejected (HTTP ${res.code})." }
+                    )
+            }
+        }
+    }
+
+    override suspend fun scanMealPhoto(
+        apiKey: String,
+        jpegBase64: String,
+        mimeType: String,
+        savedFoodsContext: String?,
+        provider: AiProvider
+    ): PhotoMealScanDto {
+        val userContent = buildJsonArray {
+            add(buildJsonObject {
+                put("type", "image_url")
+                put("image_url", buildJsonObject {
+                    put("url", "data:$mimeType;base64,$jpegBase64")
+                })
+            })
+            add(buildJsonObject {
+                put("type", "text")
+                put("text", AiPrompts.PHOTO_SCAN_USER)
+            })
+        }
+
+        val rawOutput = executeChatCompletion(
+            apiKey = apiKey,
+            systemInstruction = AiPrompts.photoScanSystem(savedFoodsContext),
+            userContent = userContent,
+            schemaName = "photo_meal_scan",
+            schema = GeminiSchemas.photoScanSchema
+        )
+        return decodeJson(rawOutput)
+    }
+
+    override suspend fun analyzeTextMealList(
+        apiKey: String,
+        rawFoodsText: String,
+        savedFoodsContext: String?,
+        provider: AiProvider
+    ): TextBatchMealDto {
+        val userContent = buildJsonArray {
+            add(buildJsonObject {
+                put("type", "text")
+                put("text", AiPrompts.textBatchUser(rawFoodsText))
+            })
+        }
+
+        val rawOutput = executeChatCompletion(
+            apiKey = apiKey,
+            systemInstruction = AiPrompts.textBatchSystem(savedFoodsContext),
+            userContent = userContent,
+            schemaName = "text_batch_meal",
+            schema = GeminiSchemas.textBatchSchema
+        )
+        return decodeJson(rawOutput)
+    }
+
+    override suspend fun fetchSingleFoodRatio(
+        apiKey: String,
+        foodName: String,
+        savedFoodsContext: String?,
+        provider: AiProvider
+    ): AiFoodRatioDto {
+        val userContent = buildJsonArray {
+            add(buildJsonObject {
+                put("type", "text")
+                put("text", AiPrompts.singleFoodUser(foodName))
+            })
+        }
+
+        val rawOutput = executeChatCompletion(
+            apiKey = apiKey,
+            systemInstruction = AiPrompts.SINGLE_FOOD_SYSTEM,
+            userContent = userContent,
+            schemaName = "single_food_ratio",
+            schema = GeminiSchemas.singleFoodRatioSchema
+        )
+        return decodeJson(rawOutput)
+    }
+
+    override suspend fun calculateNutritionTargets(
+        apiKey: String,
+        sex: BiologicalSex,
+        ageYears: Int,
+        heightCm: Double,
+        currentWeightKg: Double,
+        desiredWeightKg: Double?,
+        provider: AiProvider
+    ): AutoTargetsDto {
+        val userContent = buildJsonArray {
+            add(buildJsonObject {
+                put("type", "text")
+                put(
+                    "text",
+                    AiPrompts.autoTargetsUser(
+                        sex = sex,
+                        ageYears = ageYears,
+                        heightCm = heightCm,
+                        currentWeightKg = currentWeightKg,
+                        desiredWeightKg = desiredWeightKg
+                    )
+                )
+            })
+        }
+
+        val rawOutput = executeChatCompletion(
+            apiKey = apiKey,
+            systemInstruction = AiPrompts.AUTO_TARGETS_SYSTEM,
+            userContent = userContent,
+            schemaName = "auto_nutrition_targets",
+            schema = GeminiSchemas.autoTargetsSchema
+        )
+        return decodeJson(rawOutput)
+    }
+
+    private suspend fun executeChatCompletion(
+        apiKey: String,
+        systemInstruction: String,
+        userContent: JsonArray,
+        schemaName: String,
+        schema: JsonObject
+    ): String = withContext(Dispatchers.IO) {
+        val trimmedKey = apiKey.trim()
+        if (trimmedKey.isEmpty()) {
+            throw GeminiApiException(
+                kind = GeminiErrorKind.MISSING_API_KEY,
+                message = "No active ChatGPT API key configured. Add a key in Settings."
+            )
+        }
+
+        val strictSchema = GeminiSchemas.stripConstraintsForOpenAi(schema)
+        val modelsToTry = if (modelName == DEFAULT_MODEL) FALLBACK_MODELS else listOf(modelName)
+        var lastException: GeminiApiException? = null
+        val endpoint = baseUrl.trimEnd('/') + "/v1/chat/completions"
+
+        for (candidateModel in modelsToTry) {
+            val payload = buildJsonObject {
+                put("model", candidateModel)
+                put("temperature", 0.2)
+                put("messages", buildJsonArray {
+                    add(buildJsonObject {
+                        put("role", "system")
+                        put("content", systemInstruction)
+                    })
+                    add(buildJsonObject {
+                        put("role", "user")
+                        put("content", userContent)
+                    })
+                })
+                put("response_format", buildJsonObject {
+                    put("type", "json_schema")
+                    put("json_schema", buildJsonObject {
+                        put("name", schemaName)
+                        put("strict", true)
+                        put("schema", strictSchema)
+                    })
+                })
+            }
+
+            val request = Request.Builder()
+                .url(endpoint)
+                .addHeader("Authorization", "Bearer $trimmedKey")
+                .addHeader("Content-Type", "application/json")
+                .post(payload.toString().toRequestBody(JSON_MEDIA_TYPE))
+                .build()
+
+            val response = try {
+                httpClient.newCall(request).execute()
+            } catch (io: IOException) {
+                throw GeminiApiException(
+                    kind = GeminiErrorKind.NETWORK,
+                    message = "Network error contacting OpenAI API: ${io.localizedMessage ?: "connection failed"}",
+                    cause = io
+                )
+            }
+
+            response.use { res ->
+                val bodyString = res.body.string()
+                if (res.isSuccessful) {
+                    return@withContext extractOutputContent(bodyString)
+                }
+
+                val mapped = mapHttpError(res.code, bodyString)
+                if (res.code == 404 || res.code == 503) {
+                    lastException = mapped
+                } else {
+                    throw mapped
+                }
+            }
+        }
+
+        throw lastException ?: GeminiApiException(
+            kind = GeminiErrorKind.SERVER_ERROR,
+            message = "OpenAI is temporarily unavailable. Please try again."
+        )
+    }
+
+    private fun extractOutputContent(rawBody: String): String {
+        val parsed = try {
+            json.decodeFromString<OpenAiChatResponseDto>(rawBody)
+        } catch (e: Exception) {
+            throw GeminiApiException(
+                kind = GeminiErrorKind.PARSE_ERROR,
+                message = "Could not parse OpenAI response.",
+                cause = e
+            )
+        }
+
+        val message = parsed.choices.firstOrNull()?.message
+        if (!message?.refusal.isNullOrBlank()) {
+            throw GeminiApiException(
+                kind = GeminiErrorKind.INVALID_REQUEST,
+                message = "OpenAI refused the request: ${message?.refusal}"
+            )
+        }
+
+        val content = message?.content?.trim()
+        if (content.isNullOrBlank()) {
+            throw GeminiApiException(
+                kind = GeminiErrorKind.PARSE_ERROR,
+                message = "OpenAI returned an empty output."
+            )
+        }
+        return content
+    }
+
+    private inline fun <reified T> decodeJson(payload: String): T {
+        return try {
+            json.decodeFromString<T>(payload)
+        } catch (e: Exception) {
+            throw GeminiApiException(
+                kind = GeminiErrorKind.PARSE_ERROR,
+                message = "OpenAI returned unexpected JSON structure.",
+                cause = e
+            )
+        }
+    }
+
+    private fun mapHttpError(code: Int, body: String): GeminiApiException {
+        val kind = when {
+            code == 401 || code == 403 -> GeminiErrorKind.UNAUTHORIZED
+            code == 429 -> GeminiErrorKind.RATE_LIMITED
+            code in 400..499 -> GeminiErrorKind.INVALID_REQUEST
+            else -> GeminiErrorKind.SERVER_ERROR
+        }
+        val snippet = extractErrorMessageSnippet(body)
+        val friendlyMessage = when (kind) {
+            GeminiErrorKind.UNAUTHORIZED ->
+                "ChatGPT API key rejected (HTTP $code). Verify or switch your active key in Settings. $snippet".trim()
+            GeminiErrorKind.RATE_LIMITED ->
+                "Rate limit / quota reached on active ChatGPT API key (HTTP 429)."
+            GeminiErrorKind.INVALID_REQUEST ->
+                "Request rejected by OpenAI (HTTP $code). $snippet".trim()
+            else ->
+                if (code == 503) {
+                    "OpenAI is temporarily busy (HTTP 503). Please retry in a few seconds."
+                } else {
+                    "OpenAI service error (HTTP $code). $snippet".trim()
+                }
+        }
+        return GeminiApiException(kind = kind, httpStatus = code, message = friendlyMessage)
+    }
+
+    private fun extractErrorMessageSnippet(body: String): String {
+        val obj = runCatching { json.decodeFromString<JsonObject>(body) }.getOrNull() ?: return ""
+        val errObj = obj["error"] as? JsonObject
+        val msg = runCatching { errObj?.get("message")?.jsonPrimitive?.contentOrNull }.getOrNull()
+        return msg?.take(350).orEmpty()
+    }
+
+    companion object {
+        const val DEFAULT_BASE_URL = "https://api.openai.com"
+        const val DEFAULT_MODEL = "gpt-4.1-mini"
+        private val FALLBACK_MODELS = listOf(
+            "gpt-4.1-mini",
+            "gpt-4o-mini",
+            "gpt-4.1",
+            "gpt-4o"
+        )
+        private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
+    }
+}

@@ -58,6 +58,32 @@ data class MealWithItems(
     val items: List<MealItemEntity>
 )
 
+@Entity(
+    tableName = "activities",
+    indices = [Index("dateIso")]
+)
+data class ActivityEntity(
+    @PrimaryKey val id: String,
+    val dateIso: String,          // Canonical "yyyy-MM-dd"
+    val timestampEpochMs: Long,
+    val minutesOfDay: Int,        // 0..1439
+    val title: String,
+    val caloriesBurned: Double,
+    val notes: String? = null
+)
+
+@Entity(
+    tableName = "weigh_ins",
+    indices = [Index("dateIso")]
+)
+data class WeighInEntity(
+    @PrimaryKey val id: String,
+    val dateIso: String,          // Canonical "yyyy-MM-dd"
+    val timestampEpochMs: Long,
+    val minutesOfDay: Int,        // 0..1439
+    val weightKg: Double
+)
+
 @Entity(tableName = "daily_day_snapshots")
 data class DailyDaySnapshotEntity(
     @PrimaryKey val dateIso: String,  // "yyyy-MM-dd"
@@ -67,7 +93,8 @@ data class DailyDaySnapshotEntity(
     val targetCalories: Int?,
     val targetProteinGrams: Int?,
     val targetCarbsGrams: Int?,
-    val targetFatGrams: Int?
+    val targetFatGrams: Int?,
+    val targetCaloriesBurned: Int? = null
 )
 
 @Entity(tableName = "saved_food_conversions")

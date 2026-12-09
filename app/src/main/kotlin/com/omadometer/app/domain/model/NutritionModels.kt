@@ -11,6 +11,23 @@ enum class ThemePreference {
     DARK
 }
 
+enum class MeasurementUnitPreference {
+    MATCH_SYSTEM,
+    METRIC,
+    IMPERIAL
+}
+
+enum class BiologicalSex(val displayName: String) {
+    MALE("Male"),
+    FEMALE("Female")
+}
+
+enum class AiProvider(val displayName: String, val keyHint: String) {
+    GEMINI("Gemini", "AIza..."),
+    CLAUDE("Claude", "sk-ant-..."),
+    OPENAI("ChatGPT", "sk-...")
+}
+
 data class NutritionTotals(
     val calories: Double = 0.0,
     val proteinGrams: Double = 0.0,
@@ -89,14 +106,25 @@ data class NutritionTargets(
     val calories: Int? = null,
     val proteinGrams: Int? = null,
     val carbsGrams: Int? = null,
-    val fatGrams: Int? = null
+    val fatGrams: Int? = null,
+    val caloriesBurned: Int? = null
 )
 
 data class DashboardVisibilityConfig(
     val showCalories: Boolean = true,
     val showProtein: Boolean = true,
     val showCarbs: Boolean = true,
-    val showFat: Boolean = true
+    val showFat: Boolean = true,
+    val showCaloriesBurned: Boolean = true,
+    val showWeightGoal: Boolean = true
+)
+
+data class UserProfileConfig(
+    val heightCm: Double? = null,
+    val birthDateIso: String? = null,
+    val sex: BiologicalSex? = null,
+    val desiredWeightKg: Double? = null,
+    val automaticTargetsEnabled: Boolean = false
 )
 
 data class OmadScheduleConfig(
@@ -108,7 +136,9 @@ data class OmadScheduleConfig(
     val notifyBeforeWindowStartEnabled: Boolean = false,
     val windowStartLeadMinutes: List<Int> = listOf(15),
     val notifyBeforeWindowCloseEnabled: Boolean = false,
-    val windowCloseLeadMinutes: List<Int> = listOf(15)
+    val windowCloseLeadMinutes: List<Int> = listOf(15),
+    val notifyWeighInEnabled: Boolean = false,
+    val weighInReminderMinutesOfDay: Int = 8 * 60
 )
 
 data class DayScheduleAndTargets(
@@ -149,6 +179,7 @@ data class SavedApiKeyUi(
     val maskedPreview: String,
     val isActive: Boolean,
     val createdAtEpochMs: Long,
+    val provider: AiProvider = AiProvider.GEMINI,
     val validationStatus: ApiKeyValidationStatus = ApiKeyValidationStatus.UNCHECKED,
     val validationMessage: String? = null
 )

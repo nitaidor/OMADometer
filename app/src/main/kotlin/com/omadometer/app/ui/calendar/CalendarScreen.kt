@@ -9,10 +9,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omadometer.app.domain.logic.PortionRatioEngine
+import com.omadometer.app.ui.components.BurnAccent
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -157,7 +158,9 @@ fun CalendarContent(
                         modifier = Modifier.weight(1f),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -175,7 +178,7 @@ fun CalendarContent(
                                 Spacer(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .aspectRatio(0.92f)
+                                        .heightIn(min = 58.dp)
                                 )
                             } else {
                                 CalendarDayCell(
@@ -187,51 +190,6 @@ fun CalendarContent(
                                 )
                             }
                         }
-                    }
-                }
-            }
-        }
-
-        item {
-            val avgCalories = if (state.loggedDaysCount > 0) {
-                state.monthTotalCalories / state.loggedDaysCount.toDouble()
-            } else {
-                0.0
-            }
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceAround
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = "${state.loggedDaysCount}",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = "Logged days",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = "${PortionRatioEngine.formatCalories(avgCalories)} kcal",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = "Avg / logged day",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
                     }
                 }
             }
@@ -248,12 +206,14 @@ private fun CalendarDayCell(
     modifier: Modifier = Modifier
 ) {
     val hasMeals = (summary?.mealCount ?: 0) > 0
+    val hasBurn = (summary?.totalCaloriesBurned ?: 0.0) > 0.0
     val target = summary?.targetCalories
     val overTarget = hasMeals && target != null && target > 0 && (summary?.totalCalories ?: 0.0) > target
 
     val bgColor = when {
         hasMeals && overTarget -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f)
         hasMeals -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+        hasBurn -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f)
         isToday -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
         else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
     }
@@ -266,7 +226,7 @@ private fun CalendarDayCell(
 
     Surface(
         modifier = modifier
-            .aspectRatio(0.92f)
+            .heightIn(min = 60.dp)
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(12.dp),
@@ -275,33 +235,38 @@ private fun CalendarDayCell(
     ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 3.dp, vertical = 4.dp),
+                .fillMaxWidth()
+                .padding(horizontal = 3.dp, vertical = 5.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
                 text = "${date.dayOfMonth}",
                 style = MaterialTheme.typography.labelMedium,
-                fontWeight = if (isToday || hasMeals) FontWeight.Bold else FontWeight.Medium,
-                color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                fontWeight = if (isToday || hasMeals || hasBurn) FontWeight.Bold else FontWeight.Medium,
+                color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1
             )
 
             if (hasMeals && summary != null) {
-                Box(
-                    modifier = Modifier
-                        .size(5.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (overTarget) MaterialTheme.colorScheme.error
-                            else MaterialTheme.colorScheme.primary
-                        )
-                )
+                if (!hasBurn) {
+                    Box(
+                        modifier = Modifier
+                            .size(5.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (overTarget) MaterialTheme.colorScheme.error
+                                else MaterialTheme.colorScheme.primary
+                            )
+                    )
+                }
                 Text(
                     text = PortionRatioEngine.formatCalories(summary.totalCalories),
                     fontSize = 10.sp,
+                    lineHeight = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
+                    softWrap = false,
                     overflow = TextOverflow.Clip,
                     color = if (overTarget) {
                         MaterialTheme.colorScheme.onErrorContainer
@@ -309,8 +274,19 @@ private fun CalendarDayCell(
                         MaterialTheme.colorScheme.onPrimaryContainer
                     }
                 )
-            } else {
-                Spacer(modifier = Modifier.height(14.dp))
+            }
+
+            if (hasBurn && summary != null) {
+                Text(
+                    text = "-${PortionRatioEngine.formatCalories(summary.totalCaloriesBurned)}",
+                    fontSize = 9.sp,
+                    lineHeight = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip,
+                    color = BurnAccent
+                )
             }
         }
     }

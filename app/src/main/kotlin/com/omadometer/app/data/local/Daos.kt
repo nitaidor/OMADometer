@@ -55,6 +55,59 @@ interface MealDao {
 }
 
 @Dao
+interface ActivityDao {
+
+    @Query("SELECT * FROM activities WHERE dateIso = :dateIso ORDER BY minutesOfDay ASC, timestampEpochMs ASC")
+    fun observeActivitiesForDate(dateIso: String): Flow<List<ActivityEntity>>
+
+    @Query("SELECT * FROM activities WHERE dateIso BETWEEN :startDateIso AND :endDateIso ORDER BY dateIso ASC, minutesOfDay ASC, timestampEpochMs ASC")
+    fun observeActivitiesInRange(startDateIso: String, endDateIso: String): Flow<List<ActivityEntity>>
+
+    @Query("SELECT * FROM activities WHERE id = :activityId LIMIT 1")
+    fun observeActivity(activityId: String): Flow<ActivityEntity?>
+
+    @Query("SELECT * FROM activities WHERE id = :activityId LIMIT 1")
+    suspend fun getActivity(activityId: String): ActivityEntity?
+
+    @Query("SELECT MIN(dateIso) FROM activities")
+    suspend fun getEarliestActivityDate(): String?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertActivity(activity: ActivityEntity)
+
+    @Query("DELETE FROM activities WHERE id = :activityId")
+    suspend fun deleteActivityById(activityId: String)
+}
+
+@Dao
+interface WeighInDao {
+
+    @Query("SELECT * FROM weigh_ins WHERE dateIso = :dateIso ORDER BY minutesOfDay DESC, timestampEpochMs DESC")
+    fun observeWeighInsForDate(dateIso: String): Flow<List<WeighInEntity>>
+
+    @Query("SELECT * FROM weigh_ins WHERE dateIso = :dateIso ORDER BY minutesOfDay DESC, timestampEpochMs DESC LIMIT 1")
+    fun observeLatestWeighInForDate(dateIso: String): Flow<WeighInEntity?>
+
+    @Query("SELECT * FROM weigh_ins ORDER BY dateIso DESC, minutesOfDay DESC, timestampEpochMs DESC LIMIT 1")
+    fun observeLatestWeighInOverall(): Flow<WeighInEntity?>
+
+    @Query("SELECT * FROM weigh_ins WHERE dateIso BETWEEN :startDateIso AND :endDateIso ORDER BY dateIso ASC, minutesOfDay ASC, timestampEpochMs ASC")
+    fun observeWeighInsInRange(startDateIso: String, endDateIso: String): Flow<List<WeighInEntity>>
+
+    @Query("SELECT * FROM weigh_ins ORDER BY dateIso DESC, minutesOfDay DESC, timestampEpochMs DESC LIMIT 1")
+    suspend fun getLatestWeighInOverall(): WeighInEntity?
+
+    @Query("SELECT * FROM weigh_ins WHERE id = :id LIMIT 1")
+    suspend fun getWeighIn(id: String): WeighInEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertWeighIn(weighIn: WeighInEntity)
+
+    @Query("DELETE FROM weigh_ins WHERE id = :id")
+    suspend fun deleteWeighInById(id: String)
+}
+
+@Dao
 interface DailyDaySnapshotDao {
 
     @Query("SELECT * FROM daily_day_snapshots WHERE dateIso = :dateIso LIMIT 1")

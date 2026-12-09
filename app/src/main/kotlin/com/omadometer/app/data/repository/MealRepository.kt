@@ -1,6 +1,7 @@
 package com.omadometer.app.data.repository
 
 import androidx.room.withTransaction
+import com.omadometer.app.data.local.ActivityDao
 import com.omadometer.app.data.local.DailyDaySnapshotDao
 import com.omadometer.app.data.local.DailyDaySnapshotEntity
 import com.omadometer.app.data.local.MealDao
@@ -8,6 +9,7 @@ import com.omadometer.app.data.local.MealEntity
 import com.omadometer.app.data.local.MealItemEntity
 import com.omadometer.app.data.local.MealWithItems
 import com.omadometer.app.data.local.OmadDatabase
+import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.DayScheduleAndTargets
 import com.omadometer.app.domain.model.FoodBaseline
 import com.omadometer.app.domain.model.NutritionTargets
@@ -23,7 +25,8 @@ import kotlinx.coroutines.flow.map
 class MealRepository(
     private val database: OmadDatabase,
     private val mealDao: MealDao = database.mealDao(),
-    private val snapshotDao: DailyDaySnapshotDao = database.dailyDaySnapshotDao()
+    private val snapshotDao: DailyDaySnapshotDao = database.dailyDaySnapshotDao(),
+    private val activityDao: ActivityDao = database.activityDao()
 ) {
 
     fun observeMealsForDate(dateIso: String): Flow<List<MealWithItems>> =
@@ -121,7 +124,8 @@ class MealRepository(
     ) {
         val earliestSnap = snapshotDao.getEarliestSnapshotDate()?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         val earliestMeal = mealDao.getEarliestMealDate()?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-        val earliest = listOfNotNull(earliestSnap, earliestMeal).minOrNull() ?: return
+        val earliestActivity = activityDao.getEarliestActivityDate()?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        val earliest = listOfNotNull(earliestSnap, earliestMeal, earliestActivity).minOrNull() ?: return
         val yesterday = today.minusDays(1)
         if (earliest.isAfter(yesterday)) return
 
@@ -157,7 +161,8 @@ class MealRepository(
             targetCalories = targets.calories,
             targetProteinGrams = targets.proteinGrams,
             targetCarbsGrams = targets.carbsGrams,
-            targetFatGrams = targets.fatGrams
+            targetFatGrams = targets.fatGrams,
+            targetCaloriesBurned = targets.caloriesBurned
         )
 
         fun computeTotals(meals: List<MealWithItems>): NutritionTotals {
@@ -189,18 +194,21 @@ fun DailyDaySnapshotEntity.toDomain(): DayScheduleAndTargets {
             calories = targetCalories,
             proteinGrams = targetProteinGrams,
             carbsGrams = targetCarbsGrams,
-            fatGrams = targetFatGrams
+            fatGrams = targetFatGrams,
+            caloriesBurned = targetCaloriesBurned
         )
     )
 }
 
-fun MealItemEntity.toBaseline(): FoodBaseline = FoodBaseline(
-    friendlyAmount = baselineFriendlyAmount,
-    friendlyUnit = friendlyUnit,
-    detailedAmount = baselineDetailedAmount,
-    detailedUnit = detailedUnit,
-    calories = baselineCalories,
-    proteinGrams = baselineProteinGrams,
-    carbsGrams = baselineCarbsGrams,
-    fatGrams = baselineFatGrams
-).sanitized()
+fun MealItemEntity.toBaseline(): FoodBaseline = UnitConverter.canonicalizeFoodBaseline(
+    FoodBaseline(
+        friendlyAmount = baselineFriendlyAmount,
+        friendlyUnit = friendlyUnit,
+        detailedAmount = baselineDetailedAmount,
+        detailedUnit = detailedUnit,
+        calories = baselineCalories,
+        proteinGrams = baselineProteinGrams,
+        carbsGrams = baselineCarbsGrams,
+        fatGrams = baselineFatGrams
+    )
+)

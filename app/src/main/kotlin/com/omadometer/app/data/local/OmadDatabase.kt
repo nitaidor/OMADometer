@@ -4,29 +4,77 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [
         MealEntity::class,
         MealItemEntity::class,
         DailyDaySnapshotEntity::class,
-        SavedFoodConversionEntity::class
+        SavedFoodConversionEntity::class,
+        ActivityEntity::class,
+        WeighInEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class OmadDatabase : RoomDatabase() {
     abstract fun mealDao(): MealDao
+    abstract fun activityDao(): ActivityDao
+    abstract fun weighInDao(): WeighInDao
     abstract fun dailyDaySnapshotDao(): DailyDaySnapshotDao
     abstract fun foodConversionDao(): FoodConversionDao
 
     companion object {
+        val MIGRATION_1_2: Migration = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `activities` (
+                        `id` TEXT NOT NULL,
+                        `dateIso` TEXT NOT NULL,
+                        `timestampEpochMs` INTEGER NOT NULL,
+                        `minutesOfDay` INTEGER NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `caloriesBurned` REAL NOT NULL,
+                        `notes` TEXT,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_activities_dateIso` ON `activities` (`dateIso`)"
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `weigh_ins` (
+                        `id` TEXT NOT NULL,
+                        `dateIso` TEXT NOT NULL,
+                        `timestampEpochMs` INTEGER NOT NULL,
+                        `minutesOfDay` INTEGER NOT NULL,
+                        `weightKg` REAL NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_weigh_ins_dateIso` ON `weigh_ins` (`dateIso`)"
+                )
+                db.execSQL(
+                    "ALTER TABLE `daily_day_snapshots` ADD COLUMN `targetCaloriesBurned` INTEGER"
+                )
+            }
+        }
+
         fun create(context: Context): OmadDatabase {
             return Room.databaseBuilder(
                 context.applicationContext,
                 OmadDatabase::class.java,
                 "omadometer.db"
-            ).build()
+            )
+                .addMigrations(MIGRATION_1_2)
+                .build()
         }
     }
 }

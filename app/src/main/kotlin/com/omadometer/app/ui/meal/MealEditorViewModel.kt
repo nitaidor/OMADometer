@@ -19,6 +19,7 @@ import com.omadometer.app.data.repository.toBaseline
 import com.omadometer.app.domain.logic.FoodNameNormalizer
 import com.omadometer.app.domain.logic.ParsedAddFoodInput
 import com.omadometer.app.domain.logic.PortionRatioEngine
+import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.DateFormatPreference
 import com.omadometer.app.domain.model.EditableFoodItem
@@ -57,6 +58,7 @@ data class MealEditorUiState(
     val thumbnailPath: String? = null,
     val sourceType: String = "MANUAL",
     val portionViewMode: PortionViewMode = PortionViewMode.FRIENDLY,
+    val isImperial: Boolean = false,
     val items: List<EditableFoodItem> = emptyList(),
     val totals: NutritionTotals = NutritionTotals.ZERO,
     val addFoodInput: String = "",
@@ -94,10 +96,34 @@ class MealEditorViewModel(
     init {
         viewModelScope.launch {
             settingsRepository.settingsFlow.collect { settings ->
+                val imperialNow = UnitConverter.isImperial(settings.measurementUnit)
                 _uiState.update { state ->
+                    val updatedItems = if (state.isImperial != imperialNow &&
+                        state.portionViewMode == PortionViewMode.DETAILED
+                    ) {
+                        state.items.map { item ->
+                            val baseline = item.baseline ?: return@map item
+                            val newText = if (item.scaleFactor != null) {
+                                val displayed = PortionRatioEngine.displayAmount(
+                                    scaleFactor = item.scaleFactor,
+                                    mode = state.portionViewMode,
+                                    baseline = baseline,
+                                    isImperial = imperialNow
+                                )
+                                PortionRatioEngine.formatQuantity(displayed)
+                            } else {
+                                ""
+                            }
+                            item.copy(rawInputText = newText)
+                        }
+                    } else {
+                        state.items
+                    }
                     state.copy(
                         dateFormat = settings.dateFormat,
-                        timeFormat = settings.timeFormat
+                        timeFormat = settings.timeFormat,
+                        isImperial = imperialNow,
+                        items = updatedItems
                     )
                 }
             }
@@ -117,19 +143,21 @@ class MealEditorViewModel(
         viewModelScope.launch {
             val settings = settingsRepository.getCurrentSettings()
             val preferredMode = settings.portionViewMode
+            val isImperial = UnitConverter.isImperial(settings.measurementUnit)
             _uiState.update {
                 it.copy(
                     initialLoadState = InitialLoadState.Loading,
                     portionViewMode = preferredMode,
+                    isImperial = isImperial,
                     dateFormat = settings.dateFormat,
                     timeFormat = settings.timeFormat
                 )
             }
 
             when (route.mode) {
-                EditorLaunchMode.EDIT_EXISTING -> loadExistingMeal(preferredMode)
-                EditorLaunchMode.PHOTO_SCAN -> runPhotoScan(preferredMode)
-                EditorLaunchMode.TEXT_BATCH -> runTextBatch(preferredMode)
+                EditorLaunchMode.EDIT_EXISTING -> loadExistingMeal(preferredMode, isImperial)
+                EditorLaunchMode.PHOTO_SCAN -> runPhotoScan(preferredMode, isImperial)
+                EditorLaunchMode.TEXT_BATCH -> runTextBatch(preferredMode, isImperial)
             }
         }
     }
@@ -162,7 +190,7 @@ class MealEditorViewModel(
         }
     }
 
-    private suspend fun loadExistingMeal(viewMode: PortionViewMode) {
+    private suspend fun loadExistingMeal(viewMode: PortionViewMode, isImperial: Boolean) {
         val mealId = route.mealId
         if (mealId.isNullOrBlank()) {
             _uiState.update {
@@ -192,7 +220,12 @@ class MealEditorViewModel(
 
         val sortedItems = mealWithItems.items.sortedBy { it.sortOrder }.map { entity ->
             val baseline = entity.toBaseline()
-            val displayAmount = PortionRatioEngine.displayAmount(entity.scaleFactor, viewMode, baseline)
+            val displayAmount = PortionRatioEngine.displayAmount(
+                scaleFactor = entity.scaleFactor,
+                mode = viewMode,
+                baseline = baseline,
+                isImperial = isImperial
+            )
             EditableFoodItem(
                 id = entity.id,
                 name = entity.name,
@@ -221,7 +254,7 @@ class MealEditorViewModel(
         }
     }
 
-    private suspend fun runPhotoScan(viewMode: PortionViewMode) {
+    private suspend fun runPhotoScan(viewMode: PortionViewMode, isImperial: Boolean) {
         val uriString = route.pendingPhotoUri
         if (uriString.isNullOrBlank()) {
             _uiState.update {
@@ -258,18 +291,19 @@ class MealEditorViewModel(
             )
         }
 
-        val apiKey = settingsRepository.getActivePlainApiKey()
-        if (apiKey.isNullOrBlank()) {
+        val keyPair = settingsRepository.getActiveApiKeyWithProvider()
+        if (keyPair == null) {
             _uiState.update {
                 it.copy(
                     initialLoadState = InitialLoadState.Error(
-                        message = "No active Gemini API key configured. Add a key in Settings, then tap Retry.",
+                        message = "No active AI API key configured. Add a key in Settings, then tap Retry.",
                         canOpenSettings = true
                     )
                 )
             }
             return
         }
+        val (provider, apiKey) = keyPair
 
         try {
             val savedList = foodConversionRepository.getAllList()
@@ -278,7 +312,8 @@ class MealEditorViewModel(
             val scanResult = foodAiClient.scanMealPhoto(
                 apiKey = apiKey,
                 jpegBase64 = processed.jpegBase64ForAi,
-                savedFoodsContext = savedContext.ifEmpty { null }
+                savedFoodsContext = savedContext.ifEmpty { null },
+                provider = provider
             )
             syncActiveKeyStatusFromAiResult(null, null)
 
@@ -286,7 +321,12 @@ class MealEditorViewModel(
                 val cached = foodConversionRepository.findConversion(dto.name)
                 val baseline = cached?.toBaseline() ?: dto.toBaseline()
                 val scaleFactor = 1.0
-                val displayAmount = PortionRatioEngine.displayAmount(scaleFactor, viewMode, baseline)
+                val displayAmount = PortionRatioEngine.displayAmount(
+                    scaleFactor = scaleFactor,
+                    mode = viewMode,
+                    baseline = baseline,
+                    isImperial = isImperial
+                )
                 EditableFoodItem(
                     id = UUID.randomUUID().toString(),
                     name = cached?.displayName ?: dto.name.trim(),
@@ -298,7 +338,6 @@ class MealEditorViewModel(
                 )
             }
 
-            // Only insert NEW foods; never overwrite existing chart entries!
             val newBaselinePairs = scanResult.items
                 .filter { foodConversionRepository.findConversion(it.name) == null }
                 .map { it.name to it.toBaseline() }
@@ -336,12 +375,11 @@ class MealEditorViewModel(
         }
     }
 
-    private suspend fun runTextBatch(viewMode: PortionViewMode) {
+    private suspend fun runTextBatch(viewMode: PortionViewMode, isImperial: Boolean) {
         val rawFoodsText = route.initialFoodsText?.trim().orEmpty()
         val preSelected = route.preSelectedSavedFoodNames
         _uiState.update { it.copy(sourceType = "TEXT_BATCH") }
 
-        // FAST PATH: Zero-AI call if user only selected saved foods!
         if (rawFoodsText.isEmpty() && preSelected.isNotEmpty()) {
             val preSelectedItems = preSelected.mapNotNull { foodName ->
                 val cached = foodConversionRepository.findConversion(foodName) ?: return@mapNotNull null
@@ -380,18 +418,19 @@ class MealEditorViewModel(
             return
         }
 
-        val apiKey = settingsRepository.getActivePlainApiKey()
-        if (apiKey.isNullOrBlank()) {
+        val keyPair = settingsRepository.getActiveApiKeyWithProvider()
+        if (keyPair == null) {
             _uiState.update {
                 it.copy(
                     initialLoadState = InitialLoadState.Error(
-                        message = "No active Gemini API key configured. Add a key in Settings, then tap Retry.",
+                        message = "No active AI API key configured. Add a key in Settings, then tap Retry.",
                         canOpenSettings = true
                     )
                 )
             }
             return
         }
+        val (provider, apiKey) = keyPair
 
         try {
             val savedList = foodConversionRepository.getAllList()
@@ -400,7 +439,8 @@ class MealEditorViewModel(
             val batchResult = foodAiClient.analyzeTextMealList(
                 apiKey = apiKey,
                 rawFoodsText = rawFoodsText,
-                savedFoodsContext = savedContext.ifEmpty { null }
+                savedFoodsContext = savedContext.ifEmpty { null },
+                provider = provider
             )
             syncActiveKeyStatusFromAiResult(null, null)
 
@@ -409,17 +449,34 @@ class MealEditorViewModel(
                 val baseline = cached?.toBaseline() ?: dto.toBaseline()
                 val explicit = dto.explicitAmount?.takeIf { it.isFinite() && it >= 0.0 }
                 val scaleFactor = if (explicit != null) {
-                    val inputMode = if (dto.explicitUnitKind.equals("detailed", ignoreCase = true)) {
-                        PortionViewMode.DETAILED
+                    val isDetailedInput = dto.explicitUnitKind.equals("detailed", ignoreCase = true)
+                    if (isDetailedInput) {
+                        val unitForExplicit = dto.explicitUnit?.takeIf { it.isNotBlank() } ?: dto.detailedUnit
+                        val (canonicalExplicit, _) = UnitConverter.canonicalizeFoodDetailed(explicit, unitForExplicit)
+                        PortionRatioEngine.scaleFactorFromInput(
+                            inputAmount = canonicalExplicit,
+                            mode = PortionViewMode.DETAILED,
+                            baseline = baseline,
+                            isImperial = false
+                        )
                     } else {
-                        PortionViewMode.FRIENDLY
+                        PortionRatioEngine.scaleFactorFromInput(
+                            inputAmount = explicit,
+                            mode = PortionViewMode.FRIENDLY,
+                            baseline = baseline,
+                            isImperial = false
+                        )
                     }
-                    PortionRatioEngine.scaleFactorFromInput(explicit, inputMode, baseline)
                 } else {
                     null
                 }
                 val rawInput = if (scaleFactor != null) {
-                    val shown = PortionRatioEngine.displayAmount(scaleFactor, viewMode, baseline)
+                    val shown = PortionRatioEngine.displayAmount(
+                        scaleFactor = scaleFactor,
+                        mode = viewMode,
+                        baseline = baseline,
+                        isImperial = isImperial
+                    )
                     PortionRatioEngine.formatQuantity(shown)
                 } else {
                     ""
@@ -511,7 +568,12 @@ class MealEditorViewModel(
             val updatedItems = state.items.map { item ->
                 val baseline = item.baseline ?: return@map item
                 val newText = if (item.scaleFactor != null) {
-                    val displayed = PortionRatioEngine.displayAmount(item.scaleFactor, newMode, baseline)
+                    val displayed = PortionRatioEngine.displayAmount(
+                        scaleFactor = item.scaleFactor,
+                        mode = newMode,
+                        baseline = baseline,
+                        isImperial = state.isImperial
+                    )
                     PortionRatioEngine.formatQuantity(displayed)
                 } else {
                     ""
@@ -529,6 +591,7 @@ class MealEditorViewModel(
     fun onItemQuantityChanged(itemId: String, rawText: String) {
         _uiState.update { state ->
             val mode = state.portionViewMode
+            val isImperial = state.isImperial
             val updatedItems = state.items.map { item ->
                 if (item.id != itemId) return@map item
                 val baseline = item.baseline ?: return@map item
@@ -538,7 +601,12 @@ class MealEditorViewModel(
                 } else {
                     normalizedText.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
                 }
-                val newScaleFactor = PortionRatioEngine.scaleFactorFromInput(parsed, mode, baseline)
+                val newScaleFactor = PortionRatioEngine.scaleFactorFromInput(
+                    inputAmount = parsed,
+                    mode = mode,
+                    baseline = baseline,
+                    isImperial = isImperial
+                )
                 item.copy(
                     rawInputText = rawText,
                     scaleFactor = newScaleFactor
@@ -579,8 +647,13 @@ class MealEditorViewModel(
             val cached = foodConversionRepository.findConversion(foodQuery)
             if (cached != null) {
                 val baseline = cached.toBaseline()
-                val activeMode = _uiState.value.portionViewMode
-                val (scaleFactor, rawText) = resolveInitialQuantity(parsed, baseline, activeMode)
+                val current = _uiState.value
+                val (scaleFactor, rawText) = resolveInitialQuantity(
+                    parsed = parsed,
+                    baseline = baseline,
+                    activeMode = current.portionViewMode,
+                    isImperial = current.isImperial
+                )
                 val newId = UUID.randomUUID().toString()
                 val newItem = EditableFoodItem(
                     id = newId,
@@ -642,17 +715,19 @@ class MealEditorViewModel(
     }
 
     private suspend fun fetchAndPopulateAddRow(rowId: String, parsed: ParsedAddFoodInput) {
-        val apiKey = settingsRepository.getActivePlainApiKey()
-        if (apiKey.isNullOrBlank()) {
-            markAddRowError(rowId, "No active API key. Add one in Settings.")
+        val keyPair = settingsRepository.getActiveApiKeyWithProvider()
+        if (keyPair == null) {
+            markAddRowError(rowId, "No active AI API key. Add one in Settings.")
             return
         }
+        val (provider, apiKey) = keyPair
 
         val queryFood = parsed.foodQuery.ifEmpty { parsed.originalInput }
         try {
             val dto = foodAiClient.fetchSingleFoodRatio(
                 apiKey = apiKey,
-                foodName = queryFood
+                foodName = queryFood,
+                provider = provider
             )
             syncActiveKeyStatusFromAiResult(null, null)
 
@@ -661,8 +736,6 @@ class MealEditorViewModel(
             val baseline = matchedExisting?.toBaseline() ?: dto.toBaseline()
             val displayName = matchedExisting?.displayName ?: rawDisplayName
 
-            // Only save Gemini's clean displayName when it isn't already in the chart.
-            // Never save raw typo inputs (e.g. "boild egg") or overwrite existing entries!
             if (matchedExisting == null) {
                 foodConversionRepository.saveNewFromInitialAi(listOf(displayName to baseline))
             }
@@ -672,7 +745,8 @@ class MealEditorViewModel(
                 val (scaleFactor, rawText) = resolveInitialQuantity(
                     parsed = parsed,
                     baseline = baseline,
-                    activeMode = state.portionViewMode
+                    activeMode = state.portionViewMode,
+                    isImperial = state.isImperial
                 )
                 val updated = state.items.map { item ->
                     if (item.id != rowId) return@map item
@@ -701,12 +775,24 @@ class MealEditorViewModel(
     private fun resolveInitialQuantity(
         parsed: ParsedAddFoodInput,
         baseline: FoodBaseline,
-        activeMode: PortionViewMode
+        activeMode: PortionViewMode,
+        isImperial: Boolean
     ): Pair<Double?, String> {
         val amount = parsed.explicitAmount?.takeIf { it.isFinite() && it > 0.0 } ?: return null to ""
         val inputMode = parsed.explicitUnitKind ?: PortionViewMode.FRIENDLY
-        val factor = PortionRatioEngine.scaleFactorFromInput(amount, inputMode, baseline) ?: return null to ""
-        val displayed = PortionRatioEngine.displayAmount(factor, activeMode, baseline)
+        // ParsedAddFoodInput already converted any detailed quantity (oz/lb/kg/l/fl oz) into canonical metric
+        val factor = PortionRatioEngine.scaleFactorFromInput(
+            inputAmount = amount,
+            mode = inputMode,
+            baseline = baseline,
+            isImperial = false
+        ) ?: return null to ""
+        val displayed = PortionRatioEngine.displayAmount(
+            scaleFactor = factor,
+            mode = activeMode,
+            baseline = baseline,
+            isImperial = isImperial
+        )
         return factor to PortionRatioEngine.formatQuantity(displayed)
     }
 
@@ -770,7 +856,7 @@ class MealEditorViewModel(
                 )
 
                 val itemEntities = readyItems.mapIndexed { index, item ->
-                    val baseline = item.baseline!!.sanitized()
+                    val baseline = UnitConverter.canonicalizeFoodBaseline(item.baseline!!)
                     MealItemEntity(
                         id = item.id,
                         mealId = state.mealId,

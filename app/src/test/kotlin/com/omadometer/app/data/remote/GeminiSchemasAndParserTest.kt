@@ -1,11 +1,15 @@
 package com.omadometer.app.data.remote
 
+import com.omadometer.app.domain.logic.UnitConverter
+import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.BiologicalSex
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
@@ -91,6 +95,24 @@ class GeminiSchemasAndParserTest {
     }
 
     @Test
+    fun dtoToBaseline_canonicalizesUnexpectedImperialUnitsToMetric() {
+        val slipDto = AiFoodRatioDto(
+            name = "Steak",
+            friendlyAmount = 1.0,
+            friendlyUnit = "roast",
+            detailedAmount = 4.0,
+            detailedUnit = "lb",
+            calories = 3000.0,
+            proteinG = 350.0,
+            carbsG = 0.0,
+            fatG = 180.0
+        )
+        val canonical = slipDto.toBaseline()
+        assertEquals("g", canonical.detailedUnit)
+        assertEquals(4.0 * UnitConverter.GRAMS_PER_LB, canonical.detailedAmount, 0.01)
+    }
+
+    @Test
     fun outputsEnvelopeAnd503Fallback_workCleanly() = runTest {
         val innerJson = """
             {
@@ -146,6 +168,97 @@ class GeminiSchemasAndParserTest {
 
         val empty = client.validateApiKey("   ")
         assertEquals(ApiKeyValidationStatus.INVALID, empty.status)
+    }
+
+    @Test
+    fun openAiAndClaudeRouting_validateAndParseAutoTargets() = runTest {
+        val baseUrl = server.url("/").toString()
+        val router = RoutingFoodAiClient(
+            geminiClient = client,
+            claudeClient = ClaudeFoodClient(baseUrl = baseUrl),
+            openAiClient = OpenAiFoodClient(baseUrl = baseUrl)
+        )
+
+        // OpenAI validation + auto targets
+        server.enqueue(MockResponse().setResponseCode(200).setBody("""{"data":[]}"""))
+        val openAiValid = router.validateApiKey("sk-test", AiProvider.OPENAI)
+        assertEquals(ApiKeyValidationStatus.VALID, openAiValid.status)
+        val openAiReq = server.takeRequest()
+        assertEquals("/v1/models", openAiReq.path)
+        assertEquals("Bearer sk-test", openAiReq.getHeader("Authorization"))
+
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                {
+                  "choices": [
+                    {
+                      "message": {
+                        "content": "{\"calories\":1950,\"protein_g\":155,\"carbs_g\":175,\"fat_g\":65,\"calories_burned\":350}"
+                      }
+                    }
+                  ]
+                }
+                """.trimIndent()
+            )
+        )
+        val openAiTargets = router.calculateNutritionTargets(
+            apiKey = "sk-test",
+            sex = BiologicalSex.MALE,
+            ageYears = 30,
+            heightCm = 178.0,
+            currentWeightKg = 82.0,
+            desiredWeightKg = 75.0,
+            provider = AiProvider.OPENAI
+        )
+        val chatReq = server.takeRequest()
+        assertEquals("/v1/chat/completions", chatReq.path)
+        assertFalse(chatReq.body.readUtf8().contains("\"minimum\""))
+        assertEquals(1950, openAiTargets.calories)
+        assertEquals(350, openAiTargets.caloriesBurned)
+
+        // Claude validation + auto targets
+        server.enqueue(MockResponse().setResponseCode(200).setBody("""{"data":[]}"""))
+        val claudeValid = router.validateApiKey("sk-ant-test", AiProvider.CLAUDE)
+        assertEquals(ApiKeyValidationStatus.VALID, claudeValid.status)
+        val claudeModelsReq = server.takeRequest()
+        assertEquals("/v1/models?limit=1", claudeModelsReq.path)
+        assertEquals("sk-ant-test", claudeModelsReq.getHeader("x-api-key"))
+
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                {
+                  "content": [
+                    {
+                      "type": "tool_use",
+                      "name": "submit_nutrition_result",
+                      "input": {
+                        "calories": 1650,
+                        "protein_g": 125,
+                        "carbs_g": 145,
+                        "fat_g": 55,
+                        "calories_burned": 300
+                      }
+                    }
+                  ]
+                }
+                """.trimIndent()
+            )
+        )
+        val claudeTargets = router.calculateNutritionTargets(
+            apiKey = "sk-ant-test",
+            sex = BiologicalSex.FEMALE,
+            ageYears = 28,
+            heightCm = 165.0,
+            currentWeightKg = 64.0,
+            desiredWeightKg = 58.0,
+            provider = AiProvider.CLAUDE
+        )
+        val claudeMsgReq = server.takeRequest()
+        assertEquals("/v1/messages", claudeMsgReq.path)
+        assertEquals(1650, claudeTargets.calories)
+        assertEquals(300, claudeTargets.caloriesBurned)
     }
 
     @Test

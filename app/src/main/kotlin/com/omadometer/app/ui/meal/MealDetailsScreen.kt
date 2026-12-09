@@ -4,6 +4,7 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,13 +12,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarToday
@@ -66,6 +70,7 @@ import com.omadometer.app.data.preferences.SettingsRepository
 import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.data.repository.toBaseline
 import com.omadometer.app.domain.logic.PortionRatioEngine
+import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.DateFormatPreference
 import com.omadometer.app.domain.model.PortionViewMode
 import com.omadometer.app.domain.model.TimeFormatPreference
@@ -86,6 +91,7 @@ data class MealDetailsUiState(
     val isLoading: Boolean = true,
     val mealWithItems: MealWithItems? = null,
     val portionViewMode: PortionViewMode = PortionViewMode.FRIENDLY,
+    val isImperial: Boolean = false,
     val timeFormat: TimeFormatPreference = TimeFormatPreference.MATCH_SYSTEM,
     val dateFormat: DateFormatPreference = DateFormatPreference.MATCH_SYSTEM,
     val isDeleted: Boolean = false
@@ -111,6 +117,7 @@ class MealDetailsViewModel(
                         isLoading = false,
                         mealWithItems = meal,
                         portionViewMode = if (current.isLoading) settings.portionViewMode else current.portionViewMode,
+                        isImperial = UnitConverter.isImperial(settings.measurementUnit),
                         timeFormat = settings.timeFormat,
                         dateFormat = settings.dateFormat
                     )
@@ -221,7 +228,7 @@ fun MealDetailsScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(50.dp),
+                                .heightIn(min = 48.dp),
                             shape = RoundedCornerShape(14.dp)
                         ) {
                             Icon(Icons.Default.Edit, contentDescription = null)
@@ -263,147 +270,160 @@ fun MealDetailsScreen(
         val dateLabel = DateTimeFormatters.formatDate(meal.dateIso, state.dateFormat)
         val timeLabel = DateTimeFormatters.formatTime(meal.minutesOfDay, state.timeFormat, isSystem24Hour)
         val thumbFile = meal.thumbnailPath?.let { File(it) }?.takeIf { it.exists() }
+        val detailedToggleLabel = if (state.isImperial) "Detailed (oz / fl oz)" else "Detailed (g / ml)"
 
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // FIXED STICKY TOP SUMMARY SECTION
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
+            val headerMaxHeight = (maxHeight * 0.56f).coerceAtLeast(180.dp)
+
+            Column(modifier = Modifier.fillMaxSize()) {
+                // FIXED STICKY TOP SUMMARY SECTION
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = headerMaxHeight)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    if (thumbFile != null) {
-                        AsyncImage(
-                            model = thumbFile,
-                            contentDescription = meal.title,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(64.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                        )
-                    } else {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.size(64.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.Restaurant,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(28.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (thumbFile != null) {
+                            AsyncImage(
+                                model = thumbFile,
+                                contentDescription = meal.title,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(64.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                            )
+                        } else {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                modifier = Modifier.size(64.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Default.Restaurant,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.size(28.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = meal.title.ifBlank { "Meal" },
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                ReadOnlyInfoPill(
+                                    icon = Icons.Default.CalendarToday,
+                                    text = dateLabel
+                                )
+                                ReadOnlyInfoPill(
+                                    icon = Icons.Default.Schedule,
+                                    text = timeLabel
                                 )
                             }
                         }
                     }
 
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = meal.title.ifBlank { "Meal" },
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        val options = listOf(
+                            PortionViewMode.FRIENDLY to "Friendly Units",
+                            PortionViewMode.DETAILED to detailedToggleLabel
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            ReadOnlyInfoPill(
-                                icon = Icons.Default.CalendarToday,
-                                text = dateLabel
-                            )
-                            ReadOnlyInfoPill(
-                                icon = Icons.Default.Schedule,
-                                text = timeLabel
-                            )
+                        options.forEachIndexed { index, (mode, label) ->
+                            SegmentedButton(
+                                selected = state.portionViewMode == mode,
+                                onClick = { viewModel.setPortionViewMode(mode) },
+                                shape = SegmentedButtonDefaults.itemShape(index, options.size)
+                            ) {
+                                Text(
+                                    text = label,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         }
                     }
-                }
 
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    val options = listOf(
-                        PortionViewMode.FRIENDLY to "Friendly Units",
-                        PortionViewMode.DETAILED to "Detailed (g / ml)"
-                    )
-                    options.forEachIndexed { index, (mode, label) ->
-                        SegmentedButton(
-                            selected = state.portionViewMode == mode,
-                            onClick = { viewModel.setPortionViewMode(mode) },
-                            shape = SegmentedButtonDefaults.itemShape(index, options.size)
-                        ) {
-                            Text(label)
-                        }
-                    }
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Total Nutrition",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                            Text(
-                                text = "${PortionRatioEngine.formatCalories(totals.calories)} kcal",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
                         Row(
-                            modifier = Modifier.weight(1f),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            MacroColumn("P", totals.proteinGrams, ProteinAccent, Modifier.weight(1f))
-                            MacroColumn("C", totals.carbsGrams, CarbsAccent, Modifier.weight(1f))
-                            MacroColumn("F", totals.fatGrams, FatAccent, Modifier.weight(1f))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Total Nutrition",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                                Text(
+                                    text = "${PortionRatioEngine.formatCalories(totals.calories)} kcal",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                MacroColumn("P", totals.proteinGrams, ProteinAccent, Modifier.weight(1f))
+                                MacroColumn("C", totals.carbsGrams, CarbsAccent, Modifier.weight(1f))
+                                MacroColumn("F", totals.fatGrams, FatAccent, Modifier.weight(1f))
+                            }
                         }
                     }
+
+                    Text(
+                        text = "Food Items (${mealWithItems.items.size})",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
 
-                Text(
-                    text = "Food Items (${mealWithItems.items.size})",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-
-            // SCROLLABLE FOOD ITEMS LIST
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                items(mealWithItems.items, key = { it.id }) { item ->
-                    ReadOnlyFoodItemCard(
-                        item = item,
-                        viewMode = state.portionViewMode
-                    )
+                // SCROLLABLE FOOD ITEMS LIST
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    items(mealWithItems.items, key = { it.id }) { item ->
+                        ReadOnlyFoodItemCard(
+                            item = item,
+                            viewMode = state.portionViewMode,
+                            isImperial = state.isImperial
+                        )
+                    }
                 }
             }
         }
@@ -473,24 +493,19 @@ private fun MacroColumn(
 @Composable
 private fun ReadOnlyFoodItemCard(
     item: MealItemEntity,
-    viewMode: PortionViewMode
+    viewMode: PortionViewMode,
+    isImperial: Boolean
 ) {
     val baseline = item.toBaseline()
-    val primaryUnit = when (viewMode) {
-        PortionViewMode.FRIENDLY -> baseline.friendlyUnit
-        PortionViewMode.DETAILED -> baseline.detailedUnit
-    }
+    val primaryUnit = PortionRatioEngine.displayUnit(viewMode, baseline, isImperial)
     val otherMode = when (viewMode) {
         PortionViewMode.FRIENDLY -> PortionViewMode.DETAILED
         PortionViewMode.DETAILED -> PortionViewMode.FRIENDLY
     }
-    val otherUnit = when (otherMode) {
-        PortionViewMode.FRIENDLY -> baseline.friendlyUnit
-        PortionViewMode.DETAILED -> baseline.detailedUnit
-    }
+    val otherUnit = PortionRatioEngine.displayUnit(otherMode, baseline, isImperial)
 
-    val primaryAmount = PortionRatioEngine.displayAmount(item.scaleFactor, viewMode, baseline)
-    val otherAmount = PortionRatioEngine.displayAmount(item.scaleFactor, otherMode, baseline)
+    val primaryAmount = PortionRatioEngine.displayAmount(item.scaleFactor, viewMode, baseline, isImperial)
+    val otherAmount = PortionRatioEngine.displayAmount(item.scaleFactor, otherMode, baseline, isImperial)
     val nutrition = PortionRatioEngine.scaledNutrition(item.scaleFactor, baseline)
 
     Surface(

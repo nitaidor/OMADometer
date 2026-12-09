@@ -11,12 +11,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,6 +29,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DirectionsRun
+import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,6 +40,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -58,15 +64,20 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.omadometer.app.data.local.ActivityEntity
 import com.omadometer.app.data.local.MealWithItems
+import com.omadometer.app.data.local.WeighInEntity
 import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.domain.logic.PortionRatioEngine
+import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.DayScheduleAndTargets
 import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.OmadMode
 import com.omadometer.app.domain.model.TimeFormatPreference
+import com.omadometer.app.ui.components.BurnAccent
 import com.omadometer.app.ui.components.DailyNutritionSummaryCard
 import com.omadometer.app.ui.components.LogMealSourceSheet
+import com.omadometer.app.ui.components.WeighInDialog
 import com.omadometer.app.ui.theme.WindowBandBorder
 import com.omadometer.app.ui.theme.WindowBandLight
 import com.omadometer.app.util.DateTimeFormatters
@@ -89,22 +100,37 @@ fun DayTimelineScreen(
     viewModel: DayTimelineViewModel,
     onBack: () -> Unit,
     onMealClick: (mealId: String) -> Unit,
+    onActivityClick: (activityId: String) -> Unit,
     onTakePhotoClick: (dateIso: String) -> Unit,
     onPickGalleryResult: (dateIso: String, uri: Uri) -> Unit,
     onLogWithoutPhotoClick: (dateIso: String) -> Unit,
+    onLogActivityClick: (dateIso: String) -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val isSystem24Hour = DateFormat.is24HourFormat(context)
+    val is24HourDisplay = DateTimeFormatters.is24Hour(state.settings.timeFormat, isSystem24Hour)
+    val isImperial = UnitConverter.isImperial(state.settings.measurementUnit)
+    val snackbarHostState = remember { SnackbarHostState() }
+
     var showLogSourceSheet by remember { mutableStateOf(false) }
+    var showWeighInDialog by remember { mutableStateOf(false) }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
             onPickGalleryResult(state.dateIso, uri)
+        }
+    }
+
+    LaunchedEffect(state.statusMessage) {
+        val msg = state.statusMessage
+        if (!msg.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(msg)
+            viewModel.dismissStatusMessage()
         }
     }
 
@@ -117,7 +143,34 @@ fun DayTimelineScreen(
                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                 )
             },
-            onTextClick = { onLogWithoutPhotoClick(state.dateIso) }
+            onTextClick = { onLogWithoutPhotoClick(state.dateIso) },
+            onActivityClick = { onLogActivityClick(state.dateIso) }
+        )
+    }
+
+    if (showWeighInDialog) {
+        val existing = state.latestWeighInForDay
+        WeighInDialog(
+            initialWeighIn = existing,
+            initialDate = state.date,
+            existingProfile = state.settings.userProfile,
+            isImperial = isImperial,
+            timeFormat = state.settings.timeFormat,
+            dateFormat = state.settings.dateFormat,
+            isSystem24Hour = isSystem24Hour,
+            onDismiss = { showWeighInDialog = false },
+            onDelete = if (existing != null) {
+                { id ->
+                    showWeighInDialog = false
+                    viewModel.deleteWeighIn(id)
+                }
+            } else {
+                null
+            },
+            onSave = { weightKg, date, minutes, updatedProfile ->
+                showWeighInDialog = false
+                viewModel.saveWeighIn(existing?.id, weightKg, date, minutes, updatedProfile)
+            }
         )
     }
 
@@ -126,8 +179,8 @@ fun DayTimelineScreen(
     val scrollState = rememberScrollState()
     val density = LocalDensity.current
 
-    val timelineLayout = remember(state.meals, schedule) {
-        computeZeroDurationTimelineLayout(state.meals, schedule)
+    val timelineLayout = remember(state.meals, state.activities, schedule) {
+        computeZeroDurationTimelineLayout(state.meals, state.activities, schedule)
     }
 
     val today = LocalDate.now()
@@ -135,18 +188,18 @@ fun DayTimelineScreen(
     val canConfigureTargets = !state.date.isBefore(today)
     var hasAutoScrolled by remember(state.dateIso) { mutableStateOf(false) }
 
-    LaunchedEffect(state.dateIso, state.isMealsLoaded, timelineLayout.totalHeight) {
+    LaunchedEffect(state.dateIso, state.isDataLoaded, timelineLayout.totalHeight) {
         if (hasAutoScrolled || timelineLayout.totalHeight <= 0.dp) return@LaunchedEffect
-        if (!isToday && !state.isMealsLoaded) return@LaunchedEffect
+        if (!isToday && !state.isDataLoaded) return@LaunchedEffect
 
         val targetY = if (isToday) {
             val nowTime = LocalTime.now()
             (timelineLayout.minuteToY(nowTime.hour * 60 + nowTime.minute) - 100.dp)
                 .coerceAtLeast(0.dp)
         } else {
-            val lastMealTop = timelineLayout.positionedMeals.lastOrNull()?.second
-            if (lastMealTop != null) {
-                (lastMealTop - 80.dp).coerceAtLeast(0.dp)
+            val lastEntryTop = timelineLayout.positionedEntries.lastOrNull()?.second
+            if (lastEntryTop != null) {
+                (lastEntryTop - 80.dp).coerceAtLeast(0.dp)
             } else {
                 (timelineLayout.minuteToY(1440) - 240.dp).coerceAtLeast(0.dp)
             }
@@ -158,6 +211,7 @@ fun DayTimelineScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text(dateLabel) },
@@ -175,91 +229,119 @@ fun DayTimelineScreen(
             ExtendedFloatingActionButton(
                 onClick = { showLogSourceSheet = true },
                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("Log Meal") }
+                text = { Text("Log") }
             )
         }
     ) { innerPadding ->
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // FIXED STICKY TOP SECTION
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                DailyNutritionSummaryCard(
-                    consumed = state.consumedTotals,
-                    targets = schedule?.targets ?: NutritionTargets(),
-                    visibility = state.settings.dashboardVisibility,
-                    onMissingTargetClick = if (canConfigureTargets) onOpenSettings else null
-                )
+            val headerMaxHeight = (maxHeight * 0.54f).coerceAtLeast(200.dp)
 
-                ScheduleSnapshotBanner(
-                    schedule = schedule,
-                    timeFormat = state.settings.timeFormat,
-                    isSystem24Hour = isSystem24Hour
-                )
-            }
+            Column(modifier = Modifier.fillMaxSize()) {
+                // FIXED STICKY TOP SECTION (capped cleanly on small/zoomed screens so timeline is never starved)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = headerMaxHeight)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    DailyNutritionSummaryCard(
+                        consumed = state.consumedTotals,
+                        caloriesBurned = state.caloriesBurned,
+                        targets = schedule?.targets ?: NutritionTargets(),
+                        visibility = state.settings.dashboardVisibility,
+                        onMissingTargetClick = if (canConfigureTargets) onOpenSettings else null
+                    )
 
-            // SCROLLABLE 24-HOUR TIMELINE
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .verticalScroll(scrollState)
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
-            ) {
-                Column {
-                    Vertical24HourTimeline(
-                        layout = timelineLayout,
-                        schedule = schedule,
+                    DayWeightBanner(
+                        weighIn = state.latestWeighInForDay,
+                        isImperial = isImperial,
                         timeFormat = state.settings.timeFormat,
                         isSystem24Hour = isSystem24Hour,
-                        onMealClick = onMealClick
+                        onClick = { showWeighInDialog = true }
                     )
-                    Spacer(modifier = Modifier.height(72.dp))
+
+                    ScheduleSnapshotBanner(
+                        schedule = schedule,
+                        timeFormat = state.settings.timeFormat,
+                        isSystem24Hour = isSystem24Hour
+                    )
+                }
+
+                // SCROLLABLE 24-HOUR TIMELINE
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .verticalScroll(scrollState)
+                        .padding(horizontal = 16.dp, vertical = 6.dp)
+                ) {
+                    Column {
+                        Vertical24HourTimeline(
+                            layout = timelineLayout,
+                            schedule = schedule,
+                            timeFormat = state.settings.timeFormat,
+                            isSystem24Hour = isSystem24Hour,
+                            is24HourDisplay = is24HourDisplay,
+                            onMealClick = onMealClick,
+                            onActivityClick = onActivityClick
+                        )
+                        Spacer(modifier = Modifier.height(72.dp))
+                    }
                 }
             }
         }
     }
 }
 
+private sealed interface TimelineEntry {
+    val minutesOfDay: Int
+    val timestampEpochMs: Long
+
+    data class Meal(val data: MealWithItems) : TimelineEntry {
+        override val minutesOfDay: Int get() = data.meal.minutesOfDay.coerceIn(0, 1439)
+        override val timestampEpochMs: Long get() = data.meal.timestampEpochMs
+    }
+
+    data class Activity(val data: ActivityEntity) : TimelineEntry {
+        override val minutesOfDay: Int get() = data.minutesOfDay.coerceIn(0, 1439)
+        override val timestampEpochMs: Long get() = data.timestampEpochMs
+    }
+}
+
 private data class TimelineLayoutData(
-    val sortedMeals: List<MealWithItems>,
+    val sortedEntries: List<TimelineEntry>,
     val omadMarkerMinute: Int?,
     val omadMarkerTopDp: Dp?,
     val hourTops: List<Dp>,
     val totalHeight: Dp,
-    val positionedMeals: List<Pair<MealWithItems, Dp>>
+    val positionedEntries: List<Pair<TimelineEntry, Dp>>
 ) {
-    /**
-     * Exact chronological Y position at [minute]:
-     * Real clock minutes (1 dp/min) + zero-duration slot heights for earlier meals & OMAD marker.
-     */
     fun minuteToY(minute: Int): Dp {
         val clamped = minute.coerceIn(0, 1440)
-        val mealsBefore = sortedMeals.count { it.meal.minutesOfDay.coerceIn(0, 1439) < clamped }
+        val entriesBefore = sortedEntries.count { it.minutesOfDay < clamped }
         val omadBefore = if (omadMarkerMinute != null && omadMarkerMinute < clamped) {
             OMAD_SLOT_HEIGHT
         } else {
             0.dp
         }
-        return (MINUTE_HEIGHT * clamped) + (SLOT_HEIGHT * mealsBefore) + omadBefore
+        return (MINUTE_HEIGHT * clamped) + (SLOT_HEIGHT * entriesBefore) + omadBefore
     }
 }
 
 private fun computeZeroDurationTimelineLayout(
     meals: List<MealWithItems>,
+    activities: List<ActivityEntity>,
     schedule: DayScheduleAndTargets?
 ): TimelineLayoutData {
-    val sortedMeals = meals.sortedWith(
-        compareBy<MealWithItems> { it.meal.minutesOfDay.coerceIn(0, 1439) }
-            .thenBy { it.meal.timestampEpochMs }
-    )
+    val sortedEntries = (meals.map { TimelineEntry.Meal(it) } +
+        activities.map { TimelineEntry.Activity(it) })
+        .sortedWith(compareBy<TimelineEntry> { it.minutesOfDay }.thenBy { it.timestampEpochMs })
 
     val omadMarkerMinute = if (schedule?.mode == OmadMode.SINGLE_MEAL_TIME) {
         schedule.startMinutesOfDay.coerceIn(0, 1439)
@@ -268,44 +350,105 @@ private fun computeZeroDurationTimelineLayout(
     }
 
     val omadMarkerTopDp = omadMarkerMinute?.let { m ->
-        val mealsBefore = sortedMeals.count { it.meal.minutesOfDay.coerceIn(0, 1439) < m }
-        (MINUTE_HEIGHT * m) + (SLOT_HEIGHT * mealsBefore)
+        val entriesBefore = sortedEntries.count { it.minutesOfDay < m }
+        (MINUTE_HEIGHT * m) + (SLOT_HEIGHT * entriesBefore)
     }
 
-    val positionedMeals = sortedMeals.mapIndexed { index, meal ->
-        val minute = meal.meal.minutesOfDay.coerceIn(0, 1439)
+    val positionedEntries = sortedEntries.mapIndexed { index, entry ->
+        val minute = entry.minutesOfDay
         val omadBefore = if (omadMarkerMinute != null && omadMarkerMinute <= minute) {
             OMAD_SLOT_HEIGHT
         } else {
             0.dp
         }
         val topDp = (MINUTE_HEIGHT * minute) + (SLOT_HEIGHT * index) + omadBefore + CARD_VERTICAL_MARGIN
-        meal to topDp
+        entry to topDp
     }
 
     val hourTops = (0 until TOTAL_TIMELINE_HOURS).map { h ->
         val hourStart = h * 60
-        val mealsBefore = sortedMeals.count { it.meal.minutesOfDay.coerceIn(0, 1439) < hourStart }
+        val entriesBefore = sortedEntries.count { it.minutesOfDay < hourStart }
         val omadBefore = if (omadMarkerMinute != null && omadMarkerMinute < hourStart) {
             OMAD_SLOT_HEIGHT
         } else {
             0.dp
         }
-        (MINUTE_HEIGHT * hourStart) + (SLOT_HEIGHT * mealsBefore) + omadBefore
+        (MINUTE_HEIGHT * hourStart) + (SLOT_HEIGHT * entriesBefore) + omadBefore
     }
 
     val totalHeight = (MINUTE_HEIGHT * 1440) +
-        (SLOT_HEIGHT * sortedMeals.size) +
+        (SLOT_HEIGHT * sortedEntries.size) +
         (if (omadMarkerMinute != null) OMAD_SLOT_HEIGHT else 0.dp)
 
     return TimelineLayoutData(
-        sortedMeals = sortedMeals,
+        sortedEntries = sortedEntries,
         omadMarkerMinute = omadMarkerMinute,
         omadMarkerTopDp = omadMarkerTopDp,
         hourTops = hourTops,
         totalHeight = totalHeight,
-        positionedMeals = positionedMeals
+        positionedEntries = positionedEntries
     )
+}
+
+@Composable
+private fun DayWeightBanner(
+    weighIn: WeighInEntity?,
+    isImperial: Boolean,
+    timeFormat: TimeFormatPreference,
+    isSystem24Hour: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.MonitorWeight,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = if (weighIn != null) {
+                        val weightLabel = UnitConverter.formatWeight(weighIn.weightKg, isImperial)
+                        val tLabel = DateTimeFormatters.formatTime(
+                            weighIn.minutesOfDay,
+                            timeFormat,
+                            isSystem24Hour
+                        )
+                        "Weight: $weightLabel (at $tLabel)"
+                    } else {
+                        "Weight: Not logged for this day"
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Text(
+                text = if (weighIn != null) "Edit" else "+ Weigh In",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1
+            )
+        }
+    }
 }
 
 @Composable
@@ -358,7 +501,9 @@ private fun ScheduleSnapshotBanner(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -370,8 +515,13 @@ private fun Vertical24HourTimeline(
     schedule: DayScheduleAndTargets?,
     timeFormat: TimeFormatPreference,
     isSystem24Hour: Boolean,
-    onMealClick: (String) -> Unit
+    is24HourDisplay: Boolean,
+    onMealClick: (String) -> Unit,
+    onActivityClick: (String) -> Unit
 ) {
+    val hourLabelWidth = if (is24HourDisplay) 52.dp else 64.dp
+    val eventStartPadding = hourLabelWidth + 6.dp
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -384,14 +534,16 @@ private fun Vertical24HourTimeline(
                 text = DateTimeFormatters.formatHourLabel(hour, timeFormat, isSystem24Hour),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false,
                 modifier = Modifier
-                    .width(56.dp)
+                    .width(hourLabelWidth)
                     .offset(y = exactLineY - 8.dp)
             )
             HorizontalDivider(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 56.dp)
+                    .padding(start = hourLabelWidth)
                     .offset(y = exactLineY),
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
             )
@@ -399,7 +551,7 @@ private fun Vertical24HourTimeline(
         HorizontalDivider(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 56.dp)
+                .padding(start = hourLabelWidth)
                 .offset(y = layout.totalHeight + TIMELINE_TOP_PAD),
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
         )
@@ -407,7 +559,7 @@ private fun Vertical24HourTimeline(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 60.dp, top = TIMELINE_TOP_PAD)
+                .padding(start = eventStartPadding, top = TIMELINE_TOP_PAD)
                 .height(layout.totalHeight)
         ) {
             when (schedule?.mode) {
@@ -484,17 +636,33 @@ private fun Vertical24HourTimeline(
                 null, OmadMode.OFF -> Unit
             }
 
-            layout.positionedMeals.forEach { (mealWithItems, topDp) ->
-                TimelineMealCard(
-                    mealWithItems = mealWithItems,
-                    timeFormat = timeFormat,
-                    isSystem24Hour = isSystem24Hour,
-                    onClick = { onMealClick(mealWithItems.meal.id) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .offset(y = topDp)
-                        .height(CARD_HEIGHT)
-                )
+            layout.positionedEntries.forEach { (entry, topDp) ->
+                when (entry) {
+                    is TimelineEntry.Meal -> {
+                        TimelineMealCard(
+                            mealWithItems = entry.data,
+                            timeFormat = timeFormat,
+                            isSystem24Hour = isSystem24Hour,
+                            onClick = { onMealClick(entry.data.meal.id) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .offset(y = topDp)
+                                .height(CARD_HEIGHT)
+                        )
+                    }
+                    is TimelineEntry.Activity -> {
+                        TimelineActivityCard(
+                            activity = entry.data,
+                            timeFormat = timeFormat,
+                            isSystem24Hour = isSystem24Hour,
+                            onClick = { onActivityClick(entry.data.id) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .offset(y = topDp)
+                                .height(CARD_HEIGHT)
+                        )
+                    }
+                }
             }
         }
     }
@@ -591,6 +759,90 @@ private fun TimelineMealCard(
                         "F ${PortionRatioEngine.formatMacro(totals.fatGrams)}g",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TimelineActivityCard(
+    activity: ActivityEntity,
+    timeFormat: TimeFormatPreference,
+    isSystem24Hour: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val timeLabel = DateTimeFormatters.formatTime(
+        minutesOfDay = activity.minutesOfDay,
+        preference = timeFormat,
+        isSystem24Hour = isSystem24Hour
+    )
+
+    Surface(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .testTag("timeline_activity_${activity.id}"),
+        shape = RoundedCornerShape(14.dp),
+        tonalElevation = 2.dp,
+        shadowElevation = 1.dp,
+        border = BorderStroke(1.dp, BurnAccent.copy(alpha = 0.55f))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(BurnAccent.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.DirectionsRun,
+                    contentDescription = null,
+                    tint = BurnAccent
+                )
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = activity.title.ifBlank { "Activity" },
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = timeLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = BurnAccent,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+
+                Text(
+                    text = "-${PortionRatioEngine.formatCalories(activity.caloriesBurned)} kcal burned",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = BurnAccent,
+                    fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

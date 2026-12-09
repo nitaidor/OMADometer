@@ -21,22 +21,30 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -59,7 +67,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -68,6 +75,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -75,22 +83,28 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omadometer.app.OmadApplication
+import com.omadometer.app.data.repository.AutomaticTargetsManager
+import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.BiologicalSex
 import com.omadometer.app.domain.model.DateFormatPreference
+import com.omadometer.app.domain.model.MeasurementUnitPreference
 import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.OmadMode
 import com.omadometer.app.domain.model.ThemePreference
 import com.omadometer.app.domain.model.TimeFormatPreference
+import com.omadometer.app.ui.components.OmadDatePickerDialog
 import com.omadometer.app.ui.components.OmadTimePickerDialog
 import com.omadometer.app.util.DateTimeFormatters
-import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 private val LEAD_MINUTE_OPTIONS = listOf(5, 10, 15, 30, 60)
 
 private enum class ActiveTimePickerTarget {
     OMAD_MEAL,
     WINDOW_START,
-    WINDOW_CLOSE
+    WINDOW_CLOSE,
+    WEIGH_IN_REMINDER
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -98,23 +112,26 @@ private enum class ActiveTimePickerTarget {
 fun SettingsScreen(
     viewModel: SettingsViewModel,
     onOpenSavedChart: () -> Unit,
+    onOpenHelp: () -> Unit,
     onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val settings = state.settings
     val schedule = settings.omadSchedule
+    val profile = settings.userProfile
 
     val context = LocalContext.current
     val app = context.applicationContext as OmadApplication
-    val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
     val isSystem24Hour = DateFormat.is24HourFormat(context)
     val is24HourDisplay = DateTimeFormatters.is24Hour(settings.timeFormat, isSystem24Hour)
+    val isImperial = UnitConverter.isImperial(settings.measurementUnit)
     val snackbarHostState = remember { SnackbarHostState() }
 
     var showApiKeysDialog by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
+    var showBirthDatePicker by remember { mutableStateOf(false) }
     var timePickerTarget by remember { mutableStateOf<ActiveTimePickerTarget?>(null) }
     var pendingNotificationAction by remember { mutableStateOf<(() -> Unit)?>(null) }
 
@@ -130,7 +147,6 @@ fun SettingsScreen(
 
     val latestSettings by rememberUpdatedState(settings)
 
-    // Re-check exact alarm permission whenever returning to the app from System Settings
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -205,17 +221,62 @@ fun SettingsScreen(
         )
     }
 
+    var heightCmText by remember { mutableStateOf("") }
+    var heightFeetText by remember { mutableStateOf("") }
+    var heightInchesText by remember { mutableStateOf("") }
+    var birthDateIso by remember { mutableStateOf<String?>(null) }
+    var selectedSex by remember { mutableStateOf<BiologicalSex?>(null) }
+    var desiredWeightText by remember { mutableStateOf("") }
+
+    LaunchedEffect(profile, isImperial) {
+        if (!isImperial) {
+            heightCmText = profile.heightCm?.let { UnitConverter.formatDecimal(it, 1) }.orEmpty()
+            heightFeetText = ""
+            heightInchesText = ""
+        } else {
+            heightCmText = ""
+            if (profile.heightCm != null) {
+                val (ft, inc) = UnitConverter.cmToFeetAndInches(profile.heightCm)
+                heightFeetText = ft.toString()
+                heightInchesText = inc.toString()
+            } else {
+                heightFeetText = ""
+                heightInchesText = ""
+            }
+        }
+        birthDateIso = profile.birthDateIso
+        selectedSex = profile.sex
+        desiredWeightText = profile.desiredWeightKg?.let {
+            UnitConverter.formatWeightValue(it, isImperial, maxDecimals = 1)
+        }.orEmpty()
+    }
+
+    if (showBirthDatePicker) {
+        val defaultDob = birthDateIso?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            ?: LocalDate.now().minusYears(30)
+        OmadDatePickerDialog(
+            initialDate = defaultDob,
+            onDismiss = { showBirthDatePicker = false },
+            onConfirm = { picked ->
+                birthDateIso = picked.toString()
+                showBirthDatePicker = false
+            }
+        )
+    }
+
     timePickerTarget?.let { target ->
         val initialMinutes = when (target) {
             ActiveTimePickerTarget.OMAD_MEAL -> schedule.startMinutesOfDay
             ActiveTimePickerTarget.WINDOW_START -> schedule.startMinutesOfDay
             ActiveTimePickerTarget.WINDOW_CLOSE ->
                 schedule.endMinutesOfDay ?: ((schedule.startMinutesOfDay + 120) % 1440)
+            ActiveTimePickerTarget.WEIGH_IN_REMINDER -> schedule.weighInReminderMinutesOfDay
         }
         val dialogTitle = when (target) {
             ActiveTimePickerTarget.OMAD_MEAL -> "OMAD Meal Time"
             ActiveTimePickerTarget.WINDOW_START -> "Eating Window Starts"
             ActiveTimePickerTarget.WINDOW_CLOSE -> "Eating Window Closes"
+            ActiveTimePickerTarget.WEIGH_IN_REMINDER -> "Daily Weigh-In Reminder"
         }
         OmadTimePickerDialog(
             initialMinutesOfDay = initialMinutes,
@@ -231,6 +292,8 @@ fun SettingsScreen(
                         schedule.copy(startMinutesOfDay = pickedMinutes)
                     ActiveTimePickerTarget.WINDOW_CLOSE ->
                         schedule.copy(endMinutesOfDay = pickedMinutes)
+                    ActiveTimePickerTarget.WEIGH_IN_REMINDER ->
+                        schedule.copy(weighInReminderMinutesOfDay = pickedMinutes)
                 }
                 viewModel.updateOmadSchedule(updated)
             }
@@ -241,12 +304,21 @@ fun SettingsScreen(
     var proteinText by remember { mutableStateOf("") }
     var carbsText by remember { mutableStateOf("") }
     var fatText by remember { mutableStateOf("") }
+    var burnedText by remember { mutableStateOf("") }
 
     LaunchedEffect(settings.targets) {
         caloriesText = settings.targets.calories?.toString().orEmpty()
         proteinText = settings.targets.proteinGrams?.toString().orEmpty()
         carbsText = settings.targets.carbsGrams?.toString().orEmpty()
         fatText = settings.targets.fatGrams?.toString().orEmpty()
+        burnedText = settings.targets.caloriesBurned?.toString().orEmpty()
+    }
+
+    val anyExactAlertsEnabled = schedule.notifyWeighInEnabled || when (schedule.mode) {
+        OmadMode.OFF -> false
+        OmadMode.SINGLE_MEAL_TIME -> schedule.notifyBeforeMealEnabled
+        OmadMode.EATING_WINDOW ->
+            schedule.notifyBeforeWindowStartEnabled || schedule.notifyBeforeWindowCloseEnabled
     }
 
     Scaffold(
@@ -285,33 +357,7 @@ fun SettingsScreen(
                 }
             }
 
-            // 1. Theme Selection
-            item {
-                SettingsSectionCard(title = "Appearance & Theme") {
-                    val themeOptions = listOf(
-                        ThemePreference.MATCH_SYSTEM to "System",
-                        ThemePreference.LIGHT to "Light",
-                        ThemePreference.DARK to "Dark"
-                    )
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        themeOptions.forEachIndexed { idx, (pref, label) ->
-                            SegmentedButton(
-                                selected = settings.themePreference == pref,
-                                onClick = {
-                                    scope.launch {
-                                        app.container.settingsRepository.updateThemePreference(pref)
-                                    }
-                                },
-                                shape = SegmentedButtonDefaults.itemShape(idx, themeOptions.size)
-                            ) {
-                                Text(label, maxLines = 1)
-                            }
-                        }
-                    }
-                }
-            }
-
-            // 2. Gemini API Keys (whole card opens dialog; Check Key stays independent)
+            // 1. AI & API Keys
             item {
                 val activeKey = settings.apiKeys.firstOrNull { it.isActive }
                 Surface(
@@ -325,7 +371,7 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "Gemini API Keys",
+                            text = "AI & API Keys",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -341,16 +387,27 @@ fun SettingsScreen(
                                 Icon(Icons.Default.Key, contentDescription = null)
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(
-                                        text = activeKey?.friendlyName ?: "No active API key",
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Text(
+                                            text = activeKey?.friendlyName ?: "No active API key",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f, fill = false)
+                                        )
+                                        if (activeKey != null) {
+                                            ProviderBadge(provider = activeKey.provider)
+                                        }
+                                    }
                                     Text(
                                         text = if (activeKey != null) {
                                             "${activeKey.maskedPreview} (${settings.apiKeys.size} saved) \u00B7 Tap to manage"
                                         } else {
-                                            "Tap here to add your Gemini API key"
+                                            "Tap to add a Gemini, Claude, or ChatGPT key"
                                         },
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -368,7 +425,7 @@ fun SettingsScreen(
                                     onClick = { viewModel.checkActiveApiKey() },
                                     enabled = activeKey.validationStatus != ApiKeyValidationStatus.CHECKING
                                 ) {
-                                    Text("Check Key")
+                                    Text("Check Key", maxLines = 1, softWrap = false)
                                 }
                             }
                         }
@@ -376,7 +433,370 @@ fun SettingsScreen(
                 }
             }
 
-            // 3. OMAD / Fasting Schedule & Alerts
+            // 2. Body Profile & Weigh-In Reminder
+            item {
+                SettingsSectionCard(title = "Body Profile & Weigh-In Reminder") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MonitorWeight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = state.latestWeighIn?.let {
+                                "Latest weigh-in: ${UnitConverter.formatWeight(it.weightKg, isImperial)}"
+                            } ?: "No weigh-in logged yet (log on Home or Weight tab)",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    if (!isImperial) {
+                        OutlinedTextField(
+                            value = heightCmText,
+                            onValueChange = { heightCmText = it },
+                            label = { Text("Height (cm)") },
+                            placeholder = { Text("e.g. 175") },
+                            suffix = { Text("cm") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedTextField(
+                                value = heightFeetText,
+                                onValueChange = { heightFeetText = it.filter(Char::isDigit) },
+                                label = { Text("Height (ft)") },
+                                placeholder = { Text("5") },
+                                suffix = { Text("ft") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                            OutlinedTextField(
+                                value = heightInchesText,
+                                onValueChange = { heightInchesText = it.filter(Char::isDigit) },
+                                label = { Text("Inches") },
+                                placeholder = { Text("9") },
+                                suffix = { Text("in") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                        }
+                    }
+
+                    val dobText = birthDateIso?.let { iso ->
+                        val age = UnitConverter.computeAgeYears(iso)
+                        val formatted = DateTimeFormatters.formatDate(iso, settings.dateFormat)
+                        if (age != null) "$formatted ($age years)" else formatted
+                    } ?: "Not set"
+
+                    OutlinedButton(
+                        onClick = { showBirthDatePicker = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 46.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Date of Birth: $dobText")
+                    }
+
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = "Biological Sex",
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                        val sexOptions = listOf(BiologicalSex.MALE, BiologicalSex.FEMALE)
+                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                            sexOptions.forEachIndexed { idx, sex ->
+                                SegmentedButton(
+                                    selected = selectedSex == sex,
+                                    onClick = { selectedSex = sex },
+                                    shape = SegmentedButtonDefaults.itemShape(idx, sexOptions.size)
+                                ) {
+                                    Text(sex.displayName, maxLines = 1, softWrap = false)
+                                }
+                            }
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = desiredWeightText,
+                        onValueChange = { desiredWeightText = it },
+                        label = { Text("Desired Weight (${UnitConverter.weightUnitLabel(isImperial)})") },
+                        placeholder = { Text("Optional goal weight") },
+                        suffix = { Text(UnitConverter.weightUnitLabel(isImperial)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp)
+                    )
+
+                    Button(
+                        onClick = {
+                            val resolvedHeightCm = if (!isImperial) {
+                                val parsed = heightCmText.replace(',', '.').trim().toDoubleOrNull()
+                                if (heightCmText.isBlank()) null else parsed?.takeIf { it > 0.0 }
+                            } else {
+                                val ft = heightFeetText.trim().toIntOrNull()
+                                val inc = heightInchesText.trim().toIntOrNull() ?: 0
+                                if (heightFeetText.isBlank() && heightInchesText.isBlank()) {
+                                    null
+                                } else if (ft != null && ft >= 0 && inc in 0..11 && (ft > 0 || inc > 0)) {
+                                    UnitConverter.feetAndInchesToCm(ft, inc)
+                                } else {
+                                    profile.heightCm
+                                }
+                            }
+
+                            val resolvedDesiredKg = if (desiredWeightText.isBlank()) {
+                                null
+                            } else {
+                                desiredWeightText.replace(',', '.').trim().toDoubleOrNull()
+                                    ?.takeIf { it > 0.0 }
+                                    ?.let { UnitConverter.displayWeightToKg(it, isImperial) }
+                                    ?: profile.desiredWeightKg
+                            }
+
+                            viewModel.updateUserProfile(
+                                profile.copy(
+                                    heightCm = resolvedHeightCm,
+                                    birthDateIso = birthDateIso,
+                                    sex = selectedSex,
+                                    desiredWeightKg = resolvedDesiredKg
+                                )
+                            )
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 44.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Save Profile & Goal")
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Daily weigh-in reminder",
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(
+                            checked = schedule.notifyWeighInEnabled,
+                            onCheckedChange = { enable ->
+                                if (enable) {
+                                    runWithNotificationPermission {
+                                        viewModel.updateOmadSchedule(
+                                            schedule.copy(notifyWeighInEnabled = true)
+                                        )
+                                    }
+                                } else {
+                                    viewModel.updateOmadSchedule(
+                                        schedule.copy(notifyWeighInEnabled = false)
+                                    )
+                                }
+                            }
+                        )
+                    }
+
+                    if (schedule.notifyWeighInEnabled) {
+                        ScheduleTimeRow(
+                            label = "Weigh-In Reminder Time",
+                            value = DateTimeFormatters.formatTime(
+                                schedule.weighInReminderMinutesOfDay,
+                                settings.timeFormat,
+                                isSystem24Hour
+                            ),
+                            onClick = { timePickerTarget = ActiveTimePickerTarget.WEIGH_IN_REMINDER }
+                        )
+                    }
+                }
+            }
+
+            // 3. Daily Nutrition Targets
+            item {
+                val isAuto = profile.automaticTargetsEnabled
+                val missingFields = AutomaticTargetsManager.missingProfileFields(
+                    profile = profile,
+                    latestWeightKg = state.latestWeighIn?.weightKg
+                )
+
+                SettingsSectionCard(title = "Daily Nutrition Targets") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { viewModel.setAutomaticTargetsEnabled(!isAuto) },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = isAuto,
+                            onCheckedChange = { viewModel.setAutomaticTargetsEnabled(it) }
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Automatic Targets (AI)",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = "Automatically pulls your latest weigh-in, height, age (from date of birth), biological sex, and desired weight (if set) to ask your active AI for recommended daily food intake & active burn targets.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    if (isAuto) {
+                        if (missingFields.isNotEmpty()) {
+                            Text(
+                                text = "Missing for automatic targets: ${missingFields.joinToString(", ")}.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (state.isAutoTargetsCalculating) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(16.dp),
+                                        strokeWidth = 2.dp
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = "Calculating AI targets...",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                } else {
+                                    TextButton(onClick = viewModel::recalculateAutomaticTargetsNow) {
+                                        Text("Recalculate Now")
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        Text(
+                            text = "Leave any field empty to keep its target section grayed out. Updating targets preserves past days' targets.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        TargetNumberField(
+                            value = caloriesText,
+                            onValueChange = { caloriesText = it.filter(Char::isDigit) },
+                            label = "Calories (kcal)",
+                            enabled = !isAuto,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TargetNumberField(
+                            value = proteinText,
+                            onValueChange = { proteinText = it.filter(Char::isDigit) },
+                            label = "Protein (g)",
+                            enabled = !isAuto,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        TargetNumberField(
+                            value = carbsText,
+                            onValueChange = { carbsText = it.filter(Char::isDigit) },
+                            label = "Carbs (g)",
+                            enabled = !isAuto,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TargetNumberField(
+                            value = fatText,
+                            onValueChange = { fatText = it.filter(Char::isDigit) },
+                            label = "Fat (g)",
+                            enabled = !isAuto,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    TargetNumberField(
+                        value = burnedText,
+                        onValueChange = { burnedText = it.filter(Char::isDigit) },
+                        label = "Daily Burn Target (kcal)",
+                        enabled = !isAuto,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = {
+                                viewModel.updateTargets(
+                                    NutritionTargets(
+                                        calories = caloriesText.toIntOrNull(),
+                                        proteinGrams = proteinText.toIntOrNull(),
+                                        carbsGrams = carbsText.toIntOrNull(),
+                                        fatGrams = fatText.toIntOrNull(),
+                                        caloriesBurned = burnedText.toIntOrNull()
+                                    )
+                                )
+                            },
+                            enabled = !isAuto,
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 44.dp),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text("Save Targets")
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                caloriesText = ""
+                                proteinText = ""
+                                carbsText = ""
+                                fatText = ""
+                                burnedText = ""
+                                viewModel.updateTargets(NutritionTargets())
+                            },
+                            enabled = !isAuto,
+                            modifier = Modifier.heightIn(min = 44.dp),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text("Clear")
+                        }
+                    }
+                }
+            }
+
+            // 4. OMAD & Fasting Schedule
             item {
                 SettingsSectionCard(title = "OMAD & Fasting Schedule") {
                     val modeOptions = listOf(
@@ -396,7 +816,12 @@ fun SettingsScreen(
                                     count = modeOptions.size
                                 )
                             ) {
-                                Text(label, maxLines = 1)
+                                Text(
+                                    text = label,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
                         }
                     }
@@ -404,7 +829,7 @@ fun SettingsScreen(
                     when (schedule.mode) {
                         OmadMode.OFF -> {
                             Text(
-                                text = "Fasting timer and reminders are turned off.",
+                                text = "Fasting timer and meal/window reminders are turned off.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -545,13 +970,7 @@ fun SettingsScreen(
                         }
                     }
 
-                    val anyAlertsEnabled = when (schedule.mode) {
-                        OmadMode.OFF -> false
-                        OmadMode.SINGLE_MEAL_TIME -> schedule.notifyBeforeMealEnabled
-                        OmadMode.EATING_WINDOW ->
-                            schedule.notifyBeforeWindowStartEnabled || schedule.notifyBeforeWindowCloseEnabled
-                    }
-                    if (anyAlertsEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !canScheduleExactAlarms) {
+                    if (anyExactAlertsEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !canScheduleExactAlarms) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
@@ -585,111 +1004,72 @@ fun SettingsScreen(
                 }
             }
 
-            // 4. Daily Nutrition Targets
+            // 5. Saved Food Conversion Chart
             item {
-                SettingsSectionCard(title = "Daily Nutrition Targets") {
-                    Text(
-                        text = "Leave any field empty to keep its target section grayed out. Updating targets preserves past days' targets.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        TargetNumberField(
-                            value = caloriesText,
-                            onValueChange = { caloriesText = it.filter(Char::isDigit) },
-                            label = "Calories (kcal)",
-                            modifier = Modifier.weight(1f)
-                        )
-                        TargetNumberField(
-                            value = proteinText,
-                            onValueChange = { proteinText = it.filter(Char::isDigit) },
-                            label = "Protein (g)",
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        TargetNumberField(
-                            value = carbsText,
-                            onValueChange = { carbsText = it.filter(Char::isDigit) },
-                            label = "Carbs (g)",
-                            modifier = Modifier.weight(1f)
-                        )
-                        TargetNumberField(
-                            value = fatText,
-                            onValueChange = { fatText = it.filter(Char::isDigit) },
-                            label = "Fat (g)",
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Button(
-                            onClick = {
-                                viewModel.updateTargets(
-                                    NutritionTargets(
-                                        calories = caloriesText.toIntOrNull(),
-                                        proteinGrams = proteinText.toIntOrNull(),
-                                        carbsGrams = carbsText.toIntOrNull(),
-                                        fatGrams = fatText.toIntOrNull()
-                                    )
-                                )
-                            },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text("Save Targets")
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                caloriesText = ""
-                                proteinText = ""
-                                carbsText = ""
-                                fatText = ""
-                                viewModel.updateTargets(NutritionTargets())
-                            },
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text("Clear")
-                        }
-                    }
-                }
+                SettingsNavigationRowCard(
+                    icon = Icons.Default.TableChart,
+                    title = "Saved Food Conversion Chart",
+                    subtitle = "${state.savedChartItems.size} food ratio${if (state.savedChartItems.size == 1) "" else "s"} cached for instant + Add",
+                    onClick = onOpenSavedChart
+                )
             }
 
-            // 5. Home Dashboard Visibility
+            // 6. Appearance & Display
             item {
                 val vis = settings.dashboardVisibility
-                SettingsSectionCard(title = "Home Dashboard Visibility") {
+                SettingsSectionCard(title = "Appearance & Display") {
+                    Text("Theme", style = MaterialTheme.typography.labelLarge)
+                    val themeOptions = listOf(
+                        ThemePreference.MATCH_SYSTEM to "System",
+                        ThemePreference.LIGHT to "Light",
+                        ThemePreference.DARK to "Dark"
+                    )
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        themeOptions.forEachIndexed { idx, (pref, label) ->
+                            SegmentedButton(
+                                selected = settings.themePreference == pref,
+                                onClick = { viewModel.updateThemePreference(pref) },
+                                shape = SegmentedButtonDefaults.itemShape(idx, themeOptions.size)
+                            ) {
+                                Text(label, maxLines = 1, softWrap = false)
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text("Measurement Units", style = MaterialTheme.typography.labelLarge)
+                    val unitOptions = listOf(
+                        MeasurementUnitPreference.MATCH_SYSTEM to "System",
+                        MeasurementUnitPreference.METRIC to "Metric",
+                        MeasurementUnitPreference.IMPERIAL to "Imperial"
+                    )
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        unitOptions.forEachIndexed { idx, (pref, label) ->
+                            SegmentedButton(
+                                selected = settings.measurementUnit == pref,
+                                onClick = { viewModel.updateMeasurementUnit(pref) },
+                                shape = SegmentedButtonDefaults.itemShape(idx, unitOptions.size)
+                            ) {
+                                Text(
+                                    text = label,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
                     Text(
-                        text = "Choose which daily metrics appear on Today and Day View.",
+                        text = if (isImperial) {
+                            "Active: Imperial (lbs, ft/in, oz, fl oz)"
+                        } else {
+                            "Active: Metric (kg, cm, g, ml)"
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    VisibilitySwitchRow("Show Calories", vis.showCalories) {
-                        viewModel.updateDashboardVisibility(vis.copy(showCalories = it))
-                    }
-                    VisibilitySwitchRow("Show Protein", vis.showProtein) {
-                        viewModel.updateDashboardVisibility(vis.copy(showProtein = it))
-                    }
-                    VisibilitySwitchRow("Show Carbs", vis.showCarbs) {
-                        viewModel.updateDashboardVisibility(vis.copy(showCarbs = it))
-                    }
-                    VisibilitySwitchRow("Show Fat", vis.showFat) {
-                        viewModel.updateDashboardVisibility(vis.copy(showFat = it))
-                    }
-                }
-            }
 
-            // 6. Date & Time Display
-            item {
-                SettingsSectionCard(title = "Date & Time Display") {
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text("Clock Format", style = MaterialTheme.typography.labelLarge)
                     val timeOptions = listOf(
                         TimeFormatPreference.MATCH_SYSTEM to "System",
@@ -703,7 +1083,7 @@ fun SettingsScreen(
                                 onClick = { viewModel.updateTimeFormat(pref) },
                                 shape = SegmentedButtonDefaults.itemShape(idx, timeOptions.size)
                             ) {
-                                Text(label, maxLines = 1)
+                                Text(label, maxLines = 1, softWrap = false)
                             }
                         }
                     }
@@ -722,20 +1102,46 @@ fun SettingsScreen(
                                 onClick = { viewModel.updateDateFormat(pref) },
                                 shape = SegmentedButtonDefaults.itemShape(idx, dateOptions.size)
                             ) {
-                                Text(label, maxLines = 1)
+                                Text(
+                                    text = label,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
                         }
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                    Text("Home & Day Dashboard Visibility", style = MaterialTheme.typography.labelLarge)
+                    VisibilitySwitchRow("Show Calories Eaten", vis.showCalories) {
+                        viewModel.updateDashboardVisibility(vis.copy(showCalories = it))
+                    }
+                    VisibilitySwitchRow("Show Protein", vis.showProtein) {
+                        viewModel.updateDashboardVisibility(vis.copy(showProtein = it))
+                    }
+                    VisibilitySwitchRow("Show Carbs", vis.showCarbs) {
+                        viewModel.updateDashboardVisibility(vis.copy(showCarbs = it))
+                    }
+                    VisibilitySwitchRow("Show Fat", vis.showFat) {
+                        viewModel.updateDashboardVisibility(vis.copy(showFat = it))
+                    }
+                    VisibilitySwitchRow("Show Calories Burned & Net", vis.showCaloriesBurned) {
+                        viewModel.updateDashboardVisibility(vis.copy(showCaloriesBurned = it))
+                    }
+                    VisibilitySwitchRow("Show Weight & Remaining Goal", vis.showWeightGoal) {
+                        viewModel.updateDashboardVisibility(vis.copy(showWeightGoal = it))
                     }
                 }
             }
 
-            // 7. Saved Food Conversion Chart
+            // 7. Help (above About)
             item {
                 SettingsNavigationRowCard(
-                    icon = Icons.Default.TableChart,
-                    title = "Saved Food Conversion Chart",
-                    subtitle = "${state.savedChartItems.size} food ratio${if (state.savedChartItems.size == 1) "" else "s"} cached for instant + Add",
-                    onClick = onOpenSavedChart
+                    icon = Icons.AutoMirrored.Filled.HelpOutline,
+                    title = "Help",
+                    subtitle = null,
+                    onClick = onOpenHelp
                 )
             }
 
@@ -856,7 +1262,10 @@ private fun ScheduleTimeRow(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
                 Icon(Icons.Default.Schedule, contentDescription = null)
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(label, style = MaterialTheme.typography.bodyMedium)
@@ -886,7 +1295,11 @@ private fun ReminderToggleWithChips(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = title, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f)
+            )
             Switch(checked = checked, onCheckedChange = onCheckedChange)
         }
         if (checked) {
@@ -911,13 +1324,15 @@ private fun TargetNumberField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label) },
+        label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         placeholder = { Text("Unset") },
+        enabled = enabled,
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         modifier = modifier,
@@ -936,7 +1351,11 @@ private fun VisibilitySwitchRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f)
+        )
         Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }

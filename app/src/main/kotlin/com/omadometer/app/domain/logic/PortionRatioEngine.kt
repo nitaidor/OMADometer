@@ -13,13 +13,18 @@ object PortionRatioEngine {
     fun scaleFactorFromInput(
         inputAmount: Double?,
         mode: PortionViewMode,
-        baseline: FoodBaseline
+        baseline: FoodBaseline,
+        isImperial: Boolean = false
     ): Double? {
         if (inputAmount == null || !inputAmount.isFinite() || inputAmount < 0.0) return null
-        val safeBaseline = baseline.sanitized()
+        val safeBaseline = UnitConverter.canonicalizeFoodBaseline(baseline)
         val divisor = when (mode) {
             PortionViewMode.FRIENDLY -> safeBaseline.friendlyAmount
-            PortionViewMode.DETAILED -> safeBaseline.detailedAmount
+            PortionViewMode.DETAILED -> UnitConverter.displayFoodDetailed(
+                canonicalAmount = safeBaseline.detailedAmount,
+                canonicalUnit = safeBaseline.detailedUnit,
+                isImperial = isImperial
+            ).first
         }
         return if (divisor > 0.0) inputAmount / divisor else null
     }
@@ -27,14 +32,34 @@ object PortionRatioEngine {
     fun displayAmount(
         scaleFactor: Double?,
         mode: PortionViewMode,
-        baseline: FoodBaseline
+        baseline: FoodBaseline,
+        isImperial: Boolean = false
     ): Double? {
         val factor = scaleFactor ?: return null
         if (!factor.isFinite() || factor < 0.0) return null
-        val safeBaseline = baseline.sanitized()
+        val safeBaseline = UnitConverter.canonicalizeFoodBaseline(baseline)
         return when (mode) {
             PortionViewMode.FRIENDLY -> safeBaseline.friendlyAmount * factor
-            PortionViewMode.DETAILED -> safeBaseline.detailedAmount * factor
+            PortionViewMode.DETAILED -> UnitConverter.displayFoodDetailed(
+                canonicalAmount = safeBaseline.detailedAmount,
+                canonicalUnit = safeBaseline.detailedUnit,
+                isImperial = isImperial
+            ).first * factor
+        }
+    }
+
+    fun displayUnit(
+        mode: PortionViewMode,
+        baseline: FoodBaseline,
+        isImperial: Boolean = false
+    ): String {
+        val safeBaseline = UnitConverter.canonicalizeFoodBaseline(baseline)
+        return when (mode) {
+            PortionViewMode.FRIENDLY -> safeBaseline.friendlyUnit
+            PortionViewMode.DETAILED -> UnitConverter.displayFoodDetailedUnit(
+                canonicalUnit = safeBaseline.detailedUnit,
+                isImperial = isImperial
+            )
         }
     }
 
@@ -86,7 +111,6 @@ object PortionRatioEngine {
 
     fun formatCalories(value: Double): String {
         if (!value.isFinite() || value <= 0.0) return "0"
-        // If whole or large number, display as integer; if fractional small number, show precision
         val rounded = BigDecimal.valueOf(value).setScale(1, RoundingMode.HALF_UP).stripTrailingZeros()
         return if (value >= 10.0 || rounded.scale() <= 0) {
             BigDecimal.valueOf(value).setScale(0, RoundingMode.HALF_UP).toPlainString()

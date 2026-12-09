@@ -4,17 +4,25 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.omadometer.app.data.local.SavedFoodConversionEntity
+import com.omadometer.app.data.local.WeighInEntity
 import com.omadometer.app.data.preferences.AppSettings
 import com.omadometer.app.data.preferences.SettingsRepository
 import com.omadometer.app.data.remote.FoodAiClient
+import com.omadometer.app.data.repository.AutoTargetsResult
+import com.omadometer.app.data.repository.AutomaticTargetsManager
 import com.omadometer.app.data.repository.FoodConversionStore
 import com.omadometer.app.data.repository.MealRepository
+import com.omadometer.app.data.repository.WeighInRepository
+import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.DashboardVisibilityConfig
 import com.omadometer.app.domain.model.DateFormatPreference
+import com.omadometer.app.domain.model.MeasurementUnitPreference
 import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.OmadScheduleConfig
+import com.omadometer.app.domain.model.ThemePreference
 import com.omadometer.app.domain.model.TimeFormatPreference
+import com.omadometer.app.domain.model.UserProfileConfig
 import com.omadometer.app.notifications.OmadReminderScheduler
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +35,8 @@ import kotlinx.coroutines.launch
 data class SettingsUiState(
     val settings: AppSettings = AppSettings(),
     val savedChartItems: List<SavedFoodConversionEntity> = emptyList(),
+    val latestWeighIn: WeighInEntity? = null,
+    val isAutoTargetsCalculating: Boolean = false,
     val statusMessage: String? = null
 )
 
@@ -34,7 +44,9 @@ class SettingsViewModel(
     private val settingsRepository: SettingsRepository,
     private val mealRepository: MealRepository,
     private val foodConversionRepository: FoodConversionStore,
+    private val weighInRepository: WeighInRepository,
     private val foodAiClient: FoodAiClient,
+    private val automaticTargetsManager: AutomaticTargetsManager,
     private val reminderScheduler: OmadReminderScheduler
 ) : ViewModel() {
 
@@ -43,11 +55,15 @@ class SettingsViewModel(
     val uiState: StateFlow<SettingsUiState> = combine(
         settingsRepository.settingsFlow,
         foodConversionRepository.observeAll(),
+        weighInRepository.observeLatestWeighInOverall(),
+        automaticTargetsManager.isCalculating,
         statusMessageFlow
-    ) { settings, chartItems, message ->
+    ) { settings, chartItems, latestWeighIn, isCalculating, message ->
         SettingsUiState(
             settings = settings,
             savedChartItems = chartItems,
+            latestWeighIn = latestWeighIn,
+            isAutoTargetsCalculating = isCalculating,
             statusMessage = message
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
@@ -56,7 +72,7 @@ class SettingsViewModel(
         statusMessageFlow.value = null
     }
 
-    fun addApiKey(plainKey: String, friendlyName: String?) {
+    fun addApiKey(plainKey: String, friendlyName: String?, provider: AiProvider = AiProvider.GEMINI) {
         val trimmed = plainKey.trim()
         if (trimmed.isEmpty()) {
             statusMessageFlow.value = "API key cannot be empty."
@@ -64,7 +80,7 @@ class SettingsViewModel(
         }
         viewModelScope.launch {
             runCatching {
-                settingsRepository.addApiKey(trimmed, friendlyName)
+                settingsRepository.addApiKey(trimmed, friendlyName, provider)
             }.onSuccess { created ->
                 statusMessageFlow.value = "Saved \"${created.friendlyName}\". Checking key..."
                 verifyKeyById(created.id)
@@ -104,8 +120,8 @@ class SettingsViewModel(
             status = ApiKeyValidationStatus.CHECKING,
             message = "Checking API key..."
         )
-        val plain = settingsRepository.getPlainApiKeyById(id)
-        if (plain.isNullOrBlank()) {
+        val keyPair = settingsRepository.getApiKeyWithProviderById(id)
+        if (keyPair == null) {
             settingsRepository.updateApiKeyStatus(
                 id = id,
                 status = ApiKeyValidationStatus.INVALID,
@@ -113,7 +129,8 @@ class SettingsViewModel(
             )
             return
         }
-        val result = foodAiClient.validateApiKey(plain)
+        val (provider, plain) = keyPair
+        val result = foodAiClient.validateApiKey(plain, provider)
         settingsRepository.updateApiKeyStatus(
             id = id,
             status = result.status,
@@ -124,6 +141,63 @@ class SettingsViewModel(
     fun deleteApiKey(id: String) {
         viewModelScope.launch {
             settingsRepository.deleteApiKey(id)
+        }
+    }
+
+    fun updateUserProfile(updatedProfile: UserProfileConfig) {
+        viewModelScope.launch {
+            settingsRepository.updateUserProfile(updatedProfile)
+            if (updatedProfile.automaticTargetsEnabled) {
+                runAutoTargetsRecalculation(savedPrefix = "Profile saved.")
+            } else {
+                statusMessageFlow.value = "Profile saved."
+            }
+        }
+    }
+
+    fun setAutomaticTargetsEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            val current = settingsRepository.getCurrentSettings()
+            val updated = current.userProfile.copy(automaticTargetsEnabled = enabled)
+            settingsRepository.updateUserProfile(updated)
+            if (enabled) {
+                runAutoTargetsRecalculation(savedPrefix = null)
+            } else {
+                statusMessageFlow.value = "Automatic targets disabled. You can edit targets manually."
+            }
+        }
+    }
+
+    fun recalculateAutomaticTargetsNow() {
+        viewModelScope.launch {
+            runAutoTargetsRecalculation(savedPrefix = null)
+        }
+    }
+
+    private suspend fun runAutoTargetsRecalculation(savedPrefix: String?) {
+        when (val result = automaticTargetsManager.recalculateIfEnabled()) {
+            AutoTargetsResult.Disabled -> {
+                if (savedPrefix != null) statusMessageFlow.value = savedPrefix
+            }
+            is AutoTargetsResult.MissingProfile -> {
+                val missingList = result.missingFields.joinToString(", ")
+                statusMessageFlow.value = listOfNotNull(
+                    savedPrefix,
+                    "Add $missingList to calculate automatic targets."
+                ).joinToString(" ")
+            }
+            is AutoTargetsResult.Updated -> {
+                statusMessageFlow.value = listOfNotNull(
+                    savedPrefix,
+                    "AI daily targets updated."
+                ).joinToString(" ")
+            }
+            is AutoTargetsResult.Failed -> {
+                statusMessageFlow.value = listOfNotNull(
+                    savedPrefix,
+                    result.message
+                ).joinToString(" ")
+            }
         }
     }
 
@@ -145,6 +219,18 @@ class SettingsViewModel(
     fun updateDashboardVisibility(config: DashboardVisibilityConfig) {
         viewModelScope.launch {
             settingsRepository.updateDashboardVisibility(config)
+        }
+    }
+
+    fun updateThemePreference(preference: ThemePreference) {
+        viewModelScope.launch {
+            settingsRepository.updateThemePreference(preference)
+        }
+    }
+
+    fun updateMeasurementUnit(preference: MeasurementUnitPreference) {
+        viewModelScope.launch {
+            settingsRepository.updateMeasurementUnit(preference)
         }
     }
 
@@ -200,7 +286,9 @@ class SettingsViewModel(
         private val settingsRepository: SettingsRepository,
         private val mealRepository: MealRepository,
         private val foodConversionRepository: FoodConversionStore,
+        private val weighInRepository: WeighInRepository,
         private val foodAiClient: FoodAiClient,
+        private val automaticTargetsManager: AutomaticTargetsManager,
         private val reminderScheduler: OmadReminderScheduler
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
@@ -209,7 +297,9 @@ class SettingsViewModel(
                 settingsRepository = settingsRepository,
                 mealRepository = mealRepository,
                 foodConversionRepository = foodConversionRepository,
+                weighInRepository = weighInRepository,
                 foodAiClient = foodAiClient,
+                automaticTargetsManager = automaticTargetsManager,
                 reminderScheduler = reminderScheduler
             ) as T
         }

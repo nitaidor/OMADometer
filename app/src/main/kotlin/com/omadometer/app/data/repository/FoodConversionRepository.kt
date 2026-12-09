@@ -3,6 +3,7 @@ package com.omadometer.app.data.repository
 import com.omadometer.app.data.local.FoodConversionDao
 import com.omadometer.app.data.local.SavedFoodConversionEntity
 import com.omadometer.app.domain.logic.FoodNameNormalizer
+import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.FoodBaseline
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -45,7 +46,7 @@ class FoodConversionRepository(
     /**
      * Initial Photo Scan and Batch Text entries ONLY insert new foods.
      * Any food already saved in your conversion chart is preserved and NEVER overwritten.
-     * All entries are normalized so friendlyAmount is saved as 1.0 (e.g. 1 slice, 1 egg).
+     * All entries are normalized to 1.0 friendly unit and canonical metric (g, mg, ml).
      */
     override suspend fun saveNewFromInitialAi(items: List<Pair<String, FoodBaseline>>) {
         val now = clockMs()
@@ -58,7 +59,8 @@ class FoodConversionRepository(
     }
 
     /**
-     * Updates or creates the saved ratio locally, normalizing to 1.0 friendly unit.
+     * Updates or creates the saved ratio locally, normalizing to 1.0 friendly unit
+     * and canonical metric (g, mg, ml).
      */
     override suspend fun saveFromAddLookup(rawName: String, baseline: FoodBaseline) {
         val entity = toEntity(rawName, baseline, clockMs()) ?: return
@@ -80,9 +82,8 @@ class FoodConversionRepository(
     ): SavedFoodConversionEntity? {
         val normalized = FoodNameNormalizer.normalize(rawName)
         if (normalized.isEmpty()) return null
-        val safe = baseline.sanitized()
+        val safe = UnitConverter.canonicalizeFoodBaseline(baseline)
 
-        // Normalize ratio to exactly 1.0 friendly unit (e.g. 2 slices = 20g -> 1 slice = 10g)
         val factor = if (safe.friendlyAmount > 0.0) safe.friendlyAmount else 1.0
 
         return SavedFoodConversionEntity(
@@ -101,13 +102,15 @@ class FoodConversionRepository(
     }
 }
 
-fun SavedFoodConversionEntity.toBaseline(): FoodBaseline = FoodBaseline(
-    friendlyAmount = baselineFriendlyAmount,
-    friendlyUnit = friendlyUnit,
-    detailedAmount = baselineDetailedAmount,
-    detailedUnit = detailedUnit,
-    calories = baselineCalories,
-    proteinGrams = baselineProteinGrams,
-    carbsGrams = baselineCarbsGrams,
-    fatGrams = baselineFatGrams
-).sanitized()
+fun SavedFoodConversionEntity.toBaseline(): FoodBaseline = UnitConverter.canonicalizeFoodBaseline(
+    FoodBaseline(
+        friendlyAmount = baselineFriendlyAmount,
+        friendlyUnit = friendlyUnit,
+        detailedAmount = baselineDetailedAmount,
+        detailedUnit = detailedUnit,
+        calories = baselineCalories,
+        proteinGrams = baselineProteinGrams,
+        carbsGrams = baselineCarbsGrams,
+        fatGrams = baselineFatGrams
+    )
+)

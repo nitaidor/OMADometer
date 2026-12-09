@@ -1,0 +1,185 @@
+package com.omadometer.app.domain.logic
+
+import android.icu.util.LocaleData
+import android.icu.util.ULocale
+import android.os.Build
+import com.omadometer.app.domain.model.FoodBaseline
+import com.omadometer.app.domain.model.MeasurementUnitPreference
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.time.LocalDate
+import java.time.Period
+import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+object UnitConverter {
+
+    const val LBS_PER_KG = 2.20462262185
+    const val KG_PER_LB = 0.45359237
+    const val CM_PER_INCH = 2.54
+    const val GRAMS_PER_OZ = 28.349523125
+    const val GRAMS_PER_LB = 453.59237
+    const val ML_PER_FL_OZ = 29.5735295625
+
+    fun isSystemImperial(formatLocale: Locale = Locale.getDefault(Locale.Category.FORMAT)): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            LocaleData.getMeasurementSystem(ULocale.forLocale(formatLocale)) ==
+                LocaleData.MeasurementSystem.US
+        } else {
+            formatLocale.country.uppercase(Locale.US) in setOf("US", "LR", "MM")
+        }
+    }
+
+    fun isImperial(
+        preference: MeasurementUnitPreference,
+        isSystemImperial: Boolean = isSystemImperial()
+    ): Boolean = when (preference) {
+        MeasurementUnitPreference.MATCH_SYSTEM -> isSystemImperial
+        MeasurementUnitPreference.METRIC -> false
+        MeasurementUnitPreference.IMPERIAL -> true
+    }
+
+    fun weightUnitLabel(isImperial: Boolean): String = if (isImperial) "lbs" else "kg"
+
+    fun kgToDisplayWeight(kg: Double, isImperial: Boolean): Double {
+        return if (isImperial) kg * LBS_PER_KG else kg
+    }
+
+    fun displayWeightToKg(value: Double, isImperial: Boolean): Double {
+        return if (isImperial) value * KG_PER_LB else value
+    }
+
+    fun formatWeightValue(kg: Double, isImperial: Boolean, maxDecimals: Int = 1): String {
+        val displayed = kgToDisplayWeight(kg, isImperial)
+        return formatDecimal(displayed, maxDecimals)
+    }
+
+    fun formatWeight(kg: Double, isImperial: Boolean, maxDecimals: Int = 1): String {
+        return "${formatWeightValue(kg, isImperial, maxDecimals)} ${weightUnitLabel(isImperial)}"
+    }
+
+    fun formatRemainingWeight(
+        currentKg: Double,
+        desiredKg: Double,
+        isImperial: Boolean
+    ): String {
+        val diffKg = currentKg - desiredKg
+        if (abs(diffKg) < 0.05) return "Goal reached!"
+        val losing = diffKg > 0.0
+        val absKg = abs(diffKg)
+        val direction = if (losing) "to lose" else "to gain"
+
+        return if (!isImperial) {
+            if (absKg >= 1.0) {
+                "${formatDecimal(absKg, 1)} kg $direction"
+            } else {
+                val grams = (absKg * 1000.0).roundToInt().coerceAtLeast(1)
+                "$grams g $direction"
+            }
+        } else {
+            val absLbs = absKg * LBS_PER_KG
+            if (absLbs >= 1.0) {
+                "${formatDecimal(absLbs, 1)} lbs $direction"
+            } else {
+                val oz = (absLbs * 16.0).roundToInt().coerceAtLeast(1)
+                "$oz oz $direction"
+            }
+        }
+    }
+
+    fun cmToFeetAndInches(cm: Double): Pair<Int, Int> {
+        val totalInches = (cm / CM_PER_INCH).roundToInt().coerceAtLeast(0)
+        val feet = totalInches / 12
+        val inches = totalInches % 12
+        return feet to inches
+    }
+
+    fun feetAndInchesToCm(feet: Int, inches: Int): Double {
+        val totalInches = (feet.coerceAtLeast(0) * 12) + inches.coerceAtLeast(0)
+        return totalInches * CM_PER_INCH
+    }
+
+    fun formatHeight(cm: Double, isImperial: Boolean): String {
+        return if (!isImperial) {
+            "${formatDecimal(cm, 1)} cm"
+        } else {
+            val (ft, inc) = cmToFeetAndInches(cm)
+            "${ft}' ${inc}\""
+        }
+    }
+
+    fun computeAgeYears(birthDateIso: String?, today: LocalDate = LocalDate.now()): Int? {
+        if (birthDateIso.isNullOrBlank()) return null
+        val dob = runCatching { LocalDate.parse(birthDateIso) }.getOrNull() ?: return null
+        if (dob.isAfter(today)) return null
+        return Period.between(dob, today).years.takeIf { it >= 0 }
+    }
+
+    /**
+     * Converts any weight/volume unit string into canonical metric ('g', 'mg', or 'ml')
+     * so AI slip-ups (e.g., returning "lb" or "oz") or user imperial edits never store
+     * raw imperial values labeled as metric.
+     */
+    fun canonicalizeFoodDetailed(amount: Double, rawUnit: String): Pair<Double, String> {
+        val cleaned = rawUnit.trim().lowercase(Locale.US).replace(Regex("\\s+"), " ")
+        return when (cleaned) {
+            "g", "gram", "grams", "gr" -> amount to "g"
+            "kg", "kilogram", "kilograms" -> (amount * 1000.0) to "g"
+            "mg", "milligram", "milligrams" -> amount to "mg"
+            "oz", "ounce", "ounces" -> (amount * GRAMS_PER_OZ) to "g"
+            "lb", "lbs", "pound", "pounds" -> (amount * GRAMS_PER_LB) to "g"
+            "ml", "milliliter", "milliliters", "millilitre", "millilitres" -> amount to "ml"
+            "l", "liter", "liters", "litre", "litres" -> (amount * 1000.0) to "ml"
+            "fl oz", "floz", "fl. oz", "fl. oz.", "fluid ounce", "fluid ounces" ->
+                (amount * ML_PER_FL_OZ) to "ml"
+            else -> amount to rawUnit.trim().ifEmpty { "g" }
+        }
+    }
+
+    /**
+     * Converts a canonical food baseline detailed amount/unit to the active display system
+     * (Metric: g/mg/ml, Imperial: oz/fl oz, keeping tiny mg or custom units intact).
+     */
+    fun displayFoodDetailed(
+        canonicalAmount: Double,
+        canonicalUnit: String,
+        isImperial: Boolean
+    ): Pair<Double, String> {
+        val (normAmount, normUnit) = canonicalizeFoodDetailed(canonicalAmount, canonicalUnit)
+        if (!isImperial) return normAmount to normUnit
+        return when (normUnit) {
+            "g" -> (normAmount / GRAMS_PER_OZ) to "oz"
+            "ml" -> (normAmount / ML_PER_FL_OZ) to "fl oz"
+            else -> normAmount to normUnit
+        }
+    }
+
+    fun displayFoodDetailedUnit(canonicalUnit: String, isImperial: Boolean): String {
+        val (_, normUnit) = canonicalizeFoodDetailed(1.0, canonicalUnit)
+        if (!isImperial) return normUnit
+        return when (normUnit) {
+            "g" -> "oz"
+            "ml" -> "fl oz"
+            else -> normUnit
+        }
+    }
+
+    fun canonicalizeFoodBaseline(baseline: FoodBaseline): FoodBaseline {
+        val safe = baseline.sanitized()
+        val (canonAmount, canonUnit) = canonicalizeFoodDetailed(safe.detailedAmount, safe.detailedUnit)
+        return safe.copy(
+            detailedAmount = if (canonAmount > 0.0 && canonAmount.isFinite()) canonAmount else safe.detailedAmount,
+            detailedUnit = canonUnit
+        )
+    }
+
+    fun formatDecimal(value: Double, maxDecimals: Int = 1): String {
+        if (!value.isFinite()) return "0"
+        val rounded = BigDecimal.valueOf(value)
+            .setScale(maxDecimals, RoundingMode.HALF_UP)
+            .stripTrailingZeros()
+        val normalized = if (rounded.compareTo(BigDecimal.ZERO) == 0) BigDecimal.ZERO else rounded
+        return normalized.toPlainString()
+    }
+}

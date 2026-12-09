@@ -18,7 +18,8 @@ import java.util.Locale
 enum class ReminderKind(val baseRequestCode: Int) {
     OMAD_MEAL(10_000),
     WINDOW_START(20_000),
-    WINDOW_CLOSE(30_000)
+    WINDOW_CLOSE(30_000),
+    WEIGH_IN(40_000)
 }
 
 data class PlannedReminder(
@@ -38,10 +39,10 @@ class OmadReminderScheduler(private val context: Context) {
         if (existing != null) return
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "OMAD & Fasting Reminders",
+            "OMAD & Weigh-In Reminders",
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Alerts before your OMAD meal or eating window opens/closes"
+            description = "Alerts before your OMAD meal, eating window opens/closes, and daily weigh-ins"
         }
         manager.createNotificationChannel(channel)
     }
@@ -208,6 +209,26 @@ class OmadReminderScheduler(private val context: Context) {
                     }
                 }
             }
+
+            if (config.notifyWeighInEnabled) {
+                val weighInMin = config.weighInReminderMinutesOfDay.coerceIn(0, 1439)
+                val weighInLabel = DateTimeFormatters.formatTime(
+                    weighInMin,
+                    timeFormat,
+                    isSystem24Hour,
+                    locale
+                )
+                val triggerAt = nextOccurrence(weighInMin, 0, now)
+                result += PlannedReminder(
+                    requestCode = ReminderKind.WEIGH_IN.baseRequestCode,
+                    kind = ReminderKind.WEIGH_IN,
+                    leadMinutes = 0,
+                    triggerAt = triggerAt,
+                    title = "Daily Weigh-In Reminder",
+                    body = "Time to log your daily weight ($weighInLabel)."
+                )
+            }
+
             return result
         }
 

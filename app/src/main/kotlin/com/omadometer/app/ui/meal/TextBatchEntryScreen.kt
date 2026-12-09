@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +22,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -51,17 +55,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omadometer.app.OmadApplication
 import com.omadometer.app.data.local.SavedFoodConversionEntity
 import com.omadometer.app.domain.logic.PortionRatioEngine
+import com.omadometer.app.domain.logic.UnitConverter
+import com.omadometer.app.data.preferences.AppSettings
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -77,12 +85,17 @@ fun TextBatchEntryScreen(
     val app = context.applicationContext as OmadApplication
     val savedFoods by app.container.foodConversionRepository.observeAll()
         .collectAsStateWithLifecycle(emptyList())
+    val settings by app.container.settingsRepository.settingsFlow
+        .collectAsStateWithLifecycle(AppSettings())
+    val isImperial = UnitConverter.isImperial(settings.measurementUnit)
 
-    var foodsText by rememberSaveable { mutableStateOf("") }
+    // Using Foundation TextFieldState prevents Samsung Keyboard Enter duplication / IME glitches
+    val foodsTextState = rememberTextFieldState()
     val selectedSaved = remember { mutableStateListOf<SavedFoodConversionEntity>() }
     var showSavedMenuSheet by remember { mutableStateOf(false) }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val screenHeightDp = LocalConfiguration.current.screenHeightDp
 
     if (showSavedMenuSheet) {
         ModalBottomSheet(
@@ -132,15 +145,21 @@ fun TextBatchEntryScreen(
                         )
                     }
                 } else {
+                    val sheetListMaxHeight = (screenHeightDp * 0.42f).dp.coerceIn(180.dp, 340.dp)
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f, fill = false)
-                            .heightIn(max = 300.dp),
+                            .heightIn(max = sheetListMaxHeight),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         items(filtered, key = { it.normalizedName }) { food ->
                             val isSelected = selectedSaved.any { it.normalizedName == food.normalizedName }
+                            val (detAmt, detUnit) = UnitConverter.displayFoodDetailed(
+                                canonicalAmount = food.baselineDetailedAmount,
+                                canonicalUnit = food.detailedUnit,
+                                isImperial = isImperial
+                            )
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
                                 tonalElevation = if (isSelected) 3.dp else 1.dp,
@@ -166,10 +185,12 @@ fun TextBatchEntryScreen(
                                         Text(
                                             text = food.displayName,
                                             style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.SemiBold
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
-                                            text = "1 ${food.friendlyUnit} = ${PortionRatioEngine.formatQuantity(food.baselineDetailedAmount)} ${food.detailedUnit}",
+                                            text = "1 ${food.friendlyUnit} = ${PortionRatioEngine.formatQuantity(detAmt)} $detUnit",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -197,12 +218,11 @@ fun TextBatchEntryScreen(
                     }
                 }
 
-                // PINNED DONE BUTTON: Always visible at bottom, never cut off
                 Button(
                     onClick = { showSavedMenuSheet = false },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp),
+                        .heightIn(min = 48.dp),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text("Done (${selectedSaved.size} selected)")
@@ -211,6 +231,8 @@ fun TextBatchEntryScreen(
             }
         }
     }
+
+    val currentText = foodsTextState.text.toString()
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -243,7 +265,7 @@ fun TextBatchEntryScreen(
                 color = MaterialTheme.colorScheme.primary
             )
 
-            if (!hasActiveApiKey && foodsText.isNotBlank()) {
+            if (!hasActiveApiKey && currentText.isNotBlank()) {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = MaterialTheme.colorScheme.tertiaryContainer
@@ -266,7 +288,7 @@ fun TextBatchEntryScreen(
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "Add a Gemini API key in Settings before analyzing new foods.",
+                                text = "Add an AI API key in Settings before analyzing new foods.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
@@ -293,7 +315,7 @@ fun TextBatchEntryScreen(
                     )
                     Text(
                         text = "\u2022 If you only pick foods from your saved chart below, NO AI call is made (0 tokens, instant!).\n" +
-                            "\u2022 If you enter new foods in the text box, Gemini AI will fetch their ratios in one batch.",
+                            "\u2022 If you enter new foods in the text box, your active AI provider will fetch their ratios in one batch.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -310,15 +332,23 @@ fun TextBatchEntryScreen(
                     Text(
                         text = "Saved Foods Chart",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f)
                     )
+                    Spacer(modifier = Modifier.width(8.dp))
                     FilledTonalButton(
                         onClick = { showSavedMenuSheet = true },
+                        modifier = Modifier.heightIn(min = 42.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(if (selectedSaved.isEmpty()) "Browse Saved Foods" else "Browse (${selectedSaved.size})")
+                        Text(
+                            text = if (selectedSaved.isEmpty()) "Browse Saved" else "Browse (${selectedSaved.size})",
+                            maxLines = 1,
+                            softWrap = false
+                        )
                     }
                 }
 
@@ -355,56 +385,69 @@ fun TextBatchEntryScreen(
             // SECTION 2: NEW FOODS TEXT BOX
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "New foods (will ask Gemini AI):",
+                    text = "New foods (will ask AI):",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
                 OutlinedTextField(
-                    value = foodsText,
-                    onValueChange = { foodsText = it },
-                    label = { Text("Unsaved new foods (optional if using saved foods above)") },
+                    state = foodsTextState,
+                    label = { Text("Unsaved new foods (optional if using saved foods)") },
                     placeholder = { Text("e.g. steak, cooked white rice, four boiled eggs") },
-                    minLines = 3,
-                    maxLines = 6,
+                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 6),
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp)
                 )
                 OutlinedButton(
-                    onClick = { foodsText = "steak, cooked white rice, four boiled eggs" },
+                    onClick = {
+                        foodsTextState.setTextAndPlaceCursorAtEnd(
+                            "steak, cooked white rice, four boiled eggs"
+                        )
+                    },
+                    modifier = Modifier.heightIn(min = 40.dp),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("Fill Example Text")
+                    Text("Fill Example Text", maxLines = 1, softWrap = false)
                 }
             }
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            // ACTION BUTTON: DYNAMIC DEPENDING ON AI OR ZERO-AI
-            val hasText = foodsText.isNotBlank()
+            val hasText = currentText.isNotBlank()
             val hasSaved = selectedSaved.isNotEmpty()
             val canProceed = hasText || hasSaved
 
             Button(
                 onClick = {
                     onProceed(
-                        foodsText.trim(),
+                        currentText.trim(),
                         selectedSaved.map { it.displayName }
                     )
                 },
                 enabled = canProceed,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp),
+                    .heightIn(min = 50.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                 shape = RoundedCornerShape(16.dp)
             ) {
                 if (!hasText && hasSaved) {
                     Icon(Icons.Default.Check, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Continue with Saved Foods (No AI call)")
+                    Text(
+                        text = "Continue with Saved Foods (No AI call)",
+                        textAlign = TextAlign.Center
+                    )
                 } else {
                     Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(if (hasSaved) "Get Foods (AI for new + ${selectedSaved.size} saved)" else "Get Foods & Ratios")
+                    Text(
+                        text = if (hasSaved) {
+                            "Get Foods (AI for new + ${selectedSaved.size} saved)"
+                        } else {
+                            "Get Foods & Ratios"
+                        },
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
         }

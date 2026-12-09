@@ -64,4 +64,27 @@ class OmadReminderSchedulerTest {
         assertEquals(17, triggers.first().triggerAt.hour)
         assertEquals(45, triggers.first().triggerAt.minute)
     }
+
+    @Test
+    fun weighInReminder_schedulesIndependentlyEvenWhenOmadOff() {
+        val now = ZonedDateTime.of(2026, 11, 30, 7, 30, 0, 0, ZoneId.of("UTC"))
+        val config = OmadScheduleConfig(
+            mode = OmadMode.OFF,
+            notifyWeighInEnabled = true,
+            weighInReminderMinutesOfDay = 8 * 60 + 15
+        )
+
+        val triggers = OmadReminderScheduler.computeNextTriggers(
+            config = config,
+            now = now,
+            timeFormat = TimeFormatPreference.HOUR_24,
+            isSystem24Hour = true
+        )
+
+        assertEquals(1, triggers.size)
+        assertEquals(ReminderKind.WEIGH_IN, triggers.first().kind)
+        assertEquals(8, triggers.first().triggerAt.hour)
+        assertEquals(15, triggers.first().triggerAt.minute)
+        assertTrue(triggers.first().body.contains("08:15"))
+    }
 }

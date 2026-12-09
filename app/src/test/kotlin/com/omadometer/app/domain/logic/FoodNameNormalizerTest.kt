@@ -16,7 +16,7 @@ class FoodNameNormalizerTest {
     }
 
     @Test
-    fun parseAddFoodInput_handlesExplicitNumbersUnitsAndBlankItems() {
+    fun parseAddFoodInput_handlesExplicitNumbersUnitsAndImperialConversions() {
         val eggs = FoodNameNormalizer.parseAddFoodInput("3 boiled eggs")
         assertEquals("boiled eggs", eggs.foodQuery)
         assertEquals(3.0, eggs.explicitAmount!!, 0.001)
@@ -36,6 +36,21 @@ class FoodNameNormalizerTest {
         assertEquals("steak", steak.foodQuery)
         assertEquals(150.0, steak.explicitAmount!!, 0.001)
         assertEquals(PortionViewMode.DETAILED, steak.explicitUnitKind)
+
+        val ozSteak = FoodNameNormalizer.parseAddFoodInput("6 oz steak")
+        assertEquals("steak", ozSteak.foodQuery)
+        assertEquals(6.0 * UnitConverter.GRAMS_PER_OZ, ozSteak.explicitAmount!!, 0.01)
+        assertEquals(PortionViewMode.DETAILED, ozSteak.explicitUnitKind)
+
+        val lbChicken = FoodNameNormalizer.parseAddFoodInput("4 lb chicken")
+        assertEquals("chicken", lbChicken.foodQuery)
+        assertEquals(4.0 * UnitConverter.GRAMS_PER_LB, lbChicken.explicitAmount!!, 0.01)
+        assertEquals(PortionViewMode.DETAILED, lbChicken.explicitUnitKind)
+
+        val flOzMilk = FoodNameNormalizer.parseAddFoodInput("8 fl oz milk")
+        assertEquals("milk", flOzMilk.foodQuery)
+        assertEquals(8.0 * UnitConverter.ML_PER_FL_OZ, flOzMilk.explicitAmount!!, 0.01)
+        assertEquals(PortionViewMode.DETAILED, flOzMilk.explicitUnitKind)
 
         val rice = FoodNameNormalizer.parseAddFoodInput("two spoons of cooked rice")
         assertEquals("cooked rice", rice.foodQuery)

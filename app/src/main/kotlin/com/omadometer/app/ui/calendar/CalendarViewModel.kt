@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.omadometer.app.data.preferences.AppSettings
 import com.omadometer.app.data.preferences.SettingsRepository
+import com.omadometer.app.data.repository.ActivityRepository
 import com.omadometer.app.data.repository.MealRepository
 import java.time.LocalDate
 import java.time.YearMonth
@@ -20,6 +21,8 @@ data class CalendarDaySummary(
     val date: LocalDate,
     val mealCount: Int,
     val totalCalories: Double,
+    val activityCount: Int,
+    val totalCaloriesBurned: Double,
     val targetCalories: Int?
 )
 
@@ -27,14 +30,13 @@ data class CalendarUiState(
     val displayedMonth: YearMonth = YearMonth.now(),
     val today: LocalDate = LocalDate.now(),
     val daySummaries: Map<LocalDate, CalendarDaySummary> = emptyMap(),
-    val loggedDaysCount: Int = 0,
-    val monthTotalCalories: Double = 0.0,
     val settings: AppSettings = AppSettings()
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CalendarViewModel(
     private val mealRepository: MealRepository,
+    private val activityRepository: ActivityRepository,
     settingsRepository: SettingsRepository
 ) : ViewModel() {
 
@@ -50,36 +52,41 @@ class CalendarViewModel(
             )
         },
         displayedMonthFlow.flatMapLatest { month ->
+            activityRepository.observeActivitiesInRange(
+                startDateIso = month.atDay(1).toString(),
+                endDateIso = month.atEndOfMonth().toString()
+            )
+        },
+        displayedMonthFlow.flatMapLatest { month ->
             mealRepository.observeSnapshotsInRange(
                 startDateIso = month.atDay(1).toString(),
                 endDateIso = month.atEndOfMonth().toString()
             )
         }
-    ) { month, settings, mealsInMonth, snapshotsInMonth ->
+    ) { month, settings, mealsInMonth, activitiesInMonth, snapshotsInMonth ->
         val today = LocalDate.now()
         val mealsByDate = mealsInMonth.groupBy { it.meal.dateIso }
+        val activitiesByDate = activitiesInMonth.groupBy { it.dateIso }
         val summaries = mutableMapOf<LocalDate, CalendarDaySummary>()
-        var loggedDays = 0
-        var monthCalories = 0.0
 
         for (day in 1..month.lengthOfMonth()) {
             val date = month.atDay(day)
             val dateIso = date.toString()
             val dayMeals = mealsByDate[dateIso].orEmpty()
+            val dayActivities = activitiesByDate[dateIso].orEmpty()
             val dayCalories = MealRepository.computeTotals(dayMeals).calories
+            val dayBurned = ActivityRepository.computeTotalBurned(dayActivities)
             val targetCal = if (date.isAfter(today)) {
                 settings.targets.calories
             } else {
                 snapshotsInMonth[dateIso]?.targets?.calories ?: settings.targets.calories
             }
-            if (dayMeals.isNotEmpty()) {
-                loggedDays++
-                monthCalories += dayCalories
-            }
             summaries[date] = CalendarDaySummary(
                 date = date,
                 mealCount = dayMeals.size,
                 totalCalories = dayCalories,
+                activityCount = dayActivities.size,
+                totalCaloriesBurned = dayBurned,
                 targetCalories = targetCal
             )
         }
@@ -88,8 +95,6 @@ class CalendarViewModel(
             displayedMonth = month,
             today = today,
             daySummaries = summaries,
-            loggedDaysCount = loggedDays,
-            monthTotalCalories = monthCalories,
             settings = settings
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CalendarUiState())
@@ -108,11 +113,12 @@ class CalendarViewModel(
 
     class Factory(
         private val mealRepository: MealRepository,
+        private val activityRepository: ActivityRepository,
         private val settingsRepository: SettingsRepository
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return CalendarViewModel(mealRepository, settingsRepository) as T
+            return CalendarViewModel(mealRepository, activityRepository, settingsRepository) as T
         }
     }
 }

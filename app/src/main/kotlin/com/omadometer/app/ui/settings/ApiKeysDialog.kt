@@ -10,17 +10,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -34,6 +33,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,11 +47,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.SavedApiKeyUi
 
@@ -57,16 +61,20 @@ import com.omadometer.app.domain.model.SavedApiKeyUi
 fun ApiKeysDialog(
     keys: List<SavedApiKeyUi>,
     onDismiss: () -> Unit,
-    onAddKey: (plainKey: String, friendlyName: String?) -> Unit,
+    onAddKey: (plainKey: String, friendlyName: String?, provider: AiProvider) -> Unit,
     onSelectActive: (id: String) -> Unit,
     onCheckKey: (id: String) -> Unit,
     onRenameKey: (id: String, newName: String) -> Unit,
     onDeleteKey: (id: String) -> Unit
 ) {
+    var selectedProvider by remember { mutableStateOf(AiProvider.GEMINI) }
     var newKeyInput by remember { mutableStateOf("") }
     var newNameInput by remember { mutableStateOf("") }
     var showSecret by remember { mutableStateOf(false) }
     var keyBeingRenamed by remember { mutableStateOf<SavedApiKeyUi?>(null) }
+
+    val screenHeightDp = LocalConfiguration.current.screenHeightDp
+    val maxDialogHeight = (screenHeightDp * 0.64f).dp.coerceIn(280.dp, 540.dp)
 
     keyBeingRenamed?.let { target ->
         var editedName by remember(target.id) { mutableStateOf(target.friendlyName) }
@@ -104,12 +112,12 @@ fun ApiKeysDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Gemini API Keys") },
+        title = { Text("AI API Keys") },
         text = {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 500.dp)
+                    .heightIn(max = maxDialogHeight)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -126,7 +134,7 @@ fun ApiKeysDialog(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "No API keys saved yet. Add one below.",
+                            text = "No API keys saved yet. Choose a provider and add a key below.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(12.dp)
@@ -162,13 +170,20 @@ fun ApiKeysDialog(
                                             onClick = { onSelectActive(keyItem.id) }
                                         )
                                         Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = keyItem.friendlyName,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                fontWeight = FontWeight.SemiBold,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                Text(
+                                                    text = keyItem.friendlyName,
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier.weight(1f, fill = false)
+                                                )
+                                                ProviderBadge(provider = keyItem.provider)
+                                            }
                                             Text(
                                                 text = keyItem.maskedPreview,
                                                 style = MaterialTheme.typography.labelSmall,
@@ -227,11 +242,35 @@ fun ApiKeysDialog(
                     fontWeight = FontWeight.SemiBold
                 )
 
+                Text(
+                    text = "Select AI Provider",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                val providers = AiProvider.entries
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    providers.forEachIndexed { idx, provider ->
+                        SegmentedButton(
+                            selected = selectedProvider == provider,
+                            onClick = { selectedProvider = provider },
+                            shape = SegmentedButtonDefaults.itemShape(idx, providers.size)
+                        ) {
+                            Text(
+                                text = provider.displayName,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+
                 OutlinedTextField(
                     value = newNameInput,
                     onValueChange = { newNameInput = it },
                     label = { Text("Friendly Name (optional)") },
-                    placeholder = { Text("e.g. Free Tier, Paid Key") },
+                    placeholder = { Text("e.g. Personal ${selectedProvider.displayName}") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
@@ -240,8 +279,8 @@ fun ApiKeysDialog(
                 OutlinedTextField(
                     value = newKeyInput,
                     onValueChange = { newKeyInput = it },
-                    label = { Text("Gemini API Key") },
-                    placeholder = { Text("AIza...") },
+                    label = { Text("${selectedProvider.displayName} API Key") },
+                    placeholder = { Text(selectedProvider.keyHint) },
                     singleLine = true,
                     visualTransformation = if (showSecret) {
                         VisualTransformation.None
@@ -269,17 +308,23 @@ fun ApiKeysDialog(
                 Button(
                     onClick = {
                         if (newKeyInput.isNotBlank()) {
-                            onAddKey(newKeyInput.trim(), newNameInput.trim().ifEmpty { null })
+                            onAddKey(
+                                newKeyInput.trim(),
+                                newNameInput.trim().ifEmpty { null },
+                                selectedProvider
+                            )
                             newKeyInput = ""
                             newNameInput = ""
                         }
                     },
                     enabled = newKeyInput.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 46.dp),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(" Add Key", fontWeight = FontWeight.SemiBold)
+                    Text(" Add ${selectedProvider.displayName} Key", fontWeight = FontWeight.SemiBold)
                 }
             }
         },
@@ -289,6 +334,28 @@ fun ApiKeysDialog(
             }
         }
     )
+}
+
+@Composable
+fun ProviderBadge(
+    provider: AiProvider,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(6.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer
+    ) {
+        Text(
+            text = provider.displayName,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+        )
+    }
 }
 
 @Composable
@@ -353,7 +420,7 @@ fun ApiKeyStatusRow(
             }
             ApiKeyValidationStatus.UNCHECKED, ApiKeyValidationStatus.NETWORK_ERROR -> {
                 Icon(
-                    imageVector = Icons.Default.HelpOutline,
+                    imageVector = Icons.AutoMirrored.Filled.HelpOutline,
                     contentDescription = null,
                     tint = tint,
                     modifier = Modifier.size(15.dp)

@@ -2,17 +2,22 @@ package com.omadometer.app.data.preferences
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.omadometer.app.data.security.ApiKeyCrypto
 import com.omadometer.app.data.security.SecretCipher
+import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.BiologicalSex
 import com.omadometer.app.domain.model.DashboardVisibilityConfig
 import com.omadometer.app.domain.model.DateFormatPreference
+import com.omadometer.app.domain.model.MeasurementUnitPreference
 import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.OmadMode
 import com.omadometer.app.domain.model.OmadScheduleConfig
@@ -20,6 +25,7 @@ import com.omadometer.app.domain.model.PortionViewMode
 import com.omadometer.app.domain.model.SavedApiKeyUi
 import com.omadometer.app.domain.model.ThemePreference
 import com.omadometer.app.domain.model.TimeFormatPreference
+import com.omadometer.app.domain.model.UserProfileConfig
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -41,6 +47,7 @@ data class SavedApiKeyRecord(
     val last4Chars: String,
     val prefixHint: String,
     val createdAtEpochMs: Long,
+    val provider: AiProvider = AiProvider.GEMINI,
     val validationStatus: ApiKeyValidationStatus = ApiKeyValidationStatus.UNCHECKED,
     val validationMessage: String? = null
 )
@@ -55,7 +62,9 @@ private data class OmadSchedulePayload(
     val notifyBeforeWindowStartEnabled: Boolean = false,
     val windowStartLeadMinutes: List<Int> = listOf(15),
     val notifyBeforeWindowCloseEnabled: Boolean = false,
-    val windowCloseLeadMinutes: List<Int> = listOf(15)
+    val windowCloseLeadMinutes: List<Int> = listOf(15),
+    val notifyWeighInEnabled: Boolean = false,
+    val weighInReminderMinutesOfDay: Int = 8 * 60
 ) {
     fun toDomain() = OmadScheduleConfig(
         mode = mode,
@@ -66,7 +75,9 @@ private data class OmadSchedulePayload(
         notifyBeforeWindowStartEnabled = notifyBeforeWindowStartEnabled,
         windowStartLeadMinutes = windowStartLeadMinutes,
         notifyBeforeWindowCloseEnabled = notifyBeforeWindowCloseEnabled,
-        windowCloseLeadMinutes = windowCloseLeadMinutes
+        windowCloseLeadMinutes = windowCloseLeadMinutes,
+        notifyWeighInEnabled = notifyWeighInEnabled,
+        weighInReminderMinutesOfDay = weighInReminderMinutesOfDay
     )
 
     companion object {
@@ -79,7 +90,9 @@ private data class OmadSchedulePayload(
             notifyBeforeWindowStartEnabled = config.notifyBeforeWindowStartEnabled,
             windowStartLeadMinutes = config.windowStartLeadMinutes,
             notifyBeforeWindowCloseEnabled = config.notifyBeforeWindowCloseEnabled,
-            windowCloseLeadMinutes = config.windowCloseLeadMinutes
+            windowCloseLeadMinutes = config.windowCloseLeadMinutes,
+            notifyWeighInEnabled = config.notifyWeighInEnabled,
+            weighInReminderMinutesOfDay = config.weighInReminderMinutesOfDay
         )
     }
 }
@@ -92,6 +105,8 @@ data class AppSettings(
     val timeFormat: TimeFormatPreference = TimeFormatPreference.MATCH_SYSTEM,
     val dateFormat: DateFormatPreference = DateFormatPreference.MATCH_SYSTEM,
     val themePreference: ThemePreference = ThemePreference.MATCH_SYSTEM,
+    val measurementUnit: MeasurementUnitPreference = MeasurementUnitPreference.MATCH_SYSTEM,
+    val userProfile: UserProfileConfig = UserProfileConfig(),
     val omadSchedule: OmadScheduleConfig = OmadScheduleConfig(),
     val portionViewMode: PortionViewMode = PortionViewMode.FRIENDLY
 )
@@ -110,13 +125,22 @@ class SettingsRepository(
         val TARGET_PROTEIN = intPreferencesKey("target_protein")
         val TARGET_CARBS = intPreferencesKey("target_carbs")
         val TARGET_FAT = intPreferencesKey("target_fat")
+        val TARGET_CALORIES_BURNED = intPreferencesKey("target_calories_burned")
         val SHOW_CALORIES = booleanPreferencesKey("show_calories")
         val SHOW_PROTEIN = booleanPreferencesKey("show_protein")
         val SHOW_CARBS = booleanPreferencesKey("show_carbs")
         val SHOW_FAT = booleanPreferencesKey("show_fat")
+        val SHOW_CALORIES_BURNED = booleanPreferencesKey("show_calories_burned")
+        val SHOW_WEIGHT_GOAL = booleanPreferencesKey("show_weight_goal")
         val TIME_FORMAT = stringPreferencesKey("time_format")
         val DATE_FORMAT = stringPreferencesKey("date_format")
         val THEME_PREFERENCE = stringPreferencesKey("theme_preference")
+        val MEASUREMENT_UNIT = stringPreferencesKey("measurement_unit")
+        val USER_HEIGHT_CM = doublePreferencesKey("user_height_cm")
+        val USER_BIRTH_DATE_ISO = stringPreferencesKey("user_birth_date_iso")
+        val USER_SEX = stringPreferencesKey("user_sex")
+        val USER_DESIRED_WEIGHT_KG = doublePreferencesKey("user_desired_weight_kg")
+        val AUTOMATIC_TARGETS_ENABLED = booleanPreferencesKey("automatic_targets_enabled")
         val OMAD_SCHEDULE_JSON = stringPreferencesKey("omad_schedule_json")
         val PORTION_VIEW_MODE = stringPreferencesKey("portion_view_mode")
     }
@@ -127,7 +151,11 @@ class SettingsRepository(
 
     suspend fun getCurrentSettings(): AppSettings = settingsFlow.first()
 
-    suspend fun addApiKey(plainKey: String, friendlyName: String?): SavedApiKeyUi {
+    suspend fun addApiKey(
+        plainKey: String,
+        friendlyName: String?,
+        provider: AiProvider = AiProvider.GEMINI
+    ): SavedApiKeyUi {
         val trimmedKey = plainKey.trim()
         require(trimmedKey.isNotEmpty()) { "API key cannot be empty" }
 
@@ -137,7 +165,7 @@ class SettingsRepository(
         dataStore.edit { prefs ->
             val records = decodeKeyRecords(prefs[Keys.API_KEYS_JSON]).toMutableList()
             val resolvedName = friendlyName?.trim()?.takeIf { it.isNotEmpty() }
-                ?: "Key #${records.size + 1}"
+                ?: "${provider.displayName} #${records.size + 1}"
             val id = UUID.randomUUID().toString()
             val now = System.currentTimeMillis()
             val prefix = if (trimmedKey.length > 8) trimmedKey.take(4) else ""
@@ -150,6 +178,7 @@ class SettingsRepository(
                 last4Chars = last4,
                 prefixHint = prefix,
                 createdAtEpochMs = now,
+                provider = provider,
                 validationStatus = ApiKeyValidationStatus.UNCHECKED,
                 validationMessage = null
             )
@@ -216,25 +245,33 @@ class SettingsRepository(
         }
     }
 
-    suspend fun getPlainApiKeyById(id: String): String? {
+    suspend fun getApiKeyWithProviderById(id: String): Pair<AiProvider, String>? {
         val prefs = dataStore.data.first()
         val records = decodeKeyRecords(prefs[Keys.API_KEYS_JSON])
         val target = records.firstOrNull { it.id == id } ?: return null
-        return runCatching {
+        val decrypted = runCatching {
             cipher.decrypt(target.encryptedKeyBase64, target.ivBase64)
-        }.getOrNull()
+        }.getOrNull() ?: return null
+        return target.provider to decrypted
     }
 
-    suspend fun getActivePlainApiKey(): String? {
+    suspend fun getActiveApiKeyWithProvider(): Pair<AiProvider, String>? {
         val prefs = dataStore.data.first()
         val records = decodeKeyRecords(prefs[Keys.API_KEYS_JSON])
         if (records.isEmpty()) return null
         val activeId = prefs[Keys.ACTIVE_KEY_ID]
         val activeRecord = records.firstOrNull { it.id == activeId } ?: records.first()
-        return runCatching {
+        val decrypted = runCatching {
             cipher.decrypt(activeRecord.encryptedKeyBase64, activeRecord.ivBase64)
-        }.getOrNull()
+        }.getOrNull() ?: return null
+        return activeRecord.provider to decrypted
     }
+
+    suspend fun getPlainApiKeyById(id: String): String? =
+        getApiKeyWithProviderById(id)?.second
+
+    suspend fun getActivePlainApiKey(): String? =
+        getActiveApiKeyWithProvider()?.second
 
     suspend fun updateTargets(targets: NutritionTargets) {
         dataStore.edit { prefs ->
@@ -242,6 +279,7 @@ class SettingsRepository(
             setOrRemoveInt(prefs, Keys.TARGET_PROTEIN, targets.proteinGrams)
             setOrRemoveInt(prefs, Keys.TARGET_CARBS, targets.carbsGrams)
             setOrRemoveInt(prefs, Keys.TARGET_FAT, targets.fatGrams)
+            setOrRemoveInt(prefs, Keys.TARGET_CALORIES_BURNED, targets.caloriesBurned)
         }
     }
 
@@ -251,6 +289,8 @@ class SettingsRepository(
             prefs[Keys.SHOW_PROTEIN] = config.showProtein
             prefs[Keys.SHOW_CARBS] = config.showCarbs
             prefs[Keys.SHOW_FAT] = config.showFat
+            prefs[Keys.SHOW_CALORIES_BURNED] = config.showCaloriesBurned
+            prefs[Keys.SHOW_WEIGHT_GOAL] = config.showWeightGoal
         }
     }
 
@@ -264,6 +304,29 @@ class SettingsRepository(
 
     suspend fun updateThemePreference(preference: ThemePreference) {
         dataStore.edit { prefs -> prefs[Keys.THEME_PREFERENCE] = preference.name }
+    }
+
+    suspend fun updateMeasurementUnit(preference: MeasurementUnitPreference) {
+        dataStore.edit { prefs -> prefs[Keys.MEASUREMENT_UNIT] = preference.name }
+    }
+
+    suspend fun updateUserProfile(profile: UserProfileConfig) {
+        dataStore.edit { prefs ->
+            setOrRemoveDouble(prefs, Keys.USER_HEIGHT_CM, profile.heightCm)
+            val dob = profile.birthDateIso?.trim()?.takeIf { it.isNotEmpty() }
+            if (dob != null) {
+                prefs[Keys.USER_BIRTH_DATE_ISO] = dob
+            } else {
+                prefs.remove(Keys.USER_BIRTH_DATE_ISO)
+            }
+            if (profile.sex != null) {
+                prefs[Keys.USER_SEX] = profile.sex.name
+            } else {
+                prefs.remove(Keys.USER_SEX)
+            }
+            setOrRemoveDouble(prefs, Keys.USER_DESIRED_WEIGHT_KG, profile.desiredWeightKg)
+            prefs[Keys.AUTOMATIC_TARGETS_ENABLED] = profile.automaticTargetsEnabled
+        }
     }
 
     suspend fun updateOmadSchedule(schedule: OmadScheduleConfig) {
@@ -285,14 +348,17 @@ class SettingsRepository(
             calories = prefs[Keys.TARGET_CALORIES],
             proteinGrams = prefs[Keys.TARGET_PROTEIN],
             carbsGrams = prefs[Keys.TARGET_CARBS],
-            fatGrams = prefs[Keys.TARGET_FAT]
+            fatGrams = prefs[Keys.TARGET_FAT],
+            caloriesBurned = prefs[Keys.TARGET_CALORIES_BURNED]
         )
 
         val visibility = DashboardVisibilityConfig(
             showCalories = prefs[Keys.SHOW_CALORIES] ?: true,
             showProtein = prefs[Keys.SHOW_PROTEIN] ?: true,
             showCarbs = prefs[Keys.SHOW_CARBS] ?: true,
-            showFat = prefs[Keys.SHOW_FAT] ?: true
+            showFat = prefs[Keys.SHOW_FAT] ?: true,
+            showCaloriesBurned = prefs[Keys.SHOW_CALORIES_BURNED] ?: true,
+            showWeightGoal = prefs[Keys.SHOW_WEIGHT_GOAL] ?: true
         )
 
         val timeFormat = prefs[Keys.TIME_FORMAT]
@@ -306,6 +372,21 @@ class SettingsRepository(
         val themePreference = prefs[Keys.THEME_PREFERENCE]
             ?.let { raw -> runCatching { ThemePreference.valueOf(raw) }.getOrNull() }
             ?: ThemePreference.MATCH_SYSTEM
+
+        val measurementUnit = prefs[Keys.MEASUREMENT_UNIT]
+            ?.let { raw -> runCatching { MeasurementUnitPreference.valueOf(raw) }.getOrNull() }
+            ?: MeasurementUnitPreference.MATCH_SYSTEM
+
+        val userSex = prefs[Keys.USER_SEX]
+            ?.let { raw -> runCatching { BiologicalSex.valueOf(raw) }.getOrNull() }
+
+        val userProfile = UserProfileConfig(
+            heightCm = prefs[Keys.USER_HEIGHT_CM],
+            birthDateIso = prefs[Keys.USER_BIRTH_DATE_ISO],
+            sex = userSex,
+            desiredWeightKg = prefs[Keys.USER_DESIRED_WEIGHT_KG],
+            automaticTargetsEnabled = prefs[Keys.AUTOMATIC_TARGETS_ENABLED] ?: false
+        )
 
         val schedule = prefs[Keys.OMAD_SCHEDULE_JSON]
             ?.let { raw -> runCatching { json.decodeFromString<OmadSchedulePayload>(raw).toDomain() }.getOrNull() }
@@ -323,6 +404,8 @@ class SettingsRepository(
             timeFormat = timeFormat,
             dateFormat = dateFormat,
             themePreference = themePreference,
+            measurementUnit = measurementUnit,
+            userProfile = userProfile,
             omadSchedule = schedule,
             portionViewMode = portionViewMode
         )
@@ -346,17 +429,30 @@ class SettingsRepository(
             maskedPreview = masked,
             isActive = isActive,
             createdAtEpochMs = createdAtEpochMs,
+            provider = provider,
             validationStatus = validationStatus,
             validationMessage = validationMessage
         )
     }
 
     private fun setOrRemoveInt(
-        prefs: androidx.datastore.preferences.core.MutablePreferences,
+        prefs: MutablePreferences,
         key: Preferences.Key<Int>,
         value: Int?
     ) {
         if (value != null && value >= 0) {
+            prefs[key] = value
+        } else {
+            prefs.remove(key)
+        }
+    }
+
+    private fun setOrRemoveDouble(
+        prefs: MutablePreferences,
+        key: Preferences.Key<Double>,
+        value: Double?
+    ) {
+        if (value != null && value > 0.0 && value.isFinite()) {
             prefs[key] = value
         } else {
             prefs.remove(key)

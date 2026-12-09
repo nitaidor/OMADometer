@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -134,7 +135,7 @@ fun AboutOmadometerDialog(
                     )
 
                     Text(
-                        text = "A native Android diet tracker, fasting timer, and OMAD companion powered by Google Gemini AI, Jetpack Compose, and an offline ratio engine.",
+                        text = "A native Android diet tracker, fasting timer, and OMAD companion powered by AI (Gemini, Claude, ChatGPT), Jetpack Compose, and an offline ratio engine.",
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -150,6 +151,7 @@ fun AboutOmadometerDialog(
                             )
                             runCatching { context.startActivity(intent) }
                         },
+                        modifier = Modifier.heightIn(min = 44.dp),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(
@@ -287,6 +289,7 @@ fun UpdateStatusDialog(
                             Spacer(modifier = Modifier.height(2.dp))
                             OutlinedButton(
                                 onClick = onDismiss,
+                                modifier = Modifier.heightIn(min = 44.dp),
                                 shape = RoundedCornerShape(12.dp)
                             ) {
                                 Text("Done")
@@ -338,7 +341,9 @@ fun UpdateStatusDialog(
                             ) {
                                 OutlinedButton(
                                     onClick = onDismiss,
-                                    modifier = Modifier.weight(0.75f),
+                                    modifier = Modifier
+                                        .weight(0.75f)
+                                        .heightIn(min = 44.dp),
                                     shape = RoundedCornerShape(12.dp),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
                                 ) {
@@ -346,7 +351,9 @@ fun UpdateStatusDialog(
                                 }
                                 Button(
                                     onClick = { onStartUpdate(info) },
-                                    modifier = Modifier.weight(1.45f),
+                                    modifier = Modifier
+                                        .weight(1.45f)
+                                        .heightIn(min = 44.dp),
                                     shape = RoundedCornerShape(12.dp),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                                     colors = ButtonDefaults.buttonColors(
@@ -388,7 +395,8 @@ fun UpdateStatusDialog(
                                         .height(8.dp)
                                         .clip(RoundedCornerShape(4.dp)),
                                     color = BrandBlue,
-                                    drawStopIndicator = {}
+                                    drawStopIndicator = {},
+                                    gapSize = 0.dp
                                 )
                                 Text(
                                     text = "$pct% \u00B7 ${info.apkAssetName}",
@@ -406,6 +414,7 @@ fun UpdateStatusDialog(
                             }
                             OutlinedButton(
                                 onClick = onDismiss,
+                                modifier = Modifier.heightIn(min = 44.dp),
                                 shape = RoundedCornerShape(12.dp)
                             ) {
                                 Text("Cancel")
@@ -432,7 +441,9 @@ fun UpdateStatusDialog(
                             ) {
                                 OutlinedButton(
                                     onClick = onDismiss,
-                                    modifier = Modifier.weight(0.8f),
+                                    modifier = Modifier
+                                        .weight(0.8f)
+                                        .heightIn(min = 44.dp),
                                     shape = RoundedCornerShape(12.dp),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
                                 ) {
@@ -440,7 +451,9 @@ fun UpdateStatusDialog(
                                 }
                                 Button(
                                     onClick = onOpenInstallSettings,
-                                    modifier = Modifier.weight(1.4f),
+                                    modifier = Modifier
+                                        .weight(1.4f)
+                                        .heightIn(min = 44.dp),
                                     shape = RoundedCornerShape(12.dp),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                                     colors = ButtonDefaults.buttonColors(
@@ -478,7 +491,9 @@ fun UpdateStatusDialog(
                             ) {
                                 OutlinedButton(
                                     onClick = onDismiss,
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 44.dp),
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
                                     Text("Close")
@@ -492,7 +507,9 @@ fun UpdateStatusDialog(
                                             onRetryCheck()
                                         }
                                     },
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 44.dp),
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
                                     Text("Retry")
@@ -504,6 +521,7 @@ fun UpdateStatusDialog(
                                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(info.releaseHtmlUrl))
                                         runCatching { context.startActivity(intent) }
                                     },
+                                    modifier = Modifier.heightIn(min = 44.dp),
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
                                     Text("Open Release on GitHub")

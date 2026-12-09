@@ -18,14 +18,18 @@ import com.omadometer.app.data.local.OmadDatabase
 import com.omadometer.app.data.preferences.SettingsRepository
 import com.omadometer.app.data.remote.AiFoodRatioDto
 import com.omadometer.app.data.remote.ApiKeyCheckResult
+import com.omadometer.app.data.remote.AutoTargetsDto
 import com.omadometer.app.data.remote.FoodAiClient
 import com.omadometer.app.data.remote.PhotoMealScanDto
 import com.omadometer.app.data.remote.TextBatchFoodDto
 import com.omadometer.app.data.remote.TextBatchMealDto
 import com.omadometer.app.data.repository.FoodConversionRepository
 import com.omadometer.app.data.repository.MealRepository
+import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.BiologicalSex
 import com.omadometer.app.domain.model.FoodBaseline
+import com.omadometer.app.domain.model.MeasurementUnitPreference
 import com.omadometer.app.ui.meal.MealEditorScreen
 import com.omadometer.app.ui.meal.MealEditorViewModel
 import com.omadometer.app.ui.theme.OMADometerTheme
@@ -40,20 +44,22 @@ private class FakeFoodAiClient : FoodAiClient {
     var singleCalls = 0
     val avocadoGate = CompletableDeferred<Unit>()
 
-    override suspend fun validateApiKey(apiKey: String) =
+    override suspend fun validateApiKey(apiKey: String, provider: AiProvider) =
         ApiKeyCheckResult(ApiKeyValidationStatus.VALID, "Key is valid and ready.")
 
     override suspend fun scanMealPhoto(
         apiKey: String,
         jpegBase64: String,
         mimeType: String,
-        savedFoodsContext: String?
+        savedFoodsContext: String?,
+        provider: AiProvider
     ) = PhotoMealScanDto("Meal", emptyList())
 
     override suspend fun analyzeTextMealList(
         apiKey: String,
         rawFoodsText: String,
-        savedFoodsContext: String?
+        savedFoodsContext: String?,
+        provider: AiProvider
     ) = TextBatchMealDto(
         mealTitle = "Test Meal",
         items = listOf(
@@ -76,12 +82,23 @@ private class FakeFoodAiClient : FoodAiClient {
     override suspend fun fetchSingleFoodRatio(
         apiKey: String,
         foodName: String,
-        savedFoodsContext: String?
+        savedFoodsContext: String?,
+        provider: AiProvider
     ): AiFoodRatioDto {
         singleCalls++
         avocadoGate.await()
         return AiFoodRatioDto("Avocado", 1.0, "half", 75.0, "g", 120.0, 1.5, 6.0, 11.0)
     }
+
+    override suspend fun calculateNutritionTargets(
+        apiKey: String,
+        sex: BiologicalSex,
+        ageYears: Int,
+        heightCm: Double,
+        currentWeightKg: Double,
+        desiredWeightKg: Double?,
+        provider: AiProvider
+    ) = AutoTargetsDto(2000, 150, 180, 65, 350)
 }
 
 class MealEditorScreenTest {
@@ -99,13 +116,15 @@ class MealEditorScreenTest {
         val mealRepo = MealRepository(db)
         val fakeAi = FakeFoodAiClient()
 
-        val testKey = runBlocking {
-            val saved = settingsRepo.addApiKey("test-key-12345", "Test")
+        val (prevUnit, testKey) = runBlocking {
+            val previous = settingsRepo.getCurrentSettings().measurementUnit
+            settingsRepo.updateMeasurementUnit(MeasurementUnitPreference.METRIC)
+            val saved = settingsRepo.addApiKey("test-key-12345", "Test", AiProvider.GEMINI)
             chartRepo.saveFromAddLookup(
                 "Boiled Egg",
                 FoodBaseline(1.0, "egg", 50.0, "g", 78.0, 6.3, 0.6, 5.3)
             )
-            saved
+            previous to saved
         }
 
         try {
@@ -166,7 +185,10 @@ class MealEditorScreenTest {
             }
             assertEquals(1, fakeAi.singleCalls)
         } finally {
-            runBlocking { settingsRepo.deleteApiKey(testKey.id) }
+            runBlocking {
+                settingsRepo.updateMeasurementUnit(prevUnit)
+                settingsRepo.deleteApiKey(testKey.id)
+            }
             db.close()
         }
     }

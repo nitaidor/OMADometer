@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.DirectionsRun
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.AlertDialog
@@ -45,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.omadometer.app.data.local.ActivityEntity
 import com.omadometer.app.data.local.MealWithItems
 import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.domain.logic.PortionRatioEngine
@@ -62,17 +65,29 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlin.math.roundToInt
 
+val BurnAccent = Color(0xFFFF7043)
+
+fun formatSignedNetCalories(eaten: Double, burned: Double): String {
+    val netRounded = (eaten - burned).roundToInt()
+    return when {
+        netRounded > 0 -> "+$netRounded kcal"
+        netRounded < 0 -> "$netRounded kcal"
+        else -> "0 kcal"
+    }
+}
+
 @Composable
 fun DailyNutritionSummaryCard(
     consumed: NutritionTotals,
     targets: NutritionTargets,
     visibility: DashboardVisibilityConfig,
     modifier: Modifier = Modifier,
+    caloriesBurned: Double = 0.0,
     unsetTargetSubtitle: String = "For this date",
     onMissingTargetClick: (() -> Unit)? = null
 ) {
     val anyVisible = visibility.showCalories || visibility.showProtein ||
-        visibility.showCarbs || visibility.showFat
+        visibility.showCarbs || visibility.showFat || visibility.showCaloriesBurned
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -81,7 +96,7 @@ fun DailyNutritionSummaryCard(
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (!anyVisible) {
                 Text(
@@ -123,6 +138,16 @@ fun DailyNutritionSummaryCard(
                     }
                 }
             }
+
+            if (visibility.showCaloriesBurned) {
+                CaloriesBurnedAndNetSection(
+                    eatenKcal = consumed.calories,
+                    burnedKcal = caloriesBurned,
+                    burnedTargetKcal = targets.caloriesBurned,
+                    unsetTargetSubtitle = unsetTargetSubtitle,
+                    onMissingTargetClick = onMissingTargetClick
+                )
+            }
         }
     }
 }
@@ -141,14 +166,13 @@ private fun CaloriesHeadlineSection(
             .testTag("calories_section"),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        // Header row: short labels only so huge calorie numbers below never crush the target column
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Top
         ) {
             Text(
-                text = "Calories",
+                text = "Calories Eaten",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -203,7 +227,6 @@ private fun CaloriesHeadlineSection(
             }
         }
 
-        // Full-width calorie value underneath: wraps cleanly for giant numbers with zero blank space
         Text(
             text = "${PortionRatioEngine.formatCalories(consumedKcal)} kcal",
             style = MaterialTheme.typography.headlineMedium,
@@ -225,7 +248,9 @@ private fun CaloriesHeadlineSection(
                     MaterialTheme.colorScheme.error
                 } else {
                     MaterialTheme.colorScheme.primary
-                }
+                },
+                drawStopIndicator = {},
+                gapSize = 0.dp
             )
         } else {
             LinearProgressIndicator(
@@ -235,8 +260,140 @@ private fun CaloriesHeadlineSection(
                     .height(8.dp)
                     .clip(RoundedCornerShape(4.dp))
                     .alpha(0.30f),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                drawStopIndicator = {},
+                gapSize = 0.dp
             )
+        }
+    }
+}
+
+@Composable
+private fun CaloriesBurnedAndNetSection(
+    eatenKcal: Double,
+    burnedKcal: Double,
+    burnedTargetKcal: Int?,
+    unsetTargetSubtitle: String,
+    onMissingTargetClick: (() -> Unit)?
+) {
+    val burnedRounded = burnedKcal.roundToInt()
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("calories_burned_section")
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.LocalFireDepartment,
+                        contentDescription = null,
+                        tint = BurnAccent,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = "Burned: ${PortionRatioEngine.formatCalories(burnedKcal)} kcal",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                ) {
+                    Text(
+                        text = "Net: ${formatSignedNetCalories(eatenKcal, burnedKcal)}",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+            }
+
+            if (burnedTargetKcal != null && burnedTargetKcal > 0) {
+                val progress = (burnedKcal / burnedTargetKcal.toDouble()).toFloat().coerceIn(0f, 1f)
+                val remaining = burnedTargetKcal - burnedRounded
+                val statusLabel = if (remaining > 0) {
+                    "$remaining kcal left to burn"
+                } else {
+                    "Burn target reached!"
+                }
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(5.dp)
+                        .clip(RoundedCornerShape(3.dp)),
+                    color = BurnAccent,
+                    drawStopIndicator = {},
+                    gapSize = 0.dp
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = statusLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (remaining <= 0) BurnAccent else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = if (remaining <= 0) FontWeight.SemiBold else FontWeight.Normal
+                    )
+                    Text(
+                        text = "Target: $burnedTargetKcal kcal",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else {
+                LinearProgressIndicator(
+                    progress = { 0f },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(5.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .alpha(0.28f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    drawStopIndicator = {},
+                    gapSize = 0.dp
+                )
+                val subtitle = if (onMissingTargetClick != null) {
+                    "No burn target \u00B7 Tap to configure"
+                } else {
+                    "No burn target ($unsetTargetSubtitle)"
+                }
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .alpha(0.50f)
+                        .then(
+                            if (onMissingTargetClick != null) {
+                                Modifier.clickable(onClick = onMissingTargetClick)
+                            } else {
+                                Modifier
+                            }
+                        )
+                )
+            }
         }
     }
 }
@@ -262,12 +419,16 @@ private fun MacroTargetCard(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
                 color = accent,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = "${PortionRatioEngine.formatMacro(consumedGrams)}g",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             if (targetGrams != null && targetGrams > 0) {
                 val progress = (consumedGrams / targetGrams.toDouble()).toFloat().coerceIn(0f, 1f)
@@ -277,12 +438,16 @@ private fun MacroTargetCard(
                         .fillMaxWidth()
                         .height(4.dp)
                         .clip(RoundedCornerShape(2.dp)),
-                    color = accent
+                    color = accent,
+                    drawStopIndicator = {},
+                    gapSize = 0.dp
                 )
                 Text(
                     text = "of ${targetGrams}g",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             } else {
                 LinearProgressIndicator(
@@ -292,12 +457,16 @@ private fun MacroTargetCard(
                         .height(4.dp)
                         .clip(RoundedCornerShape(2.dp))
                         .alpha(0.28f),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    drawStopIndicator = {},
+                    gapSize = 0.dp
                 )
                 Text(
                     text = "No target",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .alpha(0.45f)
                         .testTag("macro_target_unset_${label.lowercase()}")
@@ -402,25 +571,110 @@ fun MealSummaryCard(
     }
 }
 
+@Composable
+fun ActivitySummaryCard(
+    activity: ActivityEntity,
+    timeFormat: TimeFormatPreference,
+    isSystem24Hour: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val timeLabel = DateTimeFormatters.formatTime(
+        minutesOfDay = activity.minutesOfDay,
+        preference = timeFormat,
+        isSystem24Hour = isSystem24Hour
+    )
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        tonalElevation = 1.dp
+    ) {
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(BurnAccent.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.DirectionsRun,
+                    contentDescription = null,
+                    tint = BurnAccent
+                )
+            }
+
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = activity.title.ifBlank { "Activity" },
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = timeLabel,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = "-${PortionRatioEngine.formatCalories(activity.caloriesBurned)} kcal burned",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = BurnAccent,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (!activity.notes.isNullOrBlank()) {
+                    Text(
+                        text = activity.notes,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LogMealSourceSheet(
     onDismiss: () -> Unit,
     onCameraClick: () -> Unit,
     onGalleryClick: () -> Unit,
-    onTextClick: () -> Unit
+    onTextClick: () -> Unit,
+    onActivityClick: (() -> Unit)? = null
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(modifier = Modifier.padding(bottom = 24.dp)) {
             Text(
-                text = "Log a Meal",
+                text = if (onActivityClick != null) "Log Meal or Activity" else "Log a Meal",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
             )
             ListItem(
                 headlineContent = { Text("Take Photo") },
-                supportingContent = { Text("Scan your plate with Camera + Gemini AI") },
+                supportingContent = { Text("Scan your plate with Camera + AI") },
                 leadingContent = { Icon(Icons.Default.CameraAlt, contentDescription = null) },
                 modifier = Modifier.clickable {
                     onDismiss()
@@ -438,13 +692,30 @@ fun LogMealSourceSheet(
             )
             ListItem(
                 headlineContent = { Text("Log Without Photo") },
-                supportingContent = { Text("Enter foods in a list for one batch AI lookup") },
+                supportingContent = { Text("Enter foods or pick saved foods for a batch lookup") },
                 leadingContent = { Icon(Icons.Default.EditNote, contentDescription = null) },
                 modifier = Modifier.clickable {
                     onDismiss()
                     onTextClick()
                 }
             )
+            if (onActivityClick != null) {
+                ListItem(
+                    headlineContent = { Text("Log Activity (Calories Burned)") },
+                    supportingContent = { Text("Manually record exercise or active calories burned") },
+                    leadingContent = {
+                        Icon(
+                            imageVector = Icons.Default.LocalFireDepartment,
+                            contentDescription = null,
+                            tint = BurnAccent
+                        )
+                    },
+                    modifier = Modifier.clickable {
+                        onDismiss()
+                        onActivityClick()
+                    }
+                )
+            }
         }
     }
 }

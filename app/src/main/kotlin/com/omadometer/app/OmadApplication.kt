@@ -4,11 +4,14 @@ import android.app.Application
 import com.omadometer.app.data.local.OmadDatabase
 import com.omadometer.app.data.preferences.SettingsRepository
 import com.omadometer.app.data.remote.FoodAiClient
-import com.omadometer.app.data.remote.GeminiInteractionsClient
 import com.omadometer.app.data.remote.GitHubUpdateManager
+import com.omadometer.app.data.remote.RoutingFoodAiClient
+import com.omadometer.app.data.repository.ActivityRepository
+import com.omadometer.app.data.repository.AutomaticTargetsManager
 import com.omadometer.app.data.repository.FoodConversionRepository
 import com.omadometer.app.data.repository.FoodConversionStore
 import com.omadometer.app.data.repository.MealRepository
+import com.omadometer.app.data.repository.WeighInRepository
 import com.omadometer.app.notifications.OmadReminderScheduler
 import com.omadometer.app.util.ImageStorageHelper
 import java.time.LocalDate
@@ -22,7 +25,15 @@ class AppContainer(application: Application) {
     val settingsRepository: SettingsRepository = SettingsRepository(application)
     val foodConversionRepository: FoodConversionStore = FoodConversionRepository(database.foodConversionDao())
     val mealRepository: MealRepository = MealRepository(database)
-    val foodAiClient: FoodAiClient = GeminiInteractionsClient()
+    val activityRepository: ActivityRepository = ActivityRepository(database)
+    val weighInRepository: WeighInRepository = WeighInRepository(database.weighInDao())
+    val foodAiClient: FoodAiClient = RoutingFoodAiClient()
+    val automaticTargetsManager: AutomaticTargetsManager = AutomaticTargetsManager(
+        settingsRepository = settingsRepository,
+        mealRepository = mealRepository,
+        weighInRepository = weighInRepository,
+        foodAiClient = foodAiClient
+    )
     val imageStorageHelper: ImageStorageHelper = ImageStorageHelper(application)
     val reminderScheduler: OmadReminderScheduler = OmadReminderScheduler(application)
     val updateManager: GitHubUpdateManager = GitHubUpdateManager(application)

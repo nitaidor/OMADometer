@@ -3,43 +3,77 @@ package com.omadometer.app.ui.calendar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.omadometer.app.data.local.ActivityEntity
 import com.omadometer.app.data.local.MealWithItems
+import com.omadometer.app.data.local.WeighInEntity
 import com.omadometer.app.data.preferences.AppSettings
 import com.omadometer.app.data.preferences.SettingsRepository
+import com.omadometer.app.data.repository.ActivityRepository
+import com.omadometer.app.data.repository.AutoTargetsResult
+import com.omadometer.app.data.repository.AutomaticTargetsManager
 import com.omadometer.app.data.repository.MealRepository
+import com.omadometer.app.data.repository.WeighInRepository
 import com.omadometer.app.domain.model.DayScheduleAndTargets
 import com.omadometer.app.domain.model.NutritionTotals
+import com.omadometer.app.domain.model.UserProfileConfig
 import java.time.LocalDate
+import java.util.UUID
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 data class DayTimelineUiState(
     val dateIso: String = LocalDate.now().toString(),
     val date: LocalDate = LocalDate.now(),
     val meals: List<MealWithItems> = emptyList(),
+    val activities: List<ActivityEntity> = emptyList(),
     val consumedTotals: NutritionTotals = NutritionTotals.ZERO,
+    val caloriesBurned: Double = 0.0,
+    val latestWeighInForDay: WeighInEntity? = null,
     val dayScheduleAndTargets: DayScheduleAndTargets? = null,
     val hasFrozenSnapshot: Boolean = false,
     val settings: AppSettings = AppSettings(),
-    val isMealsLoaded: Boolean = false
+    val isDataLoaded: Boolean = false,
+    val statusMessage: String? = null
+)
+
+private data class DayTimelineRecords(
+    val meals: List<MealWithItems>,
+    val activities: List<ActivityEntity>,
+    val latestWeighIn: WeighInEntity?
 )
 
 class DayTimelineViewModel(
     private val dateIso: String,
     mealRepository: MealRepository,
-    settingsRepository: SettingsRepository
+    activityRepository: ActivityRepository,
+    private val weighInRepository: WeighInRepository,
+    private val settingsRepository: SettingsRepository,
+    private val automaticTargetsManager: AutomaticTargetsManager
 ) : ViewModel() {
 
     private val parsedDate: LocalDate =
         runCatching { LocalDate.parse(dateIso) }.getOrDefault(LocalDate.now())
 
-    val uiState: StateFlow<DayTimelineUiState> = combine(
+    private val statusMessageFlow = MutableStateFlow<String?>(null)
+
+    private val recordsFlow = combine(
         mealRepository.observeMealsForDate(dateIso),
+        activityRepository.observeActivitiesForDate(dateIso),
+        weighInRepository.observeLatestWeighInForDate(dateIso)
+    ) { meals, activities, latestWeighIn ->
+        DayTimelineRecords(meals, activities, latestWeighIn)
+    }
+
+    val uiState: StateFlow<DayTimelineUiState> = combine(
+        recordsFlow,
         mealRepository.observeDaySnapshot(dateIso),
-        settingsRepository.settingsFlow
-    ) { meals, snapshot, settings ->
+        settingsRepository.settingsFlow,
+        statusMessageFlow
+    ) { records, snapshot, settings, message ->
         val isFutureDate = parsedDate.isAfter(LocalDate.now())
         val resolvedSchedule = if (!isFutureDate && snapshot != null) {
             snapshot
@@ -55,27 +89,84 @@ class DayTimelineViewModel(
         DayTimelineUiState(
             dateIso = dateIso,
             date = parsedDate,
-            meals = meals,
-            consumedTotals = MealRepository.computeTotals(meals),
+            meals = records.meals,
+            activities = records.activities,
+            consumedTotals = MealRepository.computeTotals(records.meals),
+            caloriesBurned = ActivityRepository.computeTotalBurned(records.activities),
+            latestWeighInForDay = records.latestWeighIn,
             dayScheduleAndTargets = resolvedSchedule,
             hasFrozenSnapshot = !isFutureDate && snapshot != null,
             settings = settings,
-            isMealsLoaded = true
+            isDataLoaded = true,
+            statusMessage = message
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = DayTimelineUiState(dateIso = dateIso, date = parsedDate, isMealsLoaded = false)
+        initialValue = DayTimelineUiState(dateIso = dateIso, date = parsedDate, isDataLoaded = false)
     )
+
+    fun dismissStatusMessage() {
+        statusMessageFlow.value = null
+    }
+
+    fun saveWeighIn(
+        existingId: String?,
+        weightKg: Double,
+        date: LocalDate,
+        minutesOfDay: Int,
+        updatedProfile: UserProfileConfig
+    ) {
+        viewModelScope.launch {
+            val existing = existingId?.let { weighInRepository.getWeighIn(it) }
+            val entity = WeighInEntity(
+                id = existingId ?: UUID.randomUUID().toString(),
+                dateIso = date.toString(),
+                timestampEpochMs = existing?.timestampEpochMs ?: System.currentTimeMillis(),
+                minutesOfDay = ((minutesOfDay % 1440) + 1440) % 1440,
+                weightKg = weightKg
+            )
+            weighInRepository.saveWeighIn(entity)
+            settingsRepository.updateUserProfile(updatedProfile)
+
+            when (val res = automaticTargetsManager.recalculateIfEnabled()) {
+                AutoTargetsResult.Disabled -> statusMessageFlow.value = "Weigh-in saved."
+                is AutoTargetsResult.MissingProfile -> statusMessageFlow.value =
+                    "Weigh-in saved. Add ${res.missingFields.joinToString(", ")} to auto-calculate targets."
+                is AutoTargetsResult.Updated -> statusMessageFlow.value =
+                    "Weigh-in saved & AI daily targets updated."
+                is AutoTargetsResult.Failed -> statusMessageFlow.value =
+                    "Weigh-in saved. ${res.message}"
+            }
+        }
+    }
+
+    fun deleteWeighIn(weighInId: String) {
+        viewModelScope.launch {
+            weighInRepository.deleteWeighIn(weighInId)
+            automaticTargetsManager.recalculateIfEnabled()
+            statusMessageFlow.value = "Weigh-in removed."
+        }
+    }
 
     class Factory(
         private val dateIso: String,
         private val mealRepository: MealRepository,
-        private val settingsRepository: SettingsRepository
+        private val activityRepository: ActivityRepository,
+        private val weighInRepository: WeighInRepository,
+        private val settingsRepository: SettingsRepository,
+        private val automaticTargetsManager: AutomaticTargetsManager
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return DayTimelineViewModel(dateIso, mealRepository, settingsRepository) as T
+            return DayTimelineViewModel(
+                dateIso = dateIso,
+                mealRepository = mealRepository,
+                activityRepository = activityRepository,
+                weighInRepository = weighInRepository,
+                settingsRepository = settingsRepository,
+                automaticTargetsManager = automaticTargetsManager
+            ) as T
         }
     }
 }

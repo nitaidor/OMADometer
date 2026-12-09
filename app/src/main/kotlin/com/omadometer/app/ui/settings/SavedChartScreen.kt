@@ -4,14 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -42,6 +39,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -51,6 +49,7 @@ import com.omadometer.app.OmadApplication
 import com.omadometer.app.data.local.SavedFoodConversionEntity
 import com.omadometer.app.domain.logic.FoodNameNormalizer
 import com.omadometer.app.domain.logic.PortionRatioEngine
+import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.FoodBaseline
 import kotlinx.coroutines.launch
 
@@ -65,6 +64,7 @@ fun SavedChartScreen(
     val context = LocalContext.current
     val app = context.applicationContext as OmadApplication
     val scope = rememberCoroutineScope()
+    val isImperial = UnitConverter.isImperial(state.settings.measurementUnit)
 
     var searchQuery by remember { mutableStateOf("") }
     var showClearConfirm by remember { mutableStateOf(false) }
@@ -109,6 +109,7 @@ fun SavedChartScreen(
     itemToEdit?.let { entity ->
         EditSavedFoodDialog(
             entity = entity,
+            isImperial = isImperial,
             onDismiss = { itemToEdit = null },
             onSave = { updatedName, updatedBaseline ->
                 scope.launch {
@@ -191,6 +192,7 @@ fun SavedChartScreen(
                     items(filteredItems, key = { it.normalizedName }) { item ->
                         SavedConversionRow(
                             item = item,
+                            isImperial = isImperial,
                             onEdit = { itemToEdit = item },
                             onDelete = { viewModel.deleteSavedFood(item.normalizedName) }
                         )
@@ -204,18 +206,23 @@ fun SavedChartScreen(
 @Composable
 private fun SavedConversionRow(
     item: SavedFoodConversionEntity,
+    isImperial: Boolean,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
     val factor = if (item.baselineFriendlyAmount > 0.0) item.baselineFriendlyAmount else 1.0
-    val normalizedDetailed = item.baselineDetailedAmount / factor
+    val (dispDetailedAmt, dispDetailedUnit) = UnitConverter.displayFoodDetailed(
+        canonicalAmount = item.baselineDetailedAmount / factor,
+        canonicalUnit = item.detailedUnit,
+        isImperial = isImperial
+    )
     val normalizedCal = item.baselineCalories / factor
     val normalizedP = item.baselineProteinGrams / factor
     val normalizedC = item.baselineCarbsGrams / factor
     val normalizedF = item.baselineFatGrams / factor
 
     val friendlyPart = "1 ${item.friendlyUnit}"
-    val detailedPart = "${PortionRatioEngine.formatQuantity(normalizedDetailed)} ${item.detailedUnit}"
+    val detailedPart = "${PortionRatioEngine.formatQuantity(dispDetailedAmt)} $dispDetailedUnit"
 
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -276,21 +283,41 @@ private fun SavedConversionRow(
 @Composable
 fun EditSavedFoodDialog(
     entity: SavedFoodConversionEntity,
+    isImperial: Boolean,
     onDismiss: () -> Unit,
     onSave: (displayName: String, baseline: FoodBaseline) -> Unit
 ) {
     val factor = if (entity.baselineFriendlyAmount > 0.0) entity.baselineFriendlyAmount else 1.0
+    val (dispDetailedAmt, dispDetailedUnit) = remember(entity.normalizedName, isImperial) {
+        UnitConverter.displayFoodDetailed(
+            canonicalAmount = entity.baselineDetailedAmount / factor,
+            canonicalUnit = entity.detailedUnit,
+            isImperial = isImperial
+        )
+    }
 
     var name by remember { mutableStateOf(entity.displayName) }
     var friendlyAmount by remember { mutableStateOf("1") }
     var friendlyUnit by remember { mutableStateOf(entity.friendlyUnit) }
-    var detailedAmount by remember { mutableStateOf(PortionRatioEngine.formatPreciseNumber(entity.baselineDetailedAmount / factor, maxDecimals = 2)) }
-    var detailedUnit by remember { mutableStateOf(entity.detailedUnit) }
-    // Exact decimal values so small per-unit numbers like 5.625 are NEVER truncated to 6!
-    var calories by remember { mutableStateOf(PortionRatioEngine.formatPreciseNumber(entity.baselineCalories / factor, maxDecimals = 3)) }
-    var protein by remember { mutableStateOf(PortionRatioEngine.formatPreciseNumber(entity.baselineProteinGrams / factor, maxDecimals = 2)) }
-    var carbs by remember { mutableStateOf(PortionRatioEngine.formatPreciseNumber(entity.baselineCarbsGrams / factor, maxDecimals = 2)) }
-    var fat by remember { mutableStateOf(PortionRatioEngine.formatPreciseNumber(entity.baselineFatGrams / factor, maxDecimals = 2)) }
+    var detailedAmount by remember {
+        mutableStateOf(PortionRatioEngine.formatPreciseNumber(dispDetailedAmt, maxDecimals = 3))
+    }
+    var detailedUnit by remember { mutableStateOf(dispDetailedUnit) }
+    var calories by remember {
+        mutableStateOf(PortionRatioEngine.formatPreciseNumber(entity.baselineCalories / factor, maxDecimals = 3))
+    }
+    var protein by remember {
+        mutableStateOf(PortionRatioEngine.formatPreciseNumber(entity.baselineProteinGrams / factor, maxDecimals = 2))
+    }
+    var carbs by remember {
+        mutableStateOf(PortionRatioEngine.formatPreciseNumber(entity.baselineCarbsGrams / factor, maxDecimals = 2))
+    }
+    var fat by remember {
+        mutableStateOf(PortionRatioEngine.formatPreciseNumber(entity.baselineFatGrams / factor, maxDecimals = 2))
+    }
+
+    val screenHeightDp = LocalConfiguration.current.screenHeightDp
+    val maxDialogHeight = (screenHeightDp * 0.58f).dp.coerceIn(260.dp, 460.dp)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -299,7 +326,7 @@ fun EditSavedFoodDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 420.dp)
+                    .heightIn(max = maxDialogHeight)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -402,16 +429,18 @@ fun EditSavedFoodDialog(
 
                     val normFactor = if (fAmt > 0.0) fAmt else 1.0
 
-                    val baseline = FoodBaseline(
-                        friendlyAmount = 1.0,
-                        friendlyUnit = friendlyUnit.trim().ifEmpty { "serving" },
-                        detailedAmount = dAmt / normFactor,
-                        detailedUnit = detailedUnit.trim().ifEmpty { "g" },
-                        calories = cal / normFactor,
-                        proteinGrams = p / normFactor,
-                        carbsGrams = c / normFactor,
-                        fatGrams = f / normFactor
-                    ).sanitized()
+                    val baseline = UnitConverter.canonicalizeFoodBaseline(
+                        FoodBaseline(
+                            friendlyAmount = 1.0,
+                            friendlyUnit = friendlyUnit.trim().ifEmpty { "serving" },
+                            detailedAmount = dAmt / normFactor,
+                            detailedUnit = detailedUnit.trim().ifEmpty { "g" },
+                            calories = cal / normFactor,
+                            proteinGrams = p / normFactor,
+                            carbsGrams = c / normFactor,
+                            fatGrams = f / normFactor
+                        )
+                    )
 
                     onSave(name.trim().ifEmpty { entity.displayName }, baseline)
                 }

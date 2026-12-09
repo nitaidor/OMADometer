@@ -1,6 +1,9 @@
 package com.omadometer.app.data.remote
 
+import com.omadometer.app.domain.logic.UnitConverter
+import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.BiologicalSex
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
@@ -42,26 +45,132 @@ data class ApiKeyCheckResult(
 )
 
 interface FoodAiClient {
-    suspend fun validateApiKey(apiKey: String): ApiKeyCheckResult
+    suspend fun validateApiKey(
+        apiKey: String,
+        provider: AiProvider = AiProvider.GEMINI
+    ): ApiKeyCheckResult
 
     suspend fun scanMealPhoto(
         apiKey: String,
         jpegBase64: String,
         mimeType: String = "image/jpeg",
-        savedFoodsContext: String? = null
+        savedFoodsContext: String? = null,
+        provider: AiProvider = AiProvider.GEMINI
     ): PhotoMealScanDto
 
     suspend fun analyzeTextMealList(
         apiKey: String,
         rawFoodsText: String,
-        savedFoodsContext: String? = null
+        savedFoodsContext: String? = null,
+        provider: AiProvider = AiProvider.GEMINI
     ): TextBatchMealDto
 
     suspend fun fetchSingleFoodRatio(
         apiKey: String,
         foodName: String,
-        savedFoodsContext: String? = null
+        savedFoodsContext: String? = null,
+        provider: AiProvider = AiProvider.GEMINI
     ): AiFoodRatioDto
+
+    suspend fun calculateNutritionTargets(
+        apiKey: String,
+        sex: BiologicalSex,
+        ageYears: Int,
+        heightCm: Double,
+        currentWeightKg: Double,
+        desiredWeightKg: Double?,
+        provider: AiProvider = AiProvider.GEMINI
+    ): AutoTargetsDto
+}
+
+internal object AiPrompts {
+    fun photoScanSystem(savedFoodsContext: String?): String {
+        val chartContextPrompt = if (!savedFoodsContext.isNullOrBlank()) {
+            "\n\nUSER'S SAVED FOOD CONVERSION CHART:\n$savedFoodsContext\nCRITICAL: If any detected food item matches a food in the user's saved chart above, you MUST use that exact food name, friendly unit, detailed unit, and baseline calories/macros."
+        } else {
+            ""
+        }
+        return """
+            You are a nutrition and portion estimation assistant.
+            Analyze the meal photo and identify each distinct food visible.
+            For EVERY food item:
+            1. Estimate the visible portion in BOTH:
+               - a natural household/friendly unit tailored to that specific food (e.g., spoons, teaspoons, cup, slice, egg, piece, fillet)
+               - a precise METRIC unit ONLY ('g', 'mg', or 'ml' — NEVER return 'oz', 'lb', 'fl oz', 'kg', or 'l')
+            2. Provide realistic calories, protein_g, carbs_g, and fat_g for that estimated visible portion.
+            3. Ensure friendly_amount > 0 and detailed_amount > 0.$chartContextPrompt
+        """.trimIndent()
+    }
+
+    const val PHOTO_SCAN_USER =
+        "List all foods in this meal photo with friendly portions, exact metric equivalents ('g', 'mg', or 'ml'), calories, and macronutrients."
+
+    fun textBatchSystem(savedFoodsContext: String?): String {
+        val chartContextPrompt = if (!savedFoodsContext.isNullOrBlank()) {
+            "\n\nUSER'S SAVED FOOD CONVERSION CHART:\n$savedFoodsContext\nCRITICAL: If any item matches a food in the user's saved chart above, use that exact food name, friendly unit, detailed unit, and baseline calories/macros."
+        } else {
+            ""
+        }
+        return """
+            You are a nutrition and portion ratio assistant.
+            The user entered a list of foods they ate (without a photo).
+            For EVERY food item in the list:
+            1. Return a clean baseline conversion entry with a food-appropriate friendly unit (e.g., spoons, egg, slice, cup, piece) and a precise METRIC unit ONLY ('g', 'mg', or 'ml' — NEVER return 'oz', 'lb', 'fl oz', 'kg', or 'l' in detailed_unit), plus calories, protein_g, carbs_g, and fat_g for that baseline portion (friendly_amount > 0, detailed_amount > 0).
+            2. CRITICAL: Check whether the user explicitly typed a quantity for that specific food, written as digits OR English words (e.g., '2 boiled eggs', 'four boiled eggs', 'half an avocado', 'two slices of pizza', '150g steak', '6 oz steak', '4 lb steak', '3 spoons rice'):
+               - If they wrote a quantity (whether in digits or English words like 'one', 'two', 'three', 'four', 'half', etc.), convert that quantity into a numeric Double for explicit_amount (e.g., 4.0 for 'four boiled eggs', 0.5 for 'half an avocado', 4.0 for '4 lb steak'), set explicit_unit_kind to 'friendly' or 'detailed' matching the unit they wrote, and set explicit_unit to the exact unit string they wrote (e.g. 'lb', 'oz', 'g', 'ml', 'fl oz', 'egg', 'spoons').
+               - If they wrote NO quantity (e.g., 'boiled eggs', 'steak', 'rice'), set explicit_amount to null, explicit_unit_kind to null, and explicit_unit to null.$chartContextPrompt
+        """.trimIndent()
+    }
+
+    fun textBatchUser(rawFoodsText: String): String =
+        "Analyze these foods and return their metric baseline conversion ratios and any explicit quantities:\n$rawFoodsText"
+
+    val SINGLE_FOOD_SYSTEM = """
+        You are a nutrition ratio assistant.
+        Given a single food item name, return ONE standard baseline conversion unit (typically 1 natural friendly unit such as 1 egg, 1 spoon, 1 slice, 1 cup, or 1 serving) along with its exact METRIC weight/volume equivalent ('g', 'mg', or 'ml' ONLY — NEVER 'oz', 'lb', 'fl oz', 'kg', or 'l'), calories, protein_g, carbs_g, and fat_g.
+        Ensure friendly_amount > 0 and detailed_amount > 0.
+    """.trimIndent()
+
+    fun singleFoodUser(foodName: String): String = "Food item: $foodName"
+
+    val AUTO_TARGETS_SYSTEM = """
+        You are a clinical sports nutritionist and exercise physiologist.
+        Calculate safe, sustainable DAILY food intake targets AND a daily active exercise burn target for an adult using metric body measurements.
+        Instructions:
+        1. Estimate resting metabolic rate (Mifflin-St Jeor for the given biological sex, age, height in cm, and current weight in kg) and baseline daily non-exercise expenditure.
+        2. Return realistic daily FOOD INTAKE targets:
+           - calories (integer kcal): If desired weight < current weight, recommend a healthy, sustainable daily food calorie intake (never below unsafe crash-diet floors). If desired weight > current weight, recommend a lean surplus; otherwise maintenance.
+           - protein_g (integer grams): Prioritize adequate protein (~1.6–2.0 g per kg of reference/target body weight) to preserve lean mass.
+           - fat_g (integer grams): Balanced essential healthy fats (~25–30% of intake calories).
+           - carbs_g (integer grams): Remaining intake calories from carbohydrates.
+        3. Return a realistic daily ACTIVE EXERCISE BURN target:
+           - calories_burned (integer kcal): Intentional daily activity/workout calories to burn and log (e.g., walking, running, gym — typically 150–600 kcal depending on body size, age, and goal). CRITICAL: Do NOT return total daily TDEE or resting BMR; return ONLY the active exercise calories burned that the user logs from workouts/movement.
+        4. All 5 outputs must be positive integers consistent with each other.
+    """.trimIndent()
+
+    fun autoTargetsUser(
+        sex: BiologicalSex,
+        ageYears: Int,
+        heightCm: Double,
+        currentWeightKg: Double,
+        desiredWeightKg: Double?
+    ): String {
+        val wStr = UnitConverter.formatDecimal(currentWeightKg, 1)
+        val hStr = UnitConverter.formatDecimal(heightCm, 1)
+        val goalLine = if (desiredWeightKg != null) {
+            "Reach target weight of ${UnitConverter.formatDecimal(desiredWeightKg, 1)} kg"
+        } else {
+            "Maintain current weight and general health"
+        }
+        return """
+            Calculate recommended daily nutrition intake targets and daily active exercise calories burned for:
+            - Biological Sex: ${sex.displayName}
+            - Age: $ageYears years
+            - Height: $hStr cm
+            - Current Weight: $wStr kg
+            - Goal: $goalLine
+        """.trimIndent()
+    }
 }
 
 @Serializable
@@ -102,7 +211,10 @@ class GeminiInteractionsClient(
         isLenient = true
     }
 
-    override suspend fun validateApiKey(apiKey: String): ApiKeyCheckResult = withContext(Dispatchers.IO) {
+    override suspend fun validateApiKey(
+        apiKey: String,
+        provider: AiProvider
+    ): ApiKeyCheckResult = withContext(Dispatchers.IO) {
         val trimmedKey = apiKey.trim()
         if (trimmedKey.isEmpty()) {
             return@withContext ApiKeyCheckResult(
@@ -166,25 +278,9 @@ class GeminiInteractionsClient(
         apiKey: String,
         jpegBase64: String,
         mimeType: String,
-        savedFoodsContext: String?
+        savedFoodsContext: String?,
+        provider: AiProvider
     ): PhotoMealScanDto {
-        val chartContextPrompt = if (!savedFoodsContext.isNullOrBlank()) {
-            "\n\nUSER'S SAVED FOOD CONVERSION CHART:\n$savedFoodsContext\nCRITICAL: If any detected food item matches a food in the user's saved chart above, you MUST use that exact food name, friendly unit, detailed unit, and baseline calories/macros."
-        } else {
-            ""
-        }
-
-        val systemInstruction = """
-            You are a nutrition and portion estimation assistant.
-            Analyze the meal photo and identify each distinct food visible.
-            For EVERY food item:
-            1. Estimate the visible portion in BOTH:
-               - a natural household/friendly unit tailored to that specific food (e.g., spoons, teaspoons, cup, slice, egg, piece, fillet)
-               - an appropriate precise metric unit tailored to that specific food (e.g., g, mg, ml)
-            2. Provide realistic calories, protein_g, carbs_g, and fat_g for that estimated visible portion.
-            3. Ensure friendly_amount > 0 and detailed_amount > 0.$chartContextPrompt
-        """.trimIndent()
-
         val input = buildJsonArray {
             add(buildJsonObject {
                 put("type", "image")
@@ -193,13 +289,13 @@ class GeminiInteractionsClient(
             })
             add(buildJsonObject {
                 put("type", "text")
-                put("text", "List all foods in this meal photo with friendly portions, exact metric equivalents, calories, and macronutrients.")
+                put("text", AiPrompts.PHOTO_SCAN_USER)
             })
         }
 
         val rawOutput = executeInteraction(
             apiKey = apiKey,
-            systemInstruction = systemInstruction,
+            systemInstruction = AiPrompts.photoScanSystem(savedFoodsContext),
             input = input,
             schema = GeminiSchemas.photoScanSchema
         )
@@ -209,34 +305,19 @@ class GeminiInteractionsClient(
     override suspend fun analyzeTextMealList(
         apiKey: String,
         rawFoodsText: String,
-        savedFoodsContext: String?
+        savedFoodsContext: String?,
+        provider: AiProvider
     ): TextBatchMealDto {
-        val chartContextPrompt = if (!savedFoodsContext.isNullOrBlank()) {
-            "\n\nUSER'S SAVED FOOD CONVERSION CHART:\n$savedFoodsContext\nCRITICAL: If any item matches a food in the user's saved chart above, use that exact food name, friendly unit, detailed unit, and baseline calories/macros."
-        } else {
-            ""
-        }
-
-        val systemInstruction = """
-            You are a nutrition and portion ratio assistant.
-            The user entered a list of foods they ate (without a photo).
-            For EVERY food item in the list:
-            1. Return a clean baseline conversion entry with a food-appropriate friendly unit (e.g., spoons, egg, slice, cup, piece) and precise metric unit (e.g., g, mg, ml), plus calories, protein_g, carbs_g, and fat_g for that baseline portion (friendly_amount > 0, detailed_amount > 0).
-            2. CRITICAL: Check whether the user explicitly typed a quantity for that specific food, written as digits OR English words (e.g., '2 boiled eggs', 'four boiled eggs', 'half an avocado', 'two slices of pizza', '150g steak', '3 spoons rice'):
-               - If they wrote a quantity (whether in digits or English words like 'one', 'two', 'three', 'four', 'half', etc.), convert that quantity into a numeric Double for explicit_amount (e.g., 4.0 for 'four boiled eggs', 0.5 for 'half an avocado', 2.0 for 'two slices pizza') and set explicit_unit_kind to 'friendly' or 'detailed' matching the unit they wrote (and ensure the food's unit matches).
-               - If they wrote NO quantity (e.g., 'boiled eggs', 'steak', 'rice'), set explicit_amount to null and explicit_unit_kind to null.$chartContextPrompt
-        """.trimIndent()
-
         val input = buildJsonArray {
             add(buildJsonObject {
                 put("type", "text")
-                put("text", "Analyze these foods and return their baseline conversion ratios and any explicit quantities:\n$rawFoodsText")
+                put("text", AiPrompts.textBatchUser(rawFoodsText))
             })
         }
 
         val rawOutput = executeInteraction(
             apiKey = apiKey,
-            systemInstruction = systemInstruction,
+            systemInstruction = AiPrompts.textBatchSystem(savedFoodsContext),
             input = input,
             schema = GeminiSchemas.textBatchSchema
         )
@@ -246,26 +327,58 @@ class GeminiInteractionsClient(
     override suspend fun fetchSingleFoodRatio(
         apiKey: String,
         foodName: String,
-        savedFoodsContext: String?
+        savedFoodsContext: String?,
+        provider: AiProvider
     ): AiFoodRatioDto {
-        val systemInstruction = """
-            You are a nutrition ratio assistant.
-            Given a single food item name, return ONE standard baseline conversion unit (typically 1 natural friendly unit such as 1 egg, 1 spoon, 1 slice, 1 cup, or 1 serving) along with its exact metric weight/volume equivalent (g, mg, or ml), calories, protein_g, carbs_g, and fat_g.
-            Ensure friendly_amount > 0 and detailed_amount > 0.
-        """.trimIndent()
-
         val input = buildJsonArray {
             add(buildJsonObject {
                 put("type", "text")
-                put("text", "Food item: $foodName")
+                put("text", AiPrompts.singleFoodUser(foodName))
             })
         }
 
         val rawOutput = executeInteraction(
             apiKey = apiKey,
-            systemInstruction = systemInstruction,
+            systemInstruction = AiPrompts.SINGLE_FOOD_SYSTEM,
             input = input,
             schema = GeminiSchemas.singleFoodRatioSchema
+        )
+        return decodeJson(rawOutput)
+    }
+
+    override suspend fun calculateNutritionTargets(
+        apiKey: String,
+        sex: BiologicalSex,
+        ageYears: Int,
+        heightCm: Double,
+        currentWeightKg: Double,
+        desiredWeightKg: Double?,
+        provider: AiProvider
+    ): AutoTargetsDto {
+        val input = buildJsonArray {
+            add(buildJsonObject {
+                put(
+                    "type",
+                    "text"
+                )
+                put(
+                    "text",
+                    AiPrompts.autoTargetsUser(
+                        sex = sex,
+                        ageYears = ageYears,
+                        heightCm = heightCm,
+                        currentWeightKg = currentWeightKg,
+                        desiredWeightKg = desiredWeightKg
+                    )
+                )
+            })
+        }
+
+        val rawOutput = executeInteraction(
+            apiKey = apiKey,
+            systemInstruction = AiPrompts.AUTO_TARGETS_SYSTEM,
+            input = input,
+            schema = GeminiSchemas.autoTargetsSchema
         )
         return decodeJson(rawOutput)
     }
@@ -280,7 +393,7 @@ class GeminiInteractionsClient(
         if (trimmedKey.isEmpty()) {
             throw GeminiApiException(
                 kind = GeminiErrorKind.MISSING_API_KEY,
-                message = "No active Gemini API key configured. Add a key in Settings."
+                message = "No active AI API key configured. Add a key in Settings."
             )
         }
 

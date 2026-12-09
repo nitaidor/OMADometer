@@ -1,0 +1,78 @@
+package com.omadometer.app.data.remote
+
+import com.omadometer.app.domain.model.AiProvider
+import com.omadometer.app.domain.model.BiologicalSex
+
+class RoutingFoodAiClient(
+    private val geminiClient: FoodAiClient = GeminiInteractionsClient(),
+    private val claudeClient: FoodAiClient = ClaudeFoodClient(),
+    private val openAiClient: FoodAiClient = OpenAiFoodClient()
+) : FoodAiClient {
+
+    private fun delegateFor(provider: AiProvider): FoodAiClient = when (provider) {
+        AiProvider.GEMINI -> geminiClient
+        AiProvider.CLAUDE -> claudeClient
+        AiProvider.OPENAI -> openAiClient
+    }
+
+    override suspend fun validateApiKey(
+        apiKey: String,
+        provider: AiProvider
+    ): ApiKeyCheckResult = delegateFor(provider).validateApiKey(apiKey, provider)
+
+    override suspend fun scanMealPhoto(
+        apiKey: String,
+        jpegBase64: String,
+        mimeType: String,
+        savedFoodsContext: String?,
+        provider: AiProvider
+    ): PhotoMealScanDto = delegateFor(provider).scanMealPhoto(
+        apiKey = apiKey,
+        jpegBase64 = jpegBase64,
+        mimeType = mimeType,
+        savedFoodsContext = savedFoodsContext,
+        provider = provider
+    )
+
+    override suspend fun analyzeTextMealList(
+        apiKey: String,
+        rawFoodsText: String,
+        savedFoodsContext: String?,
+        provider: AiProvider
+    ): TextBatchMealDto = delegateFor(provider).analyzeTextMealList(
+        apiKey = apiKey,
+        rawFoodsText = rawFoodsText,
+        savedFoodsContext = savedFoodsContext,
+        provider = provider
+    )
+
+    override suspend fun fetchSingleFoodRatio(
+        apiKey: String,
+        foodName: String,
+        savedFoodsContext: String?,
+        provider: AiProvider
+    ): AiFoodRatioDto = delegateFor(provider).fetchSingleFoodRatio(
+        apiKey = apiKey,
+        foodName = foodName,
+        savedFoodsContext = savedFoodsContext,
+        provider = provider
+    )
+
+    override suspend fun calculateNutritionTargets(
+        apiKey: String,
+        sex: BiologicalSex,
+        ageYears: Int,
+        heightCm: Double,
+        currentWeightKg: Double,
+        desiredWeightKg: Double?,
+        provider: AiProvider
+    ): AutoTargetsDto = delegateFor(provider).calculateNutritionTargets(
+        apiKey = apiKey,
+        sex = sex,
+        ageYears = ageYears,
+        heightCm = heightCm,
+        currentWeightKg = currentWeightKg,
+        desiredWeightKg = desiredWeightKg,
+        provider = provider
+    )
+}

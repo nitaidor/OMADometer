@@ -17,6 +17,9 @@ data object HomeRoute : NavKey
 data object TodayTimelineRoute : NavKey
 
 @Serializable
+data object WeightRoute : NavKey
+
+@Serializable
 data object CalendarRoute : NavKey
 
 @Serializable
@@ -48,4 +51,19 @@ data class MealEditorRoute(
 ) : NavKey
 
 @Serializable
+data class ActivityDetailsRoute(
+    val activityId: String,
+    val targetDateIso: String
+) : NavKey
+
+@Serializable
+data class ActivityEditorRoute(
+    val targetDateIso: String,
+    val activityId: String? = null
+) : NavKey
+
+@Serializable
 data object SavedChartRoute : NavKey
+
+@Serializable
+data object HelpRoute : NavKey

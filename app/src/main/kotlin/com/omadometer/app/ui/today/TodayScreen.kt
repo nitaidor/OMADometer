@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,14 +25,19 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,10 +51,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.omadometer.app.data.local.ActivityEntity
+import com.omadometer.app.data.local.MealWithItems
 import com.omadometer.app.domain.logic.OmadTimerCalculator
+import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.DashboardVisibilityConfig
 import com.omadometer.app.domain.model.NutritionTargets
@@ -55,12 +66,33 @@ import com.omadometer.app.domain.model.NutritionTotals
 import com.omadometer.app.domain.model.OmadMode
 import com.omadometer.app.domain.model.OmadPhase
 import com.omadometer.app.domain.model.OmadScheduleConfig
+import com.omadometer.app.ui.components.ActivitySummaryCard
+import com.omadometer.app.ui.components.BurnAccent
 import com.omadometer.app.ui.components.DailyNutritionSummaryCard
 import com.omadometer.app.ui.components.MealSummaryCard
+import com.omadometer.app.ui.components.WeighInDialog
 import com.omadometer.app.ui.theme.OMADometerTheme
 import com.omadometer.app.util.DateTimeFormatters
 import java.time.LocalDateTime
 import kotlinx.coroutines.delay
+
+private sealed interface HomeTimelineEntry {
+    val sortMinute: Int
+    val sortTimestamp: Long
+    val listKey: String
+
+    data class Meal(val data: MealWithItems) : HomeTimelineEntry {
+        override val sortMinute: Int get() = data.meal.minutesOfDay
+        override val sortTimestamp: Long get() = data.meal.timestampEpochMs
+        override val listKey: String get() = "meal_${data.meal.id}"
+    }
+
+    data class Activity(val data: ActivityEntity) : HomeTimelineEntry {
+        override val sortMinute: Int get() = data.minutesOfDay
+        override val sortTimestamp: Long get() = data.timestampEpochMs
+        override val listKey: String get() = "act_${data.id}"
+    }
+}
 
 @Composable
 fun TodayScreen(
@@ -68,13 +100,19 @@ fun TodayScreen(
     onTakePhotoClick: (dateIso: String) -> Unit,
     onPickGalleryResult: (dateIso: String, uri: Uri) -> Unit,
     onLogWithoutPhotoClick: (dateIso: String) -> Unit,
+    onLogActivityClick: (dateIso: String) -> Unit,
     onMealClick: (dateIso: String, mealId: String) -> Unit,
+    onActivityClick: (dateIso: String, activityId: String) -> Unit,
+    onOpenWeightTab: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val isSystem24Hour = DateFormat.is24HourFormat(context)
+    val isImperial = UnitConverter.isImperial(state.settings.measurementUnit)
+    val snackbarHostState = remember { SnackbarHostState() }
+    var showWeighInDialog by remember { mutableStateOf(false) }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -84,30 +122,73 @@ fun TodayScreen(
         }
     }
 
-    TodayContent(
-        state = state,
-        isSystem24Hour = isSystem24Hour,
-        onTakePhotoClick = { onTakePhotoClick(state.todayDate.toString()) },
-        onPickGalleryClick = {
-            photoPickerLauncher.launch(
-                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-            )
-        },
-        onLogWithoutPhotoClick = { onLogWithoutPhotoClick(state.todayDate.toString()) },
-        onMealClick = { mealId -> onMealClick(state.todayDate.toString(), mealId) },
-        onOpenSettings = onOpenSettings,
-        modifier = modifier
-    )
+    LaunchedEffect(state.statusMessage) {
+        val msg = state.statusMessage
+        if (!msg.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(msg)
+            viewModel.dismissStatusMessage()
+        }
+    }
+
+    if (showWeighInDialog) {
+        WeighInDialog(
+            existingProfile = state.settings.userProfile,
+            isImperial = isImperial,
+            timeFormat = state.settings.timeFormat,
+            dateFormat = state.settings.dateFormat,
+            isSystem24Hour = isSystem24Hour,
+            initialDate = state.todayDate,
+            onDismiss = { showWeighInDialog = false },
+            onSave = { weightKg, date, minutes, updatedProfile ->
+                showWeighInDialog = false
+                viewModel.logWeighIn(weightKg, date, minutes, updatedProfile)
+            }
+        )
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        TodayContent(
+            state = state,
+            isSystem24Hour = isSystem24Hour,
+            isImperial = isImperial,
+            onTakePhotoClick = { onTakePhotoClick(state.todayDate.toString()) },
+            onPickGalleryClick = {
+                photoPickerLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                )
+            },
+            onLogWithoutPhotoClick = { onLogWithoutPhotoClick(state.todayDate.toString()) },
+            onLogActivityClick = { onLogActivityClick(state.todayDate.toString()) },
+            onWeighInClick = { showWeighInDialog = true },
+            onOpenWeightTab = onOpenWeightTab,
+            onMealClick = { mealId -> onMealClick(state.todayDate.toString(), mealId) },
+            onActivityClick = { activityId -> onActivityClick(state.todayDate.toString(), activityId) },
+            onOpenSettings = onOpenSettings,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(12.dp)
+        )
+    }
 }
 
 @Composable
 fun TodayContent(
     state: TodayUiState,
     isSystem24Hour: Boolean,
+    isImperial: Boolean,
     onTakePhotoClick: () -> Unit,
     onPickGalleryClick: () -> Unit,
     onLogWithoutPhotoClick: () -> Unit,
+    onLogActivityClick: () -> Unit,
+    onWeighInClick: () -> Unit,
+    onOpenWeightTab: () -> Unit,
     onMealClick: (String) -> Unit,
+    onActivityClick: (String) -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -130,6 +211,12 @@ fun TodayContent(
 
     val dateFormatted = DateTimeFormatters.formatDate(state.todayDate, state.settings.dateFormat)
     val activeKey = state.settings.apiKeys.firstOrNull { it.isActive }
+
+    val entries = remember(state.meals, state.activities) {
+        (state.meals.map { HomeTimelineEntry.Meal(it) } +
+            state.activities.map { HomeTimelineEntry.Activity(it) })
+            .sortedWith(compareBy<HomeTimelineEntry> { it.sortMinute }.thenBy { it.sortTimestamp })
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -175,7 +262,7 @@ fun TodayContent(
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "Add your Gemini API key in Settings to scan meals.",
+                                text = "Add an AI API key in Settings to scan meals.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
@@ -299,16 +386,115 @@ fun TodayContent(
         item {
             DailyNutritionSummaryCard(
                 consumed = state.consumedTotals,
+                caloriesBurned = state.caloriesBurned,
                 targets = state.settings.targets,
                 visibility = state.settings.dashboardVisibility,
                 onMissingTargetClick = onOpenSettings
             )
         }
 
+        if (state.settings.dashboardVisibility.showWeightGoal) {
+            item {
+                val latestWeight = state.latestWeighInOverall
+                val desiredKg = state.settings.userProfile.desiredWeightKg
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    tonalElevation = 2.dp,
+                    onClick = onOpenWeightTab,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.MonitorWeight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = latestWeight?.let {
+                                        "Weight: ${UnitConverter.formatWeight(it.weightKg, isImperial)}"
+                                    } ?: "No weigh-in logged yet",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                when {
+                                    latestWeight != null && desiredKg != null -> {
+                                        Text(
+                                            text = UnitConverter.formatRemainingWeight(
+                                                currentKg = latestWeight.weightKg,
+                                                desiredKg = desiredKg,
+                                                isImperial = isImperial
+                                            ),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                    }
+                                    desiredKg != null -> {
+                                        Text(
+                                            text = "Goal: ${UnitConverter.formatWeight(desiredKg, isImperial)}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    else -> {
+                                        Text(
+                                            text = "Set desired weight in Settings",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                                if (state.isAutoTargetsUpdating) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(12.dp),
+                                            strokeWidth = 2.dp
+                                        )
+                                        Text(
+                                            text = "Updating AI targets...",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        FilledTonalButton(
+                            onClick = onWeighInClick,
+                            modifier = Modifier.heightIn(min = 40.dp),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text("Weigh In", maxLines = 1, softWrap = false)
+                        }
+                    }
+                }
+            }
+        }
+
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Log a Meal",
+                    text = "Log a Meal or Activity",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -318,31 +504,53 @@ fun TodayContent(
                 ) {
                     Button(
                         onClick = onTakePhotoClick,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 44.dp),
                         shape = RoundedCornerShape(14.dp)
                     ) {
                         Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Camera")
+                        Text("Camera", maxLines = 1, softWrap = false)
                     }
                     FilledTonalButton(
                         onClick = onPickGalleryClick,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 44.dp),
                         shape = RoundedCornerShape(14.dp)
                     ) {
                         Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Gallery")
+                        Text("Gallery", maxLines = 1, softWrap = false)
                     }
                 }
                 OutlinedButton(
                     onClick = onLogWithoutPhotoClick,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 44.dp),
                     shape = RoundedCornerShape(14.dp)
                 ) {
                     Icon(Icons.Default.EditNote, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Log Without Photo (Enter Foods)")
+                }
+                OutlinedButton(
+                    onClick = onLogActivityClick,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 44.dp),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.LocalFireDepartment,
+                        contentDescription = null,
+                        tint = BurnAccent,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Log Activity (Calories Burned)")
                 }
             }
         }
@@ -354,13 +562,13 @@ fun TodayContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Today's Meals",
+                    text = "Today's Entries",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
-                if (state.meals.isNotEmpty()) {
+                if (entries.isNotEmpty()) {
                     Text(
-                        text = "${state.meals.size} logged",
+                        text = "${entries.size} logged",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -368,7 +576,7 @@ fun TodayContent(
             }
         }
 
-        if (state.meals.isEmpty()) {
+        if (entries.isEmpty()) {
             item {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
@@ -376,7 +584,7 @@ fun TodayContent(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "No meals logged today yet. Snap a photo or enter your foods above.",
+                        text = "No meals or activities logged today yet. Snap a photo, enter foods, or log burned calories above.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(16.dp)
@@ -384,13 +592,25 @@ fun TodayContent(
                 }
             }
         } else {
-            items(state.meals, key = { it.meal.id }) { meal ->
-                MealSummaryCard(
-                    mealWithItems = meal,
-                    timeFormat = state.settings.timeFormat,
-                    isSystem24Hour = isSystem24Hour,
-                    onClick = { onMealClick(meal.meal.id) }
-                )
+            items(entries, key = { it.listKey }) { entry ->
+                when (entry) {
+                    is HomeTimelineEntry.Meal -> {
+                        MealSummaryCard(
+                            mealWithItems = entry.data,
+                            timeFormat = state.settings.timeFormat,
+                            isSystem24Hour = isSystem24Hour,
+                            onClick = { onMealClick(entry.data.meal.id) }
+                        )
+                    }
+                    is HomeTimelineEntry.Activity -> {
+                        ActivitySummaryCard(
+                            activity = entry.data,
+                            timeFormat = state.settings.timeFormat,
+                            isSystem24Hour = isSystem24Hour,
+                            onClick = { onActivityClick(entry.data.id) }
+                        )
+                    }
+                }
             }
         }
     }
@@ -403,8 +623,9 @@ fun TodayContentPreview() {
         TodayContent(
             state = TodayUiState(
                 consumedTotals = NutritionTotals(calories = 1320.0, proteinGrams = 94.0, carbsGrams = 62.0, fatGrams = 58.0),
+                caloriesBurned = 350.0,
                 settings = com.omadometer.app.data.preferences.AppSettings(
-                    targets = NutritionTargets(calories = 2000, proteinGrams = 150, carbsGrams = null, fatGrams = 70),
+                    targets = NutritionTargets(calories = 2000, proteinGrams = 150, carbsGrams = null, fatGrams = 70, caloriesBurned = 400),
                     dashboardVisibility = DashboardVisibilityConfig(),
                     omadSchedule = OmadScheduleConfig(
                         mode = OmadMode.EATING_WINDOW,
@@ -414,10 +635,15 @@ fun TodayContentPreview() {
                 )
             ),
             isSystem24Hour = true,
+            isImperial = false,
             onTakePhotoClick = {},
             onPickGalleryClick = {},
             onLogWithoutPhotoClick = {},
+            onLogActivityClick = {},
+            onWeighInClick = {},
+            onOpenWeightTab = {},
             onMealClick = {},
+            onActivityClick = {},
             onOpenSettings = {}
         )
     }

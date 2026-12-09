@@ -16,7 +16,7 @@ object FoodNameNormalizer {
     private val apostropheRegex = Regex("['\u2019]")
     private val nonWordCharsRegex = Regex("[^\\p{L}\\p{N}\\s]")
     private val leadingNumberUnitRegex =
-        Regex("^(\\d+/\\d+|\\d+(?:[.,]\\d+)?)(\\s*)(?:([a-zA-Z]+)\\b)?\\s*(.*)$")
+        Regex("^(\\d+/\\d+|\\d+(?:[.,]\\d+)?)(\\s*)(?:([a-zA-Z]+\\.?)\\b)?\\s*(.*)$")
 
     private val wordNumbers = mapOf(
         "half" to 0.5,
@@ -62,9 +62,14 @@ object FoodNameNormalizer {
         "liters" to 1000.0,
         "litre" to 1000.0,
         "litres" to 1000.0,
-        "oz" to 1.0,
-        "lb" to 1.0,
-        "lbs" to 1.0
+        "oz" to UnitConverter.GRAMS_PER_OZ,
+        "ounce" to UnitConverter.GRAMS_PER_OZ,
+        "ounces" to UnitConverter.GRAMS_PER_OZ,
+        "lb" to UnitConverter.GRAMS_PER_LB,
+        "lbs" to UnitConverter.GRAMS_PER_LB,
+        "pound" to UnitConverter.GRAMS_PER_LB,
+        "pounds" to UnitConverter.GRAMS_PER_LB,
+        "floz" to UnitConverter.ML_PER_FL_OZ
     )
 
     private val friendlyContainerUnits = setOf(
@@ -97,21 +102,22 @@ object FoodNameNormalizer {
             return ParsedAddFoodInput(raw, "", null, null)
         }
 
-        // 1. Try parsing numeric digits or fraction at start (e.g. "3 boiled eggs", "1/2 avocado", "150g steak")
+        // 1. Try parsing numeric digits or fraction at start (e.g. "3 boiled eggs", "1/2 avocado", "150g steak", "6 oz steak", "8 fl oz milk")
         val match = leadingNumberUnitRegex.matchEntire(collapsed)
         if (match != null) {
             val numberRaw = match.groupValues[1]
             val spaceAfterNumber = match.groupValues[2]
-            val firstWord = match.groupValues[3]
-            val rest = match.groupValues[4].trim()
+            val rawFirstWord = match.groupValues[3]
+            val rawRest = match.groupValues[4].trim()
 
             val parsedAmount = parseNumberOrFraction(numberRaw)
                 ?.takeIf { it.isFinite() && it > 0.0 }
 
-            if (parsedAmount != null && firstWord.isNotEmpty()) {
-                val firstLower = firstWord.lowercase()
+            if (parsedAmount != null && rawFirstWord.isNotEmpty()) {
+                val (unitWord, adjustedRest) = mergeFluidOunceIfNeeded(rawFirstWord, rawRest)
+                val firstLower = unitWord.lowercase().trimEnd('.')
                 val metricMultiplier = detailedUnits[firstLower]
-                val strippedRest = rest.removePrefix("of ").removePrefix("OF ").trim()
+                val strippedRest = adjustedRest.removePrefix("of ").removePrefix("OF ").trim()
 
                 if (spaceAfterNumber.isNotEmpty() || metricMultiplier != null) {
                     return resolveUnitAndFood(
@@ -120,8 +126,8 @@ object FoodNameNormalizer {
                         firstLower = firstLower,
                         metricMultiplier = metricMultiplier,
                         strippedRest = strippedRest,
-                        firstWord = firstWord,
-                        rest = rest
+                        firstWord = unitWord,
+                        rest = adjustedRest
                     )
                 }
             }
@@ -147,9 +153,10 @@ object FoodNameNormalizer {
                 candidateRest = restTokens.drop(1).joinToString(" ")
             }
 
-            val candidateLower = candidateWord.lowercase()
+            val (mergedWord, adjustedRest) = mergeFluidOunceIfNeeded(candidateWord, candidateRest)
+            val candidateLower = mergedWord.lowercase().trimEnd('.')
             val metricMultiplier = detailedUnits[candidateLower]
-            val strippedRest = candidateRest.removePrefix("of ").removePrefix("OF ").trim()
+            val strippedRest = adjustedRest.removePrefix("of ").removePrefix("OF ").trim()
 
             return resolveUnitAndFood(
                 collapsed = collapsed,
@@ -157,8 +164,8 @@ object FoodNameNormalizer {
                 firstLower = candidateLower,
                 metricMultiplier = metricMultiplier,
                 strippedRest = strippedRest,
-                firstWord = candidateWord,
-                rest = candidateRest
+                firstWord = mergedWord,
+                rest = adjustedRest
             )
         }
 
@@ -169,6 +176,19 @@ object FoodNameNormalizer {
             explicitAmount = null,
             explicitUnitKind = null
         )
+    }
+
+    private fun mergeFluidOunceIfNeeded(firstWord: String, rest: String): Pair<String, String> {
+        val cleanedFirst = firstWord.trimEnd('.').lowercase()
+        if ((cleanedFirst == "fl" || cleanedFirst == "fluid") && rest.isNotEmpty()) {
+            val restTokens = rest.split(' ', limit = 2)
+            val secondLower = restTokens.first().trimEnd('.').lowercase()
+            if (secondLower == "oz" || secondLower == "ounce" || secondLower == "ounces") {
+                val remainder = restTokens.getOrElse(1) { "" }.trim()
+                return "floz" to remainder
+            }
+        }
+        return firstWord to rest
     }
 
     private fun resolveUnitAndFood(
