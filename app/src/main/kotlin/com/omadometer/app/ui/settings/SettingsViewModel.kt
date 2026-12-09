@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 data class SettingsUiState(
+    val isLoaded: Boolean = false,
     val settings: AppSettings = AppSettings(),
     val savedChartItems: List<SavedFoodConversionEntity> = emptyList(),
     val latestWeighIn: WeighInEntity? = null,
@@ -60,6 +61,7 @@ class SettingsViewModel(
         statusMessageFlow
     ) { settings, chartItems, latestWeighIn, isCalculating, message ->
         SettingsUiState(
+            isLoaded = true,
             settings = settings,
             savedChartItems = chartItems,
             latestWeighIn = latestWeighIn,

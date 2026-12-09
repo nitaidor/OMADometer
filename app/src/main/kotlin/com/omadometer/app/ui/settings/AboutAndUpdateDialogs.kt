@@ -53,6 +53,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -97,7 +98,7 @@ fun AboutOmadometerDialog(
             tonalElevation = 6.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Box(modifier = Modifier.padding(20.dp)) {
+            Box(modifier = Modifier.padding(horizontal = 18.dp, vertical = 20.dp)) {
                 IconButton(
                     onClick = onDismiss,
                     modifier = Modifier
@@ -173,9 +174,16 @@ fun AboutOmadometerDialog(
 
                     Text(
                         text = "Released under the MIT License \u00B7 \u00A9 2026 OMADometer",
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = 10.sp,
+                            letterSpacing = 0.sp
+                        ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             }

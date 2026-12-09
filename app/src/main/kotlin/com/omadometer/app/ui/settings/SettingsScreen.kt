@@ -33,6 +33,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.MonitorWeight
@@ -221,6 +222,21 @@ fun SettingsScreen(
         )
     }
 
+    val hasAnyProfileData = profile.heightCm != null ||
+        profile.birthDateIso != null ||
+        profile.sex != null ||
+        profile.desiredWeightKg != null
+
+    var isEditingProfile by remember { mutableStateOf(false) }
+    var initializedProfileMode by remember { mutableStateOf(false) }
+
+    LaunchedEffect(state.isLoaded, hasAnyProfileData) {
+        if (state.isLoaded && !initializedProfileMode) {
+            isEditingProfile = !hasAnyProfileData
+            initializedProfileMode = true
+        }
+    }
+
     var heightCmText by remember { mutableStateOf("") }
     var heightFeetText by remember { mutableStateOf("") }
     var heightInchesText by remember { mutableStateOf("") }
@@ -228,7 +244,7 @@ fun SettingsScreen(
     var selectedSex by remember { mutableStateOf<BiologicalSex?>(null) }
     var desiredWeightText by remember { mutableStateOf("") }
 
-    LaunchedEffect(profile, isImperial) {
+    fun syncProfileDraftFromSaved() {
         if (!isImperial) {
             heightCmText = profile.heightCm?.let { UnitConverter.formatDecimal(it, 1) }.orEmpty()
             heightFeetText = ""
@@ -249,6 +265,10 @@ fun SettingsScreen(
         desiredWeightText = profile.desiredWeightKg?.let {
             UnitConverter.formatWeightValue(it, isImperial, maxDecimals = 1)
         }.orEmpty()
+    }
+
+    LaunchedEffect(profile, isImperial) {
+        syncProfileDraftFromSaved()
     }
 
     if (showBirthDatePicker) {
@@ -386,7 +406,7 @@ fun SettingsScreen(
                             ) {
                                 Icon(Icons.Default.Key, contentDescription = null)
                                 Spacer(modifier = Modifier.width(12.dp))
-                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -403,19 +423,29 @@ fun SettingsScreen(
                                             ProviderBadge(provider = activeKey.provider)
                                         }
                                     }
-                                    Text(
-                                        text = if (activeKey != null) {
-                                            "${activeKey.maskedPreview} (${settings.apiKeys.size} saved) \u00B7 Tap to manage"
-                                        } else {
-                                            "Tap to add a Gemini, Claude, or ChatGPT key"
-                                        },
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
                                     if (activeKey != null) {
+                                        Text(
+                                            text = "${activeKey.maskedPreview} (${settings.apiKeys.size} saved)",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = "Tap to manage",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1
+                                        )
                                         ApiKeyStatusRow(
                                             status = activeKey.validationStatus,
                                             message = activeKey.validationMessage
+                                        )
+                                    } else {
+                                        Text(
+                                            text = "Tap to add a Gemini, Claude, or ChatGPT key",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
@@ -456,138 +486,216 @@ fun SettingsScreen(
                         )
                     }
 
-                    if (!isImperial) {
+                    if (state.isLoaded && !isEditingProfile && hasAnyProfileData) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                ProfileReadOnlyRow(
+                                    label = "Height",
+                                    value = profile.heightCm?.let {
+                                        UnitConverter.formatHeight(it, isImperial)
+                                    } ?: "Not set"
+                                )
+                                ProfileReadOnlyRow(
+                                    label = "Date of Birth",
+                                    value = profile.birthDateIso?.let { iso ->
+                                        val age = UnitConverter.computeAgeYears(iso)
+                                        val formatted = DateTimeFormatters.formatDate(iso, settings.dateFormat)
+                                        if (age != null) "$formatted ($age years)" else formatted
+                                    } ?: "Not set"
+                                )
+                                ProfileReadOnlyRow(
+                                    label = "Biological Sex",
+                                    value = profile.sex?.displayName ?: "Not set"
+                                )
+                                ProfileReadOnlyRow(
+                                    label = "Desired Weight",
+                                    value = profile.desiredWeightKg?.let {
+                                        UnitConverter.formatWeight(it, isImperial)
+                                    } ?: "Not set"
+                                )
+
+                                Spacer(modifier = Modifier.height(4.dp))
+
+                                OutlinedButton(
+                                    onClick = {
+                                        syncProfileDraftFromSaved()
+                                        isEditingProfile = true
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 44.dp),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Edit,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text("Edit Profile & Goal")
+                                }
+                            }
+                        }
+                    } else {
+                        if (!isImperial) {
+                            OutlinedTextField(
+                                value = heightCmText,
+                                onValueChange = { heightCmText = it },
+                                label = { Text("Height (cm)") },
+                                placeholder = { Text("e.g. 175") },
+                                suffix = { Text("cm") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                OutlinedTextField(
+                                    value = heightFeetText,
+                                    onValueChange = { heightFeetText = it.filter(Char::isDigit) },
+                                    label = { Text("Height (ft)") },
+                                    placeholder = { Text("5") },
+                                    suffix = { Text("ft") },
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                                OutlinedTextField(
+                                    value = heightInchesText,
+                                    onValueChange = { heightInchesText = it.filter(Char::isDigit) },
+                                    label = { Text("Inches") },
+                                    placeholder = { Text("9") },
+                                    suffix = { Text("in") },
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                            }
+                        }
+
+                        val dobText = birthDateIso?.let { iso ->
+                            val age = UnitConverter.computeAgeYears(iso)
+                            val formatted = DateTimeFormatters.formatDate(iso, settings.dateFormat)
+                            if (age != null) "$formatted ($age years)" else formatted
+                        } ?: "Not set"
+
+                        OutlinedButton(
+                            onClick = { showBirthDatePicker = true },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 46.dp),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Date of Birth: $dobText")
+                        }
+
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                text = "Biological Sex",
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                            val sexOptions = listOf(BiologicalSex.MALE, BiologicalSex.FEMALE)
+                            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                                sexOptions.forEachIndexed { idx, sex ->
+                                    SegmentedButton(
+                                        selected = selectedSex == sex,
+                                        onClick = { selectedSex = sex },
+                                        icon = {},
+                                        shape = SegmentedButtonDefaults.itemShape(idx, sexOptions.size)
+                                    ) {
+                                        Text(sex.displayName, maxLines = 1, softWrap = false)
+                                    }
+                                }
+                            }
+                        }
+
                         OutlinedTextField(
-                            value = heightCmText,
-                            onValueChange = { heightCmText = it },
-                            label = { Text("Height (cm)") },
-                            placeholder = { Text("e.g. 175") },
-                            suffix = { Text("cm") },
+                            value = desiredWeightText,
+                            onValueChange = { desiredWeightText = it },
+                            label = { Text("Desired Weight (${UnitConverter.weightUnitLabel(isImperial)})") },
+                            placeholder = { Text("Optional goal weight") },
+                            suffix = { Text(UnitConverter.weightUnitLabel(isImperial)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp)
                         )
-                    } else {
+
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            OutlinedTextField(
-                                value = heightFeetText,
-                                onValueChange = { heightFeetText = it.filter(Char::isDigit) },
-                                label = { Text("Height (ft)") },
-                                placeholder = { Text("5") },
-                                suffix = { Text("ft") },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(12.dp)
-                            )
-                            OutlinedTextField(
-                                value = heightInchesText,
-                                onValueChange = { heightInchesText = it.filter(Char::isDigit) },
-                                label = { Text("Inches") },
-                                placeholder = { Text("9") },
-                                suffix = { Text("in") },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(12.dp)
-                            )
-                        }
-                    }
-
-                    val dobText = birthDateIso?.let { iso ->
-                        val age = UnitConverter.computeAgeYears(iso)
-                        val formatted = DateTimeFormatters.formatDate(iso, settings.dateFormat)
-                        if (age != null) "$formatted ($age years)" else formatted
-                    } ?: "Not set"
-
-                    OutlinedButton(
-                        onClick = { showBirthDatePicker = true },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 46.dp),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Date of Birth: $dobText")
-                    }
-
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(
-                            text = "Biological Sex",
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                        val sexOptions = listOf(BiologicalSex.MALE, BiologicalSex.FEMALE)
-                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                            sexOptions.forEachIndexed { idx, sex ->
-                                SegmentedButton(
-                                    selected = selectedSex == sex,
-                                    onClick = { selectedSex = sex },
-                                    shape = SegmentedButtonDefaults.itemShape(idx, sexOptions.size)
+                            if (hasAnyProfileData) {
+                                OutlinedButton(
+                                    onClick = {
+                                        syncProfileDraftFromSaved()
+                                        isEditingProfile = false
+                                    },
+                                    modifier = Modifier.heightIn(min = 44.dp),
+                                    shape = RoundedCornerShape(12.dp)
                                 ) {
-                                    Text(sex.displayName, maxLines = 1, softWrap = false)
+                                    Text("Cancel")
                                 }
+                            }
+                            Button(
+                                onClick = {
+                                    val resolvedHeightCm = if (!isImperial) {
+                                        val parsed = heightCmText.replace(',', '.').trim().toDoubleOrNull()
+                                        if (heightCmText.isBlank()) null else parsed?.takeIf { it > 0.0 }
+                                    } else {
+                                        val ft = heightFeetText.trim().toIntOrNull()
+                                        val inc = heightInchesText.trim().toIntOrNull() ?: 0
+                                        if (heightFeetText.isBlank() && heightInchesText.isBlank()) {
+                                            null
+                                        } else if (ft != null && ft >= 0 && inc in 0..11 && (ft > 0 || inc > 0)) {
+                                            UnitConverter.feetAndInchesToCm(ft, inc)
+                                        } else {
+                                            profile.heightCm
+                                        }
+                                    }
+
+                                    val resolvedDesiredKg = if (desiredWeightText.isBlank()) {
+                                        null
+                                    } else {
+                                        desiredWeightText.replace(',', '.').trim().toDoubleOrNull()
+                                            ?.takeIf { it > 0.0 }
+                                            ?.let { UnitConverter.displayWeightToKg(it, isImperial) }
+                                            ?: profile.desiredWeightKg
+                                    }
+
+                                    viewModel.updateUserProfile(
+                                        profile.copy(
+                                            heightCm = resolvedHeightCm,
+                                            birthDateIso = birthDateIso,
+                                            sex = selectedSex,
+                                            desiredWeightKg = resolvedDesiredKg
+                                        )
+                                    )
+                                    isEditingProfile = false
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 44.dp),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text("Save Profile & Goal")
                             }
                         }
-                    }
-
-                    OutlinedTextField(
-                        value = desiredWeightText,
-                        onValueChange = { desiredWeightText = it },
-                        label = { Text("Desired Weight (${UnitConverter.weightUnitLabel(isImperial)})") },
-                        placeholder = { Text("Optional goal weight") },
-                        suffix = { Text(UnitConverter.weightUnitLabel(isImperial)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
-                    )
-
-                    Button(
-                        onClick = {
-                            val resolvedHeightCm = if (!isImperial) {
-                                val parsed = heightCmText.replace(',', '.').trim().toDoubleOrNull()
-                                if (heightCmText.isBlank()) null else parsed?.takeIf { it > 0.0 }
-                            } else {
-                                val ft = heightFeetText.trim().toIntOrNull()
-                                val inc = heightInchesText.trim().toIntOrNull() ?: 0
-                                if (heightFeetText.isBlank() && heightInchesText.isBlank()) {
-                                    null
-                                } else if (ft != null && ft >= 0 && inc in 0..11 && (ft > 0 || inc > 0)) {
-                                    UnitConverter.feetAndInchesToCm(ft, inc)
-                                } else {
-                                    profile.heightCm
-                                }
-                            }
-
-                            val resolvedDesiredKg = if (desiredWeightText.isBlank()) {
-                                null
-                            } else {
-                                desiredWeightText.replace(',', '.').trim().toDoubleOrNull()
-                                    ?.takeIf { it > 0.0 }
-                                    ?.let { UnitConverter.displayWeightToKg(it, isImperial) }
-                                    ?: profile.desiredWeightKg
-                            }
-
-                            viewModel.updateUserProfile(
-                                profile.copy(
-                                    heightCm = resolvedHeightCm,
-                                    birthDateIso = birthDateIso,
-                                    sex = selectedSex,
-                                    desiredWeightKg = resolvedDesiredKg
-                                )
-                            )
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 44.dp),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text("Save Profile & Goal")
                     }
 
                     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
@@ -811,6 +919,7 @@ fun SettingsScreen(
                                 onClick = {
                                     viewModel.updateOmadSchedule(schedule.copy(mode = mode))
                                 },
+                                icon = {},
                                 shape = SegmentedButtonDefaults.itemShape(
                                     index = index,
                                     count = modeOptions.size
@@ -1029,6 +1138,7 @@ fun SettingsScreen(
                             SegmentedButton(
                                 selected = settings.themePreference == pref,
                                 onClick = { viewModel.updateThemePreference(pref) },
+                                icon = {},
                                 shape = SegmentedButtonDefaults.itemShape(idx, themeOptions.size)
                             ) {
                                 Text(label, maxLines = 1, softWrap = false)
@@ -1048,6 +1158,7 @@ fun SettingsScreen(
                             SegmentedButton(
                                 selected = settings.measurementUnit == pref,
                                 onClick = { viewModel.updateMeasurementUnit(pref) },
+                                icon = {},
                                 shape = SegmentedButtonDefaults.itemShape(idx, unitOptions.size)
                             ) {
                                 Text(
@@ -1081,6 +1192,7 @@ fun SettingsScreen(
                             SegmentedButton(
                                 selected = settings.timeFormat == pref,
                                 onClick = { viewModel.updateTimeFormat(pref) },
+                                icon = {},
                                 shape = SegmentedButtonDefaults.itemShape(idx, timeOptions.size)
                             ) {
                                 Text(label, maxLines = 1, softWrap = false)
@@ -1100,6 +1212,7 @@ fun SettingsScreen(
                             SegmentedButton(
                                 selected = settings.dateFormat == pref,
                                 onClick = { viewModel.updateDateFormat(pref) },
+                                icon = {},
                                 shape = SegmentedButtonDefaults.itemShape(idx, dateOptions.size)
                             ) {
                                 Text(
@@ -1165,6 +1278,34 @@ fun SettingsScreen(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun ProfileReadOnlyRow(
+    label: String,
+    value: String
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = if (value == "Not set") {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            }
+        )
     }
 }
 

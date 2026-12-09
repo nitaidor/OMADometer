@@ -322,7 +322,6 @@ fun MealEditorScreen(
         }
     }
 
-    // Hide the bottom + Add bar while typing inside an existing item quantity or meal title so the active row always has room
     val showBottomAddBar = state.initialLoadState is InitialLoadState.Ready &&
         (!isImeVisible || isAddInputFocused)
 
@@ -504,7 +503,6 @@ fun MealEditorScreen(
                         .fillMaxSize()
                         .padding(innerPadding)
                 ) {
-                    // Collapse the tall header to a slim 1-line Meal Total bar while typing into an item or on ultra-short viewports
                     val useCompactHeader = isImeVisible && (isItemQtyFocused || isAddInputFocused || maxHeight < 440.dp)
 
                     Column(modifier = Modifier.fillMaxSize()) {
@@ -619,6 +617,7 @@ fun MealEditorScreen(
                                         SegmentedButton(
                                             selected = state.portionViewMode == mode,
                                             onClick = { viewModel.onPortionViewModeChanged(mode) },
+                                            icon = {},
                                             shape = SegmentedButtonDefaults.itemShape(
                                                 index = index,
                                                 count = options.size

@@ -254,6 +254,7 @@ fun ApiKeysDialog(
                         SegmentedButton(
                             selected = selectedProvider == provider,
                             onClick = { selectedProvider = provider },
+                            icon = {},
                             shape = SegmentedButtonDefaults.itemShape(idx, providers.size)
                         ) {
                             Text(

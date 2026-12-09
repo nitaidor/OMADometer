@@ -351,6 +351,7 @@ fun MealDetailsScreen(
                             SegmentedButton(
                                 selected = state.portionViewMode == mode,
                                 onClick = { viewModel.setPortionViewMode(mode) },
+                                icon = {},
                                 shape = SegmentedButtonDefaults.itemShape(index, options.size)
                             ) {
                                 Text(
