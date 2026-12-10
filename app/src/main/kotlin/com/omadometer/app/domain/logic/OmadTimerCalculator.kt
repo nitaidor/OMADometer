@@ -41,7 +41,7 @@ object OmadTimerCalculator {
                     diffMinutes in -15..0 -> OmadTimerStatus(
                         phase = OmadPhase.MEAL_TIME_NOW,
                         headline = "OMAD Meal Time",
-                        countdownText = "Window active now",
+                        countdownText = "OMAD active now",
                         scheduleSubtitle = "Scheduled at $formattedMealTime"
                     )
                     diffMinutes in 1..60 -> OmadTimerStatus(
