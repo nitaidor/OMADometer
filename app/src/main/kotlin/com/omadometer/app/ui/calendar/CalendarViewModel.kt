@@ -76,8 +76,8 @@ class CalendarViewModel(
             val dayActivities = activitiesByDate[dateIso].orEmpty()
             val dayCalories = MealRepository.computeTotals(dayMeals).calories
             val dayBurned = ActivityRepository.computeTotalBurned(dayActivities)
-            val targetCal = if (date.isAfter(today)) {
-                settings.targets.calories
+            val targetCal = if (date.isBefore(today)) {
+                snapshotsInMonth[dateIso]?.targets?.calories
             } else {
                 snapshotsInMonth[dateIso]?.targets?.calories ?: settings.targets.calories
             }

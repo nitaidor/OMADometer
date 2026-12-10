@@ -14,7 +14,9 @@ import com.omadometer.app.data.repository.AutomaticTargetsManager
 import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.data.repository.WeighInRepository
 import com.omadometer.app.domain.model.DayScheduleAndTargets
+import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.NutritionTotals
+import com.omadometer.app.domain.model.OmadMode
 import com.omadometer.app.domain.model.UserProfileConfig
 import java.time.LocalDate
 import java.util.UUID
@@ -74,11 +76,19 @@ class DayTimelineViewModel(
         settingsRepository.settingsFlow,
         statusMessageFlow
     ) { records, snapshot, settings, message ->
-        val isFutureDate = parsedDate.isAfter(LocalDate.now())
-        val resolvedSchedule = if (!isFutureDate && snapshot != null) {
-            snapshot
-        } else {
-            DayScheduleAndTargets(
+        val today = LocalDate.now()
+        val isFutureDate = parsedDate.isAfter(today)
+        val isPastDate = parsedDate.isBefore(today)
+        val resolvedSchedule = when {
+            !isFutureDate && snapshot != null -> snapshot
+            isPastDate -> DayScheduleAndTargets(
+                dateIso = dateIso,
+                mode = OmadMode.OFF,
+                startMinutesOfDay = 17 * 60,
+                endMinutesOfDay = null,
+                targets = NutritionTargets()
+            )
+            else -> DayScheduleAndTargets(
                 dateIso = dateIso,
                 mode = settings.omadSchedule.mode,
                 startMinutesOfDay = settings.omadSchedule.startMinutesOfDay,

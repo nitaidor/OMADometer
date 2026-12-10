@@ -100,6 +100,9 @@ interface WeighInDao {
     @Query("SELECT * FROM weigh_ins WHERE id = :id LIMIT 1")
     suspend fun getWeighIn(id: String): WeighInEntity?
 
+    @Query("SELECT MIN(dateIso) FROM weigh_ins")
+    suspend fun getEarliestWeighInDate(): String?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertWeighIn(weighIn: WeighInEntity)
 

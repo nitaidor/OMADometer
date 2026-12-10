@@ -10,8 +10,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.omadometer.app.data.preferences.AppSettings
 import com.omadometer.app.ui.theme.OMADometerTheme
+import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,6 +38,19 @@ class MainActivity : ComponentActivity() {
                     MainNavigation()
                 }
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val app = application as OmadApplication
+        lifecycleScope.launch(Dispatchers.IO) {
+            val settings = app.container.settingsRepository.getCurrentSettings()
+            app.container.mealRepository.ensureTodayInitialized(
+                today = LocalDate.now(),
+                schedule = settings.omadSchedule,
+                targets = settings.targets
+            )
         }
     }
 }

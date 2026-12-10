@@ -31,6 +31,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 data class SettingsUiState(
     val isLoaded: Boolean = false,
@@ -52,6 +54,7 @@ class SettingsViewModel(
 ) : ViewModel() {
 
     private val statusMessageFlow = MutableStateFlow<String?>(null)
+    private val settingsMutationMutex = Mutex()
 
     val uiState: StateFlow<SettingsUiState> = combine(
         settingsRepository.settingsFlow,
@@ -205,16 +208,18 @@ class SettingsViewModel(
 
     fun updateTargets(newTargets: NutritionTargets) {
         viewModelScope.launch {
-            val current = settingsRepository.getCurrentSettings()
-            mealRepository.updateTodayAndFreezePastDays(
-                today = LocalDate.now(),
-                previousSchedule = current.omadSchedule,
-                previousTargets = current.targets,
-                newSchedule = current.omadSchedule,
-                newTargets = newTargets
-            )
-            settingsRepository.updateTargets(newTargets)
-            statusMessageFlow.value = "Daily targets saved."
+            settingsMutationMutex.withLock {
+                val current = settingsRepository.getCurrentSettings()
+                mealRepository.updateTodayAndFreezePastDays(
+                    today = LocalDate.now(),
+                    previousSchedule = current.omadSchedule,
+                    previousTargets = current.targets,
+                    newSchedule = current.omadSchedule,
+                    newTargets = newTargets
+                )
+                settingsRepository.updateTargets(newTargets)
+                statusMessageFlow.value = "Daily targets saved."
+            }
         }
     }
 
@@ -255,19 +260,21 @@ class SettingsViewModel(
 
     fun updateOmadSchedule(newSchedule: OmadScheduleConfig) {
         viewModelScope.launch {
-            val current = settingsRepository.getCurrentSettings()
-            mealRepository.updateTodayAndFreezePastDays(
-                today = LocalDate.now(),
-                previousSchedule = current.omadSchedule,
-                previousTargets = current.targets,
-                newSchedule = newSchedule,
-                newTargets = current.targets
-            )
-            settingsRepository.updateOmadSchedule(newSchedule)
-            reminderScheduler.rescheduleAll(
-                config = newSchedule,
-                timeFormat = current.timeFormat
-            )
+            settingsMutationMutex.withLock {
+                val current = settingsRepository.getCurrentSettings()
+                mealRepository.updateTodayAndFreezePastDays(
+                    today = LocalDate.now(),
+                    previousSchedule = current.omadSchedule,
+                    previousTargets = current.targets,
+                    newSchedule = newSchedule,
+                    newTargets = current.targets
+                )
+                settingsRepository.updateOmadSchedule(newSchedule)
+                reminderScheduler.rescheduleAll(
+                    config = newSchedule,
+                    timeFormat = current.timeFormat
+                )
+            }
         }
     }
 

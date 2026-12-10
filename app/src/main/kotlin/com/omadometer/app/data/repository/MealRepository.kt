@@ -9,6 +9,7 @@ import com.omadometer.app.data.local.MealEntity
 import com.omadometer.app.data.local.MealItemEntity
 import com.omadometer.app.data.local.MealWithItems
 import com.omadometer.app.data.local.OmadDatabase
+import com.omadometer.app.data.local.WeighInDao
 import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.DayScheduleAndTargets
 import com.omadometer.app.domain.model.FoodBaseline
@@ -21,13 +22,17 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class MealRepository(
     private val database: OmadDatabase,
     private val mealDao: MealDao = database.mealDao(),
     private val snapshotDao: DailyDaySnapshotDao = database.dailyDaySnapshotDao(),
-    private val activityDao: ActivityDao = database.activityDao()
+    private val activityDao: ActivityDao = database.activityDao(),
+    private val weighInDao: WeighInDao = database.weighInDao()
 ) {
+    private val snapshotMutex = Mutex()
 
     fun observeMealsForDate(dateIso: String): Flow<List<MealWithItems>> =
         mealDao.observeMealsWithItemsForDate(dateIso)
@@ -81,7 +86,7 @@ class MealRepository(
         today: LocalDate,
         schedule: OmadScheduleConfig,
         targets: NutritionTargets
-    ) {
+    ) = snapshotMutex.withLock {
         database.withTransaction {
             backfillMissingPastDays(
                 today = today,
@@ -104,7 +109,7 @@ class MealRepository(
         previousTargets: NutritionTargets,
         newSchedule: OmadScheduleConfig,
         newTargets: NutritionTargets
-    ) {
+    ) = snapshotMutex.withLock {
         database.withTransaction {
             backfillMissingPastDays(
                 today = today,
@@ -125,7 +130,8 @@ class MealRepository(
         val earliestSnap = snapshotDao.getEarliestSnapshotDate()?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         val earliestMeal = mealDao.getEarliestMealDate()?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         val earliestActivity = activityDao.getEarliestActivityDate()?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-        val earliest = listOfNotNull(earliestSnap, earliestMeal, earliestActivity).minOrNull() ?: return
+        val earliestWeighIn = weighInDao.getEarliestWeighInDate()?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        val earliest = listOfNotNull(earliestSnap, earliestMeal, earliestActivity, earliestWeighIn).minOrNull() ?: return
         val yesterday = today.minusDays(1)
         if (earliest.isAfter(yesterday)) return
 
