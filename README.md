@@ -9,7 +9,7 @@ Tracking meals and sticking to an intermittent fasting or One Meal A Day (OMAD) 
 **OMADometer** is a nutrition tracker built specifically for fasting and OMAD protocols. It pairs multimodal AI meal scanning with a local portion-ratio engine and a persistent personal food chart:
 
 - **Effortless Logging:** Snap a photo or type what you ate in plain text to detect foods, portions, calories, and macronutrients in seconds.
-- **Zero-Lag Portion Scaling:** Toggle between household friendly units (spoons, slices, cups) and exact weights (grams, ml) with instant local recalculation—no extra API requests required.
+- **Zero-Lag Portion Scaling:** Toggle between household friendly units (spoons, slices, cups) and exact weights (grams, ml) with instant local recalculation, with no extra API requests required.
 - **Privacy & Ownership:** Your logs, photos, and encrypted API keys stay on your device with no remote database tracking.
 
 ## Key Features
@@ -23,7 +23,7 @@ Tracking meals and sticking to an intermittent fasting or One Meal A Day (OMAD) 
 * **Weight Loss Tracker, BMI & Automatic AI Targets:** Log weigh-ins with automatic BMI calculation, view a monthly weight chart and averages, and optionally let your active AI calculate daily intake and burn targets from your body profile.
 * **Fasting & OMAD Window Timer:** Configure single daily OMAD meal times or flexible eating windows with customizable advance notifications ($5$ to $60$ minutes prior) and a daily weigh-in reminder.
 * **24-Hour Timeline & Calendar:** Review your meals and activities on an hour-by-hour vertical timeline with daily summaries and photo thumbnails. Past days preserve immutable snapshots of their active schedules and daily targets.
-* **Home Screen Widgets:** Four device-theme-aware home screen widgets—**Nutrition Summary** (3×2–4×2), **Calories & Net** (2×1–4×1), **Fasting Timer** (2×1), and **Calories & Fasting** (4×1)—with synchronized updates.
+* **Home Screen Widgets:** Four device-theme-aware home screen widgets (**Nutrition Summary** (3×2–4×2), **Calories & Net** (2×1–4×1), **Fasting Timer** (2×1), and **Calories & Fasting** (4×1)) with synchronized updates.
 * **Encrypted Multi-Provider API Key Manager:** Securely store multiple Gemini, Claude, and ChatGPT API keys encrypted on-device with live connection testing (`Valid`, `Invalid`, `Rate Limited`).
 * **Personalized Dashboard & Display:** Set custom calorie and macro goals, toggle dashboard metric visibility, choose $12$h/$24$h clock and date formats, and switch between System, Light, and Dark themes.
 

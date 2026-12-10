@@ -90,7 +90,7 @@ private val HELP_TOPICS = listOf(
         body = """
             Once a meal opens in the editor, every item keeps its own conversion ratio:
 
-            • Friendly Units vs. Detailed Units: Flip the toggle at the top of a meal to switch between everyday household units (eggs, slices, spoons, cups) and exact weight/volume (g, mg, ml — or oz, fl oz in Imperial mode).
+            • Friendly Units vs. Detailed Units: Flip the toggle at the top of a meal to switch between everyday household units (eggs, slices, spoons, cups) and exact weight/volume (g, mg, ml, or oz, fl oz in Imperial mode).
             • Instant Math: Changing any number recalculates that item's equivalent unit, calories, and macros locally with zero network delay or API usage.
             • Adding Missing Foods (+ Add): Type a food in the bottom bar (e.g., "3 boiled eggs" or "6 oz steak"). If the food already matches your Saved Conversion Chart, it loads instantly without AI; otherwise one quick lookup fetches its baseline ratio.
             • Viewing vs. Editing: Tapping any saved meal opens a read-only viewer first; tap Edit Meal when you want to adjust portions, date, or time. Editing an older meal preserves its original food ratios while adding new items uses your latest chart.
@@ -139,7 +139,7 @@ private val HELP_TOPICS = listOf(
 
             • Automatic Targets (AI): Check Automatic Targets to let your active AI provider calculate recommended daily intake and active exercise burn targets from your Weight, Height, Age (Date of Birth), Sex, and Desired Weight.
             • Automatic Updates: Whenever you log a new weigh-in or edit your height, birth date, sex, or desired weight while Automatic Targets is enabled, targets update automatically in the background.
-            • Historical Snapshots: Updating targets today never changes past days—every past date keeps the targets and fasting schedule that were active on that day.
+            • Historical Snapshots: Updating targets today never changes past days: every past date keeps the targets and fasting schedule that were active on that day.
         """.trimIndent()
     ),
     HelpTopic(
@@ -171,7 +171,7 @@ private val HELP_TOPICS = listOf(
         icon = Icons.Default.Settings,
         body = """
             • Personalize Display: Under Settings → Appearance & Display, choose System / Light / Dark theme, Metric / Imperial / System units, 12-hour or 24-hour clocks, date format (DD/MM/YYYY or MM/DD/YYYY), and toggle which metric cards appear on Home and Day View.
-            • Home Screen Widgets: Add any of the 4 OMADometer widgets to your phone's home screen—Nutrition Summary (3×2–4×2), Calories & Net (2×1–4×1), Fasting Timer (2×1), or Calories & Fasting (4×1). All widgets automatically follow your device's Light/Dark theme.
+            • Home Screen Widgets: Add any of the 4 OMADometer widgets to your phone's home screen: Nutrition Summary (3×2–4×2), Calories & Net (2×1–4×1), Fasting Timer (2×1), or Calories & Fasting (4×1). All widgets automatically follow your device's Light/Dark theme.
             • Local Privacy: All meal logs, photos, weights, and encrypted API keys stay locally on your device. No account or cloud database is used.
             • Updates: Use Check for Updates in Settings (or the automatic startup check when opening the app) to download and install new releases directly from GitHub.
         """.trimIndent()
