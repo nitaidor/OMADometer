@@ -209,7 +209,6 @@ fun TodayContent(
         )
     }
 
-    val dateFormatted = DateTimeFormatters.formatDate(state.todayDate, state.settings.dateFormat)
     val activeKey = state.settings.apiKeys.firstOrNull { it.isActive }
 
     val entries = remember(state.meals, state.activities) {
@@ -224,18 +223,11 @@ fun TodayContent(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
-            Column {
-                Text(
-                    text = "OMADometer",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "Home \u00B7 $dateFormatted",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            Text(
+                text = "OMADometer",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold
+            )
         }
 
         if (!state.hasActiveApiKey) {

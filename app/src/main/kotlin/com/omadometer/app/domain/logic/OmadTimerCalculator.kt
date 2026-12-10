@@ -18,7 +18,8 @@ object OmadTimerCalculator {
         now: LocalDateTime,
         timeFormat: TimeFormatPreference,
         isSystem24Hour: Boolean,
-        locale: Locale = Locale.getDefault()
+        locale: Locale = Locale.getDefault(),
+        includeSeconds: Boolean = true
     ): OmadTimerStatus {
         val currentMinutes = now.hour * 60 + now.minute
         return when (config.mode) {
@@ -46,7 +47,7 @@ object OmadTimerCalculator {
                     diffMinutes in 1..60 -> OmadTimerStatus(
                         phase = OmadPhase.MEAL_TIME_APPROACHING,
                         headline = "Meal Approaching",
-                        countdownText = "In ${formatDuration(diffToday)}",
+                        countdownText = "In ${formatDuration(diffToday, includeSeconds)}",
                         scheduleSubtitle = "Scheduled at $formattedMealTime"
                     )
                     else -> {
@@ -55,7 +56,7 @@ object OmadTimerCalculator {
                         OmadTimerStatus(
                             phase = OmadPhase.FASTING,
                             headline = "Fasting",
-                            countdownText = "Meal in ${formatDuration(remaining)}",
+                            countdownText = "Meal in ${formatDuration(remaining, includeSeconds)}",
                             scheduleSubtitle = "Daily OMAD at $formattedMealTime"
                         )
                     }
@@ -88,7 +89,7 @@ object OmadTimerCalculator {
                     OmadTimerStatus(
                         phase = OmadPhase.EATING_WINDOW_OPEN,
                         headline = "Eating Window Open",
-                        countdownText = "Closes in ${formatDuration(remaining)}",
+                        countdownText = "Closes in ${formatDuration(remaining, includeSeconds)}",
                         scheduleSubtitle = subtitle
                     )
                 } else {
@@ -98,7 +99,7 @@ object OmadTimerCalculator {
                     OmadTimerStatus(
                         phase = OmadPhase.FASTING,
                         headline = "Fasting",
-                        countdownText = "Opens in ${formatDuration(remaining)}",
+                        countdownText = "Opens in ${formatDuration(remaining, includeSeconds)}",
                         scheduleSubtitle = subtitle
                     )
                 }
@@ -111,13 +112,14 @@ object OmadTimerCalculator {
         return LocalTime.of(clamped / 60, clamped % 60)
     }
 
-    fun formatDuration(duration: Duration): String {
+    fun formatDuration(duration: Duration, includeSeconds: Boolean = true): String {
         val totalSeconds = duration.seconds.coerceAtLeast(0)
         val hours = totalSeconds / 3600
         val minutes = (totalSeconds % 3600) / 60
         val seconds = totalSeconds % 60
         return when {
             hours > 0 -> "${hours}h ${minutes}m"
+            !includeSeconds -> "${((totalSeconds + 59) / 60)}m"
             minutes > 0 -> "${minutes}m ${seconds}s"
             else -> "${seconds}s"
         }

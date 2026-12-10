@@ -120,4 +120,17 @@ class UnitConverterTest {
         assertEquals(nowMinutes, UnitConverter.clampLogMinutes(today, nowMinutes + 60, today, nowMinutes))
         assertEquals(1200, UnitConverter.clampLogMinutes(today.minusDays(1), 1200, today, nowMinutes))
     }
+
+    @Test
+    fun omadTimerCalculator_formatDuration_hidesSecondsForWidgets() {
+        val d1 = java.time.Duration.ofMinutes(6).plusSeconds(52)
+        assertEquals("6m 52s", OmadTimerCalculator.formatDuration(d1, includeSeconds = true))
+        assertEquals("7m", OmadTimerCalculator.formatDuration(d1, includeSeconds = false))
+
+        val d2 = java.time.Duration.ofSeconds(45)
+        assertEquals("45s", OmadTimerCalculator.formatDuration(d2, includeSeconds = true))
+        assertEquals("1m", OmadTimerCalculator.formatDuration(d2, includeSeconds = false))
+
+        assertEquals("0m", OmadTimerCalculator.formatDuration(java.time.Duration.ZERO, includeSeconds = false))
+    }
 }

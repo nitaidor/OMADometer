@@ -86,7 +86,8 @@ class OmadCompactRowWidgetProvider : AppWidgetProvider() {
                 config = settings.omadSchedule,
                 now = LocalDateTime.now(),
                 timeFormat = settings.timeFormat,
-                isSystem24Hour = isSystem24Hour
+                isSystem24Hour = isSystem24Hour,
+                includeSeconds = false
             )
 
             val launchIntent = Intent(context, MainActivity::class.java).apply {

@@ -94,9 +94,6 @@ object OmadWidgetRefresher {
 
 class OmadWidgetTickReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
-        val appContext = context.applicationContext
-        OmadTimerWidgetProvider.refreshAll(appContext)
-        OmadCompactRowWidgetProvider.refreshAll(appContext)
-        OmadWidgetRefresher.syncTimerAlarm(appContext)
+        OmadWidgetRefresher.refreshAll(context.applicationContext)
     }
 }

@@ -1,6 +1,11 @@
 package com.omadometer.app
 
 import android.app.Application
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.res.Configuration
 import com.omadometer.app.data.local.OmadDatabase
 import com.omadometer.app.data.preferences.SettingsRepository
 import com.omadometer.app.data.remote.FoodAiClient
@@ -50,6 +55,14 @@ class OmadApplication : Application() {
         container = AppContainer(this)
         container.reminderScheduler.ensureNotificationChannel()
         container.updateManager.checkOnColdStartIfNeeded()
+        registerReceiver(
+            object : BroadcastReceiver() {
+                override fun onReceive(context: Context, intent: Intent?) {
+                    com.omadometer.app.widget.OmadWidgetRefresher.refreshAll(this@OmadApplication)
+                }
+            },
+            IntentFilter(Intent.ACTION_CONFIGURATION_CHANGED)
+        )
         appScope.launch {
             val settings = container.settingsRepository.getCurrentSettings()
             container.mealRepository.ensureTodayInitialized(
@@ -59,5 +72,10 @@ class OmadApplication : Application() {
             )
             com.omadometer.app.widget.OmadWidgetRefresher.refreshAll(this@OmadApplication)
         }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        com.omadometer.app.widget.OmadWidgetRefresher.refreshAll(this)
     }
 }
