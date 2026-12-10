@@ -9,7 +9,7 @@ Tracking meals and sticking to an intermittent fasting or One Meal A Day (OMAD) 
 **OMADometer** is a nutrition tracker built specifically for fasting and OMAD protocols. It pairs multimodal AI meal scanning with a local portion-ratio engine and a persistent personal food chart:
 
 - **Effortless Logging:** Snap a photo or type what you ate in plain text to detect foods, portions, calories, and macronutrients in seconds.
-- **Zero-Lag Portion Scaling:** Toggle between household friendly units (spoons, slices, cups) and exact weights (grams, ml) with instant local recalculation—no extra API requests required.
+- **Zero-Lag Portion Scaling:** Toggle between household friendly units (spoons, slices, cups) and exact weights (grams, ml) with instant local recalculation- no extra API requests required.
 - **Privacy & Ownership:** Your logs, photos, and encrypted API keys stay on your device with no remote database tracking.
 
 ## Key Features
