@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -35,6 +36,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -356,9 +358,7 @@ fun ActivityEditorScreen(
     }
 
     Scaffold(
-        modifier = modifier
-            .fillMaxSize()
-            .imePadding(),
+        modifier = modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
@@ -397,6 +397,33 @@ fun ActivityEditorScreen(
                     }
                 }
             )
+        },
+        bottomBar = {
+            if (!state.isLoading) {
+                Surface(tonalElevation = 3.dp) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .imePadding()
+                            .padding(horizontal = 16.dp, vertical = 10.dp)
+                    ) {
+                        Button(
+                            onClick = viewModel::saveActivity,
+                            enabled = !state.isSaving && !state.isDeleting,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Text(
+                                if (state.isExisting) "Save Changes" else "Save Activity",
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+            }
         }
     ) { innerPadding ->
         if (state.isLoading) {
@@ -422,9 +449,8 @@ fun ActivityEditorScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             OutlinedTextField(
                 value = state.title,
@@ -489,24 +515,11 @@ fun ActivityEditorScreen(
                 onValueChange = viewModel::onNotesChanged,
                 label = { Text("Notes (optional)") },
                 placeholder = { Text("e.g. 45 min incline walk") },
-                minLines = 2,
-                maxLines = 4,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp)
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Button(
-                onClick = viewModel::saveActivity,
-                enabled = !state.isSaving && !state.isDeleting,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp),
+                    .weight(1f),
                 shape = RoundedCornerShape(14.dp)
-            ) {
-                Text(if (state.isExisting) "Save Changes" else "Save Activity", fontWeight = FontWeight.Bold)
-            }
+            )
         }
     }
 }

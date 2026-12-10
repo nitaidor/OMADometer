@@ -303,9 +303,8 @@ fun TextBatchEntryScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
                 text = "Target date: $targetDateLabel",
@@ -431,7 +430,12 @@ fun TextBatchEntryScreen(
             }
 
             // SECTION 2: NEW FOODS TEXT BOX
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 Text(
                     text = "New foods (will ask AI):",
                     style = MaterialTheme.typography.titleMedium,
@@ -440,22 +444,15 @@ fun TextBatchEntryScreen(
                 OutlinedTextField(
                     state = foodsTextState,
                     label = { Text("Unsaved new foods (optional if using saved foods)") },
-                    placeholder = { Text("e.g. steak, cooked white rice, four boiled eggs") },
-                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 6),
-                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = {
+                        Text("e.g., \"steak, two spoons of cooked white rice, four boiled eggs\"")
+                    },
+                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 1),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
                     shape = RoundedCornerShape(16.dp)
                 )
-                OutlinedButton(
-                    onClick = {
-                        foodsTextState.setTextAndPlaceCursorAtEnd(
-                            "steak, cooked white rice, four boiled eggs"
-                        )
-                    },
-                    modifier = Modifier.heightIn(min = 40.dp),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Fill Example Text", maxLines = 1, softWrap = false)
-                }
             }
         }
     }
