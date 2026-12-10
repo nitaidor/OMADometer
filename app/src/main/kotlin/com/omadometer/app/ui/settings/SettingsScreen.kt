@@ -739,6 +739,9 @@ fun SettingsScreen(
                             ),
                             onClick = { timePickerTarget = ActiveTimePickerTarget.WEIGH_IN_REMINDER }
                         )
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !canScheduleExactAlarms) {
+                            ExactAlarmsPermissionBanner()
+                        }
                     }
                 }
             }
@@ -1081,35 +1084,7 @@ fun SettingsScreen(
                     }
 
                     if (anyExactAlertsEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !canScheduleExactAlarms) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = "Exact alarms permission is off (alerts may vary by a few minutes).",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.weight(1f)
-                            )
-                            TextButton(
-                                onClick = {
-                                    val exactIntent = Intent(
-                                        AndroidSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                                        Uri.parse("package:${context.packageName}")
-                                    )
-                                    runCatching { context.startActivity(exactIntent) }.onFailure {
-                                        val appDetailsIntent = Intent(
-                                            AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                            Uri.parse("package:${context.packageName}")
-                                        )
-                                        runCatching { context.startActivity(appDetailsIntent) }
-                                    }
-                                }
-                            ) {
-                                Text("Allow")
-                            }
-                        }
+                        ExactAlarmsPermissionBanner()
                     }
                 }
             }
@@ -1499,6 +1474,40 @@ private fun VisibilitySwitchRow(
             modifier = Modifier.weight(1f)
         )
         Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+@Composable
+private fun ExactAlarmsPermissionBanner() {
+    val context = LocalContext.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = "Exact alarms permission is off (alerts may vary by a few minutes).",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
+        TextButton(
+            onClick = {
+                val exactIntent = Intent(
+                    AndroidSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                    Uri.parse("package:${context.packageName}")
+                )
+                runCatching { context.startActivity(exactIntent) }.onFailure {
+                    val appDetailsIntent = Intent(
+                        AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:${context.packageName}")
+                    )
+                    runCatching { context.startActivity(appDetailsIntent) }
+                }
+            }
+        ) {
+            Text("Allow")
+        }
     }
 }
 
