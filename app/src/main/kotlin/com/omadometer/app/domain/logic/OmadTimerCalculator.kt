@@ -99,7 +99,7 @@ object OmadTimerCalculator {
                     OmadTimerStatus(
                         phase = OmadPhase.FASTING,
                         headline = "Fasting",
-                        countdownText = "Opens in ${formatDuration(remaining, includeSeconds)}",
+                        countdownText = "Window opens in ${formatDuration(remaining, includeSeconds)}",
                         scheduleSubtitle = subtitle
                     )
                 }

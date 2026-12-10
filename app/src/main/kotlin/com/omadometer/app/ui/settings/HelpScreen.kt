@@ -171,7 +171,7 @@ private val HELP_TOPICS = listOf(
         icon = Icons.Default.Settings,
         body = """
             • Personalize Display: Under Settings → Appearance & Display, choose System / Light / Dark theme, Metric / Imperial / System units, 12-hour or 24-hour clocks, date format (DD/MM/YYYY or MM/DD/YYYY), and toggle which metric cards appear on Home and Day View.
-            • Home Screen Widget: Add the OMADometer widget (4×3 or 3×3) to your phone's home screen to view your fasting countdown, calories, macros, burned/net calories, and weight/BMI at a glance. The widget automatically follows your device's Light/Dark theme.
+            • Home Screen Widgets: Add any of the 4 OMADometer widgets to your phone's home screen—Nutrition Summary (3×2–4×2), Calories & Net (2×1–4×1), Fasting Timer (2×1), or Calories & Fasting (4×1). All widgets automatically follow your device's Light/Dark theme.
             • Local Privacy: All meal logs, photos, weights, and encrypted API keys stay locally on your device. No account or cloud database is used.
             • Updates: Use Check for Updates in Settings (or the automatic startup check when opening the app) to download and install new releases directly from GitHub.
         """.trimIndent()
