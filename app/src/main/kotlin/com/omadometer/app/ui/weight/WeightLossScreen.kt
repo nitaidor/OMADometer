@@ -68,6 +68,7 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.roundToInt
 
 @Composable
 fun WeightLossScreen(
@@ -597,10 +598,14 @@ private fun MonthlyWeightGraphCard(
                 val rawMax = allValues.maxOrNull() ?: 100.0
                 val span = (rawMax - rawMin).coerceAtLeast(if (isImperial) 4.0 else 2.0)
                 val pad = span * 0.18
-                val minVal = floor(rawMin - pad).coerceAtLeast(0.0)
-                val maxValCeil = ceil(rawMax + pad)
-                val maxVal = if (((maxValCeil - minVal).toInt() % 2) != 0) maxValCeil + 1.0 else maxValCeil
-                val valRange = (maxVal - minVal).coerceAtLeast(2.0)
+                val minVal = (floor((rawMin - pad) / 10.0) * 10.0).coerceAtLeast(0.0)
+                val maxValRaw = ceil((rawMax + pad) / 10.0) * 10.0
+                val maxVal = if (((maxValRaw - minVal).roundToInt() % 20) != 0) {
+                    maxValRaw + 10.0
+                } else {
+                    maxValRaw
+                }
+                val valRange = (maxVal - minVal).coerceAtLeast(20.0)
                 val daysInMonth = month.lengthOfMonth().coerceAtLeast(28)
 
                 Row(
