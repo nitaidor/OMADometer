@@ -58,6 +58,8 @@ class OmadApplication : Application() {
                 targets = settings.targets
             )
             com.omadometer.app.widget.OmadSummaryWidgetProvider.refreshAll(this@OmadApplication)
+            com.omadometer.app.widget.OmadCaloriesWidgetProvider.refreshAll(this@OmadApplication)
+            com.omadometer.app.widget.OmadTimerWidgetProvider.refreshAll(this@OmadApplication)
         }
     }
 }
