@@ -10,7 +10,7 @@
         android:id="@+id/widget_timer_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/widget_bg_card_light"
+        android:background="@drawable/widget_bg_card"
         android:orientation="vertical"
         android:paddingHorizontal="12dp"
         android:paddingVertical="8dp">
@@ -53,7 +53,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:background="@drawable/widget_bg_card_light"
+        android:background="@drawable/widget_bg_card"
         android:orientation="vertical"
         android:paddingHorizontal="12dp"
         android:paddingVertical="8dp">
@@ -144,7 +144,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:background="@drawable/widget_bg_inner_light"
+                android:background="@drawable/widget_bg_inner"
                 android:orientation="vertical"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="5dp">
@@ -191,7 +191,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="2dp"
                 android:layout_weight="1"
-                android:background="@drawable/widget_bg_inner_light"
+                android:background="@drawable/widget_bg_inner"
                 android:orientation="vertical"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="5dp">
@@ -238,7 +238,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
                 android:layout_weight="1"
-                android:background="@drawable/widget_bg_inner_light"
+                android:background="@drawable/widget_bg_inner"
                 android:orientation="vertical"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="5dp">
@@ -286,7 +286,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:background="@drawable/widget_bg_inner_light"
+            android:background="@drawable/widget_bg_inner"
             android:orientation="vertical"
             android:paddingHorizontal="10dp"
             android:paddingVertical="6dp">
@@ -313,7 +313,7 @@
                     android:id="@+id/widget_net_badge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/widget_bg_chip_light"
+                    android:background="@drawable/widget_bg_chip"
                     android:paddingHorizontal="6dp"
                     android:paddingVertical="2dp"
                     android:text="Net: 0 kcal"
@@ -350,7 +350,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:background="@drawable/widget_bg_card_light"
+        android:background="@drawable/widget_bg_card"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="12dp"

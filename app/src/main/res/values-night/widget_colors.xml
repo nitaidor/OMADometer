@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="widget_outer_bg">#121B19</color>
-    <color name="widget_card_bg">#1D2926</color>
-    <color name="widget_chip_bg">#124E45</color>
-    <color name="widget_text_primary">#E6EFEA</color>
-    <color name="widget_text_secondary">#A6B7B1</color>
-    <color name="widget_accent_primary">#80D8C8</color>
+    <color name="app_launch_bg">#0F1514</color>
+    <color name="widget_outer_bg">#0F1514</color>
+    <color name="widget_card_bg">#161E1D</color>
+    <color name="widget_inner_bg">#27302E</color>
+    <color name="widget_chip_bg">#00504A</color>
+    <color name="widget_text_primary">#DFE4E2</color>
+    <color name="widget_text_secondary">#BEC9C6</color>
+    <color name="widget_accent_primary">#81D5CB</color>
+    <color name="widget_accent_chip">#A7F3EA</color>
     <color name="widget_accent_burn">#FF7043</color>
-    <color name="widget_accent_protein">#60A5FA</color>
-    <color name="widget_accent_carbs">#FBBF24</color>
-    <color name="widget_accent_fat">#F472B6</color>
-    <color name="widget_progress_track">#2E3D39</color>
+    <color name="widget_accent_protein">#1976D2</color>
+    <color name="widget_accent_carbs">#E68A00</color>
+    <color name="widget_accent_fat">#D8436B</color>
+    <color name="widget_progress_track">#2F3A38</color>
 </resources>
