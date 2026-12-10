@@ -961,7 +961,12 @@ fun SettingsScreen(
                                         caloriesBurned = burnedText.toIntOrNull()
                                     )
                                     viewModel.updateTargets(newTargets)
-                                    isEditingTargets = false
+                                    val hasAnyNewTarget = newTargets.calories != null ||
+                                        newTargets.proteinGrams != null ||
+                                        newTargets.carbsGrams != null ||
+                                        newTargets.fatGrams != null ||
+                                        newTargets.caloriesBurned != null
+                                    isEditingTargets = !hasAnyNewTarget
                                 },
                                 modifier = Modifier
                                     .weight(1f)

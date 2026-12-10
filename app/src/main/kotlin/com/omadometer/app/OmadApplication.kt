@@ -57,6 +57,7 @@ class OmadApplication : Application() {
                 schedule = settings.omadSchedule,
                 targets = settings.targets
             )
+            com.omadometer.app.widget.OmadSummaryWidgetProvider.refreshAll(this@OmadApplication)
         }
     }
 }

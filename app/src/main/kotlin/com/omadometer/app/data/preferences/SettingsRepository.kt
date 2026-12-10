@@ -54,7 +54,7 @@ data class SavedApiKeyRecord(
 
 @Serializable
 private data class OmadSchedulePayload(
-    val mode: OmadMode = OmadMode.EATING_WINDOW,
+    val mode: OmadMode = OmadMode.OFF,
     val startMinutesOfDay: Int = 17 * 60,
     val endMinutesOfDay: Int? = 19 * 60,
     val notifyBeforeMealEnabled: Boolean = false,

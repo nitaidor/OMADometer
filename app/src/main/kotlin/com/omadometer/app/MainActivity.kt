@@ -13,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.omadometer.app.data.preferences.AppSettings
 import com.omadometer.app.ui.theme.OMADometerTheme
+import com.omadometer.app.widget.OmadSummaryWidgetProvider
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -51,6 +52,12 @@ class MainActivity : ComponentActivity() {
                 schedule = settings.omadSchedule,
                 targets = settings.targets
             )
+            OmadSummaryWidgetProvider.refreshAll(this@MainActivity)
         }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        OmadSummaryWidgetProvider.refreshAll(this)
     }
 }

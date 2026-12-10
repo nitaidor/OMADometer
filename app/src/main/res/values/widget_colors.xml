@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_outer_bg">#F4FBF8</color>
+    <color name="widget_card_bg">#E6F2EE</color>
+    <color name="widget_chip_bg">#CBEBE2</color>
+    <color name="widget_text_primary">#111C19</color>
+    <color name="widget_text_secondary">#4C5C57</color>
+    <color name="widget_accent_primary">#006B5E</color>
+    <color name="widget_accent_burn">#FF7043</color>
+    <color name="widget_accent_protein">#3B82F6</color>
+    <color name="widget_accent_carbs">#F59E0B</color>
+    <color name="widget_accent_fat">#EC4899</color>
+    <color name="widget_progress_track">#CFE0DA</color>
+</resources>
