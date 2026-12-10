@@ -1,18 +1,14 @@
 package com.omadometer.app.widget
 
 import android.app.PendingIntent
-import android.app.UiModeManager
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.content.res.Configuration
-import android.content.res.Resources
 import android.graphics.Color
 import android.os.Build
-import android.text.format.DateFormat
 import android.view.View
 import android.widget.RemoteViews
 import com.omadometer.app.MainActivity
@@ -20,12 +16,9 @@ import com.omadometer.app.OmadApplication
 import com.omadometer.app.R
 import com.omadometer.app.data.repository.ActivityRepository
 import com.omadometer.app.data.repository.MealRepository
-import com.omadometer.app.domain.logic.OmadTimerCalculator
 import com.omadometer.app.domain.logic.PortionRatioEngine
-import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.ui.components.formatSignedNetCalories
 import java.time.LocalDate
-import java.time.LocalDateTime
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +37,7 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 updateWidgets(context, appWidgetManager, appWidgetIds)
+                OmadWidgetRefresher.refreshAll(context, excludeProvider = OmadSummaryWidgetProvider::class.java)
             } finally {
                 pendingResult.finish()
             }
@@ -71,27 +65,16 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
         ) {
             val app = context.applicationContext as? OmadApplication ?: return
             val container = app.container
-            val today = LocalDate.now()
-            val todayIso = today.toString()
+            val todayIso = LocalDate.now().toString()
 
             val settings = container.settingsRepository.getCurrentSettings()
             val meals = container.mealRepository.observeMealsForDate(todayIso).first()
             val activities = container.activityRepository.observeActivitiesForDate(todayIso).first()
-            val latestWeight = container.weighInRepository.getLatestWeighInOverall()
 
             val consumed = MealRepository.computeTotals(meals)
             val burned = ActivityRepository.computeTotalBurned(activities)
             val targets = settings.targets
             val visibility = settings.dashboardVisibility
-            val isImperial = UnitConverter.isImperial(settings.measurementUnit)
-            val isSystem24Hour = DateFormat.is24HourFormat(context)
-
-            val timerStatus = OmadTimerCalculator.computeStatus(
-                config = settings.omadSchedule,
-                now = LocalDateTime.now(),
-                timeFormat = settings.timeFormat,
-                isSystem24Hour = isSystem24Hour
-            )
 
             val launchIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -103,14 +86,7 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            val uiModeManager = context.getSystemService(UiModeManager::class.java)
-            val isDark = when (uiModeManager?.nightMode) {
-                UiModeManager.MODE_NIGHT_YES -> true
-                UiModeManager.MODE_NIGHT_NO -> false
-                else -> (Resources.getSystem().configuration.uiMode and
-                    Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-            }
-
+            val isDark = OmadWidgetRefresher.isDeviceDark(context)
             val cardBg = if (isDark) R.drawable.widget_bg_card_dark else R.drawable.widget_bg_card_light
             val innerBg = if (isDark) R.drawable.widget_bg_inner_dark else R.drawable.widget_bg_inner_light
             val chipBg = if (isDark) R.drawable.widget_bg_chip_dark else R.drawable.widget_bg_chip_light
@@ -131,18 +107,13 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                 val views = RemoteViews(context.packageName, R.layout.widget_omad_summary)
                 views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
 
-                views.setInt(R.id.widget_timer_card, "setBackgroundResource", cardBg)
                 views.setInt(R.id.widget_nutrition_card, "setBackgroundResource", cardBg)
-                views.setInt(R.id.widget_weight_card, "setBackgroundResource", cardBg)
                 views.setInt(R.id.widget_protein_col, "setBackgroundResource", innerBg)
                 views.setInt(R.id.widget_carbs_col, "setBackgroundResource", innerBg)
                 views.setInt(R.id.widget_fat_col, "setBackgroundResource", innerBg)
                 views.setInt(R.id.widget_burned_section, "setBackgroundResource", innerBg)
                 views.setInt(R.id.widget_net_badge, "setBackgroundResource", chipBg)
 
-                views.setTextColor(R.id.widget_timer_headline, secondaryText)
-                views.setTextColor(R.id.widget_timer_countdown, primaryText)
-                views.setTextColor(R.id.widget_timer_subtitle, secondaryText)
                 views.setTextColor(R.id.widget_calories_label, secondaryText)
                 views.setTextColor(R.id.widget_calories_value, primaryText)
                 views.setTextColor(R.id.widget_calories_target, secondaryText)
@@ -155,14 +126,8 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                 views.setTextColor(R.id.widget_burned_value, primaryText)
                 views.setTextColor(R.id.widget_net_badge, chipText)
                 views.setTextColor(R.id.widget_burned_subtitle, secondaryText)
-                views.setTextColor(R.id.widget_weight_value, primaryText)
 
-                // 1. Timer Panel
-                views.setTextViewText(R.id.widget_timer_headline, timerStatus.headline)
-                views.setTextViewText(R.id.widget_timer_countdown, timerStatus.countdownText)
-                views.setTextViewText(R.id.widget_timer_subtitle, timerStatus.scheduleSubtitle)
-
-                // 2. Nutrition Summary Panel
+                // Calories Eaten
                 views.setViewVisibility(
                     R.id.widget_calories_section,
                     if (visibility.showCalories) View.VISIBLE else View.GONE
@@ -282,36 +247,6 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                         "No burn target"
                     }
                     views.setTextViewText(R.id.widget_burned_subtitle, burnSubtitle)
-                }
-
-                // 3. Weight & BMI Panel (Single Row)
-                views.setViewVisibility(
-                    R.id.widget_weight_card,
-                    if (visibility.showWeightGoal) View.VISIBLE else View.GONE
-                )
-                if (visibility.showWeightGoal) {
-                    val weightLine = latestWeight?.let {
-                        val w = UnitConverter.formatWeight(it.weightKg, isImperial)
-                        val bmi = UnitConverter.formatBmi(it.weightKg, settings.userProfile.heightCm)
-                        if (bmi != null) "Weight: $w \u00B7 $bmi" else "Weight: $w"
-                    } ?: "No weigh-in logged yet"
-                    views.setTextViewText(R.id.widget_weight_value, weightLine)
-
-                    val desiredKg = settings.userProfile.desiredWeightKg
-                    val hasGoalRemaining = latestWeight != null && desiredKg != null
-                    val weightSub = when {
-                        hasGoalRemaining ->
-                            UnitConverter.formatRemainingWeight(latestWeight.weightKg, desiredKg, isImperial)
-                        desiredKg != null ->
-                            "Goal: ${UnitConverter.formatWeight(desiredKg, isImperial)}"
-                        else ->
-                            "Set desired weight"
-                    }
-                    views.setTextViewText(R.id.widget_weight_subtitle, weightSub)
-                    views.setTextColor(
-                        R.id.widget_weight_subtitle,
-                        if (hasGoalRemaining) accentText else secondaryText
-                    )
                 }
 
                 appWidgetManager.updateAppWidget(widgetId, views)

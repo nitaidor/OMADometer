@@ -33,10 +33,15 @@ class OmadTimerWidgetProvider : AppWidgetProvider() {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 updateWidgets(context, appWidgetManager, appWidgetIds)
+                OmadWidgetRefresher.refreshAll(context, excludeProvider = OmadTimerWidgetProvider::class.java)
             } finally {
                 pendingResult.finish()
             }
         }
+    }
+
+    override fun onDisabled(context: Context) {
+        OmadWidgetRefresher.syncTimerAlarm(context)
     }
 
     companion object {
@@ -79,13 +84,7 @@ class OmadTimerWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            val uiModeManager = context.getSystemService(UiModeManager::class.java)
-            val isDark = when (uiModeManager?.nightMode) {
-                UiModeManager.MODE_NIGHT_YES -> true
-                UiModeManager.MODE_NIGHT_NO -> false
-                else -> (Resources.getSystem().configuration.uiMode and
-                    Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-            }
+            val isDark = OmadWidgetRefresher.isDeviceDark(context)
 
             val cardBg = if (isDark) R.drawable.widget_bg_card_dark else R.drawable.widget_bg_card_light
             val primaryText = Color.parseColor(if (isDark) "#DFE4E2" else "#171D1C")

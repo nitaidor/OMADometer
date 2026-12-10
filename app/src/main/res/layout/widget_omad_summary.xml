@@ -5,55 +5,11 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <!-- 1. Fasting / OMAD Timer Panel -->
-    <LinearLayout
-        android:id="@+id/widget_timer_card"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/widget_bg_card"
-        android:orientation="vertical"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="8dp">
-
-        <TextView
-            android:id="@+id/widget_timer_headline"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="OMAD Schedule"
-            android:textColor="@color/widget_text_secondary"
-            android:textSize="11sp" />
-
-        <TextView
-            android:id="@+id/widget_timer_countdown"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Off"
-            android:textColor="@color/widget_text_primary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/widget_timer_subtitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Tap to configure"
-            android:textColor="@color/widget_text_secondary"
-            android:textSize="11sp" />
-    </LinearLayout>
-
-    <!-- 2. Nutrition Summary Panel -->
+    <!-- Daily Nutrition Summary Panel -->
     <LinearLayout
         android:id="@+id/widget_nutrition_card"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="6dp"
-        android:layout_weight="1"
+        android:layout_height="match_parent"
         android:background="@drawable/widget_bg_card"
         android:gravity="center_vertical"
         android:orientation="vertical"
@@ -176,7 +132,7 @@
                     android:layout_marginVertical="3dp"
                     android:max="100"
                     android:progress="0"
-                    android:progressDrawable="@drawable/widget_progress_calories" />
+                    android:progressDrawable="@drawable/widget_progress_protein" />
 
                 <TextView
                     android:id="@+id/widget_protein_target"
@@ -223,7 +179,7 @@
                     android:layout_marginVertical="3dp"
                     android:max="100"
                     android:progress="0"
-                    android:progressDrawable="@drawable/widget_progress_calories" />
+                    android:progressDrawable="@drawable/widget_progress_carbs" />
 
                 <TextView
                     android:id="@+id/widget_carbs_target"
@@ -270,7 +226,7 @@
                     android:layout_marginVertical="3dp"
                     android:max="100"
                     android:progress="0"
-                    android:progressDrawable="@drawable/widget_progress_calories" />
+                    android:progressDrawable="@drawable/widget_progress_fat" />
 
                 <TextView
                     android:id="@+id/widget_fat_target"
@@ -319,7 +275,7 @@
                     android:paddingHorizontal="6dp"
                     android:paddingVertical="2dp"
                     android:text="Net: 0 kcal"
-                    android:textColor="@color/widget_accent_primary"
+                    android:textColor="@color/widget_accent_chip"
                     android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -332,7 +288,7 @@
                 android:layout_marginVertical="3dp"
                 android:max="100"
                 android:progress="0"
-                android:progressDrawable="@drawable/widget_progress_calories" />
+                android:progressDrawable="@drawable/widget_progress_burn" />
 
             <TextView
                 android:id="@+id/widget_burned_subtitle"
@@ -344,44 +300,6 @@
                 android:textColor="@color/widget_text_secondary"
                 android:textSize="10sp" />
         </LinearLayout>
-    </LinearLayout>
-
-    <!-- 3. Weight & BMI Panel (Single Row) -->
-    <LinearLayout
-        android:id="@+id/widget_weight_card"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:background="@drawable/widget_bg_card"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="9dp">
-
-        <TextView
-            android:id="@+id/widget_weight_value"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="No weigh-in logged yet"
-            android:textColor="@color/widget_text_primary"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/widget_weight_subtitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:gravity="end"
-            android:maxLines="1"
-            android:text="Set desired weight"
-            android:textColor="@color/widget_text_secondary"
-            android:textSize="11sp"
-            android:textStyle="bold" />
     </LinearLayout>
 
 </LinearLayout>

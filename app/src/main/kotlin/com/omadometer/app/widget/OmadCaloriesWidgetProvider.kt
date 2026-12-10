@@ -39,6 +39,7 @@ class OmadCaloriesWidgetProvider : AppWidgetProvider() {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 updateWidgets(context, appWidgetManager, appWidgetIds)
+                OmadWidgetRefresher.refreshAll(context, excludeProvider = OmadCaloriesWidgetProvider::class.java)
             } finally {
                 pendingResult.finish()
             }
@@ -86,13 +87,7 @@ class OmadCaloriesWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            val uiModeManager = context.getSystemService(UiModeManager::class.java)
-            val isDark = when (uiModeManager?.nightMode) {
-                UiModeManager.MODE_NIGHT_YES -> true
-                UiModeManager.MODE_NIGHT_NO -> false
-                else -> (Resources.getSystem().configuration.uiMode and
-                    Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-            }
+            val isDark = OmadWidgetRefresher.isDeviceDark(context)
 
             val cardBg = if (isDark) R.drawable.widget_bg_card_dark else R.drawable.widget_bg_card_light
             val chipBg = if (isDark) R.drawable.widget_bg_chip_dark else R.drawable.widget_bg_chip_light

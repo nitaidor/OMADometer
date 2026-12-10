@@ -4,9 +4,9 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg_card"
-    android:gravity="center_vertical"
+    android:gravity="center"
     android:orientation="vertical"
-    android:paddingHorizontal="12dp"
+    android:paddingHorizontal="10dp"
     android:paddingVertical="6dp">
 
     <TextView
@@ -14,6 +14,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:ellipsize="end"
+        android:gravity="center_horizontal"
         android:maxLines="1"
         android:text="Fasting Schedule Off"
         android:textColor="@color/widget_text_secondary"
@@ -24,10 +25,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:ellipsize="end"
+        android:gravity="center_horizontal"
         android:maxLines="1"
         android:text="No active window"
         android:textColor="@color/widget_text_primary"
-        android:textSize="16sp"
+        android:textSize="15sp"
         android:textStyle="bold" />
 
     <TextView
@@ -35,8 +37,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:ellipsize="end"
-        android:maxLines="1"
-        android:text="Tap to configure"
+        android:gravity="center_horizontal"
+        android:maxLines="2"
+        android:text="Enable OMAD or Eating Window in Settings"
         android:textColor="@color/widget_text_secondary"
         android:textSize="10sp" />
 
