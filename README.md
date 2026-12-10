@@ -1,6 +1,6 @@
 <h1><img src="assets/icon.svg" alt="OMADometer" width="32" height="32" align="absmiddle"> OMADometer</h1>
 
-A native Android diet tracker, fasting timer, and OMAD companion powered by Google Gemini AI, Jetpack Compose, and an offline ratio engine.
+A native Android diet tracker, fasting timer, and OMAD companion powered by AI (Gemini, Claude, ChatGPT), Jetpack Compose, and an offline ratio engine.
 
 ## About The Project
 
@@ -19,9 +19,12 @@ Tracking meals and sticking to an intermittent fasting or One Meal A Day (OMAD) 
 * **Persistent Food Conversion Chart:** Automatically builds a standardized conversion chart as you log. Existing items are protected from AI overwrites, and saved ratios can be searched and customized.
 * **Fast-Path Offline Logging:** Browse and stage items directly from your saved conversion chart. Logging familiar meals bypasses AI requests entirely for instant, zero-token entry.
 * **Local Portion Ratio Engine:** Seamlessly flip between **Friendly Units** and **Detailed Units**. Adjusting quantities recalculates calories and macros locally with zero floating-point drift.
-* **Fasting & OMAD Window Timer:** Configure single daily OMAD meal times or flexible eating windows with customizable advance notifications ($5$ to $60$ minutes prior).
-* **24-Hour Timeline & Calendar:** Review your meals on an hour-by-hour vertical timeline with daily summaries and photo thumbnails. Past days preserve immutable snapshots of their active schedules and daily targets.
-* **Encrypted API Key Manager:** Securely store multiple Gemini API keys encrypted on-device with live connection testing (`Valid`, `Invalid`, `Rate Limited`).
+* **Activity, Burned & Net Calories:** Manually log workouts or active calories burned and track Food Eaten, Calories Burned, and Net Calories side by side.
+* **Weight Loss Tracker, BMI & Automatic AI Targets:** Log weigh-ins with automatic BMI calculation, view a monthly weight chart and averages, and optionally let your active AI calculate daily intake and burn targets from your body profile.
+* **Fasting & OMAD Window Timer:** Configure single daily OMAD meal times or flexible eating windows with customizable advance notifications ($5$ to $60$ minutes prior) and a daily weigh-in reminder.
+* **24-Hour Timeline & Calendar:** Review your meals and activities on an hour-by-hour vertical timeline with daily summaries and photo thumbnails. Past days preserve immutable snapshots of their active schedules and daily targets.
+* **Home Screen Widget:** Resizable 4×3 / 3×3 home screen widget displaying your fasting timer, calories, macros, burned/net calories, and weight/BMI, automatically following your device's Light/Dark theme.
+* **Encrypted Multi-Provider API Key Manager:** Securely store multiple Gemini, Claude, and ChatGPT API keys encrypted on-device with live connection testing (`Valid`, `Invalid`, `Rate Limited`).
 * **Personalized Dashboard & Display:** Set custom calorie and macro goals, toggle dashboard metric visibility, choose $12$h/$24$h clock and date formats, and switch between System, Light, and Dark themes.
 
 ## Installation

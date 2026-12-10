@@ -126,7 +126,7 @@ private val HELP_TOPICS = listOf(
             Track body weight and progress over time from the Home dashboard or the Weight tab:
 
             • Logging a Weigh-In: Tap Weigh In on Home (or on any day in the timeline/Weight tab). The first time, you can also enter your Height, Date of Birth, and Biological Sex (Male / Female), and update them anytime later.
-            • Daily & Monthly Views: Each day's 24h view shows the most recent weigh-in logged on that date. The Weight tab displays a monthly line chart of your weight, your remaining kilos/grams (or lbs/oz) to reach your Desired Weight, and monthly averages for calories eaten, burned, and net.
+            • Daily & Monthly Views: Each day's 24h view shows the most recent weigh-in logged on that date. When your height is set, your BMI is automatically calculated and shown alongside your weight on the Home, Today, and Weight tabs. The Weight tab displays a monthly line chart of your weight, your remaining kilos/grams (or lbs/oz) to reach your Desired Weight, and monthly averages for calories eaten, burned, and net.
             • Units: In Settings → Appearance & Display, choose System (follows your device's region format), Metric (kg, cm, g, ml), or Imperial (lbs, ft/in, oz, fl oz). All saved meals, weights, and charts convert automatically when you switch.
         """.trimIndent()
     ),
@@ -161,7 +161,7 @@ private val HELP_TOPICS = listOf(
         icon = Icons.Default.CalendarMonth,
         body = """
             • Calendar Tab: View an entire month at a glance. Days show Food Eaten (colored relative to your target for that day) with Calories Burned underneath when activities were logged.
-            • 24-Hour Timeline (Today Tab & Calendar Day View): Displays your meals, activities, weight, and that day's eating window or OMAD marker on a chronological 24-hour grid. You can log or backdate meals and activities for any past or future date.
+            • 24-Hour Timeline (Today Tab & Calendar Day View): Displays your meals, activities, weight, and that day's eating window or OMAD marker on a chronological 24-hour grid. You can log or backdate meals, activities, and weigh-ins for the current time or any past date/time (logging in the future is blocked).
             • Future Dates: Any date from today forward inherits your current live targets and fasting schedule.
         """.trimIndent()
     ),
@@ -171,6 +171,7 @@ private val HELP_TOPICS = listOf(
         icon = Icons.Default.Settings,
         body = """
             • Personalize Display: Under Settings → Appearance & Display, choose System / Light / Dark theme, Metric / Imperial / System units, 12-hour or 24-hour clocks, date format (DD/MM/YYYY or MM/DD/YYYY), and toggle which metric cards appear on Home and Day View.
+            • Home Screen Widget: Add the OMADometer widget (4×3 or 3×3) to your phone's home screen to view your fasting countdown, calories, macros, burned/net calories, and weight/BMI at a glance. The widget automatically follows your device's Light/Dark theme.
             • Local Privacy: All meal logs, photos, weights, and encrypted API keys stay locally on your device. No account or cloud database is used.
             • Updates: Use Check for Updates in Settings (or the automatic startup check when opening the app) to download and install new releases directly from GitHub.
         """.trimIndent()
