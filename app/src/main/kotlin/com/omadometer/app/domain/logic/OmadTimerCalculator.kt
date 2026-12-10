@@ -118,9 +118,9 @@ object OmadTimerCalculator {
         val minutes = (totalSeconds % 3600) / 60
         val seconds = totalSeconds % 60
         return when {
-            hours > 0 -> "${hours}h ${minutes}m"
+            hours > 0 -> "${hours}h\u00A0${minutes}m"
             !includeSeconds -> "${((totalSeconds + 59) / 60)}m"
-            minutes > 0 -> "${minutes}m ${seconds}s"
+            minutes > 0 -> "${minutes}m\u00A0${seconds}s"
             else -> "${seconds}s"
         }
     }

@@ -124,13 +124,17 @@ class UnitConverterTest {
     @Test
     fun omadTimerCalculator_formatDuration_hidesSecondsForWidgets() {
         val d1 = java.time.Duration.ofMinutes(6).plusSeconds(52)
-        assertEquals("6m 52s", OmadTimerCalculator.formatDuration(d1, includeSeconds = true))
+        assertEquals("6m\u00A052s", OmadTimerCalculator.formatDuration(d1, includeSeconds = true))
         assertEquals("7m", OmadTimerCalculator.formatDuration(d1, includeSeconds = false))
+
+        val dHours = java.time.Duration.ofHours(2).plusMinutes(1)
+        assertEquals("2h\u00A01m", OmadTimerCalculator.formatDuration(dHours, includeSeconds = false))
 
         val d2 = java.time.Duration.ofSeconds(45)
         assertEquals("45s", OmadTimerCalculator.formatDuration(d2, includeSeconds = true))
         assertEquals("1m", OmadTimerCalculator.formatDuration(d2, includeSeconds = false))
 
         assertEquals("0m", OmadTimerCalculator.formatDuration(java.time.Duration.ZERO, includeSeconds = false))
+        assertEquals("80.56 kg", UnitConverter.formatWeight(80.56, isImperial = false))
     }
 }

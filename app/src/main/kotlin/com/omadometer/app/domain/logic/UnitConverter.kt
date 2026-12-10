@@ -51,12 +51,12 @@ object UnitConverter {
         return if (isImperial) value * KG_PER_LB else value
     }
 
-    fun formatWeightValue(kg: Double, isImperial: Boolean, maxDecimals: Int = 1): String {
+    fun formatWeightValue(kg: Double, isImperial: Boolean, maxDecimals: Int = 2): String {
         val displayed = kgToDisplayWeight(kg, isImperial)
         return formatDecimal(displayed, maxDecimals)
     }
 
-    fun formatWeight(kg: Double, isImperial: Boolean, maxDecimals: Int = 1): String {
+    fun formatWeight(kg: Double, isImperial: Boolean, maxDecimals: Int = 2): String {
         return "${formatWeightValue(kg, isImperial, maxDecimals)} ${weightUnitLabel(isImperial)}"
     }
 

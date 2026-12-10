@@ -75,7 +75,7 @@ fun WeighInDialog(
     var weightText by remember(initialWeighIn?.id, isImperial) {
         mutableStateOf(
             initialWeighIn?.let {
-                UnitConverter.formatWeightValue(it.weightKg, isImperial, maxDecimals = 1)
+                UnitConverter.formatWeightValue(it.weightKg, isImperial, maxDecimals = 2)
             }.orEmpty()
         )
     }

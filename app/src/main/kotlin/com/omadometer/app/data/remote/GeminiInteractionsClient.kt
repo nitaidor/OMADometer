@@ -174,7 +174,7 @@ internal object AiPrompts {
         currentWeightKg: Double,
         desiredWeightKg: Double?
     ): String {
-        val wStr = UnitConverter.formatDecimal(currentWeightKg, 1)
+        val wStr = UnitConverter.formatDecimal(currentWeightKg, 2)
         val hStr = UnitConverter.formatDecimal(heightCm, 1)
         val goalLine = if (desiredWeightKg != null) {
             "Reach target weight of ${UnitConverter.formatDecimal(desiredWeightKg, 1)} kg"

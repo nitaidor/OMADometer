@@ -66,6 +66,8 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
 
 @Composable
 fun WeightLossScreen(
@@ -595,9 +597,10 @@ private fun MonthlyWeightGraphCard(
                 val rawMax = allValues.maxOrNull() ?: 100.0
                 val span = (rawMax - rawMin).coerceAtLeast(if (isImperial) 4.0 else 2.0)
                 val pad = span * 0.18
-                val minVal = (rawMin - pad).coerceAtLeast(0.0)
-                val maxVal = rawMax + pad
-                val valRange = (maxVal - minVal).coerceAtLeast(0.5)
+                val minVal = floor(rawMin - pad).coerceAtLeast(0.0)
+                val maxValCeil = ceil(rawMax + pad)
+                val maxVal = if (((maxValCeil - minVal).toInt() % 2) != 0) maxValCeil + 1.0 else maxValCeil
+                val valRange = (maxVal - minVal).coerceAtLeast(2.0)
                 val daysInMonth = month.lengthOfMonth().coerceAtLeast(28)
 
                 Row(
@@ -611,17 +614,17 @@ private fun MonthlyWeightGraphCard(
                         verticalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = UnitConverter.formatDecimal(maxVal, 1),
+                            text = UnitConverter.formatDecimal(maxVal, 0),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = UnitConverter.formatDecimal((minVal + maxVal) / 2.0, 1),
+                            text = UnitConverter.formatDecimal((minVal + maxVal) / 2.0, 0),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = UnitConverter.formatDecimal(minVal, 1),
+                            text = UnitConverter.formatDecimal(minVal, 0),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
