@@ -70,7 +70,7 @@ class ClaudeFoodClient(
         } catch (io: IOException) {
             return@withContext ApiKeyCheckResult(
                 status = ApiKeyValidationStatus.NETWORK_ERROR,
-                message = "Network error while checking Claude key: ${io.localizedMessage ?: "connection failed"}"
+                message = friendlyNetworkErrorMessage(io)
             )
         }
 
@@ -274,7 +274,7 @@ class ClaudeFoodClient(
             } catch (io: IOException) {
                 throw GeminiApiException(
                     kind = GeminiErrorKind.NETWORK,
-                    message = "Network error contacting Claude API: ${io.localizedMessage ?: "connection failed"}",
+                    message = friendlyNetworkErrorMessage(io),
                     cause = io
                 )
             }

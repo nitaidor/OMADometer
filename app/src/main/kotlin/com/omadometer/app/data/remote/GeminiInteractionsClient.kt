@@ -5,6 +5,9 @@ import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.BiologicalSex
 import java.io.IOException
+import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -30,6 +33,22 @@ enum class GeminiErrorKind {
     SERVER_ERROR,
     NETWORK,
     PARSE_ERROR
+}
+
+internal fun friendlyNetworkErrorMessage(io: IOException): String {
+    val msg = io.message.orEmpty()
+    return when {
+        io is UnknownHostException ||
+            io is ConnectException ||
+            msg.contains("Unable to resolve host", ignoreCase = true) ||
+            msg.contains("No address associated with hostname", ignoreCase = true) ||
+            msg.contains("Failed to connect", ignoreCase = true) ->
+            "No internet connection. Please check your connection and try again."
+        io is SocketTimeoutException ->
+            "Connection timed out. Please check your internet connection and try again."
+        else ->
+            "No internet connection (${io.localizedMessage ?: "connection failed"})."
+    }
 }
 
 class GeminiApiException(
@@ -235,7 +254,7 @@ class GeminiInteractionsClient(
         } catch (io: IOException) {
             return@withContext ApiKeyCheckResult(
                 status = ApiKeyValidationStatus.NETWORK_ERROR,
-                message = "Network error while checking key: ${io.localizedMessage ?: "connection failed"}"
+                message = friendlyNetworkErrorMessage(io)
             )
         }
 
@@ -434,7 +453,7 @@ class GeminiInteractionsClient(
             } catch (io: IOException) {
                 throw GeminiApiException(
                     kind = GeminiErrorKind.NETWORK,
-                    message = "Network error contacting Gemini API: ${io.localizedMessage ?: "connection failed"}",
+                    message = friendlyNetworkErrorMessage(io),
                     cause = io
                 )
             }

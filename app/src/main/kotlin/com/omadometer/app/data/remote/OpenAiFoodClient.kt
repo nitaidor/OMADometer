@@ -71,7 +71,7 @@ class OpenAiFoodClient(
         } catch (io: IOException) {
             return@withContext ApiKeyCheckResult(
                 status = ApiKeyValidationStatus.NETWORK_ERROR,
-                message = "Network error while checking ChatGPT key: ${io.localizedMessage ?: "connection failed"}"
+                message = friendlyNetworkErrorMessage(io)
             )
         }
 
@@ -277,7 +277,7 @@ class OpenAiFoodClient(
             } catch (io: IOException) {
                 throw GeminiApiException(
                     kind = GeminiErrorKind.NETWORK,
-                    message = "Network error contacting OpenAI API: ${io.localizedMessage ?: "connection failed"}",
+                    message = friendlyNetworkErrorMessage(io),
                     cause = io
                 )
             }
