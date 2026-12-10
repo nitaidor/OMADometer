@@ -327,12 +327,32 @@ fun SettingsScreen(
     var fatText by remember { mutableStateOf("") }
     var burnedText by remember { mutableStateOf("") }
 
-    LaunchedEffect(settings.targets) {
+    val hasAnyTargetData = settings.targets.calories != null ||
+        settings.targets.proteinGrams != null ||
+        settings.targets.carbsGrams != null ||
+        settings.targets.fatGrams != null ||
+        settings.targets.caloriesBurned != null
+
+    var isEditingTargets by remember { mutableStateOf(false) }
+    var initializedTargetsMode by remember { mutableStateOf(false) }
+
+    LaunchedEffect(state.isLoaded, hasAnyTargetData) {
+        if (state.isLoaded && !initializedTargetsMode) {
+            isEditingTargets = !hasAnyTargetData
+            initializedTargetsMode = true
+        }
+    }
+
+    fun syncTargetsDraftFromSaved() {
         caloriesText = settings.targets.calories?.toString().orEmpty()
         proteinText = settings.targets.proteinGrams?.toString().orEmpty()
         carbsText = settings.targets.carbsGrams?.toString().orEmpty()
         fatText = settings.targets.fatGrams?.toString().orEmpty()
         burnedText = settings.targets.caloriesBurned?.toString().orEmpty()
+    }
+
+    LaunchedEffect(settings.targets) {
+        syncTargetsDraftFromSaved()
     }
 
     val anyExactAlertsEnabled = schedule.notifyWeighInEnabled || when (schedule.mode) {
@@ -811,98 +831,160 @@ fun SettingsScreen(
                                 }
                             }
                         }
+                    }
+
+                    if (isAuto || !isEditingTargets) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                ProfileReadOnlyRow(
+                                    label = "Calories",
+                                    value = settings.targets.calories?.let { "$it kcal" } ?: "Not set"
+                                )
+                                ProfileReadOnlyRow(
+                                    label = "Protein",
+                                    value = settings.targets.proteinGrams?.let { "${it}g" } ?: "Not set"
+                                )
+                                ProfileReadOnlyRow(
+                                    label = "Carbs",
+                                    value = settings.targets.carbsGrams?.let { "${it}g" } ?: "Not set"
+                                )
+                                ProfileReadOnlyRow(
+                                    label = "Fat",
+                                    value = settings.targets.fatGrams?.let { "${it}g" } ?: "Not set"
+                                )
+                                ProfileReadOnlyRow(
+                                    label = "Daily Burn Target",
+                                    value = settings.targets.caloriesBurned?.let { "$it kcal" } ?: "Not set"
+                                )
+
+                                if (!isAuto) {
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    OutlinedButton(
+                                        onClick = {
+                                            syncTargetsDraftFromSaved()
+                                            isEditingTargets = true
+                                        },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 44.dp),
+                                        shape = RoundedCornerShape(12.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Edit,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text("Edit Targets")
+                                    }
+                                }
+                            }
+                        }
                     } else {
                         Text(
                             text = "Leave any field empty to keep its target section grayed out. Updating targets preserves past days' targets.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                    }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            TargetNumberField(
+                                value = caloriesText,
+                                onValueChange = { caloriesText = it.filter(Char::isDigit) },
+                                label = "Calories (kcal)",
+                                modifier = Modifier.weight(1f)
+                            )
+                            TargetNumberField(
+                                value = proteinText,
+                                onValueChange = { proteinText = it.filter(Char::isDigit) },
+                                label = "Protein (g)",
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            TargetNumberField(
+                                value = carbsText,
+                                onValueChange = { carbsText = it.filter(Char::isDigit) },
+                                label = "Carbs (g)",
+                                modifier = Modifier.weight(1f)
+                            )
+                            TargetNumberField(
+                                value = fatText,
+                                onValueChange = { fatText = it.filter(Char::isDigit) },
+                                label = "Fat (g)",
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                         TargetNumberField(
-                            value = caloriesText,
-                            onValueChange = { caloriesText = it.filter(Char::isDigit) },
-                            label = "Calories (kcal)",
-                            enabled = !isAuto,
-                            modifier = Modifier.weight(1f)
+                            value = burnedText,
+                            onValueChange = { burnedText = it.filter(Char::isDigit) },
+                            label = "Daily Burn Target (kcal)",
+                            modifier = Modifier.fillMaxWidth()
                         )
-                        TargetNumberField(
-                            value = proteinText,
-                            onValueChange = { proteinText = it.filter(Char::isDigit) },
-                            label = "Protein (g)",
-                            enabled = !isAuto,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        TargetNumberField(
-                            value = carbsText,
-                            onValueChange = { carbsText = it.filter(Char::isDigit) },
-                            label = "Carbs (g)",
-                            enabled = !isAuto,
-                            modifier = Modifier.weight(1f)
-                        )
-                        TargetNumberField(
-                            value = fatText,
-                            onValueChange = { fatText = it.filter(Char::isDigit) },
-                            label = "Fat (g)",
-                            enabled = !isAuto,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    TargetNumberField(
-                        value = burnedText,
-                        onValueChange = { burnedText = it.filter(Char::isDigit) },
-                        label = "Daily Burn Target (kcal)",
-                        enabled = !isAuto,
-                        modifier = Modifier.fillMaxWidth()
-                    )
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Button(
-                            onClick = {
-                                viewModel.updateTargets(
-                                    NutritionTargets(
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            if (hasAnyTargetData) {
+                                OutlinedButton(
+                                    onClick = {
+                                        syncTargetsDraftFromSaved()
+                                        isEditingTargets = false
+                                    },
+                                    modifier = Modifier.heightIn(min = 44.dp),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Text("Cancel")
+                                }
+                            }
+                            Button(
+                                onClick = {
+                                    val newTargets = NutritionTargets(
                                         calories = caloriesText.toIntOrNull(),
                                         proteinGrams = proteinText.toIntOrNull(),
                                         carbsGrams = carbsText.toIntOrNull(),
                                         fatGrams = fatText.toIntOrNull(),
                                         caloriesBurned = burnedText.toIntOrNull()
                                     )
-                                )
-                            },
-                            enabled = !isAuto,
-                            modifier = Modifier
-                                .weight(1f)
-                                .heightIn(min = 44.dp),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text("Save Targets")
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                caloriesText = ""
-                                proteinText = ""
-                                carbsText = ""
-                                fatText = ""
-                                burnedText = ""
-                                viewModel.updateTargets(NutritionTargets())
-                            },
-                            enabled = !isAuto,
-                            modifier = Modifier.heightIn(min = 44.dp),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text("Clear")
+                                    viewModel.updateTargets(newTargets)
+                                    isEditingTargets = false
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 44.dp),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text("Save Targets")
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    caloriesText = ""
+                                    proteinText = ""
+                                    carbsText = ""
+                                    fatText = ""
+                                    burnedText = ""
+                                    viewModel.updateTargets(NutritionTargets())
+                                    isEditingTargets = true
+                                },
+                                modifier = Modifier.heightIn(min = 44.dp),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text("Clear")
+                            }
                         }
                     }
                 }
