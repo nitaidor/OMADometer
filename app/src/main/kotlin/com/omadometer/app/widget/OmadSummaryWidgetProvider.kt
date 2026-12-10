@@ -6,8 +6,10 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
+import android.os.Build
 import android.text.format.DateFormat
 import android.view.View
 import android.widget.RemoteViews
@@ -100,24 +102,33 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
+            val isSystemDark = (context.resources.configuration.uiMode and
+                Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+            val isDark = when (settings.themePreference) {
+                ThemePreference.MATCH_SYSTEM -> isSystemDark
+                ThemePreference.LIGHT -> false
+                ThemePreference.DARK -> true
+            }
+
+            val cardBg = if (isDark) R.drawable.widget_bg_card_dark else R.drawable.widget_bg_card_light
+            val innerBg = if (isDark) R.drawable.widget_bg_inner_dark else R.drawable.widget_bg_inner_light
+            val chipBg = if (isDark) R.drawable.widget_bg_chip_dark else R.drawable.widget_bg_chip_light
+
+            val primaryText = Color.parseColor(if (isDark) "#DFE4E2" else "#171D1C")
+            val secondaryText = Color.parseColor(if (isDark) "#BEC9C6" else "#3F4947")
+            val accentText = Color.parseColor(if (isDark) "#81D5CB" else "#0E6B63")
+            val chipText = Color.parseColor(if (isDark) "#A7F3EA" else "#00201D")
+            val errorText = Color.parseColor(if (isDark) "#FFB4AB" else "#BA1A1A")
+            val trackColor = Color.parseColor(if (isDark) "#2F3A38" else "#C7D6D2")
+
+            val proteinColor = Color.parseColor("#1976D2")
+            val carbsColor = Color.parseColor("#E68A00")
+            val fatColor = Color.parseColor("#D8436B")
+            val burnColor = Color.parseColor("#FF7043")
+
             for (widgetId in appWidgetIds) {
                 val views = RemoteViews(context.packageName, R.layout.widget_omad_summary)
                 views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
-
-                val isSystemDark = (context.resources.configuration.uiMode and
-                    Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-                val isDark = when (settings.themePreference) {
-                    ThemePreference.MATCH_SYSTEM -> isSystemDark
-                    ThemePreference.LIGHT -> false
-                    ThemePreference.DARK -> true
-                }
-
-                val cardBg = if (isDark) R.drawable.widget_bg_card_dark else R.drawable.widget_bg_card_light
-                val innerBg = if (isDark) R.drawable.widget_bg_inner_dark else R.drawable.widget_bg_inner_light
-                val chipBg = if (isDark) R.drawable.widget_bg_chip_dark else R.drawable.widget_bg_chip_light
-                val primaryText = Color.parseColor(if (isDark) "#E6EFEA" else "#111C19")
-                val secondaryText = Color.parseColor(if (isDark) "#A6B7B1" else "#4C5C57")
-                val accentText = Color.parseColor(if (isDark) "#80D8C8" else "#006B5E")
 
                 views.setInt(R.id.widget_timer_card, "setBackgroundResource", cardBg)
                 views.setInt(R.id.widget_nutrition_card, "setBackgroundResource", cardBg)
@@ -133,7 +144,6 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                 views.setTextColor(R.id.widget_timer_subtitle, secondaryText)
                 views.setTextColor(R.id.widget_calories_label, secondaryText)
                 views.setTextColor(R.id.widget_calories_value, primaryText)
-                views.setTextColor(R.id.widget_calories_remaining, accentText)
                 views.setTextColor(R.id.widget_calories_target, secondaryText)
                 views.setTextColor(R.id.widget_protein_value, primaryText)
                 views.setTextColor(R.id.widget_protein_target, secondaryText)
@@ -142,10 +152,9 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                 views.setTextColor(R.id.widget_fat_value, primaryText)
                 views.setTextColor(R.id.widget_fat_target, secondaryText)
                 views.setTextColor(R.id.widget_burned_value, primaryText)
-                views.setTextColor(R.id.widget_net_badge, accentText)
+                views.setTextColor(R.id.widget_net_badge, chipText)
                 views.setTextColor(R.id.widget_burned_subtitle, secondaryText)
                 views.setTextColor(R.id.widget_weight_value, primaryText)
-                views.setTextColor(R.id.widget_weight_subtitle, secondaryText)
 
                 // 1. Timer Panel
                 views.setTextViewText(R.id.widget_timer_headline, timerStatus.headline)
@@ -167,15 +176,27 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                         val remaining = targetCal - consumed.calories.roundToInt()
                         val remainingLabel = if (remaining >= 0) "$remaining kcal left" else "${-remaining} kcal over"
                         views.setTextViewText(R.id.widget_calories_remaining, remainingLabel)
+                        views.setTextColor(
+                            R.id.widget_calories_remaining,
+                            if (remaining >= 0) accentText else errorText
+                        )
                         views.setTextViewText(R.id.widget_calories_target, "Target: $targetCal kcal")
                         val progress = ((consumed.calories / targetCal.toDouble()) * 100.0)
                             .roundToInt()
                             .coerceIn(0, 100)
                         views.setProgressBar(R.id.widget_calories_progress, 100, progress, false)
+                        tintProgressBar(
+                            views,
+                            R.id.widget_calories_progress,
+                            if (consumed.calories > targetCal) errorText else accentText,
+                            trackColor
+                        )
                     } else {
                         views.setTextViewText(R.id.widget_calories_remaining, "No target set")
+                        views.setTextColor(R.id.widget_calories_remaining, secondaryText)
                         views.setTextViewText(R.id.widget_calories_target, "Tap to configure")
                         views.setProgressBar(R.id.widget_calories_progress, 100, 0, false)
+                        tintProgressBar(views, R.id.widget_calories_progress, accentText, trackColor)
                     }
                 }
 
@@ -198,31 +219,35 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                     if (visibility.showFat) View.VISIBLE else View.GONE
                 )
 
-                views.setTextViewText(
-                    R.id.widget_protein_value,
-                    "${PortionRatioEngine.formatMacro(consumed.proteinGrams)}g"
+                updateMacroColumn(
+                    views = views,
+                    valueId = R.id.widget_protein_value,
+                    targetId = R.id.widget_protein_target,
+                    progressId = R.id.widget_protein_progress,
+                    consumedGrams = consumed.proteinGrams,
+                    targetGrams = targets.proteinGrams,
+                    accentColor = proteinColor,
+                    trackColor = trackColor
                 )
-                views.setTextViewText(
-                    R.id.widget_protein_target,
-                    targets.proteinGrams?.takeIf { it > 0 }?.let { "of ${it}g" } ?: "No target"
+                updateMacroColumn(
+                    views = views,
+                    valueId = R.id.widget_carbs_value,
+                    targetId = R.id.widget_carbs_target,
+                    progressId = R.id.widget_carbs_progress,
+                    consumedGrams = consumed.carbsGrams,
+                    targetGrams = targets.carbsGrams,
+                    accentColor = carbsColor,
+                    trackColor = trackColor
                 )
-
-                views.setTextViewText(
-                    R.id.widget_carbs_value,
-                    "${PortionRatioEngine.formatMacro(consumed.carbsGrams)}g"
-                )
-                views.setTextViewText(
-                    R.id.widget_carbs_target,
-                    targets.carbsGrams?.takeIf { it > 0 }?.let { "of ${it}g" } ?: "No target"
-                )
-
-                views.setTextViewText(
-                    R.id.widget_fat_value,
-                    "${PortionRatioEngine.formatMacro(consumed.fatGrams)}g"
-                )
-                views.setTextViewText(
-                    R.id.widget_fat_target,
-                    targets.fatGrams?.takeIf { it > 0 }?.let { "of ${it}g" } ?: "No target"
+                updateMacroColumn(
+                    views = views,
+                    valueId = R.id.widget_fat_value,
+                    targetId = R.id.widget_fat_target,
+                    progressId = R.id.widget_fat_progress,
+                    consumedGrams = consumed.fatGrams,
+                    targetGrams = targets.fatGrams,
+                    accentColor = fatColor,
+                    trackColor = trackColor
                 )
 
                 // Burned & Net
@@ -240,6 +265,14 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                         "Net: ${formatSignedNetCalories(consumed.calories, burned)}"
                     )
                     val burnTarget = targets.caloriesBurned
+                    val burnProgress = if (burnTarget != null && burnTarget > 0) {
+                        ((burned / burnTarget.toDouble()) * 100.0).roundToInt().coerceIn(0, 100)
+                    } else {
+                        0
+                    }
+                    views.setProgressBar(R.id.widget_burned_progress, 100, burnProgress, false)
+                    tintProgressBar(views, R.id.widget_burned_progress, burnColor, trackColor)
+
                     val burnSubtitle = if (burnTarget != null && burnTarget > 0) {
                         val rem = burnTarget - burned.roundToInt()
                         if (rem > 0) "$rem kcal left to burn \u00B7 Target: $burnTarget kcal"
@@ -250,7 +283,7 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.widget_burned_subtitle, burnSubtitle)
                 }
 
-                // 3. Weight & BMI Panel
+                // 3. Weight & BMI Panel (Single Row)
                 views.setViewVisibility(
                     R.id.widget_weight_card,
                     if (visibility.showWeightGoal) View.VISIBLE else View.GONE
@@ -264,18 +297,68 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.widget_weight_value, weightLine)
 
                     val desiredKg = settings.userProfile.desiredWeightKg
+                    val hasGoalRemaining = latestWeight != null && desiredKg != null
                     val weightSub = when {
-                        latestWeight != null && desiredKg != null ->
-                            UnitConverter.formatRemainingWeight(latestWeight.weightKg, desiredKg, isImperial)
+                        hasGoalRemaining ->
+                            UnitConverter.formatRemainingWeight(latestWeight!!.weightKg, desiredKg!!, isImperial)
                         desiredKg != null ->
                             "Goal: ${UnitConverter.formatWeight(desiredKg, isImperial)}"
                         else ->
-                            "Set desired weight in Settings"
+                            "Set desired weight"
                     }
                     views.setTextViewText(R.id.widget_weight_subtitle, weightSub)
+                    views.setTextColor(
+                        R.id.widget_weight_subtitle,
+                        if (hasGoalRemaining) accentText else secondaryText
+                    )
                 }
 
                 appWidgetManager.updateAppWidget(widgetId, views)
+            }
+        }
+
+        private fun updateMacroColumn(
+            views: RemoteViews,
+            valueId: Int,
+            targetId: Int,
+            progressId: Int,
+            consumedGrams: Double,
+            targetGrams: Int?,
+            accentColor: Int,
+            trackColor: Int
+        ) {
+            views.setTextViewText(valueId, "${PortionRatioEngine.formatMacro(consumedGrams)}g")
+            val validTarget = targetGrams?.takeIf { it > 0 }
+            views.setTextViewText(
+                targetId,
+                validTarget?.let { "of ${it}g" } ?: "No target"
+            )
+            val progress = if (validTarget != null) {
+                ((consumedGrams / validTarget.toDouble()) * 100.0).roundToInt().coerceIn(0, 100)
+            } else {
+                0
+            }
+            views.setProgressBar(progressId, 100, progress, false)
+            tintProgressBar(views, progressId, accentColor, trackColor)
+        }
+
+        private fun tintProgressBar(
+            views: RemoteViews,
+            viewId: Int,
+            progressColor: Int,
+            trackColor: Int
+        ) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                views.setColorStateList(
+                    viewId,
+                    "setProgressTintList",
+                    ColorStateList.valueOf(progressColor)
+                )
+                views.setColorStateList(
+                    viewId,
+                    "setProgressBackgroundTintList",
+                    ColorStateList.valueOf(trackColor)
+                )
             }
         }
     }
