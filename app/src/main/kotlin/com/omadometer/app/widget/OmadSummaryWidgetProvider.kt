@@ -1,6 +1,7 @@
 package com.omadometer.app.widget
 
 import android.app.PendingIntent
+import android.app.UiModeManager
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
@@ -102,8 +103,13 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            val isDark = (Resources.getSystem().configuration.uiMode and
-                Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+            val uiModeManager = context.getSystemService(UiModeManager::class.java)
+            val isDark = when (uiModeManager?.nightMode) {
+                UiModeManager.MODE_NIGHT_YES -> true
+                UiModeManager.MODE_NIGHT_NO -> false
+                else -> (Resources.getSystem().configuration.uiMode and
+                    Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+            }
 
             val cardBg = if (isDark) R.drawable.widget_bg_card_dark else R.drawable.widget_bg_card_light
             val innerBg = if (isDark) R.drawable.widget_bg_inner_dark else R.drawable.widget_bg_inner_light
@@ -295,7 +301,7 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                     val hasGoalRemaining = latestWeight != null && desiredKg != null
                     val weightSub = when {
                         hasGoalRemaining ->
-                            UnitConverter.formatRemainingWeight(latestWeight!!.weightKg, desiredKg!!, isImperial)
+                            UnitConverter.formatRemainingWeight(latestWeight.weightKg, desiredKg, isImperial)
                         desiredKg != null ->
                             "Goal: ${UnitConverter.formatWeight(desiredKg, isImperial)}"
                         else ->

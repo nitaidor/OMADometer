@@ -51,9 +51,11 @@
     <LinearLayout
         android:id="@+id/widget_nutrition_card"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:layout_marginTop="6dp"
+        android:layout_weight="1"
         android:background="@drawable/widget_bg_card"
+        android:gravity="center_vertical"
         android:orientation="vertical"
         android:paddingHorizontal="12dp"
         android:paddingVertical="8dp">

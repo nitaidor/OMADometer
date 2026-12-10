@@ -1,7 +1,6 @@
 package com.omadometer.app
 
 import android.app.UiModeManager
-import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -24,14 +23,6 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val prefs = getSharedPreferences("omadometer_ui_prefs", Context.MODE_PRIVATE)
-            if (!prefs.getBoolean("reset_app_night_mode_v1", false)) {
-                prefs.edit().putBoolean("reset_app_night_mode_v1", true).apply()
-                getSystemService(UiModeManager::class.java)
-                    ?.setApplicationNightMode(UiModeManager.MODE_NIGHT_AUTO)
-            }
-        }
         enableEdgeToEdge()
 
         val app = application as OmadApplication
