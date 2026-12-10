@@ -58,6 +58,7 @@ import com.omadometer.app.data.local.ActivityEntity
 import com.omadometer.app.data.preferences.SettingsRepository
 import com.omadometer.app.data.repository.ActivityRepository
 import com.omadometer.app.domain.logic.PortionRatioEngine
+import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.DateFormatPreference
 import com.omadometer.app.domain.model.TimeFormatPreference
 import com.omadometer.app.ui.components.BurnAccent
@@ -167,11 +168,21 @@ class ActivityEditorViewModel(
     }
 
     fun onDateChanged(date: LocalDate) {
-        _uiState.update { it.copy(date = date) }
+        val today = LocalDate.now()
+        val clampedDate = if (date.isAfter(today)) today else date
+        _uiState.update { state ->
+            state.copy(
+                date = clampedDate,
+                minutesOfDay = UnitConverter.clampLogMinutes(clampedDate, state.minutesOfDay, today)
+            )
+        }
     }
 
     fun onMinutesOfDayChanged(minutes: Int) {
-        _uiState.update { it.copy(minutesOfDay = ((minutes % 1440) + 1440) % 1440) }
+        val normalized = ((minutes % 1440) + 1440) % 1440
+        _uiState.update { state ->
+            state.copy(minutesOfDay = UnitConverter.clampLogMinutes(state.date, normalized))
+        }
     }
 
     fun dismissBanner() {
@@ -186,6 +197,13 @@ class ActivityEditorViewModel(
         if (parsedBurned == null || !parsedBurned.isFinite() || parsedBurned <= 0.0) {
             _uiState.update {
                 it.copy(bannerMessage = "Enter calories burned greater than 0.")
+            }
+            return
+        }
+
+        if (UnitConverter.isFutureLogDateTime(state.date, state.minutesOfDay)) {
+            _uiState.update {
+                it.copy(bannerMessage = "Cannot log an activity in the future.")
             }
             return
         }
@@ -290,6 +308,7 @@ fun ActivityEditorScreen(
     if (showDatePicker) {
         OmadDatePickerDialog(
             initialDate = state.date,
+            maxDate = LocalDate.now(),
             onDismiss = { showDatePicker = false },
             onConfirm = { picked ->
                 showDatePicker = false
@@ -299,10 +318,12 @@ fun ActivityEditorScreen(
     }
 
     if (showTimePicker) {
+        val today = LocalDate.now()
         OmadTimePickerDialog(
             initialMinutesOfDay = state.minutesOfDay,
             is24Hour = DateTimeFormatters.is24Hour(state.timeFormat, isSystem24Hour),
             title = "Activity Time",
+            maxMinutesOfDay = if (state.date == today) UnitConverter.currentMinutesOfDay() else null,
             onDismiss = { showTimePicker = false },
             onConfirm = { pickedMinutes ->
                 showTimePicker = false

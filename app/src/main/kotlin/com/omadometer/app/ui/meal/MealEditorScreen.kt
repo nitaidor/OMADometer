@@ -98,6 +98,7 @@ import com.omadometer.app.ui.theme.FatAccent
 import com.omadometer.app.ui.theme.ProteinAccent
 import com.omadometer.app.util.DateTimeFormatters
 import java.io.File
+import java.time.LocalDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -157,6 +158,7 @@ fun MealEditorScreen(
     if (showDatePicker) {
         OmadDatePickerDialog(
             initialDate = state.mealDate,
+            maxDate = LocalDate.now(),
             onDismiss = { showDatePicker = false },
             onConfirm = { picked ->
                 showDatePicker = false
@@ -166,10 +168,12 @@ fun MealEditorScreen(
     }
 
     if (showTimePicker) {
+        val today = LocalDate.now()
         OmadTimePickerDialog(
             initialMinutesOfDay = state.minutesOfDay,
             is24Hour = DateTimeFormatters.is24Hour(state.timeFormat, isSystem24Hour),
             title = "Meal Time",
+            maxMinutesOfDay = if (state.mealDate == today) UnitConverter.currentMinutesOfDay() else null,
             onDismiss = { showTimePicker = false },
             onConfirm = { pickedMinutes ->
                 showTimePicker = false

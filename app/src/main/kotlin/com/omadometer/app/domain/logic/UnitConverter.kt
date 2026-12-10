@@ -8,6 +8,7 @@ import com.omadometer.app.domain.model.MeasurementUnitPreference
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.Period
 import java.util.Locale
 import kotlin.math.abs
@@ -114,6 +115,48 @@ object UnitConverter {
         val dob = runCatching { LocalDate.parse(birthDateIso) }.getOrNull() ?: return null
         if (dob.isAfter(today)) return null
         return Period.between(dob, today).years.takeIf { it >= 0 }
+    }
+
+    /**
+     * Computes Body Mass Index from canonical metric storage (kg and cm).
+     * Since weightKg and heightCm are always stored in canonical metric units
+     * (converting from lbs and ft/in when Imperial is active), BMI is always
+     * unit-consistent across Metric and Imperial settings.
+     */
+    fun computeBmi(weightKg: Double, heightCm: Double?): Double? {
+        if (heightCm == null || !heightCm.isFinite() || heightCm <= 0.0) return null
+        if (!weightKg.isFinite() || weightKg <= 0.0) return null
+        val heightM = heightCm / 100.0
+        val bmi = weightKg / (heightM * heightM)
+        return bmi.takeIf { it.isFinite() && it > 0.0 }
+    }
+
+    fun formatBmi(weightKg: Double, heightCm: Double?): String? {
+        val bmi = computeBmi(weightKg, heightCm) ?: return null
+        return "BMI ${formatDecimal(bmi, 1)}"
+    }
+
+    fun currentMinutesOfDay(now: LocalTime = LocalTime.now()): Int =
+        now.hour * 60 + now.minute
+
+    fun isFutureLogDateTime(
+        date: LocalDate,
+        minutesOfDay: Int,
+        today: LocalDate = LocalDate.now(),
+        nowMinutes: Int = currentMinutesOfDay()
+    ): Boolean {
+        if (date.isAfter(today)) return true
+        return date == today && minutesOfDay > nowMinutes
+    }
+
+    fun clampLogMinutes(
+        date: LocalDate,
+        minutesOfDay: Int,
+        today: LocalDate = LocalDate.now(),
+        nowMinutes: Int = currentMinutesOfDay()
+    ): Int {
+        val clamped = minutesOfDay.coerceIn(0, 1439)
+        return if (date == today) clamped.coerceAtMost(nowMinutes) else clamped
     }
 
     /**

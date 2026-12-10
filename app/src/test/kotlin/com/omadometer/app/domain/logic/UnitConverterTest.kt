@@ -85,4 +85,39 @@ class UnitConverterTest {
         assertFalse(UnitConverter.isSystemImperial(java.util.Locale.UK))
         assertTrue(UnitConverter.isSystemImperial(java.util.Locale.US))
     }
+
+    @Test
+    fun computeBmi_andFormatBmi_consistentAcrossMetricAndImperial() {
+        val weightKg = 80.0
+        val heightCm = 180.0
+        val bmiMetric = UnitConverter.computeBmi(weightKg, heightCm)!!
+        assertEquals(24.691, bmiMetric, 0.01)
+        assertEquals("BMI 24.7", UnitConverter.formatBmi(weightKg, heightCm))
+
+        // Imperial inputs converted to canonical metric must produce the same BMI (703 * lbs / in^2)
+        val lbs = 180.0
+        val inches = 70
+        val convertedKg = UnitConverter.displayWeightToKg(lbs, isImperial = true)
+        val convertedCm = UnitConverter.feetAndInchesToCm(inches / 12, inches % 12)
+        val expectedImperialBmi = 703.0 * lbs / (inches * inches)
+        assertEquals(expectedImperialBmi, UnitConverter.computeBmi(convertedKg, convertedCm)!!, 0.05)
+
+        assertEquals(null, UnitConverter.computeBmi(80.0, null))
+        assertEquals(null, UnitConverter.computeBmi(80.0, 0.0))
+        assertEquals(null, UnitConverter.formatBmi(80.0, null))
+    }
+
+    @Test
+    fun futureLogValidation_blocksFutureDatesAndTimes() {
+        val today = LocalDate.of(2026, 12, 10)
+        val nowMinutes = 10 * 60 + 30
+
+        assertTrue(UnitConverter.isFutureLogDateTime(today.plusDays(1), 0, today, nowMinutes))
+        assertTrue(UnitConverter.isFutureLogDateTime(today, nowMinutes + 1, today, nowMinutes))
+        assertFalse(UnitConverter.isFutureLogDateTime(today, nowMinutes, today, nowMinutes))
+        assertFalse(UnitConverter.isFutureLogDateTime(today.minusDays(1), 23 * 60 + 59, today, nowMinutes))
+
+        assertEquals(nowMinutes, UnitConverter.clampLogMinutes(today, nowMinutes + 60, today, nowMinutes))
+        assertEquals(1200, UnitConverter.clampLogMinutes(today.minusDays(1), 1200, today, nowMinutes))
+    }
 }

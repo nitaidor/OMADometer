@@ -552,11 +552,21 @@ class MealEditorViewModel(
     }
 
     fun onDateChanged(date: LocalDate) {
-        _uiState.update { it.copy(mealDate = date) }
+        val today = LocalDate.now()
+        val clampedDate = if (date.isAfter(today)) today else date
+        _uiState.update { state ->
+            state.copy(
+                mealDate = clampedDate,
+                minutesOfDay = UnitConverter.clampLogMinutes(clampedDate, state.minutesOfDay, today)
+            )
+        }
     }
 
     fun onMinutesOfDayChanged(minutes: Int) {
-        _uiState.update { it.copy(minutesOfDay = ((minutes % 1440) + 1440) % 1440) }
+        val normalized = ((minutes % 1440) + 1440) % 1440
+        _uiState.update { state ->
+            state.copy(minutesOfDay = UnitConverter.clampLogMinutes(state.mealDate, normalized))
+        }
     }
 
     fun onPortionViewModeChanged(newMode: PortionViewMode) {
@@ -830,6 +840,13 @@ class MealEditorViewModel(
         if (readyItems.isEmpty()) {
             _uiState.update {
                 it.copy(bannerMessage = "Enter a quantity greater than 0 for at least one food item.")
+            }
+            return
+        }
+
+        if (UnitConverter.isFutureLogDateTime(state.mealDate, state.minutesOfDay)) {
+            _uiState.update {
+                it.copy(bannerMessage = "Cannot log a meal in the future.")
             }
             return
         }

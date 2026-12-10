@@ -134,22 +134,28 @@ fun WeighInDialog(
     if (showWeighInDatePicker) {
         OmadDatePickerDialog(
             initialDate = selectedDate,
+            maxDate = LocalDate.now(),
             onDismiss = { showWeighInDatePicker = false },
             onConfirm = { picked ->
                 selectedDate = picked
+                selectedMinutes = UnitConverter.clampLogMinutes(picked, selectedMinutes)
+                validationError = null
                 showWeighInDatePicker = false
             }
         )
     }
 
     if (showWeighInTimePicker) {
+        val today = LocalDate.now()
         OmadTimePickerDialog(
             initialMinutesOfDay = selectedMinutes,
             is24Hour = DateTimeFormatters.is24Hour(timeFormat, isSystem24Hour),
             title = "Weigh-In Time",
+            maxMinutesOfDay = if (selectedDate == today) UnitConverter.currentMinutesOfDay() else null,
             onDismiss = { showWeighInTimePicker = false },
             onConfirm = { pickedMin ->
                 selectedMinutes = pickedMin
+                validationError = null
                 showWeighInTimePicker = false
             }
         )
@@ -160,6 +166,7 @@ fun WeighInDialog(
             ?: LocalDate.now().minusYears(30)
         OmadDatePickerDialog(
             initialDate = defaultDob,
+            maxDate = LocalDate.now(),
             onDismiss = { showBirthDatePicker = false },
             onConfirm = { picked ->
                 birthDateIso = picked.toString()
@@ -409,6 +416,11 @@ fun WeighInDialog(
                     val parsedDisplayWeight = weightText.replace(',', '.').trim().toDoubleOrNull()
                     if (parsedDisplayWeight == null || !parsedDisplayWeight.isFinite() || parsedDisplayWeight <= 0.0) {
                         validationError = "Please enter a valid weight greater than 0."
+                        return@TextButton
+                    }
+
+                    if (UnitConverter.isFutureLogDateTime(selectedDate, selectedMinutes)) {
+                        validationError = "Weigh-in date and time cannot be in the future."
                         return@TextButton
                     }
 

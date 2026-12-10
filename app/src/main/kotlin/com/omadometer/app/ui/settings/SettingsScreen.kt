@@ -276,6 +276,7 @@ fun SettingsScreen(
             ?: LocalDate.now().minusYears(30)
         OmadDatePickerDialog(
             initialDate = defaultDob,
+            maxDate = LocalDate.now(),
             onDismiss = { showBirthDatePicker = false },
             onConfirm = { picked ->
                 birthDateIso = picked.toString()

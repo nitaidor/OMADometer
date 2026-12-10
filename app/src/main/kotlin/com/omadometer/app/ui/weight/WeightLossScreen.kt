@@ -175,6 +175,7 @@ fun WeightLossScreen(
             item {
                 val latestWeight = state.latestWeighInOverall
                 val desiredKg = state.settings.userProfile.desiredWeightKg
+                val heightCm = state.settings.userProfile.heightCm
 
                 Surface(
                     shape = RoundedCornerShape(20.dp),
@@ -210,7 +211,9 @@ fun WeightLossScreen(
                                     )
                                     Text(
                                         text = latestWeight?.let {
-                                            UnitConverter.formatWeight(it.weightKg, isImperial)
+                                            val weightText = UnitConverter.formatWeight(it.weightKg, isImperial)
+                                            val bmiText = UnitConverter.formatBmi(it.weightKg, heightCm)
+                                            if (bmiText != null) "$weightText \u00B7 $bmiText" else weightText
                                         } ?: "No weigh-in yet",
                                         style = MaterialTheme.typography.titleLarge,
                                         fontWeight = FontWeight.Bold
@@ -454,12 +457,22 @@ fun WeightLossScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            Text(
-                                text = UnitConverter.formatWeight(item.weightKg, isImperial),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
+                            val rowBmi = UnitConverter.formatBmi(item.weightKg, state.settings.userProfile.heightCm)
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    text = UnitConverter.formatWeight(item.weightKg, isImperial),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                if (rowBmi != null) {
+                                    Text(
+                                        text = rowBmi,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
                         }
                     }
                 }

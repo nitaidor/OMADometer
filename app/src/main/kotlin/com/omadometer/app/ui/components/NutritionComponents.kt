@@ -29,6 +29,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,6 +37,10 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -91,12 +96,12 @@ fun DailyNutritionSummaryCard(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(18.dp),
         tonalElevation = 2.dp
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (!anyVisible) {
                 Text(
@@ -164,18 +169,25 @@ private fun CaloriesHeadlineSection(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("calories_section"),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "Calories Eaten",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Column {
+                Text(
+                    text = "Calories Eaten",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = "${PortionRatioEngine.formatCalories(consumedKcal)} kcal",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            }
 
             if (targetKcal != null && targetKcal > 0) {
                 val remaining = targetKcal - consumedRounded
@@ -188,13 +200,13 @@ private fun CaloriesHeadlineSection(
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = remainingLabel,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = remainingColor
                     )
                     Text(
                         text = "Target: $targetKcal kcal",
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -215,26 +227,17 @@ private fun CaloriesHeadlineSection(
                 ) {
                     Text(
                         text = "No target set",
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
         }
-
-        Text(
-            text = "${PortionRatioEngine.formatCalories(consumedKcal)} kcal",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(2.dp))
 
         if (targetKcal != null && targetKcal > 0) {
             val progress = (consumedKcal / targetKcal.toDouble()).toFloat().coerceIn(0f, 1f)
@@ -242,8 +245,8 @@ private fun CaloriesHeadlineSection(
                 progress = { progress },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(4.dp)),
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp)),
                 color = if (consumedKcal > targetKcal) {
                     MaterialTheme.colorScheme.error
                 } else {
@@ -257,8 +260,8 @@ private fun CaloriesHeadlineSection(
                 progress = { 0f },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(4.dp))
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
                     .alpha(0.30f),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 drawStopIndicator = {},
@@ -278,15 +281,15 @@ private fun CaloriesBurnedAndNetSection(
 ) {
     val burnedRounded = burnedKcal.roundToInt()
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("calories_burned_section")
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -408,16 +411,16 @@ private fun MacroTargetCard(
 ) {
     Surface(
         modifier = modifier.testTag("macro_card_${label.lowercase()}"),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = accent,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -425,7 +428,7 @@ private fun MacroTargetCard(
             )
             Text(
                 text = "${PortionRatioEngine.formatMacro(consumedGrams)}g",
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -727,7 +730,8 @@ fun OmadTimePickerDialog(
     is24Hour: Boolean,
     title: String,
     onDismiss: () -> Unit,
-    onConfirm: (Int) -> Unit
+    onConfirm: (Int) -> Unit,
+    maxMinutesOfDay: Int? = null
 ) {
     val clamped = ((initialMinutesOfDay % 1440) + 1440) % 1440
     val state = rememberTimePickerState(
@@ -735,12 +739,33 @@ fun OmadTimePickerDialog(
         initialMinute = clamped % 60,
         is24Hour = is24Hour
     )
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
-        text = { TimePicker(state = state) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                TimePicker(state = state)
+                errorMessage?.let { msg ->
+                    Text(
+                        text = msg,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        },
         confirmButton = {
-            TextButton(onClick = { onConfirm(state.hour * 60 + state.minute) }) {
+            TextButton(onClick = {
+                val picked = state.hour * 60 + state.minute
+                if (maxMinutesOfDay != null && picked > maxMinutesOfDay) {
+                    errorMessage = "Cannot select a time in the future."
+                } else {
+                    errorMessage = null
+                    onConfirm(picked)
+                }
+            }) {
                 Text("OK")
             }
         },
@@ -757,18 +782,39 @@ fun OmadTimePickerDialog(
 fun OmadDatePickerDialog(
     initialDate: LocalDate,
     onDismiss: () -> Unit,
-    onConfirm: (LocalDate) -> Unit
+    onConfirm: (LocalDate) -> Unit,
+    maxDate: LocalDate? = null
 ) {
-    val initialMillis = initialDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-    val state = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
+    val clampedInitial = if (maxDate != null && initialDate.isAfter(maxDate)) maxDate else initialDate
+    val initialMillis = clampedInitial.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    val selectableDates = remember(maxDate) {
+        if (maxDate == null) {
+            object : SelectableDates {}
+        } else {
+            val maxYear = maxDate.year
+            object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    val candidate = Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate()
+                    return !candidate.isAfter(maxDate)
+                }
+
+                override fun isSelectableYear(year: Int): Boolean = year <= maxYear
+            }
+        }
+    }
+    val state = rememberDatePickerState(
+        initialSelectedDateMillis = initialMillis,
+        selectableDates = selectableDates
+    )
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = {
                 val selected = state.selectedDateMillis?.let {
                     Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
-                } ?: initialDate
-                onConfirm(selected)
+                } ?: clampedInitial
+                val finalDate = if (maxDate != null && selected.isAfter(maxDate)) maxDate else selected
+                onConfirm(finalDate)
             }) {
                 Text("OK")
             }

@@ -11,7 +11,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -185,6 +184,7 @@ fun DayTimelineScreen(
 
     val today = LocalDate.now()
     val isToday = state.date == today
+    val isFutureDate = state.date.isAfter(today)
     val canConfigureTargets = !state.date.isBefore(today)
     var hasAutoScrolled by remember(state.dateIso) { mutableStateOf(false) }
 
@@ -226,73 +226,71 @@ fun DayTimelineScreen(
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { showLogSourceSheet = true },
-                icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("Log") }
-            )
+            if (!isFutureDate) {
+                ExtendedFloatingActionButton(
+                    onClick = { showLogSourceSheet = true },
+                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                    text = { Text("Log") }
+                )
+            }
         }
     ) { innerPadding ->
-        BoxWithConstraints(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            val headerMaxHeight = (maxHeight * 0.54f).coerceAtLeast(200.dp)
+            // FIXED NON-SCROLLING TOP SECTION
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                DailyNutritionSummaryCard(
+                    consumed = state.consumedTotals,
+                    caloriesBurned = state.caloriesBurned,
+                    targets = schedule?.targets ?: NutritionTargets(),
+                    visibility = state.settings.dashboardVisibility,
+                    onMissingTargetClick = if (canConfigureTargets) onOpenSettings else null
+                )
 
-            Column(modifier = Modifier.fillMaxSize()) {
-                // FIXED STICKY TOP SECTION (capped cleanly on small/zoomed screens so timeline is never starved)
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = headerMaxHeight)
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    DailyNutritionSummaryCard(
-                        consumed = state.consumedTotals,
-                        caloriesBurned = state.caloriesBurned,
-                        targets = schedule?.targets ?: NutritionTargets(),
-                        visibility = state.settings.dashboardVisibility,
-                        onMissingTargetClick = if (canConfigureTargets) onOpenSettings else null
-                    )
+                DayWeightBanner(
+                    weighIn = state.latestWeighInForDay,
+                    heightCm = state.settings.userProfile.heightCm,
+                    isImperial = isImperial,
+                    timeFormat = state.settings.timeFormat,
+                    isSystem24Hour = isSystem24Hour,
+                    canEdit = !isFutureDate,
+                    onClick = { showWeighInDialog = true }
+                )
 
-                    DayWeightBanner(
-                        weighIn = state.latestWeighInForDay,
-                        isImperial = isImperial,
-                        timeFormat = state.settings.timeFormat,
-                        isSystem24Hour = isSystem24Hour,
-                        onClick = { showWeighInDialog = true }
-                    )
+                ScheduleSnapshotBanner(
+                    schedule = schedule,
+                    timeFormat = state.settings.timeFormat,
+                    isSystem24Hour = isSystem24Hour
+                )
+            }
 
-                    ScheduleSnapshotBanner(
+            // SCROLLABLE 24-HOUR TIMELINE
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(scrollState)
+                    .padding(horizontal = 16.dp, vertical = 6.dp)
+            ) {
+                Column {
+                    Vertical24HourTimeline(
+                        layout = timelineLayout,
                         schedule = schedule,
                         timeFormat = state.settings.timeFormat,
-                        isSystem24Hour = isSystem24Hour
+                        isSystem24Hour = isSystem24Hour,
+                        is24HourDisplay = is24HourDisplay,
+                        onMealClick = onMealClick,
+                        onActivityClick = onActivityClick
                     )
-                }
-
-                // SCROLLABLE 24-HOUR TIMELINE
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .verticalScroll(scrollState)
-                        .padding(horizontal = 16.dp, vertical = 6.dp)
-                ) {
-                    Column {
-                        Vertical24HourTimeline(
-                            layout = timelineLayout,
-                            schedule = schedule,
-                            timeFormat = state.settings.timeFormat,
-                            isSystem24Hour = isSystem24Hour,
-                            is24HourDisplay = is24HourDisplay,
-                            onMealClick = onMealClick,
-                            onActivityClick = onActivityClick
-                        )
-                        Spacer(modifier = Modifier.height(72.dp))
-                    }
+                    Spacer(modifier = Modifier.height(72.dp))
                 }
             }
         }
@@ -393,21 +391,23 @@ private fun computeZeroDurationTimelineLayout(
 @Composable
 private fun DayWeightBanner(
     weighIn: WeighInEntity?,
+    heightCm: Double?,
     isImperial: Boolean,
     timeFormat: TimeFormatPreference,
     isSystem24Hour: Boolean,
+    canEdit: Boolean,
     onClick: () -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
+            .clip(RoundedCornerShape(12.dp))
+            .then(if (canEdit) Modifier.clickable(onClick = onClick) else Modifier)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -419,34 +419,43 @@ private fun DayWeightBanner(
                 Icon(
                     imageVector = Icons.Default.MonitorWeight,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(16.dp),
                     tint = MaterialTheme.colorScheme.primary
                 )
                 Text(
                     text = if (weighIn != null) {
                         val weightLabel = UnitConverter.formatWeight(weighIn.weightKg, isImperial)
+                        val bmiLabel = UnitConverter.formatBmi(weighIn.weightKg, heightCm)
                         val tLabel = DateTimeFormatters.formatTime(
                             weighIn.minutesOfDay,
                             timeFormat,
                             isSystem24Hour
                         )
-                        "Weight: $weightLabel (at $tLabel)"
-                    } else {
+                        if (bmiLabel != null) {
+                            "Weight: $weightLabel \u00B7 $bmiLabel ($tLabel)"
+                        } else {
+                            "Weight: $weightLabel (at $tLabel)"
+                        }
+                    } else if (canEdit) {
                         "Weight: Not logged for this day"
+                    } else {
+                        "Weight: Future date"
                     },
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Text(
-                text = if (weighIn != null) "Edit" else "+ Weigh In",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1
-            )
+            if (canEdit) {
+                Text(
+                    text = if (weighIn != null) "Edit" else "+ Weigh In",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1
+                )
+            }
         }
     }
 }
@@ -480,14 +489,14 @@ private fun ScheduleSnapshotBanner(
     }
 
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("day_schedule_banner")
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {

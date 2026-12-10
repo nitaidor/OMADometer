@@ -215,13 +215,13 @@ fun TodayContent(
     val entries = remember(state.meals, state.activities) {
         (state.meals.map { HomeTimelineEntry.Meal(it) } +
             state.activities.map { HomeTimelineEntry.Activity(it) })
-            .sortedWith(compareBy<HomeTimelineEntry> { it.sortMinute }.thenBy { it.sortTimestamp })
+            .sortedWith(compareByDescending<HomeTimelineEntry> { it.sortMinute }.thenByDescending { it.sortTimestamp })
     }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
             Column {
@@ -344,29 +344,27 @@ fun TodayContent(
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(18.dp),
                 color = cardColor,
                 onClick = onOpenSettings
             ) {
                 Row(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = timerStatus.headline,
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.labelMedium,
                             color = contentColor.copy(alpha = 0.85f)
                         )
-                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = timerStatus.countdownText,
-                            style = MaterialTheme.typography.headlineSmall,
+                            style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = contentColor
                         )
-                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = timerStatus.scheduleSubtitle,
                             style = MaterialTheme.typography.bodySmall,
@@ -376,7 +374,7 @@ fun TodayContent(
                     Icon(
                         imageVector = Icons.Default.Schedule,
                         contentDescription = null,
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier.size(28.dp),
                         tint = contentColor
                     )
                 }
@@ -397,8 +395,9 @@ fun TodayContent(
             item {
                 val latestWeight = state.latestWeighInOverall
                 val desiredKg = state.settings.userProfile.desiredWeightKg
+                val heightCm = state.settings.userProfile.heightCm
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(18.dp),
                     tonalElevation = 2.dp,
                     onClick = onOpenWeightTab,
                     modifier = Modifier.fillMaxWidth()
@@ -406,7 +405,7 @@ fun TodayContent(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(16.dp),
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -419,13 +418,15 @@ fun TodayContent(
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary
                             )
-                            Spacer(modifier = Modifier.width(12.dp))
+                            Spacer(modifier = Modifier.width(10.dp))
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
                                     text = latestWeight?.let {
-                                        "Weight: ${UnitConverter.formatWeight(it.weightKg, isImperial)}"
+                                        val weightText = UnitConverter.formatWeight(it.weightKg, isImperial)
+                                        val bmiText = UnitConverter.formatBmi(it.weightKg, heightCm)
+                                        if (bmiText != null) "Weight: $weightText \u00B7 $bmiText" else "Weight: $weightText"
                                     } ?: "No weigh-in logged yet",
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -492,10 +493,10 @@ fun TodayContent(
         }
 
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = "Log a Meal or Activity",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )
                 Row(
@@ -506,8 +507,9 @@ fun TodayContent(
                         onClick = onTakePhotoClick,
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 44.dp),
-                        shape = RoundedCornerShape(14.dp)
+                            .heightIn(min = 38.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
@@ -517,8 +519,9 @@ fun TodayContent(
                         onClick = onPickGalleryClick,
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 44.dp),
-                        shape = RoundedCornerShape(14.dp)
+                            .heightIn(min = 38.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
@@ -529,8 +532,9 @@ fun TodayContent(
                     onClick = onLogWithoutPhotoClick,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 44.dp),
-                    shape = RoundedCornerShape(14.dp)
+                        .heightIn(min = 38.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(Icons.Default.EditNote, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
@@ -540,8 +544,9 @@ fun TodayContent(
                     onClick = onLogActivityClick,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 44.dp),
-                    shape = RoundedCornerShape(14.dp)
+                        .heightIn(min = 38.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.LocalFireDepartment,
