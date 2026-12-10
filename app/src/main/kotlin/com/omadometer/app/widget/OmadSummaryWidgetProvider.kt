@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.graphics.Color
 import android.os.Build
 import android.text.format.DateFormat
@@ -21,7 +22,6 @@ import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.domain.logic.OmadTimerCalculator
 import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.domain.logic.UnitConverter
-import com.omadometer.app.domain.model.ThemePreference
 import com.omadometer.app.ui.components.formatSignedNetCalories
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -102,13 +102,8 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            val isSystemDark = (context.resources.configuration.uiMode and
+            val isDark = (Resources.getSystem().configuration.uiMode and
                 Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-            val isDark = when (settings.themePreference) {
-                ThemePreference.MATCH_SYSTEM -> isSystemDark
-                ThemePreference.LIGHT -> false
-                ThemePreference.DARK -> true
-            }
 
             val cardBg = if (isDark) R.drawable.widget_bg_card_dark else R.drawable.widget_bg_card_light
             val innerBg = if (isDark) R.drawable.widget_bg_inner_dark else R.drawable.widget_bg_inner_light

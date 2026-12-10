@@ -2,7 +2,6 @@ package com.omadometer.app.ui.settings
 
 import android.Manifest
 import android.app.AlarmManager
-import android.app.UiModeManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -1201,20 +1200,7 @@ fun SettingsScreen(
                         themeOptions.forEachIndexed { idx, (pref, label) ->
                             SegmentedButton(
                                 selected = settings.themePreference == pref,
-                                onClick = {
-                                    if (settings.themePreference != pref) {
-                                        viewModel.updateThemePreference(pref)
-                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                                            val uiModeManager = context.getSystemService(UiModeManager::class.java)
-                                            val mode = when (pref) {
-                                                ThemePreference.MATCH_SYSTEM -> UiModeManager.MODE_NIGHT_AUTO
-                                                ThemePreference.LIGHT -> UiModeManager.MODE_NIGHT_NO
-                                                ThemePreference.DARK -> UiModeManager.MODE_NIGHT_YES
-                                            }
-                                            uiModeManager?.setApplicationNightMode(mode)
-                                        }
-                                    }
-                                },
+                                onClick = { viewModel.updateThemePreference(pref) },
                                 icon = {},
                                 shape = SegmentedButtonDefaults.itemShape(idx, themeOptions.size)
                             ) {
