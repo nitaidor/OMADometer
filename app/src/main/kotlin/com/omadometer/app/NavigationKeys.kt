@@ -32,6 +32,12 @@ data class DayTimelineRoute(val dateIso: String) : NavKey
 data class CameraCaptureRoute(val targetDateIso: String) : NavKey
 
 @Serializable
+data class PhotoReviewRoute(
+    val targetDateIso: String,
+    val pendingPhotoUri: String
+) : NavKey
+
+@Serializable
 data class TextBatchEntryRoute(val targetDateIso: String) : NavKey
 
 @Serializable
@@ -46,6 +52,7 @@ data class MealEditorRoute(
     val targetDateIso: String,
     val mealId: String? = null,
     val pendingPhotoUri: String? = null,
+    val photoNote: String? = null,
     val initialFoodsText: String? = null,
     val preSelectedSavedFoodNames: List<String> = emptyList()
 ) : NavKey

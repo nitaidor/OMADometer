@@ -313,6 +313,7 @@ class MealEditorViewModel(
                 apiKey = apiKey,
                 jpegBase64 = processed.jpegBase64ForAi,
                 savedFoodsContext = savedContext.ifEmpty { null },
+                userNote = route.photoNote,
                 provider = provider
             )
             syncActiveKeyStatusFromAiResult(null, null)

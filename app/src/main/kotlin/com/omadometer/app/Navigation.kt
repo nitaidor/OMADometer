@@ -41,6 +41,7 @@ import com.omadometer.app.ui.meal.MealDetailsScreen
 import com.omadometer.app.ui.meal.MealDetailsViewModel
 import com.omadometer.app.ui.meal.MealEditorScreen
 import com.omadometer.app.ui.meal.MealEditorViewModel
+import com.omadometer.app.ui.meal.PhotoReviewScreen
 import com.omadometer.app.ui.meal.TextBatchEntryScreen
 import com.omadometer.app.ui.settings.HelpScreen
 import com.omadometer.app.ui.settings.SavedChartScreen
@@ -72,7 +73,8 @@ fun MainNavigation() {
             it is ActivityDetailsRoute ||
             it is TextBatchEntryRoute ||
             it is DayTimelineRoute ||
-            it is CameraCaptureRoute
+            it is CameraCaptureRoute ||
+            it is PhotoReviewRoute
     }
     val showBottomBar = !isSubFlow && (
         currentKey is HomeRoute ||
@@ -168,8 +170,7 @@ fun MainNavigation() {
                             },
                             onPickGalleryResult = { dateIso, uri ->
                                 backStack.add(
-                                    MealEditorRoute(
-                                        mode = EditorLaunchMode.PHOTO_SCAN,
+                                    PhotoReviewRoute(
                                         targetDateIso = dateIso,
                                         pendingPhotoUri = uri.toString()
                                     )
@@ -244,8 +245,7 @@ fun MainNavigation() {
                             },
                             onPickGalleryResult = { dateIso, uri ->
                                 backStack.add(
-                                    MealEditorRoute(
-                                        mode = EditorLaunchMode.PHOTO_SCAN,
+                                    PhotoReviewRoute(
                                         targetDateIso = dateIso,
                                         pendingPhotoUri = uri.toString()
                                     )
@@ -334,8 +334,7 @@ fun MainNavigation() {
                             },
                             onPickGalleryResult = { dateIso, uri ->
                                 backStack.add(
-                                    MealEditorRoute(
-                                        mode = EditorLaunchMode.PHOTO_SCAN,
+                                    PhotoReviewRoute(
                                         targetDateIso = dateIso,
                                         pendingPhotoUri = uri.toString()
                                     )
@@ -423,8 +422,7 @@ fun MainNavigation() {
                             onPhotoCaptured = { uri ->
                                 backStack.removeLastOrNull()
                                 backStack.add(
-                                    MealEditorRoute(
-                                        mode = EditorLaunchMode.PHOTO_SCAN,
+                                    PhotoReviewRoute(
                                         targetDateIso = route.targetDateIso,
                                         pendingPhotoUri = uri.toString()
                                     )
@@ -433,10 +431,27 @@ fun MainNavigation() {
                             onPickGalleryResult = { uri ->
                                 backStack.removeLastOrNull()
                                 backStack.add(
+                                    PhotoReviewRoute(
+                                        targetDateIso = route.targetDateIso,
+                                        pendingPhotoUri = uri.toString()
+                                    )
+                                )
+                            }
+                        )
+                    }
+
+                    entry<PhotoReviewRoute> { route ->
+                        PhotoReviewScreen(
+                            photoUri = route.pendingPhotoUri,
+                            onBack = { backStack.removeLastOrNull() },
+                            onAnalyzeClick = { note ->
+                                backStack.removeLastOrNull()
+                                backStack.add(
                                     MealEditorRoute(
                                         mode = EditorLaunchMode.PHOTO_SCAN,
                                         targetDateIso = route.targetDateIso,
-                                        pendingPhotoUri = uri.toString()
+                                        pendingPhotoUri = route.pendingPhotoUri,
+                                        photoNote = note.trim().ifEmpty { null }
                                     )
                                 )
                             }

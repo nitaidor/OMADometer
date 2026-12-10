@@ -74,6 +74,7 @@ interface FoodAiClient {
         jpegBase64: String,
         mimeType: String = "image/jpeg",
         savedFoodsContext: String? = null,
+        userNote: String? = null,
         provider: AiProvider = AiProvider.GEMINI
     ): PhotoMealScanDto
 
@@ -121,8 +122,15 @@ internal object AiPrompts {
         """.trimIndent()
     }
 
-    const val PHOTO_SCAN_USER =
-        "List all foods in this meal photo with friendly portions, exact metric equivalents ('g', 'mg', or 'ml'), calories, and macronutrients."
+    fun photoScanUser(userNote: String? = null): String {
+        val base = "List all foods in this meal photo with friendly portions, exact metric equivalents ('g', 'mg', or 'ml'), calories, and macronutrients."
+        val trimmed = userNote?.trim().orEmpty()
+        return if (trimmed.isEmpty()) {
+            base
+        } else {
+            "$base\n\nAdditional context from the user (apply this to your food identification, portions, and nutrition estimates): $trimmed"
+        }
+    }
 
     fun textBatchSystem(savedFoodsContext: String?): String {
         val chartContextPrompt = if (!savedFoodsContext.isNullOrBlank()) {
@@ -298,6 +306,7 @@ class GeminiInteractionsClient(
         jpegBase64: String,
         mimeType: String,
         savedFoodsContext: String?,
+        userNote: String?,
         provider: AiProvider
     ): PhotoMealScanDto {
         val input = buildJsonArray {
@@ -308,7 +317,7 @@ class GeminiInteractionsClient(
             })
             add(buildJsonObject {
                 put("type", "text")
-                put("text", AiPrompts.PHOTO_SCAN_USER)
+                put("text", AiPrompts.photoScanUser(userNote))
             })
         }
 

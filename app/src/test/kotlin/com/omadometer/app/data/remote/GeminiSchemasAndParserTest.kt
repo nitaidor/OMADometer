@@ -11,6 +11,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -288,5 +289,17 @@ class GeminiSchemasAndParserTest {
         } catch (e: GeminiApiException) {
             assertEquals(GeminiErrorKind.MISSING_API_KEY, e.kind)
         }
+    }
+
+    @Test
+    fun photoScanUser_includesOptionalUserNoteWhenProvided() {
+        val withoutNote = AiPrompts.photoScanUser(null)
+        assertEquals(AiPrompts.photoScanUser("   "), withoutNote)
+        assertTrue(!withoutNote.contains("Additional context from the user"))
+
+        val withNote = AiPrompts.photoScanUser("  Didn't eat the chicken skin  ")
+        assertTrue(withNote.startsWith(withoutNote))
+        assertTrue(withNote.contains("Additional context from the user"))
+        assertTrue(withNote.contains("Didn't eat the chicken skin"))
     }
 }

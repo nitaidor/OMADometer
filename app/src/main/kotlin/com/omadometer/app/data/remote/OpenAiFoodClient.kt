@@ -115,6 +115,7 @@ class OpenAiFoodClient(
         jpegBase64: String,
         mimeType: String,
         savedFoodsContext: String?,
+        userNote: String?,
         provider: AiProvider
     ): PhotoMealScanDto {
         val userContent = buildJsonArray {
@@ -126,7 +127,7 @@ class OpenAiFoodClient(
             })
             add(buildJsonObject {
                 put("type", "text")
-                put("text", AiPrompts.PHOTO_SCAN_USER)
+                put("text", AiPrompts.photoScanUser(userNote))
             })
         }
 

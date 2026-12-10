@@ -25,12 +25,14 @@ class RoutingFoodAiClient(
         jpegBase64: String,
         mimeType: String,
         savedFoodsContext: String?,
+        userNote: String?,
         provider: AiProvider
     ): PhotoMealScanDto = delegateFor(provider).scanMealPhoto(
         apiKey = apiKey,
         jpegBase64 = jpegBase64,
         mimeType = mimeType,
         savedFoodsContext = savedFoodsContext,
+        userNote = userNote,
         provider = provider
     )
 
