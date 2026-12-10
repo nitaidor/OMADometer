@@ -248,13 +248,61 @@ fun TextBatchEntryScreen(
                     }
                 }
             )
+        },
+        bottomBar = {
+            val hasText = currentText.isNotBlank()
+            val hasSaved = selectedSaved.isNotEmpty()
+            val canProceed = hasText || hasSaved
+            Surface(tonalElevation = 3.dp) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .imePadding()
+                        .padding(horizontal = 16.dp, vertical = 10.dp)
+                ) {
+                    Button(
+                        onClick = {
+                            onProceed(
+                                currentText.trim(),
+                                selectedSaved.map { it.displayName }
+                            )
+                        },
+                        enabled = canProceed,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 50.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        if (!hasText && hasSaved) {
+                            Icon(Icons.Default.Check, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Continue with Saved Foods (No AI call)",
+                                textAlign = TextAlign.Center
+                            )
+                        } else {
+                            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = if (hasSaved) {
+                                    "Get Foods (AI for new + ${selectedSaved.size} saved)"
+                                } else {
+                                    "Get Foods & Ratios"
+                                },
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                }
+            }
         }
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -407,47 +455,6 @@ fun TextBatchEntryScreen(
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text("Fill Example Text", maxLines = 1, softWrap = false)
-                }
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            val hasText = currentText.isNotBlank()
-            val hasSaved = selectedSaved.isNotEmpty()
-            val canProceed = hasText || hasSaved
-
-            Button(
-                onClick = {
-                    onProceed(
-                        currentText.trim(),
-                        selectedSaved.map { it.displayName }
-                    )
-                },
-                enabled = canProceed,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 50.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                if (!hasText && hasSaved) {
-                    Icon(Icons.Default.Check, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Continue with Saved Foods (No AI call)",
-                        textAlign = TextAlign.Center
-                    )
-                } else {
-                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = if (hasSaved) {
-                            "Get Foods (AI for new + ${selectedSaved.size} saved)"
-                        } else {
-                            "Get Foods & Ratios"
-                        },
-                        textAlign = TextAlign.Center
-                    )
                 }
             }
         }
