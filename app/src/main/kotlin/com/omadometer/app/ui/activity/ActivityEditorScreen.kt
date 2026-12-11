@@ -158,7 +158,8 @@ class ActivityEditorViewModel(
     }
 
     fun onTitleChanged(value: String) {
-        _uiState.update { it.copy(title = value) }
+        val sanitized = value.replace("\n", "").replace("\r", "").take(27)
+        _uiState.update { it.copy(title = sanitized) }
     }
 
     fun onCaloriesChanged(value: String) {
@@ -457,8 +458,7 @@ fun ActivityEditorScreen(
                 onValueChange = viewModel::onTitleChanged,
                 label = { Text("Activity Name") },
                 placeholder = { Text("e.g. Running, Gym, Walking") },
-                minLines = 1,
-                maxLines = 2,
+                singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp)
             )
