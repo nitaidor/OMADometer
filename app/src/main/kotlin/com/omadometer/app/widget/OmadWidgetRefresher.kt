@@ -37,6 +37,9 @@ object OmadWidgetRefresher {
         if (excludeProvider != OmadCompactRowWidgetProvider::class.java) {
             OmadCompactRowWidgetProvider.refreshAll(appContext)
         }
+        if (excludeProvider != OmadWeightWidgetProvider::class.java) {
+            OmadWeightWidgetProvider.refreshAll(appContext)
+        }
         syncTimerAlarm(appContext)
     }
 
