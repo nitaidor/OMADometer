@@ -67,6 +67,8 @@ data class MealEditorUiState(
     val timeFormat: TimeFormatPreference = TimeFormatPreference.MATCH_SYSTEM,
     val isSaving: Boolean = false,
     val isDeleting: Boolean = false,
+    val isRetryingAnalysis: Boolean = false,
+    val canRetryWithContext: Boolean = false,
     val bannerMessage: String? = null,
     val completedAndExit: Boolean = false
 )
@@ -91,6 +93,10 @@ class MealEditorViewModel(
 
     private var cachedProcessedPhoto: ProcessedMealImage? = null
     private var existingTimestampEpochMs: Long? = null
+    private var lastAiMealTitle: String? = null
+    private val accumulatedContextNotes = mutableListOf<String>().apply {
+        route.photoNote?.trim()?.takeIf { it.isNotEmpty() }?.let(::add)
+    }
     private val pendingParsedInputs = mutableMapOf<String, ParsedAddFoodInput>()
 
     init {
@@ -335,7 +341,8 @@ class MealEditorViewModel(
                     scaleFactor = scaleFactor,
                     rawInputText = PortionRatioEngine.formatQuantity(displayAmount),
                     loadState = ItemLoadState.Ready,
-                    fromSavedChart = cached != null
+                    fromSavedChart = cached != null,
+                    isAiScannedItem = true
                 )
             }
 
@@ -344,12 +351,16 @@ class MealEditorViewModel(
                 .map { it.name to it.toBaseline() }
             foodConversionRepository.saveNewFromInitialAi(newBaselinePairs)
 
+            val aiTitle = scanResult.mealTitle.ifBlank { "Scanned Meal" }
+            lastAiMealTitle = aiTitle
+
             _uiState.update { state ->
                 state.copy(
                     initialLoadState = InitialLoadState.Ready,
-                    mealTitle = scanResult.mealTitle.ifBlank { "Scanned Meal" },
+                    mealTitle = aiTitle,
                     items = editableItems,
-                    totals = PortionRatioEngine.sumMealTotals(editableItems)
+                    totals = PortionRatioEngine.sumMealTotals(editableItems),
+                    canRetryWithContext = true
                 )
             }
         } catch (e: GeminiApiException) {
@@ -490,7 +501,8 @@ class MealEditorViewModel(
                     scaleFactor = scaleFactor,
                     rawInputText = rawInput,
                     loadState = ItemLoadState.Ready,
-                    fromSavedChart = cached != null
+                    fromSavedChart = cached != null,
+                    isAiScannedItem = true
                 )
             }
 
@@ -515,13 +527,16 @@ class MealEditorViewModel(
             foodConversionRepository.saveNewFromInitialAi(newBaselinePairs)
 
             val combinedItems = preSelectedItems + aiEditableItems
+            val aiTitle = batchResult.mealTitle.ifBlank { "Logged Meal" }
+            lastAiMealTitle = aiTitle
 
             _uiState.update { state ->
                 state.copy(
                     initialLoadState = InitialLoadState.Ready,
-                    mealTitle = batchResult.mealTitle.ifBlank { "Logged Meal" },
+                    mealTitle = aiTitle,
                     items = combinedItems,
-                    totals = PortionRatioEngine.sumMealTotals(combinedItems)
+                    totals = PortionRatioEngine.sumMealTotals(combinedItems),
+                    canRetryWithContext = true
                 )
             }
         } catch (e: GeminiApiException) {
@@ -822,6 +837,191 @@ class MealEditorViewModel(
         _uiState.update { it.copy(bannerMessage = null) }
     }
 
+    fun retryAnalysisWithContext(additionalContext: String) {
+        val trimmedContext = additionalContext.trim()
+        if (trimmedContext.isEmpty()) return
+
+        val currentState = _uiState.value
+        if (!currentState.canRetryWithContext || currentState.isRetryingAnalysis) return
+
+        viewModelScope.launch {
+            val keyPair = settingsRepository.getActiveApiKeyWithProvider()
+            if (keyPair == null) {
+                _uiState.update {
+                    it.copy(bannerMessage = "No active AI API key configured. Add a key in Settings.")
+                }
+                return@launch
+            }
+            val (provider, apiKey) = keyPair
+
+            _uiState.update { it.copy(isRetryingAnalysis = true, bannerMessage = null) }
+
+            val previousAiItems = currentState.items.filter { it.isAiScannedItem }
+            val manualOrSavedItems = currentState.items.filterNot { it.isAiScannedItem }
+            val allNotes = accumulatedContextNotes + trimmedContext
+            val previousItemsSummary = if (previousAiItems.isEmpty()) {
+                "None"
+            } else {
+                previousAiItems.joinToString(", ") { item ->
+                    val qty = item.rawInputText.trim()
+                    if (qty.isNotEmpty()) "${item.name} ($qty)" else item.name
+                }
+            }
+            val retryNote = "Previous AI detection: [$previousItemsSummary]. " +
+                "User correction / additional context: ${allNotes.joinToString(" | ")}. " +
+                "Update, fix, or remove detected foods accordingly."
+
+            try {
+                val savedList = foodConversionRepository.getAllList()
+                val savedContext = buildSavedFoodsContext(savedList)
+                val viewMode = _uiState.value.portionViewMode
+                val isImperial = _uiState.value.isImperial
+
+                val newAiItems: List<EditableFoodItem>
+                val newAiTitle: String
+
+                if (route.mode == EditorLaunchMode.PHOTO_SCAN) {
+                    val processed = cachedProcessedPhoto ?: throw IllegalStateException("Photo is no longer cached.")
+                    val scanResult = foodAiClient.scanMealPhoto(
+                        apiKey = apiKey,
+                        jpegBase64 = processed.jpegBase64ForAi,
+                        savedFoodsContext = savedContext.ifEmpty { null },
+                        userNote = retryNote,
+                        provider = provider
+                    )
+                    syncActiveKeyStatusFromAiResult(null, null)
+
+                    newAiItems = scanResult.items.map { dto ->
+                        val cached = foodConversionRepository.findConversion(dto.name)
+                        val baseline = cached?.toBaseline() ?: dto.toBaseline()
+                        val scaleFactor = 1.0
+                        val displayAmount = PortionRatioEngine.displayAmount(
+                            scaleFactor = scaleFactor,
+                            mode = viewMode,
+                            baseline = baseline,
+                            isImperial = isImperial
+                        )
+                        EditableFoodItem(
+                            id = UUID.randomUUID().toString(),
+                            name = cached?.displayName ?: dto.name.trim(),
+                            baseline = baseline,
+                            scaleFactor = scaleFactor,
+                            rawInputText = PortionRatioEngine.formatQuantity(displayAmount),
+                            loadState = ItemLoadState.Ready,
+                            fromSavedChart = cached != null,
+                            isAiScannedItem = true
+                        )
+                    }
+                    val newBaselinePairs = scanResult.items
+                        .filter { foodConversionRepository.findConversion(it.name) == null }
+                        .map { it.name to it.toBaseline() }
+                    foodConversionRepository.saveNewFromInitialAi(newBaselinePairs)
+                    newAiTitle = scanResult.mealTitle.ifBlank { "Scanned Meal" }
+                } else {
+                    val originalText = route.initialFoodsText?.trim().orEmpty()
+                    val retryPromptText = buildString {
+                        append("Original food list: ")
+                        append(originalText)
+                        append("\n")
+                        append(retryNote)
+                    }
+                    val batchResult = foodAiClient.analyzeTextMealList(
+                        apiKey = apiKey,
+                        rawFoodsText = retryPromptText,
+                        savedFoodsContext = savedContext.ifEmpty { null },
+                        provider = provider
+                    )
+                    syncActiveKeyStatusFromAiResult(null, null)
+
+                    newAiItems = batchResult.items.map { dto ->
+                        val cached = foodConversionRepository.findConversion(dto.name)
+                        val baseline = cached?.toBaseline() ?: dto.toBaseline()
+                        val explicit = dto.explicitAmount?.takeIf { it.isFinite() && it >= 0.0 }
+                        val scaleFactor = if (explicit != null) {
+                            val isDetailedInput = dto.explicitUnitKind.equals("detailed", ignoreCase = true)
+                            if (isDetailedInput) {
+                                val unitForExplicit = dto.explicitUnit?.takeIf { it.isNotBlank() } ?: dto.detailedUnit
+                                val (canonicalExplicit, _) = UnitConverter.canonicalizeFoodDetailed(explicit, unitForExplicit)
+                                PortionRatioEngine.scaleFactorFromInput(
+                                    inputAmount = canonicalExplicit,
+                                    mode = PortionViewMode.DETAILED,
+                                    baseline = baseline,
+                                    isImperial = false
+                                )
+                            } else {
+                                PortionRatioEngine.scaleFactorFromInput(
+                                    inputAmount = explicit,
+                                    mode = PortionViewMode.FRIENDLY,
+                                    baseline = baseline,
+                                    isImperial = false
+                                )
+                            }
+                        } else {
+                            null
+                        }
+                        val rawInput = if (scaleFactor != null) {
+                            val shown = PortionRatioEngine.displayAmount(
+                                scaleFactor = scaleFactor,
+                                mode = viewMode,
+                                baseline = baseline,
+                                isImperial = isImperial
+                            )
+                            PortionRatioEngine.formatQuantity(shown)
+                        } else {
+                            ""
+                        }
+                        EditableFoodItem(
+                            id = UUID.randomUUID().toString(),
+                            name = cached?.displayName ?: dto.name.trim(),
+                            baseline = baseline,
+                            scaleFactor = scaleFactor,
+                            rawInputText = rawInput,
+                            loadState = ItemLoadState.Ready,
+                            fromSavedChart = cached != null,
+                            isAiScannedItem = true
+                        )
+                    }
+                    val newBaselinePairs = batchResult.items
+                        .filter { foodConversionRepository.findConversion(it.name) == null }
+                        .map { it.name to it.toBaseline() }
+                    foodConversionRepository.saveNewFromInitialAi(newBaselinePairs)
+                    newAiTitle = batchResult.mealTitle.ifBlank { "Logged Meal" }
+                }
+
+                accumulatedContextNotes.add(trimmedContext)
+                val previousAiTitle = lastAiMealTitle
+                lastAiMealTitle = newAiTitle
+
+                _uiState.update { state ->
+                    val mergedItems = newAiItems + manualOrSavedItems
+                    val shouldUpdateTitle = state.mealTitle.isBlank() ||
+                        (previousAiTitle != null && state.mealTitle == previousAiTitle)
+                    state.copy(
+                        isRetryingAnalysis = false,
+                        mealTitle = if (shouldUpdateTitle) newAiTitle else state.mealTitle,
+                        items = mergedItems,
+                        totals = PortionRatioEngine.sumMealTotals(mergedItems)
+                    )
+                }
+            } catch (e: GeminiApiException) {
+                syncActiveKeyStatusFromAiResult(e.kind, e.message)
+                _uiState.update {
+                    it.copy(
+                        isRetryingAnalysis = false,
+                        bannerMessage = e.message
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isRetryingAnalysis = false,
+                        bannerMessage = e.localizedMessage ?: "Failed to re-analyze meal."
+                    )
+                }
+            }
+        }
+    }
+
     fun saveMeal() {
         val state = _uiState.value
         if (state.isSaving || state.isDeleting) return
@@ -900,7 +1100,9 @@ class MealEditorViewModel(
                     fallbackTargets = settings.targets
                 )
 
-                _uiState.update { it.copy(isSaving = false, completedAndExit = true) }
+                cachedProcessedPhoto = null
+                accumulatedContextNotes.clear()
+                _uiState.update { it.copy(isSaving = false, canRetryWithContext = false, completedAndExit = true) }
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(

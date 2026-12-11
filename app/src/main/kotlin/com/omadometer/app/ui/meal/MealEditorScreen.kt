@@ -122,6 +122,8 @@ fun MealEditorScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val listState = rememberLazyListState()
 
+    var showRetryContextDialog by remember { mutableStateOf(false) }
+    var retryContextInput by remember { mutableStateOf("") }
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
@@ -199,6 +201,56 @@ fun MealEditorScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    if (showRetryContextDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                if (!state.isRetryingAnalysis) {
+                    showRetryContextDialog = false
+                }
+            },
+            title = { Text("Retry with Additional Context") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Add details or corrections (e.g., \"didn't eat the chicken skin\", \"remove the fries\", \"rice was 1 cup\"). Manually added and saved foods will be kept.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedTextField(
+                        value = retryContextInput,
+                        onValueChange = { retryContextInput = it },
+                        label = { Text("Additional context") },
+                        placeholder = { Text("e.g., \"Didn't eat the skin, remove fries\"") },
+                        minLines = 2,
+                        maxLines = 4,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val note = retryContextInput.trim()
+                        if (note.isNotEmpty()) {
+                            showRetryContextDialog = false
+                            retryContextInput = ""
+                            viewModel.retryAnalysisWithContext(note)
+                        }
+                    },
+                    enabled = retryContextInput.trim().isNotEmpty() && !state.isRetryingAnalysis
+                ) {
+                    Text("Re-analyze")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRetryContextDialog = false }) {
                     Text("Cancel")
                 }
             }
@@ -673,6 +725,33 @@ fun MealEditorScreen(
                                             MacroBadge("P", state.totals.proteinGrams, ProteinAccent, Modifier.weight(1f))
                                             MacroBadge("C", state.totals.carbsGrams, CarbsAccent, Modifier.weight(1f))
                                             MacroBadge("F", state.totals.fatGrams, FatAccent, Modifier.weight(1f))
+                                        }
+                                    }
+                                }
+
+                                if (state.canRetryWithContext) {
+                                    OutlinedButton(
+                                        onClick = { showRetryContextDialog = true },
+                                        enabled = !state.isRetryingAnalysis && !state.isSaving && !state.isDeleting,
+                                        shape = RoundedCornerShape(12.dp),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        if (state.isRetryingAnalysis) {
+                                            CircularProgressIndicator(
+                                                modifier = Modifier.size(16.dp),
+                                                strokeWidth = 2.dp
+                                            )
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Text("Re-analyzing with context...")
+                                        } else {
+                                            Icon(
+                                                imageVector = Icons.Default.Refresh,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Text("Retry Analysis with Additional Context")
                                         }
                                     }
                                 }

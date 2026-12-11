@@ -81,7 +81,8 @@ data class EditableFoodItem(
     val scaleFactor: Double?,
     val rawInputText: String,
     val loadState: ItemLoadState,
-    val fromSavedChart: Boolean = false
+    val fromSavedChart: Boolean = false,
+    val isAiScannedItem: Boolean = false
 )
 
 enum class OmadMode {
