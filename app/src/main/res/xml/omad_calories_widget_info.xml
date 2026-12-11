@@ -2,11 +2,11 @@
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:initialLayout="@layout/widget_calories_only"
     android:minResizeWidth="120dp"
-    android:minWidth="120dp"
+    android:minWidth="250dp"
     android:minHeight="56dp"
     android:previewLayout="@layout/widget_calories_only"
     android:resizeMode="horizontal"
-    android:targetCellWidth="2"
+    android:targetCellWidth="4"
     android:targetCellHeight="1"
     android:updatePeriodMillis="1800000"
     android:widgetCategory="home_screen" />

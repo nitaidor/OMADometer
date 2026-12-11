@@ -132,17 +132,13 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                 val minWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
                 val isWide = minWidthDp >= 210
 
-                val labelSizeSp = if (isWide) 11f else 10f
-                val currentSizeSp = if (isWide) 16.5f else 14.5f
-                val desiredSizeSp = if (isWide) 15f else 13.5f
-                val chipSizeSp = if (isWide) 12f else 11f
+                val labelSizeSp = if (isWide) 11f else 9f
+                val currentSizeSp = if (isWide) 16.5f else 13.5f
+                val desiredSizeSp = if (isWide) 15f else 13f
+                val chipSizeSp = if (isWide) 12f else 10f
 
                 val currentDisplayText = if (isWide) wideCurrentText else weightOnlyText
-                val chipDisplayText = if (isWide) {
-                    remainingText
-                } else {
-                    listOfNotNull(remainingText, bmiText).joinToString(" \u00B7 ").ifEmpty { null }
-                }
+                val chipDisplayText = remainingText
 
                 val views = RemoteViews(context.packageName, R.layout.widget_weight_goal)
                 views.setOnClickPendingIntent(R.id.widget_weight_root, pendingIntent)
@@ -163,10 +159,18 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                     R.id.widget_weight_desired_value,
                     if (desiredKg != null) primaryText else accentText
                 )
+                views.setTextColor(R.id.widget_weight_bmi_line, secondaryText)
                 views.setTextColor(R.id.widget_weight_remaining_chip, chipText)
 
                 views.setTextViewText(R.id.widget_weight_current_value, currentDisplayText)
                 views.setTextViewText(R.id.widget_weight_desired_value, desiredText)
+
+                if (!isWide && bmiText != null) {
+                    views.setViewVisibility(R.id.widget_weight_bmi_line, View.VISIBLE)
+                    views.setTextViewText(R.id.widget_weight_bmi_line, bmiText)
+                } else {
+                    views.setViewVisibility(R.id.widget_weight_bmi_line, View.GONE)
+                }
 
                 if (chipDisplayText != null) {
                     views.setViewVisibility(R.id.widget_weight_remaining_chip, View.VISIBLE)
