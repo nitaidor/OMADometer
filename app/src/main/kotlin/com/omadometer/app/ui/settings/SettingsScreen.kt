@@ -67,6 +67,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -1001,7 +1002,7 @@ fun SettingsScreen(
                 SettingsSectionCard(title = "OMAD & Fasting Schedule") {
                     val modeOptions = listOf(
                         OmadMode.OFF to "Off",
-                        OmadMode.SINGLE_MEAL_TIME to "OMAD Meal",
+                        OmadMode.SINGLE_MEAL_TIME to "OMAD",
                         OmadMode.EATING_WINDOW to "Window"
                     )
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -1017,12 +1018,7 @@ fun SettingsScreen(
                                     count = modeOptions.size
                                 )
                             ) {
-                                Text(
-                                    text = label,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                                AutoFitSegmentedLabel(label)
                             }
                         }
                     }
@@ -1238,12 +1234,7 @@ fun SettingsScreen(
                                 icon = {},
                                 shape = SegmentedButtonDefaults.itemShape(idx, unitOptions.size)
                             ) {
-                                Text(
-                                    text = label,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                                AutoFitSegmentedLabel(label)
                             }
                         }
                     }
@@ -1272,7 +1263,7 @@ fun SettingsScreen(
                                 icon = {},
                                 shape = SegmentedButtonDefaults.itemShape(idx, timeOptions.size)
                             ) {
-                                Text(label, maxLines = 1, softWrap = false)
+                                AutoFitSegmentedLabel(label)
                             }
                         }
                     }
@@ -1292,12 +1283,7 @@ fun SettingsScreen(
                                 icon = {},
                                 shape = SegmentedButtonDefaults.itemShape(idx, dateOptions.size)
                             ) {
-                                Text(
-                                    text = label,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                                AutoFitSegmentedLabel(label)
                             }
                         }
                     }
@@ -1610,6 +1596,23 @@ private fun ExactAlarmsPermissionBanner() {
             Text("Allow")
         }
     }
+}
+
+@Composable
+private fun AutoFitSegmentedLabel(text: String) {
+    var scale by remember(text) { mutableFloatStateOf(1f) }
+    val baseSize = MaterialTheme.typography.labelLarge.fontSize
+    Text(
+        text = text,
+        maxLines = 1,
+        softWrap = false,
+        fontSize = baseSize * scale,
+        onTextLayout = { result ->
+            if (result.didOverflowWidth && scale > 0.72f) {
+                scale = (scale * 0.92f).coerceAtLeast(0.72f)
+            }
+        }
+    )
 }
 
 private fun toggleLeadMinute(current: List<Int>, target: Int): List<Int> {
