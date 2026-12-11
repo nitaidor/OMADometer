@@ -116,4 +116,4 @@ Distributed under the MIT License. See `LICENSE` for more information.
 * HTTP client by [OkHttp](https://square.github.io/okhttp/) (Apache-2.0 License).
 * Serialization engine by [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization) (Apache-2.0 License).
 * Settings storage by [Jetpack DataStore](https://developer.android.com/topic/libraries/architecture/datastore) (Apache-2.0 License).
-* Multimodal AI providers by [Google Gemini](https://ai.google.dev) (Google APIs Terms), [Anthropic Claude](https://www.anthropic.com) (Anthropic Terms of Service), and [OpenAI ChatGPT](https://openai.com) (OpenAI Terms of Use).
+* Multimodal AI providers by [Google Gemini](https://ai.google.dev) (Google APIs Terms), [Anthropic Claude](https://www.anthropic.com) (Anthropic Terms of Service) and [OpenAI ChatGPT](https://openai.com) (OpenAI Terms of Use).
