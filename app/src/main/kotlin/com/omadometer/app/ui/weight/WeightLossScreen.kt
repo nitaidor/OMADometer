@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -64,6 +65,7 @@ import com.omadometer.app.ui.components.formatSignedNetCalories
 import com.omadometer.app.util.DateTimeFormatters
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -325,6 +327,8 @@ fun WeightLossScreen(
                 MonthlyWeightGraphCard(
                     month = state.displayedMonth,
                     points = state.dailyChartPoints,
+                    prevEdgePoint = state.previousMonthEdgePoint,
+                    nextEdgePoint = state.nextMonthEdgePoint,
                     desiredWeightKg = state.settings.userProfile.desiredWeightKg,
                     isImperial = isImperial,
                     dateFormat = state.settings.dateFormat
@@ -532,6 +536,8 @@ private fun MonthStatChip(
 private fun MonthlyWeightGraphCard(
     month: YearMonth,
     points: List<DailyWeightPoint>,
+    prevEdgePoint: DailyWeightPoint?,
+    nextEdgePoint: DailyWeightPoint?,
     desiredWeightKg: Double?,
     isImperial: Boolean,
     dateFormat: com.omadometer.app.domain.model.DateFormatPreference
@@ -573,7 +579,8 @@ private fun MonthlyWeightGraphCard(
                 }
             }
 
-            if (points.isEmpty()) {
+            val hasCrossMonthLine = prevEdgePoint != null && nextEdgePoint != null
+            if (points.isEmpty() && !hasCrossMonthLine) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -587,9 +594,40 @@ private fun MonthlyWeightGraphCard(
                     )
                 }
             } else {
+                val monthStart = month.atDay(1)
+                val monthEnd = month.atEndOfMonth()
+                val connectedPoints = buildList {
+                    prevEdgePoint?.let(::add)
+                    addAll(points)
+                    nextEdgePoint?.let(::add)
+                }
+                val visibleEdgeValues = buildList {
+                    if (prevEdgePoint != null) {
+                        val target = points.firstOrNull() ?: nextEdgePoint
+                        if (target != null) {
+                            val totalDays = ChronoUnit.DAYS.between(prevEdgePoint.date, target.date).toDouble()
+                            val startDays = ChronoUnit.DAYS.between(prevEdgePoint.date, monthStart).toDouble()
+                            val t = if (totalDays > 0.0) (startDays / totalDays).coerceIn(0.0, 1.0) else 0.0
+                            val wPrev = UnitConverter.kgToDisplayWeight(prevEdgePoint.weighIn.weightKg, isImperial)
+                            val wTarget = UnitConverter.kgToDisplayWeight(target.weighIn.weightKg, isImperial)
+                            add(wPrev + t * (wTarget - wPrev))
+                        }
+                    }
+                    if (nextEdgePoint != null) {
+                        val source = points.lastOrNull() ?: prevEdgePoint
+                        if (source != null) {
+                            val totalDays = ChronoUnit.DAYS.between(source.date, nextEdgePoint.date).toDouble()
+                            val endDays = ChronoUnit.DAYS.between(source.date, monthEnd).toDouble()
+                            val t = if (totalDays > 0.0) (endDays / totalDays).coerceIn(0.0, 1.0) else 0.0
+                            val wSource = UnitConverter.kgToDisplayWeight(source.weighIn.weightKg, isImperial)
+                            val wNext = UnitConverter.kgToDisplayWeight(nextEdgePoint.weighIn.weightKg, isImperial)
+                            add(wSource + t * (wNext - wSource))
+                        }
+                    }
+                }
                 val displayValues = points.map {
                     UnitConverter.kgToDisplayWeight(it.weighIn.weightKg, isImperial)
-                }
+                } + visibleEdgeValues
                 val desiredDisplay = desiredWeightKg?.let {
                     UnitConverter.kgToDisplayWeight(it, isImperial)
                 }
@@ -679,7 +717,7 @@ private fun MonthlyWeightGraphCard(
                             )
                         }
 
-                        val offsets = points.map { pt ->
+                        val pointOffsets = points.map { pt ->
                             val displayVal = UnitConverter.kgToDisplayWeight(pt.weighIn.weightKg, isImperial)
                             val x = if (daysInMonth > 1) {
                                 ((pt.dayOfMonth - 1).toFloat() / (daysInMonth - 1).toFloat()) * w
@@ -690,25 +728,38 @@ private fun MonthlyWeightGraphCard(
                             pt to Offset(x, y)
                         }
 
-                        if (offsets.size >= 2) {
+                        if (connectedPoints.size >= 2) {
+                            val lineOffsets = connectedPoints.map { pt ->
+                                val displayVal = UnitConverter.kgToDisplayWeight(pt.weighIn.weightKg, isImperial)
+                                val daysFromStart = ChronoUnit.DAYS.between(monthStart, pt.date).toFloat()
+                                val x = if (daysInMonth > 1) {
+                                    (daysFromStart / (daysInMonth - 1).toFloat()) * w
+                                } else {
+                                    w / 2f
+                                }
+                                val y = (h - ((displayVal - minVal) / valRange).toFloat() * h).coerceIn(0f, h)
+                                Offset(x, y)
+                            }
                             val linePath = Path().apply {
-                                moveTo(offsets.first().second.x, offsets.first().second.y)
-                                for (i in 1 until offsets.size) {
-                                    lineTo(offsets[i].second.x, offsets[i].second.y)
+                                moveTo(lineOffsets.first().x, lineOffsets.first().y)
+                                for (i in 1 until lineOffsets.size) {
+                                    lineTo(lineOffsets[i].x, lineOffsets[i].y)
                                 }
                             }
-                            drawPath(
-                                path = linePath,
-                                color = primaryColor,
-                                style = Stroke(
-                                    width = 2.8.dp.toPx(),
-                                    cap = StrokeCap.Round,
-                                    join = StrokeJoin.Round
+                            clipRect(left = 0f, top = -100f, right = w, bottom = h + 100f) {
+                                drawPath(
+                                    path = linePath,
+                                    color = primaryColor,
+                                    style = Stroke(
+                                        width = 2.8.dp.toPx(),
+                                        cap = StrokeCap.Round,
+                                        join = StrokeJoin.Round
+                                    )
                                 )
-                            )
+                            }
                         }
 
-                        offsets.forEach { (pt, center) ->
+                        pointOffsets.forEach { (pt, center) ->
                             val isSelected = selectedPoint?.date == pt.date
                             val outerRadius = if (isSelected) 6.5.dp.toPx() else 4.5.dp.toPx()
                             drawCircle(

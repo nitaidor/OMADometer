@@ -94,6 +94,16 @@ interface WeighInDao {
     @Query("SELECT * FROM weigh_ins WHERE dateIso BETWEEN :startDateIso AND :endDateIso ORDER BY dateIso ASC, minutesOfDay ASC, timestampEpochMs ASC")
     fun observeWeighInsInRange(startDateIso: String, endDateIso: String): Flow<List<WeighInEntity>>
 
+    @Query("SELECT * FROM weigh_ins WHERE dateIso < :beforeDateIso ORDER BY dateIso DESC, minutesOfDay DESC, timestampEpochMs DESC LIMIT 1")
+    fun observeLatestWeighInBefore(beforeDateIso: String): Flow<WeighInEntity?>
+
+    @Query(
+        "SELECT * FROM weigh_ins " +
+            "WHERE dateIso = (SELECT MIN(dateIso) FROM weigh_ins WHERE dateIso > :afterDateIso) " +
+            "ORDER BY minutesOfDay DESC, timestampEpochMs DESC LIMIT 1"
+    )
+    fun observeEarliestDayWeighInAfter(afterDateIso: String): Flow<WeighInEntity?>
+
     @Query("SELECT * FROM weigh_ins ORDER BY dateIso DESC, minutesOfDay DESC, timestampEpochMs DESC LIMIT 1")
     suspend fun getLatestWeighInOverall(): WeighInEntity?
 

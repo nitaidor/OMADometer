@@ -73,6 +73,12 @@ class WeighInRepository(
     fun observeWeighInsInRange(startDateIso: String, endDateIso: String): Flow<List<WeighInEntity>> =
         weighInDao.observeWeighInsInRange(startDateIso, endDateIso)
 
+    fun observeLatestWeighInBefore(beforeDateIso: String): Flow<WeighInEntity?> =
+        weighInDao.observeLatestWeighInBefore(beforeDateIso)
+
+    fun observeEarliestDayWeighInAfter(afterDateIso: String): Flow<WeighInEntity?> =
+        weighInDao.observeEarliestDayWeighInAfter(afterDateIso)
+
     suspend fun getLatestWeighInOverall(): WeighInEntity? =
         weighInDao.getLatestWeighInOverall()
 
