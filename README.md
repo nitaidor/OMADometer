@@ -14,7 +14,7 @@ Tracking meals and sticking to an intermittent fasting or One Meal A Day (OMAD) 
 
 ## Key Features
 
-* **Multimodal AI Meal Scanning:** Snap a photo of your plate or import an image from your gallery to automatically detect distinct foods, approximate portions, calories, and macronutrients ($P / C / F$).
+* **Multimodal AI Meal Scanning & Context Notes:** Snap a photo of your plate or import an image from your gallery, review it with optional context notes for the AI (e.g., `"Didn't eat the chicken skin"`, `"Cooked in 1 tbsp olive oil"`), and automatically detect distinct foods, portions, calories, and macronutrients ($P / C / F$).
 * **Natural Language Batch Logging:** Enter meals in plain text (e.g., `"four boiled eggs, 150g steak, cooked rice"`). The parser recognizes spelled-out numbers, fractions, and metric weights in a single batch lookup.
 * **Persistent Food Conversion Chart:** Automatically builds a standardized conversion chart as you log. Existing items are protected from AI overwrites, and saved ratios can be searched and customized.
 * **Fast-Path Offline Logging:** Browse and stage items directly from your saved conversion chart. Logging familiar meals bypasses AI requests entirely for instant, zero-token entry.
@@ -23,7 +23,7 @@ Tracking meals and sticking to an intermittent fasting or One Meal A Day (OMAD) 
 * **Weight Loss Tracker, BMI & Automatic AI Targets:** Log weigh-ins with automatic BMI calculation, view a monthly weight chart and averages, and optionally let your active AI calculate daily intake and burn targets from your body profile.
 * **Fasting & OMAD Window Timer:** Configure single daily OMAD meal times or flexible eating windows with customizable advance notifications ($5$ to $60$ minutes prior) and a daily weigh-in reminder.
 * **24-Hour Timeline & Calendar:** Review your meals and activities on an hour-by-hour vertical timeline with daily summaries and photo thumbnails. Past days preserve immutable snapshots of their active schedules and daily targets.
-* **Home Screen Widgets:** Four device-theme-aware home screen widgets (**Nutrition Summary** (3×2–4×2), **Calories & Net** (2×1–4×1), **Fasting Timer** (2×1), and **Calories & Fasting** (4×1)) with synchronized updates.
+* **Home Screen Widgets:** Five device-theme-aware home screen widgets (**Nutrition Summary** (3×2–4×2), **Calories & Net** (2×1–4×1), **Fasting Timer** (2×1), **Calories & Fasting** (4×1), and **Weight & Goal** (2×1–4×1)) with synchronized updates.
 * **Encrypted Multi-Provider API Key Manager:** Securely store multiple Gemini, Claude, and ChatGPT API keys encrypted on-device with live connection testing (`Valid`, `Invalid`, `Rate Limited`).
 * **Personalized Dashboard & Display:** Set custom calorie and macro goals, toggle dashboard metric visibility, choose $12$h/$24$h clock and date formats, and switch between System, Light, and Dark themes.
 
@@ -116,4 +116,4 @@ Distributed under the MIT License. See `LICENSE` for more information.
 * HTTP client by [OkHttp](https://square.github.io/okhttp/) (Apache-2.0 License).
 * Serialization engine by [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization) (Apache-2.0 License).
 * Settings storage by [Jetpack DataStore](https://developer.android.com/topic/libraries/architecture/datastore) (Apache-2.0 License).
-* Multimodal AI engine by [Google Gemini](https://ai.google.dev) (Google APIs Terms).
+* Multimodal AI providers by [Google Gemini](https://ai.google.dev) (Google APIs Terms), [Anthropic Claude](https://www.anthropic.com) (Anthropic Terms of Service), and [OpenAI ChatGPT](https://openai.com) (OpenAI Terms of Use).

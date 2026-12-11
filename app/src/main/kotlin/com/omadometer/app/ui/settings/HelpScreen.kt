@@ -77,7 +77,7 @@ private val HELP_TOPICS = listOf(
         body = """
             You can log meals from the Home tab, the Today 24h view, or any date in the Calendar:
 
-            • Take Photo / Choose from Gallery: AI detects each visible food, estimates portions, and records calories and macros (Protein, Carbs, Fat). Your photo is saved as a compact thumbnail on your timeline.
+            • Take Photo / Choose from Gallery: Review your photo and optionally add context notes for the AI (such as removed skin, cooking oils, or partial portions) before analyzing. AI detects each visible food, estimates portions, and records calories and macros (Protein, Carbs, Fat). Your photo is saved as a compact thumbnail on your timeline.
             • Log Without Photo:
               - Tap Browse Saved to pick foods you already have in your Saved Food Conversion Chart. If you only pick saved foods and leave the new-foods box empty, the app skips AI completely (0 tokens, instant entry).
               - Enter any new foods separated by commas or new lines. You can include amounts as digits or English words (e.g., "four boiled eggs, 150g steak, half an avocado") to pre-fill quantities automatically, or leave amounts out to fill them in afterward.
@@ -171,7 +171,7 @@ private val HELP_TOPICS = listOf(
         icon = Icons.Default.Settings,
         body = """
             • Personalize Display: Under Settings → Appearance & Display, choose System / Light / Dark theme, Metric / Imperial / System units, 12-hour or 24-hour clocks, date format (DD/MM/YYYY or MM/DD/YYYY), and toggle which metric cards appear on Home and Day View.
-            • Home Screen Widgets: Add any of the 4 OMADometer widgets to your phone's home screen: Nutrition Summary (3×2–4×2), Calories & Net (2×1–4×1), Fasting Timer (2×1), or Calories & Fasting (4×1). All widgets automatically follow your device's Light/Dark theme.
+            • Home Screen Widgets: Add any of the 5 OMADometer widgets to your phone's home screen: Nutrition Summary (3×2–4×2), Calories & Net (2×1–4×1), Fasting Timer (2×1), Calories & Fasting (4×1), or Weight & Goal (2×1–4×1). All widgets automatically follow your device's Light/Dark theme.
             • Local Privacy: All meal logs, photos, weights, and encrypted API keys stay locally on your device. No account or cloud database is used.
             • Updates: Use Check for Updates in Settings (or the automatic startup check when opening the app) to download and install new releases directly from GitHub.
         """.trimIndent()
