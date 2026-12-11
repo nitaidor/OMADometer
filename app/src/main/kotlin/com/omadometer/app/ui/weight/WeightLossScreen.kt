@@ -53,8 +53,10 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omadometer.app.data.local.WeighInEntity
 import com.omadometer.app.domain.logic.PortionRatioEngine
@@ -153,16 +155,31 @@ fun WeightLossScreen(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f)
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         if (!isCurrentMonth) {
-                            TextButton(onClick = viewModel::jumpToCurrentMonth) {
-                                Text("This Month", maxLines = 1)
+                            FilledTonalButton(
+                                onClick = viewModel::jumpToCurrentMonth,
+                                modifier = Modifier.height(44.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    text = "Return to\ncurrent month",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    lineHeight = 13.sp,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 2
+                                )
                             }
                         }
                         FilledTonalButton(
                             onClick = { showNewWeighInDialog = true },
-                            modifier = Modifier.heightIn(min = 40.dp),
-                            shape = RoundedCornerShape(12.dp)
+                            modifier = Modifier.height(44.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                         ) {
                             Icon(
                                 Icons.Default.Add,
