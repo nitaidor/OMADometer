@@ -573,7 +573,9 @@ fun MealEditorScreen(
                                         value = state.mealTitle,
                                         onValueChange = viewModel::onTitleChanged,
                                         label = { Text("Meal Title") },
-                                        singleLine = true,
+                                        minLines = 1,
+                                        maxLines = 4,
+                                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                                         modifier = Modifier.weight(1f),
                                         shape = RoundedCornerShape(12.dp)
                                     )

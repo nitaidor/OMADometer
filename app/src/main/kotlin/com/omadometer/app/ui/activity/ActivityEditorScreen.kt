@@ -50,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -158,7 +159,7 @@ class ActivityEditorViewModel(
     }
 
     fun onTitleChanged(value: String) {
-        val sanitized = value.replace("\n", "").replace("\r", "").take(27)
+        val sanitized = value.replace("\n", "").replace("\r", "")
         _uiState.update { it.copy(title = sanitized) }
     }
 
@@ -458,7 +459,9 @@ fun ActivityEditorScreen(
                 onValueChange = viewModel::onTitleChanged,
                 label = { Text("Activity Name") },
                 placeholder = { Text("e.g. Running, Gym, Walking") },
-                singleLine = true,
+                minLines = 1,
+                maxLines = 4,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp)
             )

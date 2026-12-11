@@ -549,7 +549,7 @@ class MealEditorViewModel(
     }
 
     fun onTitleChanged(title: String) {
-        val sanitized = title.replace("\n", "").replace("\r", "").take(27)
+        val sanitized = title.replace("\n", "").replace("\r", "")
         _uiState.update { it.copy(mealTitle = sanitized) }
     }
 
