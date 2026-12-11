@@ -7,6 +7,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.os.Bundle
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.omadometer.app.MainActivity
@@ -30,6 +32,22 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
             try {
                 updateWidgets(context, appWidgetManager, appWidgetIds)
                 OmadWidgetRefresher.refreshAll(context, excludeProvider = OmadWeightWidgetProvider::class.java)
+            } finally {
+                pendingResult.finish()
+            }
+        }
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle
+    ) {
+        val pendingResult = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            try {
+                updateWidgets(context, appWidgetManager, intArrayOf(appWidgetId))
             } finally {
                 pendingResult.finish()
             }
@@ -83,11 +101,17 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
             val accentText = Color.parseColor(if (isDark) "#81D5CB" else "#0E6B63")
             val chipText = Color.parseColor(if (isDark) "#A7F3EA" else "#00201D")
 
-            val currentText = latestWeight?.let {
-                val weightText = UnitConverter.formatWeight(it.weightKg, isImperial)
-                val bmiText = UnitConverter.formatBmi(it.weightKg, heightCm)
-                if (bmiText != null) "$weightText \u00B7 $bmiText" else weightText
+            val weightOnlyText = latestWeight?.let {
+                UnitConverter.formatWeight(it.weightKg, isImperial)
             } ?: "No weigh-in yet"
+            val bmiText = latestWeight?.let {
+                UnitConverter.formatBmi(it.weightKg, heightCm)
+            }
+            val wideCurrentText = if (latestWeight != null && bmiText != null) {
+                "$weightOnlyText \u00B7 $bmiText"
+            } else {
+                weightOnlyText
+            }
 
             val desiredText = desiredKg?.let {
                 UnitConverter.formatWeight(it, isImperial)
@@ -104,11 +128,33 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
             }
 
             for (widgetId in appWidgetIds) {
+                val options = appWidgetManager.getAppWidgetOptions(widgetId)
+                val minWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+                val isWide = minWidthDp >= 210
+
+                val labelSizeSp = if (isWide) 11f else 10f
+                val currentSizeSp = if (isWide) 16.5f else 14.5f
+                val desiredSizeSp = if (isWide) 15f else 13.5f
+                val chipSizeSp = if (isWide) 12f else 11f
+
+                val currentDisplayText = if (isWide) wideCurrentText else weightOnlyText
+                val chipDisplayText = if (isWide) {
+                    remainingText
+                } else {
+                    listOfNotNull(remainingText, bmiText).joinToString(" \u00B7 ").ifEmpty { null }
+                }
+
                 val views = RemoteViews(context.packageName, R.layout.widget_weight_goal)
                 views.setOnClickPendingIntent(R.id.widget_weight_root, pendingIntent)
 
                 views.setInt(R.id.widget_weight_root, "setBackgroundResource", cardBg)
                 views.setInt(R.id.widget_weight_remaining_chip, "setBackgroundResource", chipBg)
+
+                views.setTextViewTextSize(R.id.widget_weight_current_label, TypedValue.COMPLEX_UNIT_SP, labelSizeSp)
+                views.setTextViewTextSize(R.id.widget_weight_current_value, TypedValue.COMPLEX_UNIT_SP, currentSizeSp)
+                views.setTextViewTextSize(R.id.widget_weight_desired_label, TypedValue.COMPLEX_UNIT_SP, labelSizeSp)
+                views.setTextViewTextSize(R.id.widget_weight_desired_value, TypedValue.COMPLEX_UNIT_SP, desiredSizeSp)
+                views.setTextViewTextSize(R.id.widget_weight_remaining_chip, TypedValue.COMPLEX_UNIT_SP, chipSizeSp)
 
                 views.setTextColor(R.id.widget_weight_current_label, secondaryText)
                 views.setTextColor(R.id.widget_weight_current_value, primaryText)
@@ -119,12 +165,12 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                 )
                 views.setTextColor(R.id.widget_weight_remaining_chip, chipText)
 
-                views.setTextViewText(R.id.widget_weight_current_value, currentText)
+                views.setTextViewText(R.id.widget_weight_current_value, currentDisplayText)
                 views.setTextViewText(R.id.widget_weight_desired_value, desiredText)
 
-                if (remainingText != null) {
+                if (chipDisplayText != null) {
                     views.setViewVisibility(R.id.widget_weight_remaining_chip, View.VISIBLE)
-                    views.setTextViewText(R.id.widget_weight_remaining_chip, remainingText)
+                    views.setTextViewText(R.id.widget_weight_remaining_chip, chipDisplayText)
                 } else {
                     views.setViewVisibility(R.id.widget_weight_remaining_chip, View.GONE)
                 }
