@@ -48,11 +48,19 @@ data class GitHubAssetDto(
 data class GitHubReleaseDto(
     @SerialName("tag_name") val tagName: String,
     val name: String? = null,
+    val body: String? = null,
     val draft: Boolean = false,
     val prerelease: Boolean = false,
     @SerialName("published_at") val publishedAt: String? = null,
     @SerialName("html_url") val htmlUrl: String? = null,
     val assets: List<GitHubAssetDto> = emptyList()
+)
+
+data class ReleaseNotesItem(
+    val tag: String,
+    val title: String,
+    val publishedDateLabel: String?,
+    val notesMarkdown: String
 )
 
 data class AvailableUpdateInfo(
@@ -62,13 +70,17 @@ data class AvailableUpdateInfo(
     val publishedDateLabel: String?,
     val apkAssetName: String,
     val apkDownloadUrl: String,
-    val releaseHtmlUrl: String
+    val releaseHtmlUrl: String,
+    val newerReleases: List<ReleaseNotesItem> = emptyList()
 )
 
 sealed interface UpdateDialogState {
     data object Hidden : UpdateDialogState
     data object Checking : UpdateDialogState
-    data class UpToDate(val currentVersionTag: String) : UpdateDialogState
+    data class UpToDate(
+        val currentVersionTag: String,
+        val pastReleases: List<ReleaseNotesItem> = emptyList()
+    ) : UpdateDialogState
     data class UpdateAvailable(val info: AvailableUpdateInfo) : UpdateDialogState
     data class Downloading(val info: AvailableUpdateInfo, val progressPercent: Int?) : UpdateDialogState
     data class PermissionRequired(val info: AvailableUpdateInfo, val apkFilePath: String) : UpdateDialogState
@@ -122,13 +134,16 @@ class GitHubUpdateManager(
         val job = scope.launch(start = CoroutineStart.LAZY) {
             val myJob = coroutineContext[Job]
             try {
-                val update = fetchBestNewerRelease()
+                val checkResult = fetchReleaseCheckResult()
                 if (!isActive || activeCheckJob !== myJob) return@launch
 
-                if (update != null) {
-                    _dialogState.value = UpdateDialogState.UpdateAvailable(update)
+                if (checkResult.update != null) {
+                    _dialogState.value = UpdateDialogState.UpdateAvailable(checkResult.update)
                 } else {
-                    _dialogState.value = UpdateDialogState.UpToDate(currentVersionDisplay)
+                    _dialogState.value = UpdateDialogState.UpToDate(
+                        currentVersionTag = currentVersionDisplay,
+                        pastReleases = checkResult.pastReleases
+                    )
                 }
             } catch (c: CancellationException) {
                 throw c
@@ -236,12 +251,21 @@ class GitHubUpdateManager(
         _dialogState.value = UpdateDialogState.Hidden
     }
 
+    internal data class ReleaseCheckResult(
+        val update: AvailableUpdateInfo?,
+        val pastReleases: List<ReleaseNotesItem>
+    )
+
     private suspend fun fetchBestNewerReleaseSafe(): AvailableUpdateInfo? {
         return runCatching { fetchBestNewerRelease() }.getOrNull()
     }
 
-    internal suspend fun fetchBestNewerRelease(): AvailableUpdateInfo? = withContext(Dispatchers.IO) {
-        val url = "${releasesApiBaseUrl.trimEnd('/')}/repos/$repoOwner/$repoName/releases?per_page=20"
+    internal suspend fun fetchBestNewerRelease(): AvailableUpdateInfo? {
+        return fetchReleaseCheckResult().update
+    }
+
+    internal suspend fun fetchReleaseCheckResult(): ReleaseCheckResult = withContext(Dispatchers.IO) {
+        val url = "${releasesApiBaseUrl.trimEnd('/')}/repos/$repoOwner/$repoName/releases?per_page=100"
         val request = Request.Builder()
             .url(url)
             .addHeader("Accept", "application/vnd.github+json")
@@ -261,12 +285,15 @@ class GitHubUpdateManager(
             }
             val body = res.body.string()
             val releases = json.decodeFromString<List<GitHubReleaseDto>>(body)
-            return@withContext selectBestNewerRelease(
+            val currentVersion = currentVersionProvider()
+            val update = selectBestNewerRelease(
                 releases = releases,
-                currentVersionName = currentVersionProvider(),
+                currentVersionName = currentVersion,
                 repoOwner = repoOwner,
                 repoName = repoName
             )
+            val pastReleases = buildReleaseNotesItems(releases)
+            return@withContext ReleaseCheckResult(update = update, pastReleases = pastReleases)
         }
     }
 
@@ -442,6 +469,76 @@ class GitHubUpdateManager(
             return compareVersionParts(remoteParts, currentParts) > 0
         }
 
+        private val WHATS_NEW_HEADING_REGEX = Regex("(?im)^##\\s*What's New in Version.*$")
+        private val DOWNLOADS_HEADING_REGEX = Regex("(?im)^##\\s*Downloads\\b.*$")
+
+        fun formatReleaseDisplayTitle(rawName: String?, tagName: String): String {
+            val cleaned = rawName
+                ?.trim()
+                ?.let { name ->
+                    if (name.startsWith("OMADometer", ignoreCase = true)) {
+                        name.drop("OMADometer".length)
+                            .trimStart(' ', '-', '\u2013', '\u2014', ':')
+                            .trim()
+                    } else {
+                        name
+                    }
+                }
+            if (!cleaned.isNullOrBlank()) return cleaned
+
+            val versionNumber = tagName.trim().removePrefix("v").removePrefix("V")
+            return "Version $versionNumber"
+        }
+
+        fun extractReleaseNotes(body: String?): String {
+            if (body.isNullOrBlank()) return "No release notes available."
+            val normalized = body.replace("\r\n", "\n")
+
+            val startMatch = WHATS_NEW_HEADING_REGEX.find(normalized)
+            var section = if (startMatch != null) {
+                normalized.substring(startMatch.range.first)
+            } else {
+                normalized
+            }
+
+            val endMatch = DOWNLOADS_HEADING_REGEX.find(section)
+            if (endMatch != null) {
+                section = section.substring(0, endMatch.range.first)
+            }
+
+            var trimmed = section.trim()
+            while (trimmed.endsWith("---")) {
+                trimmed = trimmed.removeSuffix("---").trimEnd()
+            }
+            return trimmed.ifBlank { "No release notes available." }
+        }
+
+        private fun formatPublishedDate(publishedAt: String?): String? {
+            return publishedAt?.let { iso ->
+                runCatching {
+                    val date = Instant.parse(iso).atZone(ZoneId.systemDefault()).toLocalDate()
+                    date.format(DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US))
+                }.getOrNull()
+            }
+        }
+
+        fun buildReleaseNotesItems(releases: List<GitHubReleaseDto>): List<ReleaseNotesItem> {
+            return releases.mapNotNull { release ->
+                if (release.draft) return@mapNotNull null
+                val parts = parseSemVerParts(release.tagName)
+                if (!isVersionTag(release.tagName) || parts == null) return@mapNotNull null
+                val item = ReleaseNotesItem(
+                    tag = formatVersionTag(release.tagName),
+                    title = formatReleaseDisplayTitle(release.name, release.tagName),
+                    publishedDateLabel = formatPublishedDate(release.publishedAt),
+                    notesMarkdown = extractReleaseNotes(release.body)
+                )
+                parts to item
+            }
+                .sortedWith { a, b -> compareVersionParts(b.first, a.first) }
+                .map { it.second }
+        }
+
         fun selectBestNewerRelease(
             releases: List<GitHubReleaseDto>,
             currentVersionName: String,
@@ -466,23 +563,21 @@ class GitHubUpdateManager(
             val (release, _, apkAsset) = best
             if (!isRemoteNewer(release.tagName, currentVersionName)) return null
 
-            val formattedDate = release.publishedAt?.let { iso ->
-                runCatching {
-                    val date = Instant.parse(iso).atZone(ZoneId.systemDefault()).toLocalDate()
-                    date.format(DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US))
-                }.getOrNull()
+            val formattedDate = formatPublishedDate(release.publishedAt)
+            val newerReleases = buildReleaseNotesItems(releases).filter { item ->
+                isRemoteNewer(item.tag, currentVersionName)
             }
 
             return AvailableUpdateInfo(
                 currentVersionTag = formatVersionTag(currentVersionName),
                 latestTag = formatVersionTag(release.tagName),
-                releaseTitle = release.name?.trim().takeIf { !it.isNullOrEmpty() }
-                    ?: "OMADometer ${formatVersionTag(release.tagName)}",
+                releaseTitle = formatReleaseDisplayTitle(release.name, release.tagName),
                 publishedDateLabel = formattedDate,
                 apkAssetName = apkAsset.name,
                 apkDownloadUrl = apkAsset.browserDownloadUrl,
                 releaseHtmlUrl = release.htmlUrl
-                    ?: "https://github.com/$repoOwner/$repoName/releases/tag/${release.tagName}"
+                    ?: "https://github.com/$repoOwner/$repoName/releases/tag/${release.tagName}",
+                newerReleases = newerReleases
             )
         }
     }

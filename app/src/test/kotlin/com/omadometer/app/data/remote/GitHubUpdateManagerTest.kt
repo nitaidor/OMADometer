@@ -108,4 +108,76 @@ class GitHubUpdateManagerTest {
         assertEquals("v1.1.1", result!!.currentVersionTag)
         assertEquals("v1.2.3", result.latestTag)
     }
+
+    @Test
+    fun formatReleaseDisplayTitle_stripsOmadometerAndFormatsBlankFallback() {
+        assertEquals(
+            "Version 1.4.0 - Latest Patch",
+            GitHubUpdateManager.formatReleaseDisplayTitle("OMADometer Version 1.4.0 - Latest Patch", "v1.4.0")
+        )
+        assertEquals(
+            "Version 1.4.0",
+            GitHubUpdateManager.formatReleaseDisplayTitle("   ", "v1.4.0")
+        )
+        assertEquals(
+            "Version 1.4.0",
+            GitHubUpdateManager.formatReleaseDisplayTitle(null, "v1.4.0")
+        )
+        assertEquals(
+            "Version 1.4.0",
+            GitHubUpdateManager.formatReleaseDisplayTitle("OMADometer", "v1.4.0")
+        )
+    }
+
+    @Test
+    fun extractReleaseNotes_slicesFromWhatsNewToDownloadsHeadingOnly() {
+        val body = """
+            Intro description before notes.
+            
+            ## What's New in Version 1.4.0
+            ### Added and Updated
+            - Faster APK downloads from GitHub.
+            - Added **Weight & Goal** widget.
+            
+            ---
+            ## Downloads
+            - Download `OMADometer-v1.4.0.apk` below.
+        """.trimIndent()
+
+        val extracted = GitHubUpdateManager.extractReleaseNotes(body)
+        assertTrue(extracted.startsWith("## What's New in Version 1.4.0"))
+        assertTrue(extracted.contains("Faster APK downloads from GitHub."))
+        assertTrue(extracted.contains("Added **Weight & Goal** widget."))
+        assertFalse(extracted.contains("## Downloads"))
+        assertFalse(extracted.contains("OMADometer-v1.4.0.apk"))
+    }
+
+    @Test
+    fun selectBestNewerRelease_includesOnlyMissedNewerReleaseNotesSortedDescending() {
+        val releases = listOf(
+            GitHubReleaseDto(
+                tagName = "v1.2.0",
+                name = "OMADometer Version 1.2.0",
+                body = "## What's New in Version 1.2.0\n- Old\n## Downloads\napk",
+                assets = listOf(GitHubAssetDto("OMADometer-v1.2.0.apk", "https://example.com/120.apk"))
+            ),
+            GitHubReleaseDto(
+                tagName = "v1.3.0",
+                name = "OMADometer Version 1.3.0",
+                body = "## What's New in Version 1.3.0\n- Middle\n## Downloads\napk",
+                assets = listOf(GitHubAssetDto("OMADometer-v1.3.0.apk", "https://example.com/130.apk"))
+            ),
+            GitHubReleaseDto(
+                tagName = "v1.4.0",
+                name = "OMADometer Version 1.4.0",
+                body = "## What's New in Version 1.4.0\n- Latest\n## Downloads\napk",
+                assets = listOf(GitHubAssetDto("OMADometer-v1.4.0.apk", "https://example.com/140.apk"))
+            )
+        )
+
+        val picked = GitHubUpdateManager.selectBestNewerRelease(releases, currentVersionName = "1.2.0")
+        assertNotNull(picked)
+        assertEquals(listOf("v1.4.0", "v1.3.0"), picked!!.newerReleases.map { it.tag })
+        assertEquals(listOf("Version 1.4.0", "Version 1.3.0"), picked.newerReleases.map { it.title })
+    }
 }

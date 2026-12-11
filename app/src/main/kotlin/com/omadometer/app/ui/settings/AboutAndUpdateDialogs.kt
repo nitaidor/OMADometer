@@ -2,8 +2,10 @@ package com.omadometer.app.ui.settings
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,8 +19,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -26,6 +30,8 @@ import androidx.compose.material.icons.filled.CheckCircleOutline
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -39,15 +45,22 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,6 +75,7 @@ import com.omadometer.app.BuildConfig
 import com.omadometer.app.R
 import com.omadometer.app.data.remote.AvailableUpdateInfo
 import com.omadometer.app.data.remote.GitHubUpdateManager
+import com.omadometer.app.data.remote.ReleaseNotesItem
 import com.omadometer.app.data.remote.UpdateDialogState
 
 private val BrandBlue = Color(0xFF3577F6)
@@ -92,11 +106,16 @@ fun AboutOmadometerDialog(
     val context = LocalContext.current
     val versionLabel = "Version ${BuildConfig.VERSION_NAME}"
 
+    val maxDialogHeight = (LocalConfiguration.current.screenHeightDp * 0.85f).dp
+    val maxNotesListHeight = (LocalConfiguration.current.screenHeightDp * 0.34f).dp.coerceIn(180.dp, 300.dp)
+
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(24.dp),
             tonalElevation = 6.dp,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = maxDialogHeight)
         ) {
             Box(modifier = Modifier.padding(horizontal = 18.dp, vertical = 20.dp)) {
                 IconButton(
@@ -219,11 +238,16 @@ fun UpdateStatusDialog(
         }
     }
 
+    val maxDialogHeight = (LocalConfiguration.current.screenHeightDp * 0.85f).dp
+    val maxNotesListHeight = (LocalConfiguration.current.screenHeightDp * 0.34f).dp.coerceIn(180.dp, 300.dp)
+
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(24.dp),
             tonalElevation = 6.dp,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = maxDialogHeight)
         ) {
             Box(modifier = Modifier.padding(22.dp)) {
                 IconButton(
@@ -270,6 +294,8 @@ fun UpdateStatusDialog(
                         }
 
                         is UpdateDialogState.UpToDate -> {
+                            var showPastReleases by remember(state) { mutableStateOf(false) }
+
                             Icon(
                                 imageVector = Icons.Default.CheckCircleOutline,
                                 contentDescription = null,
@@ -294,6 +320,46 @@ fun UpdateStatusDialog(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
                             )
+                            if (state.pastReleases.isNotEmpty()) {
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .clickable { showPastReleases = !showPastReleases }
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(
+                                            text = "View Past Releases (${state.pastReleases.size})",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Icon(
+                                            imageVector = if (showPastReleases) {
+                                                Icons.Default.KeyboardArrowUp
+                                            } else {
+                                                Icons.Default.KeyboardArrowDown
+                                            },
+                                            contentDescription = if (showPastReleases) "Collapse" else "Expand"
+                                        )
+                                    }
+                                }
+                                AnimatedVisibility(visible = showPastReleases) {
+                                    ReleaseNotesAccordionList(
+                                        releases = state.pastReleases,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(max = maxNotesListHeight)
+                                    )
+                                }
+                            }
                             Spacer(modifier = Modifier.height(2.dp))
                             OutlinedButton(
                                 onClick = onDismiss,
@@ -340,6 +406,14 @@ fun UpdateStatusDialog(
                                     text = "Released $dateStr",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            if (info.newerReleases.isNotEmpty()) {
+                                ReleaseNotesAccordionList(
+                                    releases = info.newerReleases,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(max = maxNotesListHeight)
                                 )
                             }
                             Spacer(modifier = Modifier.height(2.dp))
@@ -539,6 +613,191 @@ fun UpdateStatusDialog(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ReleaseNotesAccordionList(
+    releases: List<ReleaseNotesItem>,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        releases.forEach { item ->
+            ReleaseNotesItemCard(item = item)
+        }
+    }
+}
+
+@Composable
+private fun ReleaseNotesItemCard(item: ReleaseNotesItem) {
+    var expanded by remember(item.tag) { mutableStateOf(false) }
+
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { expanded = !expanded }
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = item.title,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    item.publishedDateLabel?.let { date ->
+                        Text(
+                            text = date,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                Icon(
+                    imageVector = if (expanded) {
+                        Icons.Default.KeyboardArrowUp
+                    } else {
+                        Icons.Default.KeyboardArrowDown
+                    },
+                    contentDescription = if (expanded) "Collapse" else "Expand",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
+            AnimatedVisibility(visible = expanded) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 12.dp, end = 12.dp, bottom = 12.dp)
+                ) {
+                    HorizontalDivider(modifier = Modifier.padding(bottom = 8.dp))
+                    MarkdownReleaseNotesText(markdown = item.notesMarkdown)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MarkdownReleaseNotesText(markdown: String) {
+    val codeBg = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
+    val lines = markdown.replace("\r\n", "\n").lines()
+
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        lines.forEach { rawLine ->
+            val trimmed = rawLine.trim()
+            when {
+                trimmed.isEmpty() -> Spacer(modifier = Modifier.height(2.dp))
+                trimmed == "---" || trimmed == "***" -> {
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                }
+                trimmed.startsWith("### ") -> {
+                    Text(
+                        text = parseInlineMarkdown(trimmed.removePrefix("### ").trim(), codeBg),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+                trimmed.startsWith("## ") -> {
+                    Text(
+                        text = parseInlineMarkdown(trimmed.removePrefix("## ").trim(), codeBg),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+                trimmed.startsWith("# ") -> {
+                    Text(
+                        text = parseInlineMarkdown(trimmed.removePrefix("# ").trim(), codeBg),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+                trimmed.startsWith("- ") || trimmed.startsWith("* ") -> {
+                    val leadingSpaces = rawLine.indexOfFirst { !it.isWhitespace() }.coerceAtLeast(0)
+                    val indentDp = (leadingSpaces * 6).coerceAtMost(24).dp
+                    val bulletContent = trimmed.drop(2).trim()
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = indentDp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = "\u2022",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = parseInlineMarkdown(bulletContent, codeBg),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+                else -> {
+                    Text(
+                        text = parseInlineMarkdown(trimmed, codeBg),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun parseInlineMarkdown(text: String, codeBg: Color): AnnotatedString {
+    return buildAnnotatedString {
+        var i = 0
+        while (i < text.length) {
+            if (text.startsWith("**", i)) {
+                val end = text.indexOf("**", i + 2)
+                if (end != -1) {
+                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) {
+                        append(text.substring(i + 2, end))
+                    }
+                    i = end + 2
+                    continue
+                }
+            }
+            if (text[i] == '`') {
+                val end = text.indexOf('`', i + 1)
+                if (end != -1) {
+                    withStyle(
+                        SpanStyle(
+                            fontFamily = FontFamily.Monospace,
+                            background = codeBg
+                        )
+                    ) {
+                        append(text.substring(i + 1, end))
+                    }
+                    i = end + 1
+                    continue
+                }
+            }
+            append(text[i])
+            i++
         }
     }
 }
