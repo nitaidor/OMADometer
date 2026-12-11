@@ -1,6 +1,8 @@
 package com.omadometer.app.data.remote
 
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
@@ -179,5 +181,72 @@ class GitHubUpdateManagerTest {
         assertNotNull(picked)
         assertEquals(listOf("v1.4.0", "v1.3.0"), picked!!.newerReleases.map { it.tag })
         assertEquals(listOf("Version 1.4.0", "Version 1.3.0"), picked.newerReleases.map { it.title })
+    }
+
+    @Test
+    fun checkOnForegroundIfNeeded_retriesTransientFailuresAndRespectsCooldowns() = runTest {
+        val releaseJson = """
+            [
+              {
+                "tag_name": "v1.5.0",
+                "name": "OMADometer Version 1.5.0",
+                "draft": false,
+                "assets": [
+                  {
+                    "name": "OMADometer-v1.5.0.apk",
+                    "browser_download_url": "https://example.com/150.apk"
+                  }
+                ]
+              }
+            ]
+        """.trimIndent()
+
+        // First 2 attempts fail (HTTP 503), 3rd attempt succeeds
+        server.enqueue(MockResponse().setResponseCode(503))
+        server.enqueue(MockResponse().setResponseCode(503))
+        server.enqueue(MockResponse().setResponseCode(200).setBody(releaseJson))
+
+        var fakeNowMs = 1_000_000L
+        val manager = GitHubUpdateManager(
+            currentVersionProvider = { "1.4.0" },
+            releasesApiBaseUrl = server.url("/").toString(),
+            clockMs = { fakeNowMs },
+            retryDelaysMs = listOf(10L, 10L)
+        )
+
+        manager.checkOnForegroundIfNeeded()
+        // Wait in real time for Dispatchers.IO background attempts to complete
+        withContext(Dispatchers.Default) {
+            var waitedMs = 0
+            while (manager.dialogState.value !is UpdateDialogState.UpdateAvailable && waitedMs < 3000) {
+                Thread.sleep(20)
+                waitedMs += 20
+            }
+        }
+        assertTrue(manager.dialogState.value is UpdateDialogState.UpdateAvailable)
+        assertEquals(3, server.requestCount)
+
+        // Dismissing records dismissedVersionTag; within 12h cooldown, resuming does not re-fetch
+        manager.dismissDialog()
+        fakeNowMs += 60_000L
+        manager.checkOnForegroundIfNeeded()
+        withContext(Dispatchers.Default) { Thread.sleep(50) }
+        assertEquals(3, server.requestCount)
+
+        // After 12h, resuming fetches again (and if a newer version v1.5.1 is out, shows dialog)
+        val newerJson = releaseJson.replace("v1.5.0", "v1.5.1").replace("1.5.0", "1.5.1")
+        server.enqueue(MockResponse().setResponseCode(200).setBody(newerJson))
+        fakeNowMs += GitHubUpdateManager.AUTO_CHECK_SUCCESS_COOLDOWN_MS + 1_000L
+        manager.checkOnForegroundIfNeeded()
+        withContext(Dispatchers.Default) {
+            var waitedMs = 0
+            while (manager.dialogState.value !is UpdateDialogState.UpdateAvailable && waitedMs < 3000) {
+                Thread.sleep(20)
+                waitedMs += 20
+            }
+        }
+        assertEquals(4, server.requestCount)
+        val state = manager.dialogState.value as UpdateDialogState.UpdateAvailable
+        assertEquals("v1.5.1", state.info.latestTag)
     }
 }

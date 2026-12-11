@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         val app = application as OmadApplication
+        app.container.updateManager.checkOnForegroundIfNeeded()
         lifecycleScope.launch(Dispatchers.IO) {
             val settings = app.container.settingsRepository.getCurrentSettings()
             app.container.mealRepository.ensureTodayInitialized(

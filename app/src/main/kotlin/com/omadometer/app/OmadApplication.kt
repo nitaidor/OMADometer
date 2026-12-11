@@ -54,7 +54,6 @@ class OmadApplication : Application() {
         super.onCreate()
         container = AppContainer(this)
         container.reminderScheduler.ensureNotificationChannel()
-        container.updateManager.checkOnColdStartIfNeeded()
         registerReceiver(
             object : BroadcastReceiver() {
                 override fun onReceive(context: Context, intent: Intent?) {

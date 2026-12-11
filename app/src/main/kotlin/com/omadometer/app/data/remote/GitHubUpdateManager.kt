@@ -23,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -93,11 +94,25 @@ class GitHubUpdateManager(
     private val repoName: String = DEFAULT_REPO_NAME,
     private val currentVersionProvider: () -> String = { BuildConfig.VERSION_NAME },
     private val releasesApiBaseUrl: String = DEFAULT_API_BASE_URL,
-    private val httpClient: OkHttpClient = defaultHttpClient()
+    private val httpClient: OkHttpClient = defaultHttpClient(),
+    private val clockMs: () -> Long = System::currentTimeMillis,
+    private val retryDelaysMs: List<Long> = listOf(2_000L, 5_000L)
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val coldStartStarted = AtomicBoolean(false)
+    private val autoCheckInProgress = AtomicBoolean(false)
     private val json = Json { ignoreUnknownKeys = true }
+
+    @Volatile
+    private var lastSuccessfulAutoCheckMs: Long = 0L
+
+    @Volatile
+    private var lastFailedAutoCheckMs: Long = 0L
+
+    @Volatile
+    private var dismissedVersionTag: String? = null
+
+    @Volatile
+    private var activeAutoCheckJob: Job? = null
 
     @Volatile
     private var activeCheckJob: Job? = null
@@ -115,19 +130,61 @@ class GitHubUpdateManager(
         get() = formatVersionTag(currentVersionProvider())
 
     fun checkOnColdStartIfNeeded() {
-        if (!coldStartStarted.compareAndSet(false, true)) return
-        scope.launch {
-            val result = fetchBestNewerReleaseSafe()
-            if (result != null && _dialogState.value is UpdateDialogState.Hidden) {
-                _dialogState.value = UpdateDialogState.UpdateAvailable(result)
+        checkOnForegroundIfNeeded()
+    }
+
+    fun checkOnForegroundIfNeeded() {
+        if (_dialogState.value !is UpdateDialogState.Hidden) return
+
+        val now = clockMs()
+        if (lastSuccessfulAutoCheckMs > 0L && (now - lastSuccessfulAutoCheckMs) < AUTO_CHECK_SUCCESS_COOLDOWN_MS) {
+            return
+        }
+        if (lastFailedAutoCheckMs > 0L && (now - lastFailedAutoCheckMs) < AUTO_CHECK_FAILURE_COOLDOWN_MS) {
+            return
+        }
+        if (!autoCheckInProgress.compareAndSet(false, true)) return
+
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            try {
+                val maxAttempts = 1 + retryDelaysMs.size
+                for (attempt in 0 until maxAttempts) {
+                    if (!isActive || _dialogState.value !is UpdateDialogState.Hidden) return@launch
+                    try {
+                        val result = fetchBestNewerRelease()
+                        lastSuccessfulAutoCheckMs = clockMs()
+                        lastFailedAutoCheckMs = 0L
+                        if (result != null &&
+                            _dialogState.value is UpdateDialogState.Hidden &&
+                            dismissedVersionTag != result.latestTag
+                        ) {
+                            _dialogState.value = UpdateDialogState.UpdateAvailable(result)
+                        }
+                        return@launch
+                    } catch (c: CancellationException) {
+                        throw c
+                    } catch (_: Throwable) {
+                        if (attempt < retryDelaysMs.size) {
+                            delay(retryDelaysMs[attempt])
+                        } else {
+                            lastFailedAutoCheckMs = clockMs()
+                        }
+                    }
+                }
+            } finally {
+                autoCheckInProgress.set(false)
             }
         }
+        activeAutoCheckJob = job
+        job.start()
     }
 
     fun checkForUpdatesManual() {
         val current = _dialogState.value
         if (current is UpdateDialogState.Checking || current is UpdateDialogState.Downloading) return
 
+        activeAutoCheckJob?.cancel()
+        activeAutoCheckJob = null
         activeCheckJob?.cancel()
         _dialogState.value = UpdateDialogState.Checking
 
@@ -137,6 +194,8 @@ class GitHubUpdateManager(
                 val checkResult = fetchReleaseCheckResult()
                 if (!isActive || activeCheckJob !== myJob) return@launch
 
+                lastSuccessfulAutoCheckMs = clockMs()
+                lastFailedAutoCheckMs = 0L
                 if (checkResult.update != null) {
                     _dialogState.value = UpdateDialogState.UpdateAvailable(checkResult.update)
                 } else {
@@ -242,6 +301,12 @@ class GitHubUpdateManager(
     }
 
     fun dismissDialog() {
+        val current = _dialogState.value
+        if (current is UpdateDialogState.UpdateAvailable) {
+            dismissedVersionTag = current.info.latestTag
+        }
+        activeAutoCheckJob?.cancel()
+        activeAutoCheckJob = null
         activeCheckJob?.cancel()
         activeCheckJob = null
         activeDownloadCall?.cancel()
@@ -255,10 +320,6 @@ class GitHubUpdateManager(
         val update: AvailableUpdateInfo?,
         val pastReleases: List<ReleaseNotesItem>
     )
-
-    private suspend fun fetchBestNewerReleaseSafe(): AvailableUpdateInfo? {
-        return runCatching { fetchBestNewerRelease() }.getOrNull()
-    }
 
     internal suspend fun fetchBestNewerRelease(): AvailableUpdateInfo? {
         return fetchReleaseCheckResult().update
@@ -415,6 +476,8 @@ class GitHubUpdateManager(
         const val DEFAULT_REPO_NAME = "OMADometer"
         const val DEFAULT_API_BASE_URL = "https://api.github.com"
         const val REPO_HTML_URL = "https://github.com/nitaidor/OMADometer"
+        const val AUTO_CHECK_SUCCESS_COOLDOWN_MS = 12L * 60L * 60L * 1000L
+        const val AUTO_CHECK_FAILURE_COOLDOWN_MS = 60_000L
 
         fun defaultHttpClient(): OkHttpClient = OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
