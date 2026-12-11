@@ -1,6 +1,7 @@
 package com.omadometer.app.ui.weight
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -25,11 +26,13 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MonitorWeight
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -160,14 +163,18 @@ fun WeightLossScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         if (!isCurrentMonth) {
-                            FilledTonalButton(
+                            OutlinedButton(
                                 onClick = viewModel::jumpToCurrentMonth,
                                 modifier = Modifier.height(44.dp),
                                 shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = MaterialTheme.colorScheme.primary
+                                ),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                             ) {
                                 Text(
-                                    text = "Return to\ncurrent month",
+                                    text = "Return to\nCurrent Month",
                                     style = MaterialTheme.typography.labelMedium,
                                     lineHeight = 13.sp,
                                     textAlign = TextAlign.Center,
