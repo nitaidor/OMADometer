@@ -46,7 +46,7 @@
                         android:id="@+id/widget_calories_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0 kcal"
+                        android:text="1,350 kcal"
                         android:textColor="@color/widget_text_primary"
                         android:textSize="18sp"
                         android:textStyle="bold" />
@@ -62,7 +62,7 @@
                         android:id="@+id/widget_calories_remaining"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="No target set"
+                        android:text="650 kcal left"
                         android:textColor="@color/widget_accent_primary"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -71,7 +71,7 @@
                         android:id="@+id/widget_calories_target"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Tap to configure"
+                        android:text="Target: 2,000 kcal"
                         android:textColor="@color/widget_text_secondary"
                         android:textSize="10sp" />
                 </LinearLayout>
@@ -84,7 +84,7 @@
                 android:layout_height="5dp"
                 android:layout_marginTop="4dp"
                 android:max="100"
-                android:progress="0"
+                android:progress="68"
                 android:progressDrawable="@drawable/widget_progress_calories" />
         </LinearLayout>
 
@@ -119,7 +119,7 @@
                     android:id="@+id/widget_protein_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="0g"
+                    android:text="112g"
                     android:textColor="@color/widget_text_primary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -131,14 +131,14 @@
                     android:layout_height="4dp"
                     android:layout_marginVertical="3dp"
                     android:max="100"
-                    android:progress="0"
+                    android:progress="75"
                     android:progressDrawable="@drawable/widget_progress_protein" />
 
                 <TextView
                     android:id="@+id/widget_protein_target"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="No target"
+                    android:text="/ 150g"
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="10sp" />
             </LinearLayout>
@@ -166,7 +166,7 @@
                     android:id="@+id/widget_carbs_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="0g"
+                    android:text="120g"
                     android:textColor="@color/widget_text_primary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -178,14 +178,14 @@
                     android:layout_height="4dp"
                     android:layout_marginVertical="3dp"
                     android:max="100"
-                    android:progress="0"
+                    android:progress="60"
                     android:progressDrawable="@drawable/widget_progress_carbs" />
 
                 <TextView
                     android:id="@+id/widget_carbs_target"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="No target"
+                    android:text="/ 200g"
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="10sp" />
             </LinearLayout>
@@ -213,7 +213,7 @@
                     android:id="@+id/widget_fat_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="0g"
+                    android:text="46g"
                     android:textColor="@color/widget_text_primary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -225,14 +225,14 @@
                     android:layout_height="4dp"
                     android:layout_marginVertical="3dp"
                     android:max="100"
-                    android:progress="0"
+                    android:progress="70"
                     android:progressDrawable="@drawable/widget_progress_fat" />
 
                 <TextView
                     android:id="@+id/widget_fat_target"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="No target"
+                    android:text="/ 65g"
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="10sp" />
             </LinearLayout>
@@ -262,7 +262,7 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Burned: 0 kcal"
+                    android:text="Burned: 350 kcal"
                     android:textColor="@color/widget_text_primary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -274,7 +274,7 @@
                     android:background="@drawable/widget_bg_chip"
                     android:paddingHorizontal="6dp"
                     android:paddingVertical="2dp"
-                    android:text="Net: 0 kcal"
+                    android:text="Net: 1,000 kcal"
                     android:textColor="@color/widget_accent_chip"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -287,7 +287,7 @@
                 android:layout_height="4dp"
                 android:layout_marginVertical="3dp"
                 android:max="100"
-                android:progress="0"
+                android:progress="70"
                 android:progressDrawable="@drawable/widget_progress_burn" />
 
             <TextView
@@ -296,7 +296,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="No burn target"
+                android:text="Target: 500 kcal (150 left)"
                 android:textColor="@color/widget_text_secondary"
                 android:textSize="10sp" />
         </LinearLayout>
