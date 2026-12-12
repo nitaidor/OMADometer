@@ -3,6 +3,7 @@ package com.omadometer.app.ui.meal
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -20,6 +21,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -51,6 +54,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -58,6 +62,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -297,13 +302,29 @@ fun TextBatchEntryScreen(
             }
         }
     ) { innerPadding ->
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            val useScrollLayout = maxHeight < 380.dp || selectedSaved.isNotEmpty()
+            val scrollState = rememberScrollState()
+            val textFieldBringIntoView = remember { BringIntoViewRequester() }
+            var isTextFieldFocused by remember { mutableStateOf(false) }
+
+            LaunchedEffect(useScrollLayout, isTextFieldFocused) {
+                if (useScrollLayout && isTextFieldFocused) {
+                    textFieldBringIntoView.bringIntoView()
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(if (useScrollLayout) Modifier.verticalScroll(scrollState) else Modifier)
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
             Text(
                 text = "Target date: $targetDateLabel",
                 style = MaterialTheme.typography.labelLarge,
@@ -345,7 +366,57 @@ fun TextBatchEntryScreen(
                 }
             }
 
-            // SECTION 1: PICK FROM SAVED CONVERSIONS MENU
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "Pick saved foods or enter new items",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = "\u2022 If you only pick foods from your saved chart below, NO AI call is made (0 tokens, instant!).\n" +
+                            "\u2022 If you enter new foods in the text box, your active AI provider will fetch their ratios in one batch.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            // SECTION 1: NEW FOODS TEXT BOX
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(if (useScrollLayout) Modifier else Modifier.weight(1f)),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = "New foods (will ask AI):",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                OutlinedTextField(
+                    state = foodsTextState,
+                    label = { Text("Unsaved new foods (optional if using saved foods)") },
+                    placeholder = {
+                        Text("e.g., \"steak, two spoons of cooked white rice, four boiled eggs\"")
+                    },
+                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 1),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(if (useScrollLayout) Modifier.height(130.dp) else Modifier.weight(1f))
+                        .bringIntoViewRequester(textFieldBringIntoView)
+                        .onFocusChanged { isTextFieldFocused = it.isFocused },
+                    shape = RoundedCornerShape(16.dp)
+                )
+            }
+
+            // SECTION 2: PICK FROM SAVED CONVERSIONS MENU
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -382,6 +453,7 @@ fun TextBatchEntryScreen(
                         color = MaterialTheme.colorScheme.primary
                     )
                     FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
@@ -404,32 +476,7 @@ fun TextBatchEntryScreen(
                     }
                 }
             }
-
-            // SECTION 2: NEW FOODS TEXT BOX
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    text = "New foods (will ask AI):",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-                OutlinedTextField(
-                    state = foodsTextState,
-                    label = { Text("Unsaved new foods (optional if using saved foods)") },
-                    placeholder = {
-                        Text("e.g., \"steak, two spoons of cooked white rice, four boiled eggs\"")
-                    },
-                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 1),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    shape = RoundedCornerShape(16.dp)
-                )
-            }
+        }
         }
     }
 }

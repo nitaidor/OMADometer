@@ -118,7 +118,7 @@ fun PhotoReviewScreen(
                 AsyncImage(
                     model = photoUri,
                     contentDescription = "Meal photo preview",
-                    contentScale = ContentScale.Fit,
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxSize()
                         .clip(RoundedCornerShape(18.dp))
