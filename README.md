@@ -14,9 +14,9 @@ Tracking meals and sticking to an intermittent fasting or One Meal A Day (OMAD) 
 
 ## Key Features
 
-* **Multimodal AI Meal Scanning & Context Notes:** Snap a photo of your plate or import an image from your gallery, review it with optional context notes for the AI (e.g., `"Didn't eat the chicken skin"`, `"Cooked in 1 tbsp olive oil"`), and automatically detect distinct foods, portions, calories, and macronutrients ($P / C / F$).
+* **Multimodal AI Meal Scanning & Context Notes:** Snap a photo of your plate or import an image from your gallery, review it with optional context notes for the AI (e.g., `"Didn't eat the chicken skin"`, `"Cooked in 1 tbsp olive oil"`), and automatically detect distinct foods, portions, calories, and macronutrients ($P / C / F$). You can also **Retry Analysis with Additional Context** before saving while keeping manually added or saved-chart items intact.
 * **Natural Language Batch Logging:** Enter meals in plain text (e.g., `"four boiled eggs, 150g steak, cooked rice"`). The parser recognizes spelled-out numbers, fractions, and metric weights in a single batch lookup.
-* **Persistent Food Conversion Chart:** Automatically builds a standardized conversion chart as you log. Existing items are protected from AI overwrites, and saved ratios can be searched and customized.
+* **Persistent Food Conversion Chart:** Automatically builds a standardized conversion chart as you log. Existing items are protected from AI overwrites, and saved ratios can be searched, customized, and deleted individually or via multi-select batch deletion.
 * **Fast-Path Offline Logging:** Browse and stage items directly from your saved conversion chart. Logging familiar meals bypasses AI requests entirely for instant, zero-token entry.
 * **Local Portion Ratio Engine:** Seamlessly flip between **Friendly Units** and **Detailed Units**. Adjusting quantities recalculates calories and macros locally with zero floating-point drift.
 * **Activity, Burned & Net Calories:** Manually log workouts or active calories burned and track Food Eaten, Calories Burned, and Net Calories side by side.
@@ -116,4 +116,4 @@ Distributed under the MIT License. See `LICENSE` for more information.
 * HTTP client by [OkHttp](https://square.github.io/okhttp/) (Apache-2.0 License).
 * Serialization engine by [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization) (Apache-2.0 License).
 * Settings storage by [Jetpack DataStore](https://developer.android.com/topic/libraries/architecture/datastore) (Apache-2.0 License).
-* Multimodal AI providers by [Google Gemini](https://ai.google.dev) (Google APIs Terms), [Anthropic Claude](https://www.anthropic.com) (Anthropic Terms of Service) and [OpenAI ChatGPT](https://openai.com) (OpenAI Terms of Use).
+* Multimodal AI providers by [Google Gemini](https://ai.google.dev) (Google APIs Terms), [Anthropic Claude](https://www.anthropic.com) (Anthropic Terms of Service), and [OpenAI ChatGPT](https://openai.com) (OpenAI Terms of Use).

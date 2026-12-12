@@ -73,7 +73,6 @@ fun SavedChartScreen(
     val isImperial = UnitConverter.isImperial(state.settings.measurementUnit)
 
     var searchQuery by remember { mutableStateOf("") }
-    var showClearConfirm by remember { mutableStateOf(false) }
     var itemToEdit by remember { mutableStateOf<SavedFoodConversionEntity?>(null) }
     var itemToDelete by remember { mutableStateOf<SavedFoodConversionEntity?>(null) }
     var isSelectionMode by remember { mutableStateOf(false) }
@@ -96,29 +95,6 @@ fun SavedChartScreen(
                     item.detailedUnit.lowercase().contains(q)
             }
         }
-    }
-
-    if (showClearConfirm) {
-        AlertDialog(
-            onDismissRequest = { showClearConfirm = false },
-            title = { Text("Clear Conversion Chart?") },
-            text = { Text("Saved meals will keep their own nutrition records, but + Add will query AI again for new foods.") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showClearConfirm = false
-                        viewModel.clearSavedChart()
-                    }
-                ) {
-                    Text("Clear All", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showClearConfirm = false }) {
-                    Text("Cancel")
-                }
-            }
-        )
     }
 
     itemToDelete?.let { target ->
@@ -267,9 +243,6 @@ fun SavedChartScreen(
                             }
                         ) {
                             Text("Select")
-                        }
-                        TextButton(onClick = { showClearConfirm = true }) {
-                            Text("Clear All")
                         }
                     }
                 }

@@ -93,6 +93,7 @@ private val HELP_TOPICS = listOf(
             • Friendly Units vs. Detailed Units: Flip the toggle at the top of a meal to switch between everyday household units (eggs, slices, spoons, cups) and exact weight/volume (g, mg, ml, or oz, fl oz in Imperial mode).
             • Instant Math: Changing any number recalculates that item's equivalent unit, calories, and macros locally with zero network delay or API usage.
             • Adding Missing Foods (+ Add): Type a food in the bottom bar (e.g., "3 boiled eggs" or "6 oz steak"). If the food already matches your Saved Conversion Chart, it loads instantly without AI; otherwise one quick lookup fetches its baseline ratio.
+            • Retry Analysis with Additional Context: Before saving a newly analyzed photo, gallery, or text-batch meal, tap Retry Analysis with Additional Context to add corrections or extra details for the AI. Any foods you added manually or from Browse Saved stay intact.
             • Viewing vs. Editing: Tapping any saved meal opens a read-only viewer first; tap Edit Meal when you want to adjust portions, date, or time. Editing an older meal preserves its original food ratios while adding new items uses your latest chart.
         """.trimIndent()
     ),
@@ -104,7 +105,7 @@ private val HELP_TOPICS = listOf(
             Whenever AI analyzes a new food, its baseline ratio is saved to your personal conversion chart standardized to 1 friendly unit (for example, 1 slice = 10 g = 70 kcal).
 
             • Protected Against Overwrites: Initial photo scans, batch text lookups, and + Add requests will never overwrite foods already in your chart. Whenever AI detects a food you already customized, your saved numbers stay intact.
-            • Searching & Customizing: Open Settings → Saved Food Conversion Chart to search your foods, adjust any ratio or decimal calorie/macro value manually, or delete items.
+            • Searching, Customizing & Deleting: Open Settings → Saved Food Conversion Chart to search your foods, adjust any ratio or decimal calorie/macro value manually, or delete items (with confirmation). Tap Select or long-press any entry to multi-select and batch-delete items.
         """.trimIndent()
     ),
     HelpTopic(
@@ -173,7 +174,7 @@ private val HELP_TOPICS = listOf(
             • Personalize Display: Under Settings → Appearance & Display, choose System / Light / Dark theme, Metric / Imperial / System units, 12-hour or 24-hour clocks, date format (DD/MM/YYYY or MM/DD/YYYY), and toggle which metric cards appear on Home and Day View.
             • Home Screen Widgets: Add any of the 5 OMADometer widgets to your phone's home screen: Nutrition Summary (3×2–4×2), Calories & Net (2×1–4×1), Fasting Timer (2×1), Calories & Fasting (4×1), or Weight & Goal (2×1–4×1). All widgets automatically follow your device's Light/Dark theme.
             • Local Privacy: All meal logs, photos, weights, and encrypted API keys stay locally on your device. No account or cloud database is used.
-            • Updates: Use Check for Updates in Settings (or the automatic startup check when opening the app) to download and install new releases directly from GitHub.
+            • Updates: Use Check for Updates in Settings (or the automatic startup check when opening the app) to view in-app release notes, browse View Past Releases when up to date, and download/install new releases directly from GitHub.
         """.trimIndent()
     )
 )
