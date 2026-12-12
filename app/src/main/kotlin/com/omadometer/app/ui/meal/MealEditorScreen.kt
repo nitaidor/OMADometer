@@ -128,6 +128,7 @@ fun MealEditorScreen(
     var showTimePicker by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showSavedFoodsSheet by remember { mutableStateOf(false) }
+    var isTitleFocused by remember { mutableStateOf(false) }
     var isAddInputFocused by remember { mutableStateOf(false) }
     var isItemQtyFocused by remember { mutableStateOf(false) }
 
@@ -559,7 +560,9 @@ fun MealEditorScreen(
                         .fillMaxSize()
                         .padding(innerPadding)
                 ) {
-                    val useCompactHeader = isImeVisible && (isItemQtyFocused || isAddInputFocused || maxHeight < 440.dp)
+                    val useCompactHeader = isImeVisible &&
+                        !isTitleFocused &&
+                        (isItemQtyFocused || isAddInputFocused || maxHeight < 440.dp)
 
                     Column(modifier = Modifier.fillMaxSize()) {
                         if (useCompactHeader) {
@@ -628,7 +631,9 @@ fun MealEditorScreen(
                                         minLines = 1,
                                         maxLines = 4,
                                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                                        modifier = Modifier.weight(1f),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .onFocusChanged { isTitleFocused = it.isFocused },
                                         shape = RoundedCornerShape(12.dp)
                                     )
                                 }
