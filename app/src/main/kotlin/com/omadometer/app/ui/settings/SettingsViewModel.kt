@@ -284,6 +284,15 @@ class SettingsViewModel(
         }
     }
 
+    fun deleteSavedFoods(normalizedNames: List<String>) {
+        if (normalizedNames.isEmpty()) return
+        viewModelScope.launch {
+            normalizedNames.forEach { name ->
+                foodConversionRepository.deleteEntry(name)
+            }
+        }
+    }
+
     fun clearSavedChart() {
         viewModelScope.launch {
             foodConversionRepository.clearAll()

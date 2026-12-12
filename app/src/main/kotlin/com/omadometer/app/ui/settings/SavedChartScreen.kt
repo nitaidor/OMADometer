@@ -1,5 +1,8 @@
 package com.omadometer.app.ui.settings
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,10 +20,12 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,6 +38,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -69,6 +75,15 @@ fun SavedChartScreen(
     var searchQuery by remember { mutableStateOf("") }
     var showClearConfirm by remember { mutableStateOf(false) }
     var itemToEdit by remember { mutableStateOf<SavedFoodConversionEntity?>(null) }
+    var itemToDelete by remember { mutableStateOf<SavedFoodConversionEntity?>(null) }
+    var isSelectionMode by remember { mutableStateOf(false) }
+    var showMassDeleteConfirm by remember { mutableStateOf(false) }
+    val selectedNormalizedNames = remember { mutableStateListOf<String>() }
+
+    BackHandler(enabled = isSelectionMode) {
+        isSelectionMode = false
+        selectedNormalizedNames.clear()
+    }
 
     val filteredItems = remember(state.savedChartItems, searchQuery) {
         val q = searchQuery.trim().lowercase()
@@ -106,6 +121,55 @@ fun SavedChartScreen(
         )
     }
 
+    itemToDelete?.let { target ->
+        AlertDialog(
+            onDismissRequest = { itemToDelete = null },
+            title = { Text("Delete \"${target.displayName}\"?") },
+            text = { Text("Saved meals will keep their own nutrition records, but + Add will query AI again for this food.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.deleteSavedFood(target.normalizedName)
+                        itemToDelete = null
+                    }
+                ) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { itemToDelete = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    if (showMassDeleteConfirm) {
+        val count = selectedNormalizedNames.size
+        AlertDialog(
+            onDismissRequest = { showMassDeleteConfirm = false },
+            title = { Text("Delete $count Selected ${if (count == 1) "Entry" else "Entries"}?") },
+            text = { Text("Saved meals will keep their own nutrition records, but + Add will query AI again for these foods.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.deleteSavedFoods(selectedNormalizedNames.toList())
+                        showMassDeleteConfirm = false
+                        isSelectionMode = false
+                        selectedNormalizedNames.clear()
+                    }
+                ) {
+                    Text("Delete ($count)", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showMassDeleteConfirm = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
     itemToEdit?.let { entity ->
         EditSavedFoodDialog(
             entity = entity,
@@ -129,17 +193,81 @@ fun SavedChartScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Saved Conversion Chart") },
+                title = {
+                    Text(
+                        if (isSelectionMode) {
+                            "${selectedNormalizedNames.size} selected"
+                        } else {
+                            "Saved Conversion Chart"
+                        }
+                    )
+                },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(
+                        onClick = {
+                            if (isSelectionMode) {
+                                isSelectionMode = false
+                                selectedNormalizedNames.clear()
+                            } else {
+                                onBack()
+                            }
+                        }
+                    ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            imageVector = if (isSelectionMode) {
+                                Icons.Default.Close
+                            } else {
+                                Icons.AutoMirrored.Filled.ArrowBack
+                            },
+                            contentDescription = if (isSelectionMode) "Cancel selection" else "Back"
                         )
                     }
                 },
                 actions = {
-                    if (state.savedChartItems.isNotEmpty()) {
+                    if (isSelectionMode) {
+                        val filteredKeys = filteredItems.map { it.normalizedName }
+                        val allFilteredSelected = filteredKeys.isNotEmpty() &&
+                            filteredKeys.all { it in selectedNormalizedNames }
+                        if (filteredKeys.isNotEmpty()) {
+                            TextButton(
+                                onClick = {
+                                    if (allFilteredSelected) {
+                                        selectedNormalizedNames.removeAll(filteredKeys.toSet())
+                                    } else {
+                                        filteredKeys.forEach { key ->
+                                            if (key !in selectedNormalizedNames) {
+                                                selectedNormalizedNames.add(key)
+                                            }
+                                        }
+                                    }
+                                }
+                            ) {
+                                Text(if (allFilteredSelected) "Deselect All" else "Select All")
+                            }
+                        }
+                        IconButton(
+                            onClick = { showMassDeleteConfirm = true },
+                            enabled = selectedNormalizedNames.isNotEmpty()
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = "Delete selected",
+                                tint = if (selectedNormalizedNames.isNotEmpty()) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                                }
+                            )
+                        }
+                    } else if (state.savedChartItems.isNotEmpty()) {
+                        TextButton(
+                            onClick = {
+                                isSelectionMode = true
+                                selectedNormalizedNames.clear()
+                            }
+                        ) {
+                            Text("Select")
+                        }
                         TextButton(onClick = { showClearConfirm = true }) {
                             Text("Clear All")
                         }
@@ -190,11 +318,27 @@ fun SavedChartScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(filteredItems, key = { it.normalizedName }) { item ->
+                        val isSelected = item.normalizedName in selectedNormalizedNames
                         SavedConversionRow(
                             item = item,
                             isImperial = isImperial,
+                            isSelectionMode = isSelectionMode,
+                            isSelected = isSelected,
+                            onToggleSelect = {
+                                if (isSelected) {
+                                    selectedNormalizedNames.remove(item.normalizedName)
+                                } else {
+                                    selectedNormalizedNames.add(item.normalizedName)
+                                }
+                            },
+                            onStartSelection = {
+                                isSelectionMode = true
+                                if (!isSelected) {
+                                    selectedNormalizedNames.add(item.normalizedName)
+                                }
+                            },
                             onEdit = { itemToEdit = item },
-                            onDelete = { viewModel.deleteSavedFood(item.normalizedName) }
+                            onDelete = { itemToDelete = item }
                         )
                     }
                 }
@@ -203,10 +347,15 @@ fun SavedChartScreen(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SavedConversionRow(
     item: SavedFoodConversionEntity,
     isImperial: Boolean,
+    isSelectionMode: Boolean,
+    isSelected: Boolean,
+    onToggleSelect: () -> Unit,
+    onStartSelection: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -227,7 +376,25 @@ private fun SavedConversionRow(
     Surface(
         shape = RoundedCornerShape(16.dp),
         tonalElevation = 1.dp,
-        modifier = Modifier.fillMaxWidth()
+        color = if (isSelectionMode && isSelected) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+        } else {
+            MaterialTheme.colorScheme.surface
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .combinedClickable(
+                onClick = {
+                    if (isSelectionMode) {
+                        onToggleSelect()
+                    }
+                },
+                onLongClick = {
+                    if (!isSelectionMode) {
+                        onStartSelection()
+                    }
+                }
+            )
     ) {
         Row(
             modifier = Modifier
@@ -260,20 +427,27 @@ private fun SavedConversionRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Row {
-                IconButton(onClick = onEdit) {
-                    Icon(
-                        imageVector = Icons.Default.Edit,
-                        contentDescription = "Edit ${item.displayName}",
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                IconButton(onClick = onDelete) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = "Remove ${item.displayName}",
-                        modifier = Modifier.size(20.dp)
-                    )
+            if (isSelectionMode) {
+                Checkbox(
+                    checked = isSelected,
+                    onCheckedChange = { onToggleSelect() }
+                )
+            } else {
+                Row {
+                    IconButton(onClick = onEdit) {
+                        Icon(
+                            imageVector = Icons.Default.Edit,
+                            contentDescription = "Edit ${item.displayName}",
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    IconButton(onClick = onDelete) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "Remove ${item.displayName}",
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
             }
         }
