@@ -44,6 +44,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -411,17 +412,30 @@ fun TodayContent(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                             Spacer(modifier = Modifier.width(10.dp))
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                val weightBmiDisplay = latestWeight?.let {
+                                    val weightText = UnitConverter.formatWeight(it.weightKg, isImperial)
+                                    val bmiText = UnitConverter.formatBmi(it.weightKg, heightCm)
+                                    if (bmiText != null) "Weight: $weightText \u00B7 $bmiText" else "Weight: $weightText"
+                                } ?: "No weigh-in logged yet"
+                                var weightBmiScale by remember(weightBmiDisplay) {
+                                    mutableFloatStateOf(1f)
+                                }
                                 Text(
-                                    text = latestWeight?.let {
-                                        val weightText = UnitConverter.formatWeight(it.weightKg, isImperial)
-                                        val bmiText = UnitConverter.formatBmi(it.weightKg, heightCm)
-                                        if (bmiText != null) "Weight: $weightText \u00B7 $bmiText" else "Weight: $weightText"
-                                    } ?: "No weigh-in logged yet",
+                                    text = weightBmiDisplay,
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold,
+                                    fontSize = MaterialTheme.typography.titleSmall.fontSize * weightBmiScale,
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    softWrap = false,
+                                    onTextLayout = { result ->
+                                        if (result.didOverflowWidth && weightBmiScale > 0.65f) {
+                                            weightBmiScale = (weightBmiScale * 0.92f).coerceAtLeast(0.65f)
+                                        }
+                                    }
                                 )
                                 when {
                                     latestWeight != null && desiredKg != null -> {

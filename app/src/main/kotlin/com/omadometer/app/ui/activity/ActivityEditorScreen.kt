@@ -3,6 +3,7 @@ package com.omadometer.app.ui.activity
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -48,6 +49,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -447,82 +449,105 @@ fun ActivityEditorScreen(
             isSystem24Hour = isSystem24Hour
         )
 
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            OutlinedTextField(
-                value = state.title,
-                onValueChange = viewModel::onTitleChanged,
-                label = { Text("Activity Name") },
-                placeholder = { Text("e.g. Running, Gym, Walking") },
-                minLines = 1,
-                maxLines = 4,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp)
-            )
+            val isCompactHeight = maxHeight < 310.dp
+            val scrollState = rememberScrollState()
+            var isNotesFocused by remember { mutableStateOf(false) }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                AssistChip(
-                    onClick = { showDatePicker = true },
-                    label = { Text(dateLabel) },
-                    leadingIcon = {
-                        Icon(
-                            Icons.Default.CalendarToday,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                )
-                AssistChip(
-                    onClick = { showTimePicker = true },
-                    label = { Text(timeLabel) },
-                    leadingIcon = {
-                        Icon(
-                            Icons.Default.Schedule,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                )
+            LaunchedEffect(isCompactHeight, isNotesFocused) {
+                if (isCompactHeight && isNotesFocused) {
+                    scrollState.animateScrollTo(scrollState.maxValue)
+                }
             }
 
-            OutlinedTextField(
-                value = state.caloriesBurnedText,
-                onValueChange = viewModel::onCaloriesChanged,
-                label = { Text("Calories Burned (kcal)") },
-                placeholder = { Text("e.g. 350") },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.LocalFireDepartment,
-                        contentDescription = null,
-                        tint = BurnAccent
-                    )
-                },
-                suffix = { Text("kcal") },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp)
-            )
-
-            OutlinedTextField(
-                value = state.notes,
-                onValueChange = viewModel::onNotesChanged,
-                label = { Text("Notes (optional)") },
-                placeholder = { Text("e.g. 45 min incline walk") },
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                shape = RoundedCornerShape(14.dp)
-            )
+                    .fillMaxSize()
+                    .then(if (isCompactHeight) Modifier.verticalScroll(scrollState) else Modifier)
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedTextField(
+                    value = state.title,
+                    onValueChange = viewModel::onTitleChanged,
+                    label = { Text("Activity Name") },
+                    placeholder = { Text("e.g. Running, Gym, Walking") },
+                    minLines = 1,
+                    maxLines = 4,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp)
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    AssistChip(
+                        onClick = { showDatePicker = true },
+                        label = { Text(dateLabel) },
+                        leadingIcon = {
+                            Icon(
+                                Icons.Default.CalendarToday,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    )
+                    AssistChip(
+                        onClick = { showTimePicker = true },
+                        label = { Text(timeLabel) },
+                        leadingIcon = {
+                            Icon(
+                                Icons.Default.Schedule,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    )
+                }
+
+                OutlinedTextField(
+                    value = state.caloriesBurnedText,
+                    onValueChange = viewModel::onCaloriesChanged,
+                    label = { Text("Calories Burned (kcal)") },
+                    placeholder = { Text("e.g. 350") },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.LocalFireDepartment,
+                            contentDescription = null,
+                            tint = BurnAccent
+                        )
+                    },
+                    suffix = { Text("kcal") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp)
+                )
+
+                OutlinedTextField(
+                    value = state.notes,
+                    onValueChange = viewModel::onNotesChanged,
+                    label = { Text("Notes (optional)") },
+                    placeholder = { Text("e.g. 45 min incline walk") },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (isCompactHeight) {
+                                Modifier.height(150.dp)
+                            } else {
+                                Modifier.weight(1f)
+                            }
+                        )
+                        .onFocusChanged { isNotesFocused = it.isFocused },
+                    shape = RoundedCornerShape(14.dp)
+                )
+            }
         }
     }
 }
