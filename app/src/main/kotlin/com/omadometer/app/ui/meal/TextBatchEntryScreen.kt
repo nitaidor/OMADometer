@@ -185,9 +185,7 @@ fun TextBatchEntryScreen(
                                         Text(
                                             text = food.displayName,
                                             style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.SemiBold,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
+                                            fontWeight = FontWeight.SemiBold
                                         )
                                         Text(
                                             text = "1 ${food.friendlyUnit} = ${PortionRatioEngine.formatQuantity(detAmt)} $detUnit",

@@ -342,9 +342,7 @@ fun MealEditorScreen(
                                         Text(
                                             text = food.displayName,
                                             style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.SemiBold,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
+                                            fontWeight = FontWeight.SemiBold
                                         )
                                         Text(
                                             text = "1 ${food.friendlyUnit} = ${PortionRatioEngine.formatQuantity(detAmt)} $detUnit",
@@ -976,8 +974,6 @@ private fun EditableFoodItemRow(
                                 text = item.name,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f, fill = false)
                             )
                             if (item.fromSavedChart) {

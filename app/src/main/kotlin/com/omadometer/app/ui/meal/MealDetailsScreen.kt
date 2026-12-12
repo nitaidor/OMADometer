@@ -526,9 +526,7 @@ private fun ReadOnlyFoodItemCard(
                 Text(
                     text = item.name,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    fontWeight = FontWeight.SemiBold
                 )
                 Text(
                     text = "${PortionRatioEngine.formatQuantity(primaryAmount)} $primaryUnit" +
