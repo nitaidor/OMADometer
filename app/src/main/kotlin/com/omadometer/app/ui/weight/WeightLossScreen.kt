@@ -41,6 +41,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -238,14 +239,26 @@ fun WeightLossScreen(
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
+                                    val currentWeightDisplay = latestWeight?.let {
+                                        val weightText = UnitConverter.formatWeight(it.weightKg, isImperial)
+                                        val bmiText = UnitConverter.formatBmi(it.weightKg, heightCm)
+                                        if (bmiText != null) "$weightText \u00B7 $bmiText" else weightText
+                                    } ?: "No weigh-in yet"
+                                    var currentWeightScale by remember(currentWeightDisplay) {
+                                        mutableFloatStateOf(1f)
+                                    }
                                     Text(
-                                        text = latestWeight?.let {
-                                            val weightText = UnitConverter.formatWeight(it.weightKg, isImperial)
-                                            val bmiText = UnitConverter.formatBmi(it.weightKg, heightCm)
-                                            if (bmiText != null) "$weightText \u00B7 $bmiText" else weightText
-                                        } ?: "No weigh-in yet",
+                                        text = currentWeightDisplay,
                                         style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = MaterialTheme.typography.titleLarge.fontSize * currentWeightScale,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        onTextLayout = { result ->
+                                            if (result.didOverflowWidth && currentWeightScale > 0.65f) {
+                                                currentWeightScale = (currentWeightScale * 0.92f).coerceAtLeast(0.65f)
+                                            }
+                                        }
                                     )
                                 }
                             }

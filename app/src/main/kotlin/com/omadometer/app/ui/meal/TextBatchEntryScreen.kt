@@ -347,28 +347,6 @@ fun TextBatchEntryScreen(
                 }
             }
 
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-            ) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        text = "Pick saved foods or enter new items",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        text = "\u2022 If you only pick foods from your saved chart below, NO AI call is made (0 tokens, instant!).\n" +
-                            "\u2022 If you enter new foods in the text box, your active AI provider will fetch their ratios in one batch.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
             // SECTION 1: PICK FROM SAVED CONVERSIONS MENU
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
