@@ -664,6 +664,33 @@ fun MealEditorScreen(
                                     )
                                 }
 
+                                if (state.canRetryWithContext) {
+                                    OutlinedButton(
+                                        onClick = { showRetryContextDialog = true },
+                                        enabled = !state.isRetryingAnalysis && !state.isSaving && !state.isDeleting,
+                                        shape = RoundedCornerShape(12.dp),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        if (state.isRetryingAnalysis) {
+                                            CircularProgressIndicator(
+                                                modifier = Modifier.size(16.dp),
+                                                strokeWidth = 2.dp
+                                            )
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Text("Re-analyzing with context...")
+                                        } else {
+                                            Icon(
+                                                imageVector = Icons.Default.Refresh,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Text("Retry Analysis with Additional Context")
+                                        }
+                                    }
+                                }
+
                                 SingleChoiceSegmentedButtonRow(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -728,33 +755,6 @@ fun MealEditorScreen(
                                             MacroBadge("P", state.totals.proteinGrams, ProteinAccent, Modifier.weight(1f))
                                             MacroBadge("C", state.totals.carbsGrams, CarbsAccent, Modifier.weight(1f))
                                             MacroBadge("F", state.totals.fatGrams, FatAccent, Modifier.weight(1f))
-                                        }
-                                    }
-                                }
-
-                                if (state.canRetryWithContext) {
-                                    OutlinedButton(
-                                        onClick = { showRetryContextDialog = true },
-                                        enabled = !state.isRetryingAnalysis && !state.isSaving && !state.isDeleting,
-                                        shape = RoundedCornerShape(12.dp),
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        if (state.isRetryingAnalysis) {
-                                            CircularProgressIndicator(
-                                                modifier = Modifier.size(16.dp),
-                                                strokeWidth = 2.dp
-                                            )
-                                            Spacer(modifier = Modifier.width(8.dp))
-                                            Text("Re-analyzing with context...")
-                                        } else {
-                                            Icon(
-                                                imageVector = Icons.Default.Refresh,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                            Text("Retry Analysis with Additional Context")
                                         }
                                     }
                                 }
