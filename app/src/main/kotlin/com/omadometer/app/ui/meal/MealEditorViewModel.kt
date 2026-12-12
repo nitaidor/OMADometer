@@ -326,8 +326,9 @@ class MealEditorViewModel(
 
             val editableItems = scanResult.items.map { dto ->
                 val cached = foodConversionRepository.findConversion(dto.name)
-                val baseline = cached?.toBaseline() ?: dto.toBaseline()
-                val scaleFactor = 1.0
+                val cachedBaseline = cached?.toBaseline()
+                val baseline = cachedBaseline ?: dto.toBaseline()
+                val scaleFactor = resolvePhotoItemScaleFactor(dto, cachedBaseline)
                 val displayAmount = PortionRatioEngine.displayAmount(
                     scaleFactor = scaleFactor,
                     mode = viewMode,
@@ -893,8 +894,9 @@ class MealEditorViewModel(
 
                     newAiItems = scanResult.items.map { dto ->
                         val cached = foodConversionRepository.findConversion(dto.name)
-                        val baseline = cached?.toBaseline() ?: dto.toBaseline()
-                        val scaleFactor = 1.0
+                        val cachedBaseline = cached?.toBaseline()
+                        val baseline = cachedBaseline ?: dto.toBaseline()
+                        val scaleFactor = resolvePhotoItemScaleFactor(dto, cachedBaseline)
                         val displayAmount = PortionRatioEngine.displayAmount(
                             scaleFactor = scaleFactor,
                             mode = viewMode,
@@ -924,6 +926,7 @@ class MealEditorViewModel(
                         append(originalText)
                         append("\n")
                         append(retryNote)
+                        append("\nIf the correction specifies or changes a weight, volume, or count for any food, set explicit_amount, explicit_unit_kind, and explicit_unit to that exact amount.")
                     }
                     val batchResult = foodAiClient.analyzeTextMealList(
                         apiKey = apiKey,
@@ -1130,6 +1133,40 @@ class MealEditorViewModel(
                     )
                 }
             }
+        }
+    }
+
+    companion object {
+        internal fun resolvePhotoItemScaleFactor(
+            dto: com.omadometer.app.data.remote.AiFoodRatioDto,
+            cachedBaseline: FoodBaseline?
+        ): Double {
+            if (cachedBaseline == null) return 1.0
+            val dtoBaseline = dto.toBaseline()
+            val cachedCanon = UnitConverter.canonicalizeFoodBaseline(cachedBaseline)
+
+            if (cachedCanon.detailedAmount > 0.0 && dtoBaseline.detailedAmount > 0.0) {
+                val dtoUnit = dtoBaseline.detailedUnit.trim().lowercase()
+                val cachedUnit = cachedCanon.detailedUnit.trim().lowercase()
+                val dtoInCachedUnit = when {
+                    dtoUnit == cachedUnit -> dtoBaseline.detailedAmount
+                    dtoUnit == "g" && cachedUnit == "mg" -> dtoBaseline.detailedAmount * 1000.0
+                    dtoUnit == "mg" && cachedUnit == "g" -> dtoBaseline.detailedAmount / 1000.0
+                    else -> null
+                }
+                if (dtoInCachedUnit != null && dtoInCachedUnit > 0.0 && dtoInCachedUnit.isFinite()) {
+                    return (dtoInCachedUnit / cachedCanon.detailedAmount).coerceAtLeast(0.001)
+                }
+            }
+
+            if (cachedCanon.friendlyAmount > 0.0 &&
+                dtoBaseline.friendlyAmount > 0.0 &&
+                dtoBaseline.friendlyUnit.trim().equals(cachedCanon.friendlyUnit.trim(), ignoreCase = true)
+            ) {
+                return (dtoBaseline.friendlyAmount / cachedCanon.friendlyAmount).coerceAtLeast(0.001)
+            }
+
+            return 1.0
         }
     }
 

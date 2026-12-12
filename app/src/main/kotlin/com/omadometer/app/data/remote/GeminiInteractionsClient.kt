@@ -106,7 +106,9 @@ interface FoodAiClient {
 internal object AiPrompts {
     fun photoScanSystem(savedFoodsContext: String?): String {
         val chartContextPrompt = if (!savedFoodsContext.isNullOrBlank()) {
-            "\n\nUSER'S SAVED FOOD CONVERSION CHART:\n$savedFoodsContext\nCRITICAL: If any detected food item matches a food in the user's saved chart above, you MUST use that exact food name, friendly unit, detailed unit, and baseline calories/macros."
+            "\n\nUSER'S SAVED FOOD CONVERSION CHART:\n$savedFoodsContext\n" +
+                "CRITICAL: If any detected food item matches a food in the user's saved chart above, you MUST use that exact food name, friendly unit, and detailed unit, " +
+                "AND set friendly_amount and detailed_amount to the ACTUAL portion in this meal (incorporating any weights, counts, or portion corrections from the user's additional context — e.g., if the chart says 1 patty = 150 g and the user says '400 grams of meat', return detailed_amount = 400 and friendly_amount = 2.67, scaling calories and macros proportionally to that actual portion)."
         } else {
             ""
         }
