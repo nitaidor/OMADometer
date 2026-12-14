@@ -279,7 +279,7 @@ class SettingsRepository(
     }
 
     suspend fun saveBuiltInCredentials(username: String, plainPassword: String) {
-        val cleanUser = username.trim()
+        val cleanUser = username.trim().lowercase()
         require(cleanUser.isNotEmpty()) { "Username cannot be empty" }
         require(plainPassword.isNotEmpty()) { "Password cannot be empty" }
         val encrypted = cipher.encrypt(plainPassword)
@@ -338,7 +338,7 @@ class SettingsRepository(
 
     suspend fun getBuiltInEncodedCredentials(): String? {
         val prefs = dataStore.data.first()
-        val username = prefs[Keys.BUILT_IN_USERNAME]?.trim().orEmpty()
+        val username = prefs[Keys.BUILT_IN_USERNAME]?.trim()?.lowercase().orEmpty()
         val enc = prefs[Keys.BUILT_IN_PASSWORD_ENC] ?: return null
         val iv = prefs[Keys.BUILT_IN_PASSWORD_IV] ?: return null
         if (username.isEmpty()) return null
@@ -498,7 +498,7 @@ class SettingsRepository(
             ?.let { raw -> runCatching { AiAccessMode.valueOf(raw) }.getOrNull() }
             ?: AiAccessMode.BYOK
 
-        val builtInUsername = prefs[Keys.BUILT_IN_USERNAME].orEmpty()
+        val builtInUsername = prefs[Keys.BUILT_IN_USERNAME]?.trim()?.lowercase().orEmpty()
         val hasBuiltInPassword = !prefs[Keys.BUILT_IN_PASSWORD_ENC].isNullOrBlank() &&
             !prefs[Keys.BUILT_IN_PASSWORD_IV].isNullOrBlank()
         val builtInStatus = prefs[Keys.BUILT_IN_STATUS]

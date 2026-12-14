@@ -60,6 +60,7 @@ import com.omadometer.app.data.local.ActivityEntity
 import com.omadometer.app.data.local.MealWithItems
 import com.omadometer.app.domain.logic.OmadTimerCalculator
 import com.omadometer.app.domain.logic.UnitConverter
+import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.DashboardVisibilityConfig
 import com.omadometer.app.domain.model.NutritionTargets
@@ -255,13 +256,64 @@ fun TodayContent(
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "Add an AI API key in Settings to scan meals.",
+                                text = "Sign in or add an AI API key in Settings to scan meals.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
                         }
                         TextButton(onClick = onOpenSettings) {
-                            Text("Add Key")
+                            Text("Set Up")
+                        }
+                    }
+                }
+            }
+        } else if (state.settings.aiAccessMode == AiAccessMode.BUILT_IN) {
+            val builtIn = state.settings.builtInAi
+            if (builtIn.isConfigured &&
+                (builtIn.validationStatus == ApiKeyValidationStatus.INVALID ||
+                    builtIn.validationStatus == ApiKeyValidationStatus.RATE_LIMITED)
+            ) {
+                item {
+                    val isError = builtIn.validationStatus == ApiKeyValidationStatus.INVALID
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (isError) {
+                            MaterialTheme.colorScheme.errorContainer
+                        } else {
+                            MaterialTheme.colorScheme.tertiaryContainer
+                        }
+                    ) {
+                        val contentTint = if (isError) {
+                            MaterialTheme.colorScheme.onErrorContainer
+                        } else {
+                            MaterialTheme.colorScheme.onTertiaryContainer
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Warning,
+                                    contentDescription = null,
+                                    tint = contentTint
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text = "Built-in AI: ${builtIn.validationMessage ?: "Check your account in Settings."}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = contentTint
+                                )
+                            }
+                            TextButton(onClick = onOpenSettings) {
+                                Text("Fix")
+                            }
                         }
                     }
                 }

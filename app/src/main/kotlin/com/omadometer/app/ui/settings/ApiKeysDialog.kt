@@ -169,27 +169,44 @@ fun ApiKeysDialog(
                                             selected = keyItem.isActive,
                                             onClick = { onSelectActive(keyItem.id) }
                                         )
-                                        Column(modifier = Modifier.weight(1f)) {
+                                        Column(
+                                            modifier = Modifier.weight(1f),
+                                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                                        ) {
+                                            Text(
+                                                text = keyItem.friendlyName,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                fontWeight = FontWeight.SemiBold,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
                                             Row(
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                                             ) {
-                                                Text(
-                                                    text = keyItem.friendlyName,
-                                                    style = MaterialTheme.typography.bodyMedium,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis,
-                                                    modifier = Modifier.weight(1f, fill = false)
-                                                )
                                                 ProviderBadge(provider = keyItem.provider)
+                                                Text(
+                                                    text = keyItem.maskedPreview,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
                                             }
-                                            Text(
-                                                text = keyItem.maskedPreview,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
                                         }
+                                    }
+
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(start = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        ApiKeyStatusRow(
+                                            status = keyItem.validationStatus,
+                                            message = keyItem.validationMessage,
+                                            modifier = Modifier.weight(1f)
+                                        )
                                         IconButton(
                                             onClick = { onCheckKey(keyItem.id) },
                                             enabled = keyItem.validationStatus != ApiKeyValidationStatus.CHECKING,
@@ -222,12 +239,6 @@ fun ApiKeysDialog(
                                             )
                                         }
                                     }
-
-                                    ApiKeyStatusRow(
-                                        status = keyItem.validationStatus,
-                                        message = keyItem.validationMessage,
-                                        modifier = Modifier.padding(start = 12.dp, end = 6.dp)
-                                    )
                                 }
                             }
                         }

@@ -54,7 +54,7 @@ class AutomaticTargetsManager(
 
         val activeKeyPair = settingsRepository.getActiveApiKeyWithProvider()
             ?: return@withLock AutoTargetsResult.Failed(
-                "No active AI API key configured. Add a key in Settings to calculate automatic targets."
+                "No active AI account or API key configured. Sign in or add a key in Settings to calculate automatic targets."
             )
         val (provider, apiKey) = activeKeyPair
 

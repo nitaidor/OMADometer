@@ -7,6 +7,7 @@ import com.omadometer.app.data.local.SavedFoodConversionEntity
 import com.omadometer.app.data.local.WeighInEntity
 import com.omadometer.app.data.preferences.AppSettings
 import com.omadometer.app.data.preferences.SettingsRepository
+import com.omadometer.app.data.remote.CloudProxyFoodAiClient
 import com.omadometer.app.data.remote.FoodAiClient
 import com.omadometer.app.data.repository.AutoTargetsResult
 import com.omadometer.app.data.repository.AutomaticTargetsManager
@@ -41,7 +42,9 @@ data class SettingsUiState(
     val savedChartItems: List<SavedFoodConversionEntity> = emptyList(),
     val latestWeighIn: WeighInEntity? = null,
     val isAutoTargetsCalculating: Boolean = false,
-    val statusMessage: String? = null
+    val statusMessage: String? = null,
+    val isBuiltInSigningIn: Boolean = false,
+    val builtInSignInError: String? = null
 )
 
 class SettingsViewModel(
@@ -55,22 +58,36 @@ class SettingsViewModel(
 ) : ViewModel() {
 
     private val statusMessageFlow = MutableStateFlow<String?>(null)
+    private val builtInSigningInFlow = MutableStateFlow(false)
+    private val builtInSignInErrorFlow = MutableStateFlow<String?>(null)
+    private val builtInAuthUiFlow = combine(
+        builtInSigningInFlow,
+        builtInSignInErrorFlow
+    ) { isSigningIn, signInError -> isSigningIn to signInError }
+    private val metaUiFlow = combine(
+        automaticTargetsManager.isCalculating,
+        statusMessageFlow,
+        builtInAuthUiFlow
+    ) { isCalculating, message, authUi ->
+        Triple(isCalculating, message, authUi)
+    }
     private val settingsMutationMutex = Mutex()
 
     val uiState: StateFlow<SettingsUiState> = combine(
         settingsRepository.settingsFlow,
         foodConversionRepository.observeAll(),
         weighInRepository.observeLatestWeighInOverall(),
-        automaticTargetsManager.isCalculating,
-        statusMessageFlow
-    ) { settings, chartItems, latestWeighIn, isCalculating, message ->
+        metaUiFlow
+    ) { settings, chartItems, latestWeighIn, (isCalculating, message, authUi) ->
         SettingsUiState(
             isLoaded = true,
             settings = settings,
             savedChartItems = chartItems,
             latestWeighIn = latestWeighIn,
             isAutoTargetsCalculating = isCalculating,
-            statusMessage = message
+            statusMessage = message,
+            isBuiltInSigningIn = authUi.first,
+            builtInSignInError = authUi.second
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
@@ -88,48 +105,81 @@ class SettingsViewModel(
         }
     }
 
-    fun saveBuiltInCredentials(username: String, password: String) {
-        val cleanUser = username.trim()
+    fun clearBuiltInSignInError() {
+        builtInSignInErrorFlow.value = null
+    }
+
+    fun signInBuiltInAi(username: String, password: String, onSuccess: () -> Unit) {
+        val cleanUser = username.trim().lowercase()
         if (cleanUser.isEmpty() || password.isEmpty()) {
-            statusMessageFlow.value = "Username and password cannot be empty."
+            builtInSignInErrorFlow.value = "Username and password cannot be empty."
             return
         }
         viewModelScope.launch {
-            runCatching {
-                settingsRepository.saveBuiltInCredentials(cleanUser, password)
-            }.onSuccess {
-                statusMessageFlow.value = "Saved Built-in AI account. Verifying..."
-                verifyBuiltInAi()
-            }.onFailure { err ->
-                statusMessageFlow.value = err.localizedMessage ?: "Could not encrypt credentials."
+            builtInSigningInFlow.value = true
+            builtInSignInErrorFlow.value = null
+
+            val encoded = CloudProxyFoodAiClient.encodeCredentials(cleanUser, password)
+            val checkOutcome = runCatching {
+                foodAiClient.validateApiKey(encoded, AiProvider.BUILT_IN)
+            }
+            val result = checkOutcome.getOrNull()
+            if (result != null &&
+                (result.status == ApiKeyValidationStatus.VALID ||
+                    result.status == ApiKeyValidationStatus.RATE_LIMITED)
+            ) {
+                runCatching {
+                    settingsRepository.saveBuiltInCredentials(cleanUser, password)
+                    settingsRepository.updateBuiltInAiStatus(
+                        status = result.status,
+                        message = result.message
+                    )
+                }.onSuccess {
+                    builtInSigningInFlow.value = false
+                    builtInSignInErrorFlow.value = null
+                    statusMessageFlow.value = "Signed in as $cleanUser."
+                    onSuccess()
+                }.onFailure { err ->
+                    builtInSigningInFlow.value = false
+                    builtInSignInErrorFlow.value = err.localizedMessage ?: "Could not save encrypted credentials."
+                }
+            } else {
+                val errMsg = result?.message?.takeIf { it.isNotBlank() }
+                    ?: checkOutcome.exceptionOrNull()?.localizedMessage?.takeIf { it.isNotBlank() }
+                    ?: "Invalid username or password."
+                builtInSigningInFlow.value = false
+                builtInSignInErrorFlow.value = errMsg
             }
         }
     }
 
     fun checkBuiltInAi() {
         viewModelScope.launch {
-            verifyBuiltInAi()
+            verifyBuiltInAi(emitStatusSnackbar = true)
         }
     }
 
     fun signOutBuiltInAi() {
         viewModelScope.launch {
             settingsRepository.clearBuiltInCredentials()
+            builtInSignInErrorFlow.value = null
             statusMessageFlow.value = "Signed out of Built-in AI."
         }
     }
 
-    private suspend fun verifyBuiltInAi() {
+    private suspend fun verifyBuiltInAi(emitStatusSnackbar: Boolean = false) {
         settingsRepository.updateBuiltInAiStatus(
             status = ApiKeyValidationStatus.CHECKING,
             message = "Verifying Built-in AI account..."
         )
         val encoded = settingsRepository.getBuiltInEncodedCredentials()
         if (encoded == null) {
+            val msg = "Could not decrypt stored credentials."
             settingsRepository.updateBuiltInAiStatus(
                 status = ApiKeyValidationStatus.INVALID,
-                message = "Could not decrypt stored credentials."
+                message = msg
             )
+            if (emitStatusSnackbar) statusMessageFlow.value = msg
             return
         }
         val result = foodAiClient.validateApiKey(encoded, AiProvider.BUILT_IN)
@@ -137,6 +187,12 @@ class SettingsViewModel(
             status = result.status,
             message = result.message
         )
+        if (emitStatusSnackbar &&
+            result.status != ApiKeyValidationStatus.VALID &&
+            result.message.isNotBlank()
+        ) {
+            statusMessageFlow.value = result.message
+        }
     }
 
     fun addApiKey(plainKey: String, friendlyName: String?, provider: AiProvider = AiProvider.GEMINI) {

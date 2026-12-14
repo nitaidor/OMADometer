@@ -354,7 +354,7 @@ fun TextBatchEntryScreen(
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "Add an AI API key in Settings before analyzing new foods.",
+                                text = "Sign in or add an AI API key in Settings before analyzing new foods.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )

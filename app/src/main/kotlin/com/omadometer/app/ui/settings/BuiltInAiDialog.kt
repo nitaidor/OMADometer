@@ -6,15 +6,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,21 +38,23 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.BuiltInAiConfig
 
 @Composable
 fun BuiltInAiDialog(
     config: BuiltInAiConfig,
+    isSigningIn: Boolean,
+    signInError: String?,
+    onClearError: () -> Unit,
     onDismiss: () -> Unit,
-    onSaveAndVerify: (username: String, password: String) -> Unit,
+    onSignIn: (username: String, password: String, onSuccess: () -> Unit) -> Unit,
     onSignOut: () -> Unit
 ) {
-    var username by remember(config.username) { mutableStateOf(config.username) }
+    var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
 
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(onDismissRequest = { if (!isSigningIn) onDismiss() }) {
         Surface(
             shape = RoundedCornerShape(24.dp),
             tonalElevation = 6.dp,
@@ -71,16 +76,13 @@ fun BuiltInAiDialog(
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
-                    IconButton(onClick = onDismiss) {
+                    IconButton(
+                        onClick = onDismiss,
+                        enabled = !isSigningIn
+                    ) {
                         Icon(Icons.Default.Close, contentDescription = "Close")
                     }
                 }
-
-                Text(
-                    text = "Sign in with your OMADometer account to use Built-in AI without your own API key.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
 
                 if (config.isConfigured) {
                     Surface(
@@ -89,9 +91,14 @@ fun BuiltInAiDialog(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
-                            modifier = Modifier.padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
+                            Text(
+                                text = "Signed in as ${config.username.lowercase()}",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
                             ApiKeyStatusRow(
                                 status = config.validationStatus,
                                 message = config.validationMessage
@@ -108,56 +115,18 @@ fun BuiltInAiDialog(
                             }
                         }
                     }
-                }
 
-                OutlinedTextField(
-                    value = username,
-                    onValueChange = { username = it },
-                    label = { Text("Username") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
-                )
-
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
-                    label = {
-                        Text(if (config.hasPassword) "Password (enter to update)" else "Password")
-                    },
-                    singleLine = true,
-                    visualTransformation = if (showPassword) {
-                        VisualTransformation.None
-                    } else {
-                        PasswordVisualTransformation()
-                    },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    trailingIcon = {
-                        IconButton(onClick = { showPassword = !showPassword }) {
-                            Icon(
-                                imageVector = if (showPassword) {
-                                    Icons.Default.VisibilityOff
-                                } else {
-                                    Icons.Default.Visibility
-                                },
-                                contentDescription = if (showPassword) "Hide password" else "Show password"
-                            )
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (config.isConfigured) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         OutlinedButton(
                             onClick = {
+                                username = ""
+                                password = ""
+                                showPassword = false
                                 onSignOut()
-                                onDismiss()
                             },
                             colors = ButtonDefaults.outlinedButtonColors(
                                 contentColor = MaterialTheme.colorScheme.error
@@ -167,18 +136,120 @@ fun BuiltInAiDialog(
                             Text("Sign Out")
                         }
                         Spacer(modifier = Modifier.width(8.dp))
+                        Button(
+                            onClick = onDismiss,
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text("Done")
+                        }
                     }
-                    Button(
-                        onClick = {
-                            onSaveAndVerify(username.trim(), password)
-                            onDismiss()
+                } else {
+                    Text(
+                        text = "Sign in with your OMADometer account.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    if (!signInError.isNullOrBlank()) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Error,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = signInError,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onErrorContainer
+                                )
+                            }
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = username,
+                        onValueChange = {
+                            username = it.lowercase()
+                            onClearError()
                         },
-                        enabled = username.trim().isNotEmpty() &&
-                            password.isNotEmpty() &&
-                            config.validationStatus != ApiKeyValidationStatus.CHECKING,
+                        label = { Text("Username") },
+                        singleLine = true,
+                        enabled = !isSigningIn,
+                        modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp)
+                    )
+
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = {
+                            password = it
+                            onClearError()
+                        },
+                        label = { Text("Password") },
+                        singleLine = true,
+                        enabled = !isSigningIn,
+                        visualTransformation = if (showPassword) {
+                            VisualTransformation.None
+                        } else {
+                            PasswordVisualTransformation()
+                        },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        trailingIcon = {
+                            IconButton(
+                                onClick = { showPassword = !showPassword },
+                                enabled = !isSigningIn
+                            ) {
+                                Icon(
+                                    imageVector = if (showPassword) {
+                                        Icons.Default.VisibilityOff
+                                    } else {
+                                        Icons.Default.Visibility
+                                    },
+                                    contentDescription = if (showPassword) "Hide password" else "Show password"
+                                )
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp)
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Save & Verify")
+                        Button(
+                            onClick = {
+                                onSignIn(username.trim().lowercase(), password) {
+                                    onDismiss()
+                                }
+                            },
+                            enabled = username.trim().isNotEmpty() &&
+                                password.isNotEmpty() &&
+                                !isSigningIn,
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            if (isSigningIn) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(16.dp),
+                                    strokeWidth = 2.dp
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Signing in...")
+                            } else {
+                                Text("Sign In")
+                            }
+                        }
                     }
                 }
             }

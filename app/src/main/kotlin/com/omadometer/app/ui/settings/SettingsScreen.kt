@@ -227,8 +227,16 @@ fun SettingsScreen(
     if (showBuiltInAiDialog) {
         BuiltInAiDialog(
             config = settings.builtInAi,
-            onDismiss = { showBuiltInAiDialog = false },
-            onSaveAndVerify = viewModel::saveBuiltInCredentials,
+            isSigningIn = state.isBuiltInSigningIn,
+            signInError = state.builtInSignInError,
+            onClearError = viewModel::clearBuiltInSignInError,
+            onDismiss = {
+                viewModel.clearBuiltInSignInError()
+                showBuiltInAiDialog = false
+            },
+            onSignIn = { username, password, onSuccess ->
+                viewModel.signInBuiltInAi(username, password, onSuccess)
+            },
             onSignOut = viewModel::signOutBuiltInAi
         )
     }
@@ -434,7 +442,12 @@ fun SettingsScreen(
                     shape = RoundedCornerShape(20.dp),
                     tonalElevation = 2.dp,
                     onClick = {
-                        if (isBuiltInMode) showBuiltInAiDialog = true else showApiKeysDialog = true
+                        if (isBuiltInMode) {
+                            viewModel.clearBuiltInSignInError()
+                            showBuiltInAiDialog = true
+                        } else {
+                            showApiKeysDialog = true
+                        }
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -512,7 +525,7 @@ fun SettingsScreen(
                                                 )
                                             }
                                             Text(
-                                                text = "Tap to update credentials",
+                                                text = "Tap to manage account",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 maxLines = 1
