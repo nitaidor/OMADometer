@@ -72,7 +72,7 @@ fun BuiltInAiDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Built-in AI Account",
+                        text = "OMADometer Account",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )

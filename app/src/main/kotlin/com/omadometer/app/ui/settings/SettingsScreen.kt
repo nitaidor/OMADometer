@@ -500,7 +500,7 @@ fun SettingsScreen(
                                                 text = if (builtIn.isConfigured) {
                                                     builtIn.username
                                                 } else {
-                                                    "No Built-in AI account"
+                                                    "No OMADometer account"
                                                 },
                                                 style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.SemiBold,
@@ -822,9 +822,10 @@ fun SettingsScreen(
                                         isEditingProfile = false
                                     },
                                     modifier = Modifier.heightIn(min = 44.dp),
-                                    shape = RoundedCornerShape(12.dp)
+                                    shape = RoundedCornerShape(12.dp),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                                 ) {
-                                    Text("Cancel")
+                                    AutoFitSegmentedLabel("Cancel")
                                 }
                             }
                             Button(
@@ -866,9 +867,10 @@ fun SettingsScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .heightIn(min = 44.dp),
-                                shape = RoundedCornerShape(12.dp)
+                                shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                             ) {
-                                Text("Save Profile & Goal")
+                                AutoFitSegmentedLabel("Save Profile & Goal")
                             }
                         }
                     }
@@ -1100,9 +1102,10 @@ fun SettingsScreen(
                                         isEditingTargets = false
                                     },
                                     modifier = Modifier.heightIn(min = 44.dp),
-                                    shape = RoundedCornerShape(12.dp)
+                                    shape = RoundedCornerShape(12.dp),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                                 ) {
-                                    Text("Cancel")
+                                    AutoFitSegmentedLabel("Cancel")
                                 }
                             }
                             Button(
@@ -1125,9 +1128,10 @@ fun SettingsScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .heightIn(min = 44.dp),
-                                shape = RoundedCornerShape(12.dp)
+                                shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                             ) {
-                                Text("Save Targets")
+                                AutoFitSegmentedLabel("Save Targets")
                             }
                             OutlinedButton(
                                 onClick = {
@@ -1140,9 +1144,10 @@ fun SettingsScreen(
                                     isEditingTargets = true
                                 },
                                 modifier = Modifier.heightIn(min = 44.dp),
-                                shape = RoundedCornerShape(12.dp)
+                                shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                             ) {
-                                Text("Clear")
+                                AutoFitSegmentedLabel("Clear")
                             }
                         }
                     }

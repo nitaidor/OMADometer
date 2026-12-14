@@ -170,7 +170,7 @@ class SettingsViewModel(
     private suspend fun verifyBuiltInAi(emitStatusSnackbar: Boolean = false) {
         settingsRepository.updateBuiltInAiStatus(
             status = ApiKeyValidationStatus.CHECKING,
-            message = "Verifying Built-in AI account..."
+            message = "Verifying OMADometer account..."
         )
         val encoded = settingsRepository.getBuiltInEncodedCredentials()
         if (encoded == null) {

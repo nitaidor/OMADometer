@@ -322,7 +322,7 @@ class MealEditorViewModel(
             _uiState.update {
                 it.copy(
                     initialLoadState = InitialLoadState.Error(
-                        message = "No active AI account or API key configured. Sign in or add a key in Settings, then tap Retry.",
+                        message = "No active OMADometer account or API key configured. Sign in or add a key in Settings, then tap Retry.",
                         canOpenSettings = true
                     )
                 )
@@ -456,7 +456,7 @@ class MealEditorViewModel(
             _uiState.update {
                 it.copy(
                     initialLoadState = InitialLoadState.Error(
-                        message = "No active AI account or API key configured. Sign in or add a key in Settings, then tap Retry.",
+                        message = "No active OMADometer account or API key configured. Sign in or add a key in Settings, then tap Retry.",
                         canOpenSettings = true
                     )
                 )
@@ -765,7 +765,7 @@ class MealEditorViewModel(
     private suspend fun fetchAndPopulateAddRow(rowId: String, parsed: ParsedAddFoodInput) {
         val keyPair = settingsRepository.getActiveApiKeyWithProvider()
         if (keyPair == null) {
-            markAddRowError(rowId, "No active AI account or API key. Sign in or add a key in Settings.")
+            markAddRowError(rowId, "No active OMADometer account or API key. Sign in or add a key in Settings.")
             return
         }
         val (provider, apiKey) = keyPair
@@ -869,7 +869,7 @@ class MealEditorViewModel(
             val keyPair = settingsRepository.getActiveApiKeyWithProvider()
             if (keyPair == null) {
                 _uiState.update {
-                    it.copy(bannerMessage = "No active AI account or API key configured. Sign in or add a key in Settings.")
+                    it.copy(bannerMessage = "No active OMADometer account or API key configured. Sign in or add a key in Settings.")
                 }
                 return@launch
             }
