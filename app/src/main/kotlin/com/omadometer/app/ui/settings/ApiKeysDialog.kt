@@ -380,7 +380,12 @@ fun ApiKeyStatusRow(
         ApiKeyValidationStatus.UNCHECKED -> "Not checked yet"
         ApiKeyValidationStatus.CHECKING -> "Checking API key..."
         ApiKeyValidationStatus.VALID -> "Valid"
-        ApiKeyValidationStatus.INVALID -> message?.takeIf { it.isNotBlank() } ?: "Invalid API key"
+        ApiKeyValidationStatus.INVALID ->
+            message
+                ?.replace(Regex("\\s*Please pass a valid API key\\.?", RegexOption.IGNORE_CASE), "")
+                ?.trim()
+                ?.takeIf { it.isNotBlank() }
+                ?: "Invalid API key"
         ApiKeyValidationStatus.RATE_LIMITED -> message?.takeIf { it.isNotBlank() } ?: "Rate limited / quota reached"
         ApiKeyValidationStatus.NETWORK_ERROR -> message?.takeIf { it.isNotBlank() } ?: "Network error checking key"
     }

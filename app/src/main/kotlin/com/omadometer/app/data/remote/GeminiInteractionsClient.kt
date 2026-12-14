@@ -602,7 +602,11 @@ class GeminiInteractionsClient(
         val obj = runCatching { json.decodeFromString<JsonObject>(body) }.getOrNull() ?: return ""
         val errObj = obj["error"] as? JsonObject
         val msg = runCatching { errObj?.get("message")?.jsonPrimitive?.contentOrNull }.getOrNull()
-        return msg?.take(350).orEmpty()
+        return msg
+            ?.replace(Regex("\\s*Please pass a valid API key\\.?", RegexOption.IGNORE_CASE), "")
+            ?.trim()
+            ?.take(350)
+            .orEmpty()
     }
 
     private fun String.stripCodeFences(): String {

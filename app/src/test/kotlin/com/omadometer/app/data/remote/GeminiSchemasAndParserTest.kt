@@ -162,6 +162,7 @@ class GeminiSchemasAndParserTest {
         )
         val invalid = client.validateApiKey("bad-key")
         assertEquals(ApiKeyValidationStatus.INVALID, invalid.status)
+        assertEquals("API key not valid.", invalid.message)
 
         server.enqueue(MockResponse().setResponseCode(429).setBody("""{"error":{"message":"quota"}}"""))
         val rateLimited = client.validateApiKey("quota-key")
