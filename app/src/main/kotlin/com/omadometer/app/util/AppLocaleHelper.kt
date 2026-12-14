@@ -2,6 +2,8 @@ package com.omadometer.app.util
 
 import android.app.LocaleManager
 import android.content.Context
+import android.content.ContextWrapper
+import android.content.res.AssetManager
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.Build
@@ -22,13 +24,13 @@ object AppLocaleHelper {
     }
 
     fun readSavedLanguage(context: Context): AppLanguage {
-        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = (context.applicationContext ?: context).getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val raw = prefs.getString(KEY_LANGUAGE_CODE, null)
         return AppLanguage.fromCode(raw)
     }
 
     fun saveLanguage(context: Context, language: AppLanguage) {
-        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = (context.applicationContext ?: context).getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putString(KEY_LANGUAGE_CODE, language.code).apply()
     }
 
@@ -47,6 +49,23 @@ object AppLocaleHelper {
         config.setLocale(locale)
         config.setLayoutDirection(locale)
         return base.createConfigurationContext(config)
+    }
+
+    private class LocalizedActivityContextWrapper(
+        base: Context,
+        private val localizedResources: Resources
+    ) : ContextWrapper(base) {
+        override fun getResources(): Resources = localizedResources
+        override fun getAssets(): AssetManager = localizedResources.assets
+    }
+
+    fun wrapActivityContext(
+        activity: Context,
+        language: AppLanguage = readSavedLanguage(activity),
+        sysLocale: Locale = systemLocale()
+    ): Context {
+        val localized = localizedContext(activity, language, sysLocale)
+        return LocalizedActivityContextWrapper(activity, localized.resources)
     }
 
     fun syncSystemPerAppLocale(context: Context, language: AppLanguage) {

@@ -3,6 +3,8 @@ package com.omadometer.app
 import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -47,14 +50,17 @@ class MainActivity : ComponentActivity() {
             val systemLocale = remember(settings.languagePreference) { AppLocaleHelper.systemLocale() }
             val effectiveLang = settings.languagePreference.resolveEffective(systemLocale)
             val localizedContext = remember(effectiveLang, systemLocale, this) {
-                AppLocaleHelper.localizedContext(this, settings.languagePreference, systemLocale)
+                AppLocaleHelper.wrapActivityContext(this, settings.languagePreference, systemLocale)
             }
             val layoutDirection = if (effectiveLang.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
 
             CompositionLocalProvider(
                 LocalContext provides localizedContext,
+                LocalResources provides localizedContext.resources,
                 LocalConfiguration provides localizedContext.resources.configuration,
-                LocalLayoutDirection provides layoutDirection
+                LocalLayoutDirection provides layoutDirection,
+                LocalActivityResultRegistryOwner provides this@MainActivity,
+                LocalOnBackPressedDispatcherOwner provides this@MainActivity
             ) {
                 OMADometerTheme(themePreference = settings.themePreference) {
                     Surface(
