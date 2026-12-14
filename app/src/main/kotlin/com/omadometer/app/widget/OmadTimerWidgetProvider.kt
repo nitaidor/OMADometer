@@ -150,7 +150,7 @@ class OmadTimerWidgetProvider : AppWidgetProvider() {
                 val views = RemoteViews(context.packageName, R.layout.widget_timer_only)
                 views.setOnClickPendingIntent(R.id.widget_timer_only_root, pendingIntent)
 
-                views.setInt(R.id.widget_timer_only_root, "setBackgroundResource", cardBg)
+                views.setInt(R.id.widget_timer_only_bg, "setBackgroundResource", cardBg)
                 views.setTextViewTextSize(R.id.widget_timer_only_headline, TypedValue.COMPLEX_UNIT_SP, headlineSizeSp)
                 views.setTextViewTextSize(R.id.widget_timer_only_countdown, TypedValue.COMPLEX_UNIT_SP, countdownSizeSp)
                 views.setTextViewTextSize(R.id.widget_timer_only_subtitle, TypedValue.COMPLEX_UNIT_SP, subtitleSizeSp)

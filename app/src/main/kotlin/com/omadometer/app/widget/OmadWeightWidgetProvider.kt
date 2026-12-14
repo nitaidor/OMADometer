@@ -153,13 +153,13 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                 val isWide = bounds.widthDp >= 210
                 val heightScale = (bounds.heightDp / 76f).coerceIn(0.95f, 1.35f)
 
-                val availRowPx = (bounds.widthDp - 24f).coerceAtLeast(80f) * dm.density
-                val gapPx = 8f * dm.density
+                val availRowPx = (bounds.widthDp - (if (isWide) 22f else 18f)).coerceAtLeast(80f) * dm.density
+                val gapPx = (if (isWide) 8f else 4f) * dm.density
 
                 val labelSizeSp = WidgetLayoutSizing.fitRowFontSizeSp(
                     leftText = "Current Weight",
                     rightText = "Desired Weight",
-                    maxSp = ((if (isWide) 11.5f else 10f) * heightScale).coerceAtMost(14f),
+                    maxSp = (11.5f * heightScale).coerceAtMost(14f),
                     minSp = 7f,
                     isBold = false,
                     dm = dm,
@@ -169,8 +169,8 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                 val valueSizeSp = WidgetLayoutSizing.fitRowFontSizeSp(
                     leftText = combinedCurrentText,
                     rightText = desiredText,
-                    maxSp = ((if (isWide) 16.5f else 13.5f) * heightScale).coerceAtMost(21f),
-                    minSp = 8f,
+                    maxSp = (16.5f * heightScale).coerceAtMost(21f),
+                    minSp = 8.5f,
                     isBold = true,
                     dm = dm,
                     availWidthPx = availRowPx,
@@ -179,35 +179,38 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                 val timestampSizeSp = if (timestampText != null) {
                     WidgetLayoutSizing.fitSingleLineSp(
                         text = timestampText,
-                        maxSp = ((if (isWide) 11f else 9.5f) * heightScale).coerceAtMost(13.5f),
+                        maxSp = ((if (isWide) 11f else 10f) * heightScale).coerceAtMost(13.5f),
                         minSp = 7.5f,
                         isBold = false,
                         dm = dm,
                         availWidthPx = availRowPx
                     )
                 } else {
-                    9.5f
+                    10f
                 }
                 val chipSizeSp = if (remainingText != null) {
                     WidgetLayoutSizing.fitSingleLineSp(
                         text = remainingText,
-                        maxSp = ((if (isWide) 12f else 10.5f) * heightScale).coerceAtMost(15f),
+                        maxSp = ((if (isWide) 12f else 11f) * heightScale).coerceAtMost(15f),
                         minSp = 8f,
                         isBold = true,
                         dm = dm,
                         availWidthPx = (availRowPx - 16f * dm.density).coerceAtLeast(60f)
                     )
                 } else {
-                    10.5f
+                    11f
                 }
 
                 val chipDisplayText = remainingText
+                val padHPx = ((if (isWide) 10f else 8f) * dm.density).toInt()
+                val padVPx = (6f * dm.density).toInt()
 
                 val views = RemoteViews(context.packageName, R.layout.widget_weight_goal)
                 views.setOnClickPendingIntent(R.id.widget_weight_root, pendingIntent)
 
-                views.setInt(R.id.widget_weight_root, "setBackgroundResource", cardBg)
+                views.setInt(R.id.widget_weight_bg, "setBackgroundResource", cardBg)
                 views.setInt(R.id.widget_weight_remaining_chip, "setBackgroundResource", chipBg)
+                views.setViewPadding(R.id.widget_weight_content, padHPx, padVPx, padHPx, padVPx)
 
                 views.setTextViewTextSize(R.id.widget_weight_current_label, TypedValue.COMPLEX_UNIT_SP, labelSizeSp)
                 views.setTextViewTextSize(R.id.widget_weight_current_value, TypedValue.COMPLEX_UNIT_SP, valueSizeSp)

@@ -207,7 +207,7 @@ class OmadCompactRowWidgetProvider : AppWidgetProvider() {
                 val views = RemoteViews(context.packageName, R.layout.widget_compact_row)
                 views.setOnClickPendingIntent(R.id.widget_compact_root, pendingIntent)
 
-                views.setInt(R.id.widget_compact_root, "setBackgroundResource", cardBg)
+                views.setInt(R.id.widget_compact_bg, "setBackgroundResource", cardBg)
                 views.setInt(R.id.widget_compact_net_badge, "setBackgroundResource", chipBg)
 
                 views.setTextViewTextSize(R.id.widget_compact_cal_value, TypedValue.COMPLEX_UNIT_SP, calValueSp)

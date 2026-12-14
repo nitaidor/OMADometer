@@ -169,7 +169,7 @@ class OmadCaloriesWidgetProvider : AppWidgetProvider() {
                 val views = RemoteViews(context.packageName, R.layout.widget_calories_only)
                 views.setOnClickPendingIntent(R.id.widget_cal_root, pendingIntent)
 
-                views.setInt(R.id.widget_cal_root, "setBackgroundResource", cardBg)
+                views.setInt(R.id.widget_cal_bg, "setBackgroundResource", cardBg)
                 views.setInt(R.id.widget_cal_net_badge, "setBackgroundResource", chipBg)
 
                 views.setTextViewTextSize(R.id.widget_cal_value, TypedValue.COMPLEX_UNIT_SP, calValueSp)
