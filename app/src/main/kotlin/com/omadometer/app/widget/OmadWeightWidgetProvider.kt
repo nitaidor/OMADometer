@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.text.format.DateFormat
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
@@ -15,6 +16,7 @@ import com.omadometer.app.MainActivity
 import com.omadometer.app.OmadApplication
 import com.omadometer.app.R
 import com.omadometer.app.domain.logic.UnitConverter
+import com.omadometer.app.util.DateTimeFormatters
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -127,15 +129,28 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                 null
             }
 
+            val isSystem24Hour = DateFormat.is24HourFormat(context)
+            val timestampText = latestWeight?.let {
+                DateTimeFormatters.formatDateTime(
+                    dateIso = it.dateIso,
+                    minutesOfDay = it.minutesOfDay,
+                    datePreference = settings.dateFormat,
+                    timePreference = settings.timeFormat,
+                    isSystem24Hour = isSystem24Hour
+                )
+            }
+
             for (widgetId in appWidgetIds) {
                 val options = appWidgetManager.getAppWidgetOptions(widgetId)
                 val minWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
                 val isWide = minWidthDp >= 210
 
                 val labelSizeSp = if (isWide) 11f else 9f
-                val currentSizeSp = if (isWide) 16.5f else 13.5f
-                val desiredSizeSp = if (isWide) 15f else 13f
-                val chipSizeSp = if (isWide) 12f else 10f
+                val currentSizeSp = if (isWide) 16f else 13f
+                val desiredSizeSp = if (isWide) 14.5f else 12.5f
+                val bmiSizeSp = 9.5f
+                val timestampSizeSp = if (isWide) 10f else 8.5f
+                val chipSizeSp = if (isWide) 11.5f else 9.5f
 
                 val currentDisplayText = if (isWide) wideCurrentText else weightOnlyText
                 val chipDisplayText = remainingText
@@ -150,6 +165,8 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                 views.setTextViewTextSize(R.id.widget_weight_current_value, TypedValue.COMPLEX_UNIT_SP, currentSizeSp)
                 views.setTextViewTextSize(R.id.widget_weight_desired_label, TypedValue.COMPLEX_UNIT_SP, labelSizeSp)
                 views.setTextViewTextSize(R.id.widget_weight_desired_value, TypedValue.COMPLEX_UNIT_SP, desiredSizeSp)
+                views.setTextViewTextSize(R.id.widget_weight_bmi_line, TypedValue.COMPLEX_UNIT_SP, bmiSizeSp)
+                views.setTextViewTextSize(R.id.widget_weight_timestamp, TypedValue.COMPLEX_UNIT_SP, timestampSizeSp)
                 views.setTextViewTextSize(R.id.widget_weight_remaining_chip, TypedValue.COMPLEX_UNIT_SP, chipSizeSp)
 
                 views.setTextColor(R.id.widget_weight_current_label, secondaryText)
@@ -160,6 +177,7 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                     if (desiredKg != null) primaryText else accentText
                 )
                 views.setTextColor(R.id.widget_weight_bmi_line, secondaryText)
+                views.setTextColor(R.id.widget_weight_timestamp, secondaryText)
                 views.setTextColor(R.id.widget_weight_remaining_chip, chipText)
 
                 views.setTextViewText(R.id.widget_weight_current_value, currentDisplayText)
@@ -170,6 +188,13 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.widget_weight_bmi_line, bmiText)
                 } else {
                     views.setViewVisibility(R.id.widget_weight_bmi_line, View.GONE)
+                }
+
+                if (timestampText != null) {
+                    views.setViewVisibility(R.id.widget_weight_timestamp, View.VISIBLE)
+                    views.setTextViewText(R.id.widget_weight_timestamp, timestampText)
+                } else {
+                    views.setViewVisibility(R.id.widget_weight_timestamp, View.GONE)
                 }
 
                 if (chipDisplayText != null) {

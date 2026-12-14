@@ -7,7 +7,7 @@
     android:gravity="center_vertical"
     android:orientation="vertical"
     android:paddingHorizontal="10dp"
-    android:paddingVertical="4dp">
+    android:paddingVertical="3dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -27,6 +27,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="Current Weight"
                 android:textColor="@color/widget_text_secondary"
@@ -37,10 +38,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="72 kg"
                 android:textColor="@color/widget_text_primary"
-                android:textSize="13.5sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -55,6 +57,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="Desired Weight"
                 android:textColor="@color/widget_text_secondary"
@@ -65,10 +68,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="70 kg"
                 android:textColor="@color/widget_text_primary"
-                android:textSize="13sp"
+                android:textSize="12.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
@@ -77,12 +81,26 @@
         android:id="@+id/widget_weight_bmi_line"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="1dp"
         android:ellipsize="end"
+        android:includeFontPadding="false"
         android:maxLines="1"
         android:text="BMI 23.5"
         android:textColor="@color/widget_text_secondary"
-        android:textSize="10sp"
+        android:textSize="9.5sp"
         android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/widget_weight_timestamp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="1dp"
+        android:ellipsize="end"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="14/12/2026 · 08:30"
+        android:textColor="@color/widget_text_secondary"
+        android:textSize="8.5sp" />
 
     <TextView
         android:id="@+id/widget_weight_remaining_chip"
@@ -91,12 +109,13 @@
         android:layout_marginTop="2dp"
         android:background="@drawable/widget_bg_chip"
         android:ellipsize="end"
+        android:includeFontPadding="false"
         android:maxLines="1"
         android:paddingHorizontal="8dp"
         android:paddingVertical="2dp"
         android:text="2 kg to lose"
         android:textColor="@color/widget_accent_chip"
-        android:textSize="10sp"
+        android:textSize="9.5sp"
         android:textStyle="bold" />
 
 </LinearLayout>

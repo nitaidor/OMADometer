@@ -637,13 +637,28 @@ fun SettingsScreen(
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )
-                        Text(
-                            text = state.latestWeighIn?.let {
-                                "Latest weigh-in: ${UnitConverter.formatWeight(it.weightKg, isImperial)}"
-                            } ?: "No weigh-in logged yet (log on Home or Weight tab)",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = state.latestWeighIn?.let {
+                                    "Latest weigh-in: ${UnitConverter.formatWeight(it.weightKg, isImperial)}"
+                                } ?: "No weigh-in logged yet (log on Home or Weight tab)",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            state.latestWeighIn?.let { latest ->
+                                Text(
+                                    text = DateTimeFormatters.formatDateTime(
+                                        dateIso = latest.dateIso,
+                                        minutesOfDay = latest.minutesOfDay,
+                                        datePreference = settings.dateFormat,
+                                        timePreference = settings.timeFormat,
+                                        isSystem24Hour = isSystem24Hour
+                                    ),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
 
                     if (state.isLoaded && !isEditingProfile && hasAnyProfileData) {

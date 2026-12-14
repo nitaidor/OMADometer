@@ -89,4 +89,17 @@ object DateTimeFormatters {
         val parsed = runCatching { LocalDate.parse(dateIso) }.getOrNull() ?: return dateIso
         return formatDate(parsed, preference, locale)
     }
+
+    fun formatDateTime(
+        dateIso: String,
+        minutesOfDay: Int,
+        datePreference: DateFormatPreference,
+        timePreference: TimeFormatPreference,
+        isSystem24Hour: Boolean,
+        locale: Locale = Locale.getDefault()
+    ): String {
+        val dateStr = formatDate(dateIso, datePreference, locale)
+        val timeStr = formatTime(minutesOfDay, timePreference, isSystem24Hour, locale)
+        return "$dateStr \u00B7 $timeStr"
+    }
 }

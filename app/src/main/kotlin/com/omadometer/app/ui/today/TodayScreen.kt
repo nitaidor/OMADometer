@@ -517,6 +517,21 @@ fun TodayContent(
                                         )
                                     }
                                 }
+                                if (latestWeight != null) {
+                                    Text(
+                                        text = DateTimeFormatters.formatDateTime(
+                                            dateIso = latestWeight.dateIso,
+                                            minutesOfDay = latestWeight.minutesOfDay,
+                                            datePreference = state.settings.dateFormat,
+                                            timePreference = state.settings.timeFormat,
+                                            isSystem24Hour = isSystem24Hour
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                                 if (state.isAutoTargetsUpdating) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
