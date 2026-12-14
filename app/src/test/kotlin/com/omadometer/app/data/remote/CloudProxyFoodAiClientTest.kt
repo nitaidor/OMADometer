@@ -1,0 +1,156 @@
+package com.omadometer.app.data.remote
+
+import com.omadometer.app.domain.model.AiProvider
+import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.BiologicalSex
+import kotlinx.coroutines.test.runTest
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+class CloudProxyFoodAiClientTest {
+
+    private lateinit var server: MockWebServer
+
+    @Before
+    fun setUp() {
+        server = MockWebServer()
+        server.start()
+    }
+
+    @After
+    fun tearDown() {
+        server.shutdown()
+    }
+
+    @Test
+    fun validateApiKey_sendsBasicAuthAndUpdatesQuota() = runTest {
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"valid":true,"message":"Signed in as alex","quota":{"used":4,"limit":30}}"""
+            )
+        )
+
+        var recordedQuota: Pair<Int, Int>? = null
+        val client = CloudProxyFoodAiClient(
+            baseUrl = server.url("/").toString(),
+            onQuotaUpdated = { used, limit -> recordedQuota = used to limit }
+        )
+        val creds = CloudProxyFoodAiClient.encodeCredentials("alex", "secret123")
+        val res = client.validateApiKey(creds, AiProvider.BUILT_IN)
+
+        val recorded = server.takeRequest()
+        assertEquals("/ai/verify", recorded.path)
+        assertEquals("Basic $creds", recorded.getHeader("Authorization"))
+        assertEquals(ApiKeyValidationStatus.VALID, res.status)
+        assertEquals(4 to 30, recordedQuota)
+    }
+
+    @Test
+    fun validateApiKey_maps401ToInvalidAnd429ToRateLimited() = runTest {
+        server.enqueue(MockResponse().setResponseCode(401).setBody("""{"error":"Bad password"}"""))
+        server.enqueue(MockResponse().setResponseCode(429).setBody("""{"error":"Daily cap","quota":{"used":30,"limit":30}}"""))
+
+        var recordedQuota: Pair<Int, Int>? = null
+        val client = CloudProxyFoodAiClient(
+            baseUrl = server.url("/").toString(),
+            onQuotaUpdated = { used, limit -> recordedQuota = used to limit }
+        )
+
+        val invalid = client.validateApiKey("YWxleDpzZWNyZXQ=", AiProvider.BUILT_IN)
+        assertEquals(ApiKeyValidationStatus.INVALID, invalid.status)
+        assertEquals("Bad password", invalid.message)
+
+        val limited = client.validateApiKey("YWxleDpzZWNyZXQ=", AiProvider.BUILT_IN)
+        assertEquals(ApiKeyValidationStatus.RATE_LIMITED, limited.status)
+        assertEquals("Daily cap", limited.message)
+        assertEquals(30 to 30, recordedQuota)
+    }
+
+    @Test
+    fun taskEndpoints_parseEnvelopesAndUpdateQuota() = runTest {
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                {
+                  "data": {
+                    "meal_title": "Steak & Eggs",
+                    "items": [
+                      {
+                        "name": "Boiled Egg",
+                        "friendly_amount": 2.0,
+                        "friendly_unit": "egg",
+                        "detailed_amount": 100.0,
+                        "detailed_unit": "g",
+                        "calories": 156.0,
+                        "protein_g": 12.0,
+                        "carbs_g": 1.2,
+                        "fat_g": 10.6
+                      }
+                    ]
+                  },
+                  "quota": {"used": 5, "limit": 30}
+                }
+                """.trimIndent()
+            )
+        )
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                {
+                  "data": {
+                    "calories": 1950,
+                    "protein_g": 145,
+                    "carbs_g": 200,
+                    "fat_g": 62,
+                    "calories_burned": 350
+                  },
+                  "quota": {"used": 6, "limit": 30}
+                }
+                """.trimIndent()
+            )
+        )
+
+        val quotas = mutableListOf<Pair<Int, Int>>()
+        val client = CloudProxyFoodAiClient(
+            baseUrl = server.url("/").toString(),
+            onQuotaUpdated = { u, l -> quotas.add(u to l) }
+        )
+
+        val photo = client.scanMealPhoto("cred", "base64", userNote = "two eggs", provider = AiProvider.BUILT_IN)
+        assertEquals("Steak & Eggs", photo.mealTitle)
+        assertEquals(1, photo.items.size)
+        assertEquals("Boiled Egg", photo.items.first().name)
+
+        val targets = client.calculateNutritionTargets(
+            apiKey = "cred",
+            sex = BiologicalSex.MALE,
+            ageYears = 30,
+            heightCm = 180.0,
+            currentWeightKg = 85.0,
+            desiredWeightKg = 75.0,
+            provider = AiProvider.BUILT_IN
+        )
+        assertEquals(1950, targets.calories)
+        assertEquals(listOf(5 to 30, 6 to 30), quotas)
+    }
+
+    @Test
+    fun unconfiguredBaseUrl_returnsFriendlyError() = runTest {
+        val emptyClient = CloudProxyFoodAiClient(baseUrl = "")
+        val emptyVerify = emptyClient.validateApiKey("cred", AiProvider.BUILT_IN)
+        assertEquals(ApiKeyValidationStatus.INVALID, emptyVerify.status)
+        assertTrue(emptyVerify.message.contains("not configured", ignoreCase = true))
+
+        val placeholderUrl = "https://omadometer-api.YOUR-SUBDOMAIN.workers.dev"
+        assertTrue(!CloudBackendConfig.isConfigured(placeholderUrl))
+        val placeholderVerify = CloudProxyFoodAiClient(baseUrl = placeholderUrl)
+            .validateApiKey("cred", AiProvider.BUILT_IN)
+        assertEquals(ApiKeyValidationStatus.INVALID, placeholderVerify.status)
+        assertTrue(placeholderVerify.message.contains("not configured", ignoreCase = true))
+    }
+}

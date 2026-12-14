@@ -10,11 +10,14 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.omadometer.app.data.remote.CloudProxyFoodAiClient
 import com.omadometer.app.data.security.ApiKeyCrypto
 import com.omadometer.app.data.security.SecretCipher
+import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.BiologicalSex
+import com.omadometer.app.domain.model.BuiltInAiConfig
 import com.omadometer.app.domain.model.DashboardVisibilityConfig
 import com.omadometer.app.domain.model.DateFormatPreference
 import com.omadometer.app.domain.model.MeasurementUnitPreference
@@ -98,6 +101,8 @@ private data class OmadSchedulePayload(
 }
 
 data class AppSettings(
+    val aiAccessMode: AiAccessMode = AiAccessMode.BYOK,
+    val builtInAi: BuiltInAiConfig = BuiltInAiConfig(),
     val apiKeys: List<SavedApiKeyUi> = emptyList(),
     val activeApiKeyId: String? = null,
     val targets: NutritionTargets = NutritionTargets(),
@@ -109,7 +114,13 @@ data class AppSettings(
     val userProfile: UserProfileConfig = UserProfileConfig(),
     val omadSchedule: OmadScheduleConfig = OmadScheduleConfig(),
     val portionViewMode: PortionViewMode = PortionViewMode.FRIENDLY
-)
+) {
+    val hasActiveAiCredential: Boolean
+        get() = when (aiAccessMode) {
+            AiAccessMode.BUILT_IN -> builtInAi.isConfigured
+            AiAccessMode.BYOK -> apiKeys.isNotEmpty()
+        }
+}
 
 class SettingsRepository(
     context: Context,
@@ -121,6 +132,14 @@ class SettingsRepository(
     private object Keys {
         val API_KEYS_JSON = stringPreferencesKey("encrypted_api_keys_json")
         val ACTIVE_KEY_ID = stringPreferencesKey("active_api_key_id")
+        val AI_ACCESS_MODE = stringPreferencesKey("ai_access_mode")
+        val BUILT_IN_USERNAME = stringPreferencesKey("built_in_username")
+        val BUILT_IN_PASSWORD_ENC = stringPreferencesKey("built_in_password_enc")
+        val BUILT_IN_PASSWORD_IV = stringPreferencesKey("built_in_password_iv")
+        val BUILT_IN_STATUS = stringPreferencesKey("built_in_status")
+        val BUILT_IN_STATUS_MSG = stringPreferencesKey("built_in_status_msg")
+        val BUILT_IN_DAILY_USED = intPreferencesKey("built_in_daily_used")
+        val BUILT_IN_DAILY_LIMIT = intPreferencesKey("built_in_daily_limit")
         val TARGET_CALORIES = intPreferencesKey("target_calories")
         val TARGET_PROTEIN = intPreferencesKey("target_protein")
         val TARGET_CARBS = intPreferencesKey("target_carbs")
@@ -255,8 +274,87 @@ class SettingsRepository(
         return target.provider to decrypted
     }
 
+    suspend fun updateAiAccessMode(mode: AiAccessMode) {
+        dataStore.edit { prefs -> prefs[Keys.AI_ACCESS_MODE] = mode.name }
+    }
+
+    suspend fun saveBuiltInCredentials(username: String, plainPassword: String) {
+        val cleanUser = username.trim()
+        require(cleanUser.isNotEmpty()) { "Username cannot be empty" }
+        require(plainPassword.isNotEmpty()) { "Password cannot be empty" }
+        val encrypted = cipher.encrypt(plainPassword)
+        dataStore.edit { prefs ->
+            prefs[Keys.BUILT_IN_USERNAME] = cleanUser
+            prefs[Keys.BUILT_IN_PASSWORD_ENC] = encrypted.ciphertextBase64
+            prefs[Keys.BUILT_IN_PASSWORD_IV] = encrypted.ivBase64
+            prefs[Keys.BUILT_IN_STATUS] = ApiKeyValidationStatus.UNCHECKED.name
+            prefs.remove(Keys.BUILT_IN_STATUS_MSG)
+        }
+    }
+
+    suspend fun clearBuiltInCredentials() {
+        dataStore.edit { prefs ->
+            prefs.remove(Keys.BUILT_IN_USERNAME)
+            prefs.remove(Keys.BUILT_IN_PASSWORD_ENC)
+            prefs.remove(Keys.BUILT_IN_PASSWORD_IV)
+            prefs.remove(Keys.BUILT_IN_STATUS)
+            prefs.remove(Keys.BUILT_IN_STATUS_MSG)
+            prefs.remove(Keys.BUILT_IN_DAILY_USED)
+            prefs.remove(Keys.BUILT_IN_DAILY_LIMIT)
+        }
+    }
+
+    suspend fun updateBuiltInAiStatus(
+        status: ApiKeyValidationStatus,
+        message: String?,
+        dailyUsed: Int? = null,
+        dailyLimit: Int? = null
+    ) {
+        dataStore.edit { prefs ->
+            prefs[Keys.BUILT_IN_STATUS] = status.name
+            val cleanedMsg = message?.trim()?.takeIf { it.isNotEmpty() }
+            if (cleanedMsg != null) {
+                prefs[Keys.BUILT_IN_STATUS_MSG] = cleanedMsg
+            } else {
+                prefs.remove(Keys.BUILT_IN_STATUS_MSG)
+            }
+            if (dailyUsed != null && dailyUsed >= 0) {
+                prefs[Keys.BUILT_IN_DAILY_USED] = dailyUsed
+            }
+            if (dailyLimit != null && dailyLimit > 0) {
+                prefs[Keys.BUILT_IN_DAILY_LIMIT] = dailyLimit
+            }
+        }
+    }
+
+    suspend fun updateBuiltInAiQuota(dailyUsed: Int, dailyLimit: Int) {
+        dataStore.edit { prefs ->
+            prefs[Keys.BUILT_IN_DAILY_USED] = dailyUsed.coerceAtLeast(0)
+            if (dailyLimit > 0) {
+                prefs[Keys.BUILT_IN_DAILY_LIMIT] = dailyLimit
+            }
+        }
+    }
+
+    suspend fun getBuiltInEncodedCredentials(): String? {
+        val prefs = dataStore.data.first()
+        val username = prefs[Keys.BUILT_IN_USERNAME]?.trim().orEmpty()
+        val enc = prefs[Keys.BUILT_IN_PASSWORD_ENC] ?: return null
+        val iv = prefs[Keys.BUILT_IN_PASSWORD_IV] ?: return null
+        if (username.isEmpty()) return null
+        val plain = runCatching { cipher.decrypt(enc, iv) }.getOrNull() ?: return null
+        return CloudProxyFoodAiClient.encodeCredentials(username, plain)
+    }
+
     suspend fun getActiveApiKeyWithProvider(): Pair<AiProvider, String>? {
         val prefs = dataStore.data.first()
+        val mode = prefs[Keys.AI_ACCESS_MODE]
+            ?.let { raw -> runCatching { AiAccessMode.valueOf(raw) }.getOrNull() }
+            ?: AiAccessMode.BYOK
+        if (mode == AiAccessMode.BUILT_IN) {
+            val encoded = getBuiltInEncodedCredentials() ?: return null
+            return AiProvider.BUILT_IN to encoded
+        }
         val records = decodeKeyRecords(prefs[Keys.API_KEYS_JSON])
         if (records.isEmpty()) return null
         val activeId = prefs[Keys.ACTIVE_KEY_ID]
@@ -396,7 +494,28 @@ class SettingsRepository(
             ?.let { raw -> runCatching { PortionViewMode.valueOf(raw) }.getOrNull() }
             ?: PortionViewMode.FRIENDLY
 
+        val aiAccessMode = prefs[Keys.AI_ACCESS_MODE]
+            ?.let { raw -> runCatching { AiAccessMode.valueOf(raw) }.getOrNull() }
+            ?: AiAccessMode.BYOK
+
+        val builtInUsername = prefs[Keys.BUILT_IN_USERNAME].orEmpty()
+        val hasBuiltInPassword = !prefs[Keys.BUILT_IN_PASSWORD_ENC].isNullOrBlank() &&
+            !prefs[Keys.BUILT_IN_PASSWORD_IV].isNullOrBlank()
+        val builtInStatus = prefs[Keys.BUILT_IN_STATUS]
+            ?.let { raw -> runCatching { ApiKeyValidationStatus.valueOf(raw) }.getOrNull() }
+            ?: ApiKeyValidationStatus.UNCHECKED
+        val builtInConfig = BuiltInAiConfig(
+            username = builtInUsername,
+            hasPassword = hasBuiltInPassword,
+            validationStatus = builtInStatus,
+            validationMessage = prefs[Keys.BUILT_IN_STATUS_MSG],
+            dailyUsed = prefs[Keys.BUILT_IN_DAILY_USED],
+            dailyLimit = prefs[Keys.BUILT_IN_DAILY_LIMIT]
+        )
+
         return AppSettings(
+            aiAccessMode = aiAccessMode,
+            builtInAi = builtInConfig,
             apiKeys = records.map { it.toUi(isActive = it.id == activeId) },
             activeApiKeyId = activeId,
             targets = targets,

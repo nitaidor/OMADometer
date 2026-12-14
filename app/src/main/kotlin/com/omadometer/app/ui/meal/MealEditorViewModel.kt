@@ -20,6 +20,7 @@ import com.omadometer.app.domain.logic.FoodNameNormalizer
 import com.omadometer.app.domain.logic.ParsedAddFoodInput
 import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.domain.logic.UnitConverter
+import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.DateFormatPreference
 import com.omadometer.app.domain.model.EditableFoodItem
@@ -175,7 +176,26 @@ class MealEditorViewModel(
     }
 
     private suspend fun syncActiveKeyStatusFromAiResult(kind: GeminiErrorKind?, message: String?) {
-        val activeId = settingsRepository.getCurrentSettings().activeApiKeyId ?: return
+        val currentSettings = settingsRepository.getCurrentSettings()
+        if (currentSettings.aiAccessMode == AiAccessMode.BUILT_IN) {
+            when (kind) {
+                null -> settingsRepository.updateBuiltInAiStatus(
+                    status = ApiKeyValidationStatus.VALID,
+                    message = "Account verified."
+                )
+                GeminiErrorKind.UNAUTHORIZED -> settingsRepository.updateBuiltInAiStatus(
+                    status = ApiKeyValidationStatus.INVALID,
+                    message = message ?: "Invalid Built-in AI username or password."
+                )
+                GeminiErrorKind.RATE_LIMITED -> settingsRepository.updateBuiltInAiStatus(
+                    status = ApiKeyValidationStatus.RATE_LIMITED,
+                    message = message ?: "Daily fair-use limit reached."
+                )
+                else -> Unit
+            }
+            return
+        }
+        val activeId = currentSettings.activeApiKeyId ?: return
         when (kind) {
             null -> settingsRepository.updateApiKeyStatus(
                 id = activeId,

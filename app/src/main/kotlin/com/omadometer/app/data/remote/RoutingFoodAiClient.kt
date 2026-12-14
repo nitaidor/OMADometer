@@ -6,13 +6,15 @@ import com.omadometer.app.domain.model.BiologicalSex
 class RoutingFoodAiClient(
     private val geminiClient: FoodAiClient = GeminiInteractionsClient(),
     private val claudeClient: FoodAiClient = ClaudeFoodClient(),
-    private val openAiClient: FoodAiClient = OpenAiFoodClient()
+    private val openAiClient: FoodAiClient = OpenAiFoodClient(),
+    private val builtInClient: FoodAiClient = CloudProxyFoodAiClient()
 ) : FoodAiClient {
 
     private fun delegateFor(provider: AiProvider): FoodAiClient = when (provider) {
         AiProvider.GEMINI -> geminiClient
         AiProvider.CLAUDE -> claudeClient
         AiProvider.OPENAI -> openAiClient
+        AiProvider.BUILT_IN -> builtInClient
     }
 
     override suspend fun validateApiKey(

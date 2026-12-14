@@ -50,6 +50,7 @@ jobs:
           SIGNING_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          CLOUD_BACKEND_URL: ${{ secrets.CLOUD_BACKEND_URL }}
         run: ./gradlew assembleRelease --no-daemon
 
       # 3. Clean up the decoded keystore from the runner

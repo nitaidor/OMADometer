@@ -248,7 +248,7 @@ fun ApiKeysDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                val providers = AiProvider.entries
+                val providers = AiProvider.byokProviders
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                     providers.forEachIndexed { idx, provider ->
                         SegmentedButton(

@@ -1,0 +1,304 @@
+package com.omadometer.app.data.remote
+
+import com.omadometer.app.domain.model.AiProvider
+import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.BiologicalSex
+import java.io.IOException
+import java.nio.charset.StandardCharsets
+import java.util.Base64
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.put
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+
+@Serializable
+data class CloudQuotaDto(
+    val used: Int = 0,
+    val limit: Int = 30
+)
+
+@Serializable
+private data class CloudVerifyResponseDto(
+    val valid: Boolean = false,
+    val message: String? = null,
+    val quota: CloudQuotaDto? = null
+)
+
+@Serializable
+private data class CloudTaskEnvelopeDto(
+    val data: JsonElement? = null,
+    val quota: CloudQuotaDto? = null,
+    val error: String? = null
+)
+
+@Serializable
+private data class CloudErrorDto(
+    val error: String? = null,
+    val message: String? = null,
+    val quota: CloudQuotaDto? = null
+)
+
+class CloudProxyFoodAiClient(
+    private val baseUrl: String = CloudBackendConfig.DEFAULT_BASE_URL,
+    private val httpClient: OkHttpClient = GeminiInteractionsClient.defaultHttpClient(),
+    private val onQuotaUpdated: (used: Int, limit: Int) -> Unit = { _, _ -> }
+) : FoodAiClient {
+
+    private val json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+    }
+
+    override suspend fun validateApiKey(
+        apiKey: String,
+        provider: AiProvider
+    ): ApiKeyCheckResult = withContext(Dispatchers.IO) {
+        if (!CloudBackendConfig.isConfigured(baseUrl)) {
+            return@withContext ApiKeyCheckResult(
+                status = ApiKeyValidationStatus.INVALID,
+                message = "Built-in AI server URL is not configured yet."
+            )
+        }
+        val trimmed = apiKey.trim()
+        if (trimmed.isEmpty()) {
+            return@withContext ApiKeyCheckResult(
+                status = ApiKeyValidationStatus.INVALID,
+                message = "Username and password cannot be empty."
+            )
+        }
+
+        val request = Request.Builder()
+            .url("${baseUrl.trimEnd('/')}/ai/verify")
+            .addHeader("Authorization", buildAuthHeader(trimmed))
+            .addHeader("Content-Type", "application/json")
+            .post("{}".toRequestBody(JSON_MEDIA_TYPE))
+            .build()
+
+        val response = try {
+            httpClient.newCall(request).execute()
+        } catch (io: IOException) {
+            return@withContext ApiKeyCheckResult(
+                status = ApiKeyValidationStatus.NETWORK_ERROR,
+                message = friendlyNetworkErrorMessage(io)
+            )
+        }
+
+        response.use { res ->
+            val bodyString = res.body.string()
+            val errorObj = runCatching { json.decodeFromString<CloudErrorDto>(bodyString) }.getOrNull()
+            errorObj?.quota?.let { q -> onQuotaUpdated(q.used, q.limit) }
+
+            return@withContext when {
+                res.isSuccessful -> {
+                    val parsed = runCatching { json.decodeFromString<CloudVerifyResponseDto>(bodyString) }.getOrNull()
+                    parsed?.quota?.let { q -> onQuotaUpdated(q.used, q.limit) }
+                    if (parsed?.valid == true) {
+                        ApiKeyCheckResult(
+                            status = ApiKeyValidationStatus.VALID,
+                            message = parsed.message ?: "Account verified."
+                        )
+                    } else {
+                        ApiKeyCheckResult(
+                            status = ApiKeyValidationStatus.INVALID,
+                            message = parsed?.message ?: "Account verification failed."
+                        )
+                    }
+                }
+                res.code == 401 || res.code == 403 -> ApiKeyCheckResult(
+                    status = ApiKeyValidationStatus.INVALID,
+                    message = errorObj?.error ?: "Invalid username or password."
+                )
+                res.code == 429 -> ApiKeyCheckResult(
+                    status = ApiKeyValidationStatus.RATE_LIMITED,
+                    message = errorObj?.error ?: "Daily fair-use limit reached."
+                )
+                else -> ApiKeyCheckResult(
+                    status = ApiKeyValidationStatus.NETWORK_ERROR,
+                    message = errorObj?.error ?: "Server error (HTTP ${res.code})."
+                )
+            }
+        }
+    }
+
+    override suspend fun scanMealPhoto(
+        apiKey: String,
+        jpegBase64: String,
+        mimeType: String,
+        savedFoodsContext: String?,
+        userNote: String?,
+        provider: AiProvider
+    ): PhotoMealScanDto {
+        val payload = buildJsonObject {
+            put("jpeg_base64", jpegBase64)
+            put("mime_type", mimeType)
+            if (!savedFoodsContext.isNullOrBlank()) put("saved_foods_context", savedFoodsContext)
+            if (!userNote.isNullOrBlank()) put("user_note", userNote.trim())
+        }
+        return executeTask("/ai/scan-photo", apiKey, payload)
+    }
+
+    override suspend fun analyzeTextMealList(
+        apiKey: String,
+        rawFoodsText: String,
+        savedFoodsContext: String?,
+        provider: AiProvider
+    ): TextBatchMealDto {
+        val payload = buildJsonObject {
+            put("raw_foods_text", rawFoodsText)
+            if (!savedFoodsContext.isNullOrBlank()) put("saved_foods_context", savedFoodsContext)
+        }
+        return executeTask("/ai/text-batch", apiKey, payload)
+    }
+
+    override suspend fun fetchSingleFoodRatio(
+        apiKey: String,
+        foodName: String,
+        savedFoodsContext: String?,
+        provider: AiProvider
+    ): AiFoodRatioDto {
+        val payload = buildJsonObject {
+            put("food_name", foodName)
+            if (!savedFoodsContext.isNullOrBlank()) put("saved_foods_context", savedFoodsContext)
+        }
+        return executeTask("/ai/single-food", apiKey, payload)
+    }
+
+    override suspend fun calculateNutritionTargets(
+        apiKey: String,
+        sex: BiologicalSex,
+        ageYears: Int,
+        heightCm: Double,
+        currentWeightKg: Double,
+        desiredWeightKg: Double?,
+        provider: AiProvider
+    ): AutoTargetsDto {
+        val payload = buildJsonObject {
+            put("sex", sex.name)
+            put("age_years", ageYears)
+            put("height_cm", heightCm)
+            put("current_weight_kg", currentWeightKg)
+            if (desiredWeightKg != null) put("desired_weight_kg", desiredWeightKg)
+        }
+        return executeTask("/ai/auto-targets", apiKey, payload)
+    }
+
+    private suspend inline fun <reified T> executeTask(
+        path: String,
+        encodedCredentials: String,
+        payload: JsonObject
+    ): T = withContext(Dispatchers.IO) {
+        if (!CloudBackendConfig.isConfigured(baseUrl)) {
+            throw GeminiApiException(
+                kind = GeminiErrorKind.SERVER_ERROR,
+                message = "Built-in AI server URL is not configured yet."
+            )
+        }
+        val trimmedCreds = encodedCredentials.trim()
+        if (trimmedCreds.isEmpty()) {
+            throw GeminiApiException(
+                kind = GeminiErrorKind.MISSING_API_KEY,
+                message = "Built-in AI credentials are missing. Sign in under Settings."
+            )
+        }
+
+        val request = Request.Builder()
+            .url("${baseUrl.trimEnd('/')}$path")
+            .addHeader("Authorization", buildAuthHeader(trimmedCreds))
+            .addHeader("Content-Type", "application/json")
+            .post(payload.toString().toRequestBody(JSON_MEDIA_TYPE))
+            .build()
+
+        val response = try {
+            httpClient.newCall(request).execute()
+        } catch (io: IOException) {
+            throw GeminiApiException(
+                kind = GeminiErrorKind.NETWORK,
+                message = friendlyNetworkErrorMessage(io),
+                cause = io
+            )
+        }
+
+        response.use { res ->
+            val bodyString = res.body.string()
+            if (!res.isSuccessful) {
+                val errorObj = runCatching { json.decodeFromString<CloudErrorDto>(bodyString) }.getOrNull()
+                errorObj?.quota?.let { q -> onQuotaUpdated(q.used, q.limit) }
+                throw mapHttpError(res.code, errorObj?.error ?: errorObj?.message)
+            }
+
+            val envelope = try {
+                json.decodeFromString<CloudTaskEnvelopeDto>(bodyString)
+            } catch (e: Exception) {
+                throw GeminiApiException(
+                    kind = GeminiErrorKind.PARSE_ERROR,
+                    message = "Could not parse Built-in AI server response.",
+                    cause = e
+                )
+            }
+
+            envelope.quota?.let { q -> onQuotaUpdated(q.used, q.limit) }
+
+            val dataElement = envelope.data ?: throw GeminiApiException(
+                kind = GeminiErrorKind.PARSE_ERROR,
+                message = envelope.error ?: "Built-in AI server returned empty data."
+            )
+
+            return@withContext try {
+                json.decodeFromJsonElement<T>(dataElement)
+            } catch (e: Exception) {
+                throw GeminiApiException(
+                    kind = GeminiErrorKind.PARSE_ERROR,
+                    message = "Built-in AI JSON did not match expected fields.",
+                    cause = e
+                )
+            }
+        }
+    }
+
+    private fun mapHttpError(code: Int, serverMessage: String?): GeminiApiException {
+        val msg = serverMessage?.trim()?.takeIf { it.isNotEmpty() }
+        return when (code) {
+            401, 403 -> GeminiApiException(
+                kind = GeminiErrorKind.UNAUTHORIZED,
+                httpStatus = code,
+                message = msg ?: "Invalid Built-in AI username or password."
+            )
+            429 -> GeminiApiException(
+                kind = GeminiErrorKind.RATE_LIMITED,
+                httpStatus = code,
+                message = msg ?: "Daily fair-use limit reached. Please try again tomorrow."
+            )
+            400, 413, 422 -> GeminiApiException(
+                kind = GeminiErrorKind.INVALID_REQUEST,
+                httpStatus = code,
+                message = msg ?: "Invalid request ($code)."
+            )
+            else -> GeminiApiException(
+                kind = GeminiErrorKind.SERVER_ERROR,
+                httpStatus = code,
+                message = msg ?: "Built-in AI server error (HTTP $code)."
+            )
+        }
+    }
+
+    companion object {
+        private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
+
+        fun encodeCredentials(username: String, password: String): String {
+            val raw = "${username.trim()}:$password"
+            return Base64.getEncoder().encodeToString(raw.toByteArray(StandardCharsets.UTF_8))
+        }
+
+        // Isolated auth-header builder so swapping to Google Play purchaseToken later only touches here.
+        fun buildAuthHeader(encodedCredentials: String): String = "Basic $encodedCredentials"
+    }
+}

@@ -22,10 +22,32 @@ enum class BiologicalSex(val displayName: String) {
     FEMALE("Female")
 }
 
+enum class AiAccessMode {
+    BYOK,
+    BUILT_IN
+}
+
 enum class AiProvider(val displayName: String, val keyHint: String) {
     GEMINI("Gemini", "AIza..."),
     CLAUDE("Claude", "sk-ant-..."),
-    OPENAI("ChatGPT", "sk-...")
+    OPENAI("ChatGPT", "sk-..."),
+    BUILT_IN("Built-in AI", "");
+
+    companion object {
+        val byokProviders: List<AiProvider> = listOf(GEMINI, CLAUDE, OPENAI)
+    }
+}
+
+data class BuiltInAiConfig(
+    val username: String = "",
+    val hasPassword: Boolean = false,
+    val validationStatus: ApiKeyValidationStatus = ApiKeyValidationStatus.UNCHECKED,
+    val validationMessage: String? = null,
+    val dailyUsed: Int? = null,
+    val dailyLimit: Int? = null
+) {
+    val isConfigured: Boolean
+        get() = username.isNotBlank() && hasPassword
 }
 
 data class NutritionTotals(

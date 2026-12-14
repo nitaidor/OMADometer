@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
@@ -13,9 +15,26 @@ android {
     applicationId = "com.omadometer.app"
     minSdk = 26
     targetSdk = 36
-    versionCode = 7
-    versionName = "1.7.0"
+    versionCode = 8
+    versionName = "1.8.0"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+    val localPropsText = providers.fileContents(
+      rootProject.layout.projectDirectory.file("local.properties")
+    ).asText.orNull
+    val localProps = Properties().apply {
+      if (!localPropsText.isNullOrBlank()) {
+        load(localPropsText.reader())
+      }
+    }
+    val cloudBackendUrl = (
+      providers.environmentVariable("CLOUD_BACKEND_URL").orNull?.trim()?.takeIf { it.isNotEmpty() }
+        ?: localProps.getProperty("CLOUD_BACKEND_URL")?.trim().orEmpty()
+    ).trimEnd('/')
+    val escapedCloudBackendUrl = cloudBackendUrl
+      .replace("\\", "\\\\")
+      .replace("\"", "\\\"")
+    buildConfigField("String", "CLOUD_BACKEND_URL", "\"$escapedCloudBackendUrl\"")
   }
 
   signingConfigs {

@@ -13,6 +13,7 @@ import com.omadometer.app.data.repository.AutomaticTargetsManager
 import com.omadometer.app.data.repository.FoodConversionStore
 import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.data.repository.WeighInRepository
+import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.DashboardVisibilityConfig
@@ -75,6 +76,67 @@ class SettingsViewModel(
 
     fun dismissStatusMessage() {
         statusMessageFlow.value = null
+    }
+
+    fun showStatusMessage(message: String) {
+        statusMessageFlow.value = message
+    }
+
+    fun updateAiAccessMode(mode: AiAccessMode) {
+        viewModelScope.launch {
+            settingsRepository.updateAiAccessMode(mode)
+        }
+    }
+
+    fun saveBuiltInCredentials(username: String, password: String) {
+        val cleanUser = username.trim()
+        if (cleanUser.isEmpty() || password.isEmpty()) {
+            statusMessageFlow.value = "Username and password cannot be empty."
+            return
+        }
+        viewModelScope.launch {
+            runCatching {
+                settingsRepository.saveBuiltInCredentials(cleanUser, password)
+            }.onSuccess {
+                statusMessageFlow.value = "Saved Built-in AI account. Verifying..."
+                verifyBuiltInAi()
+            }.onFailure { err ->
+                statusMessageFlow.value = err.localizedMessage ?: "Could not encrypt credentials."
+            }
+        }
+    }
+
+    fun checkBuiltInAi() {
+        viewModelScope.launch {
+            verifyBuiltInAi()
+        }
+    }
+
+    fun signOutBuiltInAi() {
+        viewModelScope.launch {
+            settingsRepository.clearBuiltInCredentials()
+            statusMessageFlow.value = "Signed out of Built-in AI."
+        }
+    }
+
+    private suspend fun verifyBuiltInAi() {
+        settingsRepository.updateBuiltInAiStatus(
+            status = ApiKeyValidationStatus.CHECKING,
+            message = "Verifying Built-in AI account..."
+        )
+        val encoded = settingsRepository.getBuiltInEncodedCredentials()
+        if (encoded == null) {
+            settingsRepository.updateBuiltInAiStatus(
+                status = ApiKeyValidationStatus.INVALID,
+                message = "Could not decrypt stored credentials."
+            )
+            return
+        }
+        val result = foodAiClient.validateApiKey(encoded, AiProvider.BUILT_IN)
+        settingsRepository.updateBuiltInAiStatus(
+            status = result.status,
+            message = result.message
+        )
     }
 
     fun addApiKey(plainKey: String, friendlyName: String?, provider: AiProvider = AiProvider.GEMINI) {

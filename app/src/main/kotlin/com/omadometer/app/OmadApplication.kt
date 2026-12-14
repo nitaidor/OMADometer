@@ -8,6 +8,8 @@ import android.content.IntentFilter
 import android.content.res.Configuration
 import com.omadometer.app.data.local.OmadDatabase
 import com.omadometer.app.data.preferences.SettingsRepository
+import com.omadometer.app.data.remote.CloudProxyFoodAiClient
+import com.omadometer.app.data.remote.FeedbackClient
 import com.omadometer.app.data.remote.FoodAiClient
 import com.omadometer.app.data.remote.GitHubUpdateManager
 import com.omadometer.app.data.remote.RoutingFoodAiClient
@@ -32,7 +34,16 @@ class AppContainer(application: Application) {
     val mealRepository: MealRepository = MealRepository(database)
     val activityRepository: ActivityRepository = ActivityRepository(database)
     val weighInRepository: WeighInRepository = WeighInRepository(database.weighInDao())
-    val foodAiClient: FoodAiClient = RoutingFoodAiClient()
+    private val containerScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val builtInAiClient: FoodAiClient = CloudProxyFoodAiClient(
+        onQuotaUpdated = { used, limit ->
+            containerScope.launch {
+                settingsRepository.updateBuiltInAiQuota(used, limit)
+            }
+        }
+    )
+    val foodAiClient: FoodAiClient = RoutingFoodAiClient(builtInClient = builtInAiClient)
+    val feedbackClient: FeedbackClient = FeedbackClient()
     val automaticTargetsManager: AutomaticTargetsManager = AutomaticTargetsManager(
         settingsRepository = settingsRepository,
         mealRepository = mealRepository,

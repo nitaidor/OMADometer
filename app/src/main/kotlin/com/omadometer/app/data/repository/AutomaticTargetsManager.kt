@@ -5,6 +5,7 @@ import com.omadometer.app.data.remote.FoodAiClient
 import com.omadometer.app.data.remote.GeminiApiException
 import com.omadometer.app.data.remote.GeminiErrorKind
 import com.omadometer.app.domain.logic.UnitConverter
+import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.UserProfileConfig
@@ -94,7 +95,26 @@ class AutomaticTargetsManager(
     }
 
     private suspend fun syncActiveKeyStatus(kind: GeminiErrorKind?, message: String?) {
-        val activeId = settingsRepository.getCurrentSettings().activeApiKeyId ?: return
+        val currentSettings = settingsRepository.getCurrentSettings()
+        if (currentSettings.aiAccessMode == AiAccessMode.BUILT_IN) {
+            when (kind) {
+                null -> settingsRepository.updateBuiltInAiStatus(
+                    status = ApiKeyValidationStatus.VALID,
+                    message = "Account verified."
+                )
+                GeminiErrorKind.UNAUTHORIZED -> settingsRepository.updateBuiltInAiStatus(
+                    status = ApiKeyValidationStatus.INVALID,
+                    message = message ?: "Invalid Built-in AI username or password."
+                )
+                GeminiErrorKind.RATE_LIMITED -> settingsRepository.updateBuiltInAiStatus(
+                    status = ApiKeyValidationStatus.RATE_LIMITED,
+                    message = message ?: "Daily fair-use limit reached."
+                )
+                else -> Unit
+            }
+            return
+        }
+        val activeId = currentSettings.activeApiKeyId ?: return
         when (kind) {
             null -> settingsRepository.updateApiKeyStatus(
                 id = activeId,

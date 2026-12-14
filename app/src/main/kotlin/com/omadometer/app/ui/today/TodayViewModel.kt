@@ -129,7 +129,7 @@ class TodayViewModel(
             caloriesBurned = ActivityRepository.computeTotalBurned(records.activities),
             todayLatestWeighIn = records.todayLatestWeighIn,
             latestWeighInOverall = meta.latestWeighInOverall,
-            hasActiveApiKey = meta.settings.apiKeys.isNotEmpty(),
+            hasActiveApiKey = meta.settings.hasActiveAiCredential,
             isAutoTargetsUpdating = meta.isAutoTargetsUpdating,
             statusMessage = meta.statusMessage
         )

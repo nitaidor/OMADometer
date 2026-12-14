@@ -467,7 +467,7 @@ fun MainNavigation() {
                         )
                         TextBatchEntryScreen(
                             targetDateLabel = formattedDate,
-                            hasActiveApiKey = settings.apiKeys.isNotEmpty(),
+                            hasActiveApiKey = settings.hasActiveAiCredential,
                             onBack = { backStack.removeLastOrNull() },
                             onOpenSettings = { backStack.add(SettingsRoute) },
                             onProceed = { newFoodsText, preSelectedSavedNames ->

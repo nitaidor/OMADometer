@@ -33,6 +33,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
@@ -88,6 +90,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omadometer.app.OmadApplication
 import com.omadometer.app.data.repository.AutomaticTargetsManager
 import com.omadometer.app.domain.logic.UnitConverter
+import com.omadometer.app.domain.model.AiAccessMode
+import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.BiologicalSex
 import com.omadometer.app.domain.model.DateFormatPreference
@@ -133,6 +137,8 @@ fun SettingsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     var showApiKeysDialog by remember { mutableStateOf(false) }
+    var showBuiltInAiDialog by remember { mutableStateOf(false) }
+    var showFeedbackDialog by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
     var showBirthDatePicker by remember { mutableStateOf(false) }
     var timePickerTarget by remember { mutableStateOf<ActiveTimePickerTarget?>(null) }
@@ -215,6 +221,27 @@ fun SettingsScreen(
             onCheckKey = viewModel::checkApiKey,
             onRenameKey = viewModel::renameApiKey,
             onDeleteKey = viewModel::deleteApiKey
+        )
+    }
+
+    if (showBuiltInAiDialog) {
+        BuiltInAiDialog(
+            config = settings.builtInAi,
+            onDismiss = { showBuiltInAiDialog = false },
+            onSaveAndVerify = viewModel::saveBuiltInCredentials,
+            onSignOut = viewModel::signOutBuiltInAi
+        )
+    }
+
+    if (showFeedbackDialog) {
+        FeedbackDialog(
+            feedbackClient = app.container.feedbackClient,
+            imageStorageHelper = app.container.imageStorageHelper,
+            onDismiss = { showFeedbackDialog = false },
+            onSentSuccess = { msg ->
+                showFeedbackDialog = false
+                viewModel.showStatusMessage(msg)
+            }
         )
     }
 
@@ -402,11 +429,13 @@ fun SettingsScreen(
 
             // 1. AI & API Keys
             item {
-                val activeKey = settings.apiKeys.firstOrNull { it.isActive }
+                val isBuiltInMode = settings.aiAccessMode == AiAccessMode.BUILT_IN
                 Surface(
                     shape = RoundedCornerShape(20.dp),
                     tonalElevation = 2.dp,
-                    onClick = { showApiKeysDialog = true },
+                    onClick = {
+                        if (isBuiltInMode) showBuiltInAiDialog = true else showApiKeysDialog = true
+                    },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -418,67 +447,162 @@ fun SettingsScreen(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
+
+                        val aiModeOptions = listOf(
+                            AiAccessMode.BUILT_IN to "Built-in AI",
+                            AiAccessMode.BYOK to "BYOK"
+                        )
+                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                            aiModeOptions.forEachIndexed { idx, (mode, label) ->
+                                SegmentedButton(
+                                    selected = settings.aiAccessMode == mode,
+                                    onClick = { viewModel.updateAiAccessMode(mode) },
+                                    icon = {},
+                                    shape = SegmentedButtonDefaults.itemShape(idx, aiModeOptions.size)
+                                ) {
+                                    AutoFitSegmentedLabel(label)
+                                }
+                            }
+                        }
+
+                        if (isBuiltInMode) {
+                            val builtIn = settings.builtInAi
                             Row(
+                                modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.weight(1f)
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Icon(Icons.Default.Key, contentDescription = null)
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Text(
-                                            text = activeKey?.friendlyName ?: "No active API key",
-                                            style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f, fill = false)
-                                        )
-                                        if (activeKey != null) {
-                                            ProviderBadge(provider = activeKey.provider)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(Icons.Default.AccountCircle, contentDescription = null)
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Text(
+                                                text = if (builtIn.isConfigured) {
+                                                    builtIn.username
+                                                } else {
+                                                    "No Built-in AI account"
+                                                },
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.SemiBold,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.weight(1f, fill = false)
+                                            )
+                                            if (builtIn.isConfigured) {
+                                                ProviderBadge(provider = AiProvider.BUILT_IN)
+                                            }
+                                        }
+                                        if (builtIn.isConfigured) {
+                                            val used = builtIn.dailyUsed
+                                            val limit = builtIn.dailyLimit
+                                            if (used != null && limit != null) {
+                                                Text(
+                                                    text = "Daily fair-use: $used / $limit used today",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+                                            Text(
+                                                text = "Tap to update credentials",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1
+                                            )
+                                            ApiKeyStatusRow(
+                                                status = builtIn.validationStatus,
+                                                message = builtIn.validationMessage
+                                            )
+                                        } else {
+                                            Text(
+                                                text = "Tap to enter username & password",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
                                         }
                                     }
-                                    if (activeKey != null) {
-                                        Text(
-                                            text = "${activeKey.maskedPreview} (${settings.apiKeys.size} saved)",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Text(
-                                            text = "Tap to manage",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1
-                                        )
-                                        ApiKeyStatusRow(
-                                            status = activeKey.validationStatus,
-                                            message = activeKey.validationMessage
-                                        )
-                                    } else {
-                                        Text(
-                                            text = "Tap to add a Gemini, Claude, or ChatGPT key",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
+                                }
+                                if (builtIn.isConfigured) {
+                                    TextButton(
+                                        onClick = { viewModel.checkBuiltInAi() },
+                                        enabled = builtIn.validationStatus != ApiKeyValidationStatus.CHECKING
+                                    ) {
+                                        Text("Check", maxLines = 1, softWrap = false)
                                     }
                                 }
                             }
-                            if (activeKey != null) {
-                                TextButton(
-                                    onClick = { viewModel.checkActiveApiKey() },
-                                    enabled = activeKey.validationStatus != ApiKeyValidationStatus.CHECKING
+                        } else {
+                            val activeKey = settings.apiKeys.firstOrNull { it.isActive }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.weight(1f)
                                 ) {
-                                    Text("Check Key", maxLines = 1, softWrap = false)
+                                    Icon(Icons.Default.Key, contentDescription = null)
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Text(
+                                                text = activeKey?.friendlyName ?: "No active API key",
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.SemiBold,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.weight(1f, fill = false)
+                                            )
+                                            if (activeKey != null) {
+                                                ProviderBadge(provider = activeKey.provider)
+                                            }
+                                        }
+                                        if (activeKey != null) {
+                                            Text(
+                                                text = "${activeKey.maskedPreview} (${settings.apiKeys.size} saved)",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Text(
+                                                text = "Tap to manage",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1
+                                            )
+                                            ApiKeyStatusRow(
+                                                status = activeKey.validationStatus,
+                                                message = activeKey.validationMessage
+                                            )
+                                        } else {
+                                            Text(
+                                                text = "Tap to add a Gemini, Claude, or ChatGPT key",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                }
+                                if (activeKey != null) {
+                                    TextButton(
+                                        onClick = { viewModel.checkActiveApiKey() },
+                                        enabled = activeKey.validationStatus != ApiKeyValidationStatus.CHECKING
+                                    ) {
+                                        Text("Check Key", maxLines = 1, softWrap = false)
+                                    }
                                 }
                             }
                         }
@@ -1311,7 +1435,7 @@ fun SettingsScreen(
                 }
             }
 
-            // 7. Help (above About)
+            // 7. Help (above Report & About)
             item {
                 SettingsNavigationRowCard(
                     icon = Icons.AutoMirrored.Filled.HelpOutline,
@@ -1321,7 +1445,17 @@ fun SettingsScreen(
                 )
             }
 
-            // 8. About OMADometer
+            // 8. Report a Bug / Suggest a Feature
+            item {
+                SettingsNavigationRowCard(
+                    icon = Icons.Default.BugReport,
+                    title = "Report a Bug / Suggest a Feature",
+                    subtitle = null,
+                    onClick = { showFeedbackDialog = true }
+                )
+            }
+
+            // 9. About OMADometer
             item {
                 SettingsNavigationRowCard(
                     icon = Icons.Default.Info,
