@@ -565,12 +565,12 @@ class SettingsViewModel(
                         )
                     }
                 )
+                languageSwitchStateFlow.value = LanguageSwitchState.Idle
                 commitLanguageChange(
                     targetLanguage = confirm.targetLanguage,
                     schedule = settings.omadSchedule,
                     timeFormat = settings.timeFormat
                 )
-                languageSwitchStateFlow.value = LanguageSwitchState.Idle
             } catch (cancel: CancellationException) {
                 languageSwitchStateFlow.value = LanguageSwitchState.Idle
                 throw cancel

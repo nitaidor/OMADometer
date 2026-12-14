@@ -2,7 +2,9 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_weight_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:layoutDirection="ltr"
+    android:textDirection="ltr">
 
     <LinearLayout
         android:id="@+id/widget_weight_bg"
@@ -42,6 +44,7 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="Current Weight"
+                    android:textAlignment="viewStart"
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="8sp" />
 
@@ -53,6 +56,7 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="Desired Weight"
+                    android:textAlignment="viewEnd"
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="8sp" />
             </LinearLayout>
@@ -74,6 +78,7 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="72 kg · BMI 23.5"
+                    android:textAlignment="viewStart"
                     android:textColor="@color/widget_text_primary"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -86,6 +91,7 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="70 kg"
+                    android:textAlignment="viewEnd"
                     android:textColor="@color/widget_text_primary"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -93,13 +99,14 @@
 
             <TextView
                 android:id="@+id/widget_weight_timestamp"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:ellipsize="end"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="14/12/2026 · 08:30"
+                android:textAlignment="viewStart"
                 android:textColor="@color/widget_text_secondary"
                 android:textSize="9sp" />
         </LinearLayout>
@@ -116,6 +123,7 @@
             android:paddingHorizontal="8dp"
             android:paddingVertical="3dp"
             android:text="2 kg to lose"
+            android:textAlignment="viewStart"
             android:textColor="@color/widget_accent_chip"
             android:textSize="10sp"
             android:textStyle="bold" />

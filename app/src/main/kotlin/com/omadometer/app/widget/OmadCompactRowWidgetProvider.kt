@@ -93,6 +93,7 @@ class OmadCompactRowWidgetProvider : AppWidgetProvider() {
             val todayIso = LocalDate.now().toString()
 
             val settings = container.settingsRepository.getCurrentSettings()
+            val isRtl = AppLocaleHelper.resolveEffectiveLanguage(context, settings.languagePreference).isRtl
             val localizedCtx = AppLocaleHelper.localizedContext(context, settings.languagePreference)
             val meals = container.mealRepository.observeMealsForDate(todayIso).first()
             val activities = container.activityRepository.observeActivitiesForDate(todayIso).first()
@@ -217,7 +218,8 @@ class OmadCompactRowWidgetProvider : AppWidgetProvider() {
                     availWidthPx = rightWidthPx
                 )
 
-                val views = RemoteViews(context.packageName, R.layout.widget_compact_row)
+                val layoutRes = if (isRtl) R.layout.widget_compact_row_rtl else R.layout.widget_compact_row
+                val views = RemoteViews(context.packageName, layoutRes)
                 views.setOnClickPendingIntent(R.id.widget_compact_root, pendingIntent)
 
                 views.setInt(R.id.widget_compact_bg, "setBackgroundResource", cardBg)

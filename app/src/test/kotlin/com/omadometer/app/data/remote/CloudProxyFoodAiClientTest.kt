@@ -229,4 +229,30 @@ class CloudProxyFoodAiClientTest {
         assertTrue(trBody.contains("Grilled Beef Patty"))
         assertEquals("Hamburguesa a la parrilla", tr["Grilled Beef Patty"])
     }
+
+    @Test
+    fun translateEndpoint_404IncludesHttpStatusAndServerMessage() = runTest {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(404)
+                .setBody("""{"error":"Unknown AI route."}""")
+        )
+
+        val client = CloudProxyFoodAiClient(baseUrl = server.url("/").toString())
+        var thrown: GeminiApiException? = null
+        try {
+            client.translateFoodTerms(
+                apiKey = "cred",
+                englishTerms = listOf("Grilled Beef Patty"),
+                targetLanguage = AppLanguage.ES,
+                provider = AiProvider.BUILT_IN
+            )
+        } catch (e: GeminiApiException) {
+            thrown = e
+        }
+
+        assertEquals(GeminiErrorKind.SERVER_ERROR, thrown?.kind)
+        assertEquals(404, thrown?.httpStatus)
+        assertEquals("Built-in AI server error (HTTP 404): Unknown AI route.", thrown?.message)
+    }
 }

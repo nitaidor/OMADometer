@@ -124,10 +124,18 @@ class CloudProxyFoodAiClient(
                     status = ApiKeyValidationStatus.RATE_LIMITED,
                     message = errorObj?.error ?: "Daily fair-use limit reached."
                 )
-                else -> ApiKeyCheckResult(
-                    status = ApiKeyValidationStatus.NETWORK_ERROR,
-                    message = errorObj?.error ?: "Server error (HTTP ${res.code})."
-                )
+                else -> {
+                    val serverMsg = (errorObj?.error ?: errorObj?.message)?.trim()?.takeIf { it.isNotEmpty() }
+                    val formatted = if (serverMsg != null) {
+                        "Built-in AI server error (HTTP ${res.code}): $serverMsg"
+                    } else {
+                        "Built-in AI server error (HTTP ${res.code})."
+                    }
+                    ApiKeyCheckResult(
+                        status = ApiKeyValidationStatus.NETWORK_ERROR,
+                        message = formatted
+                    )
+                }
             }
         }
     }
@@ -322,7 +330,11 @@ class CloudProxyFoodAiClient(
             else -> GeminiApiException(
                 kind = GeminiErrorKind.SERVER_ERROR,
                 httpStatus = code,
-                message = msg ?: "Built-in AI server error (HTTP $code)."
+                message = if (msg != null) {
+                    "Built-in AI server error (HTTP $code): $msg"
+                } else {
+                    "Built-in AI server error (HTTP $code)."
+                }
             )
         }
     }

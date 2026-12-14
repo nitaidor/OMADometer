@@ -80,6 +80,7 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
             val container = app.container
 
             val settings = container.settingsRepository.getCurrentSettings()
+            val isRtl = AppLocaleHelper.resolveEffectiveLanguage(context, settings.languagePreference).isRtl
             val localizedCtx = AppLocaleHelper.localizedContext(context, settings.languagePreference)
             val latestWeight = container.weighInRepository.getLatestWeighInOverall()
             val isImperial = UnitConverter.isImperial(settings.measurementUnit)
@@ -228,7 +229,8 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                 val padHPx = ((if (isWide) 10f else 8f) * dm.density).toInt()
                 val padVPx = (6f * dm.density).toInt()
 
-                val views = RemoteViews(context.packageName, R.layout.widget_weight_goal)
+                val layoutRes = if (isRtl) R.layout.widget_weight_goal_rtl else R.layout.widget_weight_goal
+                val views = RemoteViews(context.packageName, layoutRes)
                 views.setOnClickPendingIntent(R.id.widget_weight_root, pendingIntent)
 
                 views.setInt(R.id.widget_weight_bg, "setBackgroundResource", cardBg)

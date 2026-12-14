@@ -51,6 +51,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omadometer.app.OmadApplication
@@ -536,35 +537,65 @@ fun EditSavedFoodDialog(
                 OutlinedTextField(
                     value = detailedAmount,
                     onValueChange = { detailedAmount = it },
-                    label = { Text(stringResource(R.string.saved_chart_exact_qty_label, localizedDetailedUnit)) },
+                    label = {
+                        Text(
+                            text = stringResource(R.string.saved_chart_exact_qty_label, localizedDetailedUnit),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
                     suffix = { Text(localizedDetailedUnit) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                OutlinedTextField(
-                    value = calories,
-                    onValueChange = { calories = it },
-                    label = { Text(stringResource(R.string.saved_chart_calories_label)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
-                        value = protein,
-                        onValueChange = { protein = it },
-                        label = { Text(stringResource(R.string.saved_chart_protein_label)) },
+                        value = calories,
+                        onValueChange = { calories = it },
+                        label = {
+                            Text(
+                                text = stringResource(R.string.saved_chart_calories_label),
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
                     OutlinedTextField(
+                        value = protein,
+                        onValueChange = { protein = it },
+                        label = {
+                            Text(
+                                text = stringResource(R.string.saved_chart_protein_label),
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
                         value = carbs,
                         onValueChange = { carbs = it },
-                        label = { Text(stringResource(R.string.saved_chart_carbs_label)) },
+                        label = {
+                            Text(
+                                text = stringResource(R.string.saved_chart_carbs_label),
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -572,7 +603,14 @@ fun EditSavedFoodDialog(
                     OutlinedTextField(
                         value = fat,
                         onValueChange = { fat = it },
-                        label = { Text(stringResource(R.string.saved_chart_fat_label)) },
+                        label = {
+                            Text(
+                                text = stringResource(R.string.saved_chart_fat_label),
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)

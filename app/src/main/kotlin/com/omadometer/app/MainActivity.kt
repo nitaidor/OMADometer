@@ -1,6 +1,7 @@
 package com.omadometer.app
 
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
@@ -12,7 +13,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -30,9 +33,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private var configChangeTick by mutableIntStateOf(0)
+
     override fun attachBaseContext(newBase: Context) {
         val savedLanguage = AppLocaleHelper.readSavedLanguage(newBase)
         super.attachBaseContext(AppLocaleHelper.localizedContext(newBase, savedLanguage))
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        configChangeTick++
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,7 +57,7 @@ class MainActivity : ComponentActivity() {
             val settings by settingsRepo.settingsFlow.collectAsStateWithLifecycle(
                 initialValue = AppSettings(languagePreference = initialLang)
             )
-            val systemLocale = remember(settings.languagePreference) { AppLocaleHelper.systemLocale() }
+            val systemLocale = remember(settings.languagePreference, configChangeTick) { AppLocaleHelper.systemLocale() }
             val effectiveLang = settings.languagePreference.resolveEffective(systemLocale)
             val localizedContext = remember(effectiveLang, systemLocale, this) {
                 AppLocaleHelper.wrapActivityContext(this, settings.languagePreference, systemLocale)

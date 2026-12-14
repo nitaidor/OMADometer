@@ -118,6 +118,7 @@ class OmadCaloriesWidgetProvider : AppWidgetProvider() {
             val errorText = Color.parseColor(if (isDark) "#FFB4AB" else "#BA1A1A")
             val trackColor = Color.parseColor(if (isDark) "#2F3A38" else "#C7D6D2")
 
+            val isRtl = AppLocaleHelper.resolveEffectiveLanguage(context, settings.languagePreference).isRtl
             val localizedCtx = AppLocaleHelper.localizedContext(context, settings.languagePreference)
             val calText = localizedCtx.getString(
                 R.string.metric_calories_value,
@@ -178,7 +179,8 @@ class OmadCaloriesWidgetProvider : AppWidgetProvider() {
                     gapPx = gapPx
                 )
 
-                val views = RemoteViews(context.packageName, R.layout.widget_calories_only)
+                val layoutRes = if (isRtl) R.layout.widget_calories_only_rtl else R.layout.widget_calories_only
+                val views = RemoteViews(context.packageName, layoutRes)
                 views.setOnClickPendingIntent(R.id.widget_cal_root, pendingIntent)
 
                 views.setInt(R.id.widget_cal_bg, "setBackgroundResource", cardBg)

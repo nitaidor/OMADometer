@@ -123,6 +123,7 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
             val burnColor = Color.parseColor("#FF7043")
 
             val dm = context.resources.displayMetrics
+            val isRtl = AppLocaleHelper.resolveEffectiveLanguage(context, settings.languagePreference).isRtl
             val localizedCtx = AppLocaleHelper.localizedContext(context, settings.languagePreference)
             val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
             val caloriesLabelText = localizedCtx.getString(R.string.metric_calories_eaten)
@@ -233,7 +234,8 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                     availWidthPx = burnedInnerPx
                 )
 
-                val views = RemoteViews(context.packageName, R.layout.widget_omad_summary)
+                val layoutRes = if (isRtl) R.layout.widget_omad_summary_rtl else R.layout.widget_omad_summary
+                val views = RemoteViews(context.packageName, layoutRes)
                 views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
 
                 views.setInt(R.id.widget_nutrition_card, "setBackgroundResource", cardBg)

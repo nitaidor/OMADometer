@@ -2,7 +2,9 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_compact_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:layoutDirection="ltr"
+    android:textDirection="ltr">
 
     <LinearLayout
         android:id="@+id/widget_compact_bg"
@@ -43,6 +45,7 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="1,350 kcal"
+                    android:textAlignment="viewStart"
                     android:textColor="@color/widget_text_primary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -58,6 +61,7 @@
                     android:paddingHorizontal="6dp"
                     android:paddingVertical="2dp"
                     android:text="Net: 1,000 kcal"
+                    android:textAlignment="center"
                     android:textColor="@color/widget_accent_chip"
                     android:textSize="9sp"
                     android:textStyle="bold" />
@@ -99,6 +103,7 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="650 kcal left"
+                    android:textAlignment="viewStart"
                     android:textColor="@color/widget_accent_primary"
                     android:textSize="10sp"
                     android:textStyle="bold" />
@@ -111,6 +116,7 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="Target: 2,000"
+                    android:textAlignment="viewEnd"
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="10sp" />
             </LinearLayout>
@@ -134,6 +140,7 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="OMAD Opens in"
+                android:textAlignment="center"
                 android:textColor="@color/widget_text_secondary"
                 android:textSize="10sp" />
 
@@ -147,6 +154,7 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="3h 45m"
+                android:textAlignment="center"
                 android:textColor="@color/widget_text_primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -161,6 +169,7 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="Next meal at 18:00"
+                android:textAlignment="center"
                 android:textColor="@color/widget_text_secondary"
                 android:textSize="10sp" />
         </LinearLayout>

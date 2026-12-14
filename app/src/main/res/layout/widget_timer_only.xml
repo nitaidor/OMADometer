@@ -2,7 +2,9 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_timer_only_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:layoutDirection="ltr"
+    android:textDirection="ltr">
 
     <LinearLayout
         android:id="@+id/widget_timer_only_bg"
@@ -29,6 +31,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="OMAD Opens in"
+            android:textAlignment="center"
             android:textColor="@color/widget_text_secondary"
             android:textSize="11sp" />
 
@@ -42,6 +45,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="3h 45m"
+            android:textAlignment="center"
             android:textColor="@color/widget_text_primary"
             android:textSize="15sp"
             android:textStyle="bold" />
@@ -56,6 +60,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="Next meal at 18:00"
+            android:textAlignment="center"
             android:textColor="@color/widget_text_secondary"
             android:textSize="10sp" />
 

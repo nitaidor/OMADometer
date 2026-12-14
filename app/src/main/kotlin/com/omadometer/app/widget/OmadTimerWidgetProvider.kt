@@ -84,6 +84,7 @@ class OmadTimerWidgetProvider : AppWidgetProvider() {
         ) {
             val app = context.applicationContext as? OmadApplication ?: return
             val settings = app.container.settingsRepository.getCurrentSettings()
+            val isRtl = AppLocaleHelper.resolveEffectiveLanguage(context, settings.languagePreference).isRtl
             val localizedCtx = AppLocaleHelper.localizedContext(context, settings.languagePreference)
             val isSystem24Hour = DateFormat.is24HourFormat(context)
 
@@ -150,7 +151,8 @@ class OmadTimerWidgetProvider : AppWidgetProvider() {
                     availWidthPx = availWidthPx
                 )
 
-                val views = RemoteViews(context.packageName, R.layout.widget_timer_only)
+                val layoutRes = if (isRtl) R.layout.widget_timer_only_rtl else R.layout.widget_timer_only
+                val views = RemoteViews(context.packageName, layoutRes)
                 views.setOnClickPendingIntent(R.id.widget_timer_only_root, pendingIntent)
 
                 views.setInt(R.id.widget_timer_only_bg, "setBackgroundResource", cardBg)
