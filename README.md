@@ -10,7 +10,7 @@ Tracking meals and sticking to an intermittent fasting or One Meal A Day (OMAD) 
 
 - **Effortless Logging:** Snap a photo or type what you ate in plain text to detect foods, portions, calories, and macronutrients in seconds.
 - **Zero-Lag Portion Scaling:** Toggle between household friendly units (spoons, slices, cups) and exact weights (grams, ml) with instant local recalculation, with no extra API requests required.
-- **Privacy & Ownership:** Your logs, photos, and encrypted API keys stay on your device with no remote database tracking.
+- **Privacy & Ownership:** Your meal logs, photos, weights, and encrypted credentials stay on your device with no remote nutrition history database.
 
 ## Key Features
 
@@ -24,7 +24,8 @@ Tracking meals and sticking to an intermittent fasting or One Meal A Day (OMAD) 
 * **Fasting & OMAD Window Timer:** Configure single daily OMAD meal times or flexible eating windows with customizable advance notifications ($5$ to $60$ minutes prior) and a daily weigh-in reminder.
 * **24-Hour Timeline & Calendar:** Review your meals and activities on an hour-by-hour vertical timeline with daily summaries and photo thumbnails. Past days preserve immutable snapshots of their active schedules and daily targets.
 * **Home Screen Widgets:** Five device-theme-aware home screen widgets (**Nutrition Summary** (3×2–4×2), **Calories & Net** (2×1–4×1), **Fasting Timer** (2×1), **Calories & Fasting** (4×1), and **Weight & Goal** (2×1–4×1)) with synchronized updates.
-* **Encrypted Multi-Provider API Key Manager:** Securely store multiple Gemini, Claude, and ChatGPT API keys encrypted on-device with live connection testing (`Valid`, `Invalid`, `Rate Limited`).
+* **Flexible AI Access (Built-in AI & BYOK):** Switch between Built-in AI (sign in with an OMADometer account with a daily fair-use allowance) and Bring Your Own Key (BYOK) to store multiple Gemini, Claude, and ChatGPT API keys encrypted on-device with live connection testing (`Valid`, `Invalid`, `Rate Limited`).
+* **In-App Bug Reports & Feature Requests:** Submit bug reports or feature ideas directly from Settings, with up to 3 optional screenshots, optional contact info, and opt-in device diagnostics.
 * **Personalized Dashboard & Display:** Set custom calorie and macro goals, toggle dashboard metric visibility, choose $12$h/$24$h clock and date formats, and switch between System, Light, and Dark themes.
 
 ## Installation
@@ -66,36 +67,12 @@ The compiled APK will be generated at `app/build/outputs/apk/debug/app-debug.apk
   ```bash
   ./gradlew connectedDebugAndroidTest
   ```
-* **Release Builds & Emulator Launch:**
+* **Notes for Building from Source:**
 
-   **Note:** Building a release-signed APK requires a private `omadometer-release.jks` keystore file in the project root, which is excluded from Git for security. If you cloned this repository, generate your own keystore once before running the release commands below (or use `installDebug` above for standard debug testing):
-  ```
-  keytool -genkey -v -keystore omadometer-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias omadometer
-  ```
-  *(If you run `./gradlew assembleRelease` without a keystore configured, Gradle falls back to debug signing.)*
+  * **Debug Builds Only:** Building a release-signed APK requires the private `omadometer-release.jks` keystore file, which is excluded from Git for security. If you cloned this repository, use debug builds (`installDebug` or `./gradlew assembleDebug` above); running `./gradlew assembleRelease` without the release keystore falls back to debug signing.
+  * **Offline & BYOK Ready:** Fresh open-source clones build and run cleanly with all offline tracking and Bring Your Own Key (BYOK) AI features working normally. The Built-in AI service and in-app Bug Reports / Feature Requests are only available in official pre-built releases.
 
-  * **Build the signed release APK:**
-    ```powershell
-    # Windows
-    $pw = Read-Host "Keystore password (hidden)" -AsSecureString
-    $plainPw = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($pw))
-    $env:SIGNING_KEYSTORE_PATH = (Resolve-Path "omadometer-release.jks").Path
-    $env:SIGNING_KEYSTORE_PASSWORD = $plainPw
-    $env:SIGNING_KEY_ALIAS = "omadometer"
-    $env:SIGNING_KEY_PASSWORD = $plainPw
-    .\gradlew.bat assembleRelease
-    ```
-    ```bash
-    # Linux / macOS
-    SIGNING_KEYSTORE_PATH="$(pwd)/omadometer-release.jks" \
-    SIGNING_KEYSTORE_PASSWORD="your-password" \
-    SIGNING_KEY_ALIAS="omadometer" \
-    SIGNING_KEY_PASSWORD="your-password" \
-    ./gradlew assembleRelease
-    ```
-    The signed APK will be generated at `app/build/outputs/apk/release/app-release.apk`.
-
-  * **Build, sign, and launch on the Windows `medium_phone` emulator:**
+  * **Build and launch on the Windows `medium_phone` emulator:**
     ```powershell
     .\run-emulator.bat
     ```

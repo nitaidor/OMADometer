@@ -58,16 +58,15 @@ private data class HelpTopic(
 
 private val HELP_TOPICS = listOf(
     HelpTopic(
-        title = "1. Getting Started & AI API Keys",
-        summary = "Add Gemini, Claude, or ChatGPT keys and check connection status.",
+        title = "1. Getting Started & AI Access",
+        summary = "Use Built-in AI with an OMADometer account, or add your own Gemini, Claude, or ChatGPT key.",
         icon = Icons.Default.Key,
         body = """
-            OMADometer connects directly to your own AI API key so there are no subscriptions or paywalls.
+            OMADometer supports both Built-in AI (via an OMADometer account) and Bring Your Own Key (BYOK) in Settings → AI Source & Keys.
 
-            • Supported Providers: Google Gemini, Anthropic Claude, and OpenAI (ChatGPT).
-            • Adding a Key: Go to Settings → AI API Keys, select your provider (Gemini, Claude, or ChatGPT) first, optionally give it a nickname (e.g., "Free Tier"), and paste your key.
-            • Switching & Checking Keys: Tap any saved key to make it active. The app automatically verifies whether the key is valid, rate-limited, or invalid.
-            • On-Device Security: Your keys are encrypted on your phone and never shared with any third-party server.
+            • Built-in AI: Choose Built-in AI and sign in with your OMADometer account to analyze meals, text entries, and activities using your daily fair-use allowance without setting up an API key.
+            • Bring Your Own Key (BYOK): Choose BYOK to use your own Google Gemini, Anthropic Claude, or OpenAI (ChatGPT) API key. Pick your provider first, optionally add a nickname (e.g., "Free Tier"), and paste your key. Tap any saved key to make it active; the app automatically verifies whether it is valid, rate-limited, or invalid.
+            • On-Device Security: Both your saved API keys and your OMADometer account password are encrypted locally on your phone.
         """.trimIndent()
     ),
     HelpTopic(
@@ -167,13 +166,14 @@ private val HELP_TOPICS = listOf(
         """.trimIndent()
     ),
     HelpTopic(
-        title = "10. Display, Privacy & App Updates",
-        summary = "Customize themes, formats, dashboard cards, and updates.",
+        title = "10. Display, Privacy, Feedback & App Updates",
+        summary = "Customize themes, formats, dashboard cards, feedback, and updates.",
         icon = Icons.Default.Settings,
         body = """
             • Personalize Display: Under Settings → Appearance & Display, choose System / Light / Dark theme, Metric / Imperial / System units, 12-hour or 24-hour clocks, date format (DD/MM/YYYY or MM/DD/YYYY), and toggle which metric cards appear on Home and Day View.
             • Home Screen Widgets: Add any of the 5 OMADometer widgets to your phone's home screen: Nutrition Summary (3×2–4×2), Calories & Net (2×1–4×1), Fasting Timer (2×1), Calories & Fasting (4×1), or Weight & Goal (2×1–4×1). All widgets automatically follow your device's Light/Dark theme.
-            • Local Privacy: All meal logs, photos, weights, and encrypted API keys stay locally on your device. No account or cloud database is used.
+            • Local Privacy: All meal logs, photos, weights, saved food conversion ratios, and encrypted credentials stay locally on your device. No cloud nutrition or weight database is used.
+            • Bug Reports & Feature Requests: Open Settings → Report a Bug / Suggest a Feature (below Help) to send feedback directly from the app, with up to 3 optional screenshots, optional contact info, and opt-in device diagnostics.
             • Updates: Use Check for Updates in Settings (or the automatic startup check when opening the app) to view in-app release notes, browse View Past Releases when up to date, and download/install new releases directly from GitHub.
         """.trimIndent()
     )

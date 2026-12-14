@@ -38,9 +38,9 @@ if defined DEVICE_ONLINE goto after_boot
 echo Starting emulator 'medium_phone'...
 where android >nul 2>&1
 if not errorlevel 1 (
-    call android emulator start medium_phone
+    call android emulator start --cold medium_phone
 ) else (
-    start "" emulator.exe -avd medium_phone
+    start "" emulator.exe -avd medium_phone -no-snapshot-load
 )
 
 echo Waiting for Android to finish booting...
