@@ -63,6 +63,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SingleChoiceSegmentedButtonRowScope
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -74,6 +75,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -83,6 +85,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -658,7 +661,7 @@ fun SettingsScreen(
                             AiAccessMode.BUILT_IN to stringResource(R.string.settings_ai_mode_built_in),
                             AiAccessMode.BYOK to stringResource(R.string.settings_ai_mode_byok)
                         )
-                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        DirectionalSingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                             aiModeOptions.forEachIndexed { idx, (mode, label) ->
                                 SegmentedButton(
                                     selected = settings.aiAccessMode == mode,
@@ -683,7 +686,7 @@ fun SettingsScreen(
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     Icon(Icons.Default.AccountCircle, contentDescription = null)
-                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Spacer(modifier = Modifier.width(10.dp))
                                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                         Row(
                                             verticalAlignment = Alignment.CenterVertically,
@@ -712,16 +715,13 @@ fun SettingsScreen(
                                                 Text(
                                                     text = stringResource(R.string.settings_daily_fair_use_summary, used, limit),
                                                     style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             }
                                             Text(
                                                 text = stringResource(R.string.settings_tap_manage_account),
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                maxLines = 1
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                             ApiKeyStatusRow(
                                                 status = builtIn.validationStatus,
@@ -739,7 +739,8 @@ fun SettingsScreen(
                                 if (builtIn.isConfigured) {
                                     TextButton(
                                         onClick = { viewModel.checkBuiltInAi() },
-                                        enabled = builtIn.validationStatus != ApiKeyValidationStatus.CHECKING
+                                        enabled = builtIn.validationStatus != ApiKeyValidationStatus.CHECKING,
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                                     ) {
                                         Text(stringResource(R.string.settings_action_check), maxLines = 1, softWrap = false)
                                     }
@@ -999,7 +1000,7 @@ fun SettingsScreen(
                                 style = MaterialTheme.typography.labelLarge
                             )
                             val sexOptions = listOf(BiologicalSex.MALE, BiologicalSex.FEMALE)
-                            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                            DirectionalSingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                                 sexOptions.forEachIndexed { idx, sex ->
                                     SegmentedButton(
                                         selected = selectedSex == sex,
@@ -1402,7 +1403,7 @@ fun SettingsScreen(
                         OmadMode.SINGLE_MEAL_TIME to stringResource(R.string.settings_omad_single),
                         OmadMode.EATING_WINDOW to stringResource(R.string.settings_omad_window)
                     )
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    DirectionalSingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         modeOptions.forEachIndexed { index, (mode, label) ->
                             SegmentedButton(
                                 selected = schedule.mode == mode,
@@ -1642,7 +1643,7 @@ fun SettingsScreen(
                         ThemePreference.LIGHT to stringResource(R.string.settings_option_light),
                         ThemePreference.DARK to stringResource(R.string.settings_option_dark)
                     )
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    DirectionalSingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         themeOptions.forEachIndexed { idx, (pref, label) ->
                             SegmentedButton(
                                 selected = settings.themePreference == pref,
@@ -1675,7 +1676,7 @@ fun SettingsScreen(
                         MeasurementUnitPreference.METRIC to stringResource(R.string.settings_option_metric),
                         MeasurementUnitPreference.IMPERIAL to stringResource(R.string.settings_option_imperial)
                     )
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    DirectionalSingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         unitOptions.forEachIndexed { idx, (pref, label) ->
                             SegmentedButton(
                                 selected = settings.measurementUnit == pref,
@@ -1704,7 +1705,7 @@ fun SettingsScreen(
                         TimeFormatPreference.HOUR_24 to stringResource(R.string.settings_clock_24h),
                         TimeFormatPreference.HOUR_12 to stringResource(R.string.settings_clock_12h)
                     )
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    DirectionalSingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         timeOptions.forEachIndexed { idx, (pref, label) ->
                             SegmentedButton(
                                 selected = settings.timeFormat == pref,
@@ -1724,7 +1725,7 @@ fun SettingsScreen(
                         DateFormatPreference.DD_MM_YYYY to "DD/MM/YYYY",
                         DateFormatPreference.MM_DD_YYYY to "MM/DD/YYYY"
                     )
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    DirectionalSingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         dateOptions.forEachIndexed { idx, (pref, label) ->
                             SegmentedButton(
                                 selected = settings.dateFormat == pref,
@@ -2055,6 +2056,20 @@ private fun ExactAlarmsPermissionBanner() {
         ) {
             Text(stringResource(R.string.action_allow))
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DirectionalSingleChoiceSegmentedButtonRow(
+    modifier: Modifier = Modifier,
+    content: @Composable SingleChoiceSegmentedButtonRowScope.() -> Unit
+) {
+    key(LocalLayoutDirection.current) {
+        SingleChoiceSegmentedButtonRow(
+            modifier = modifier,
+            content = content
+        )
     }
 }
 

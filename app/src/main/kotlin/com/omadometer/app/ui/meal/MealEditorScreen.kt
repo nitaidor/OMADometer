@@ -65,6 +65,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -77,6 +78,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -84,6 +86,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.omadometer.app.OmadApplication
@@ -726,31 +729,33 @@ fun MealEditorScreen(
                                     }
                                 }
 
-                                SingleChoiceSegmentedButtonRow(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .testTag("portion_mode_toggle")
-                                ) {
-                                    val options = listOf(
-                                        PortionViewMode.FRIENDLY to stringResource(R.string.meal_units_friendly),
-                                        PortionViewMode.DETAILED to detailedToggleLabel
-                                    )
-                                    options.forEachIndexed { index, (mode, label) ->
-                                        SegmentedButton(
-                                            selected = state.portionViewMode == mode,
-                                            onClick = { viewModel.onPortionViewModeChanged(mode) },
-                                            icon = {},
-                                            shape = SegmentedButtonDefaults.itemShape(
-                                                index = index,
-                                                count = options.size
-                                            )
-                                        ) {
-                                            Text(
-                                                text = label,
-                                                maxLines = 1,
-                                                softWrap = false,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
+                                key(LocalLayoutDirection.current) {
+                                    SingleChoiceSegmentedButtonRow(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .testTag("portion_mode_toggle")
+                                    ) {
+                                        val options = listOf(
+                                            PortionViewMode.FRIENDLY to stringResource(R.string.meal_units_friendly),
+                                            PortionViewMode.DETAILED to detailedToggleLabel
+                                        )
+                                        options.forEachIndexed { index, (mode, label) ->
+                                            SegmentedButton(
+                                                selected = state.portionViewMode == mode,
+                                                onClick = { viewModel.onPortionViewModeChanged(mode) },
+                                                icon = {},
+                                                shape = SegmentedButtonDefaults.itemShape(
+                                                    index = index,
+                                                    count = options.size
+                                                )
+                                            ) {
+                                                Text(
+                                                    text = label,
+                                                    maxLines = 1,
+                                                    softWrap = false,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -764,10 +769,10 @@ fun MealEditorScreen(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(horizontal = 14.dp, vertical = 10.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Column(modifier = Modifier.weight(1f)) {
+                                        Column {
                                             Text(
                                                 text = stringResource(R.string.meal_total_card),
                                                 style = MaterialTheme.typography.labelMedium,
@@ -788,7 +793,7 @@ fun MealEditorScreen(
                                         }
                                         Row(
                                             modifier = Modifier.weight(1f),
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
                                         ) {
                                             MacroBadge(stringResource(R.string.macro_short_p), state.totals.proteinGrams, ProteinAccent, Modifier.weight(1f))
                                             MacroBadge(stringResource(R.string.macro_short_c), state.totals.carbsGrams, CarbsAccent, Modifier.weight(1f))
@@ -870,13 +875,21 @@ private fun MacroBadge(
             fontWeight = FontWeight.Bold,
             maxLines = 1
         )
+        val gramsText = stringResource(R.string.metric_grams_value, PortionRatioEngine.formatMacro(grams))
+        val baseSize = MaterialTheme.typography.bodyMedium.fontSize
+        var fontSize by remember(gramsText, baseSize) { mutableStateOf(baseSize) }
         Text(
-            text = stringResource(R.string.metric_grams_value, PortionRatioEngine.formatMacro(grams)),
-            style = MaterialTheme.typography.bodyMedium,
+            text = gramsText,
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = fontSize),
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             softWrap = false,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
+            onTextLayout = { result ->
+                if (result.hasVisualOverflow && fontSize > 10.sp) {
+                    fontSize = (fontSize.value - 1f).coerceAtLeast(10f).sp
+                }
+            }
         )
     }
 }
