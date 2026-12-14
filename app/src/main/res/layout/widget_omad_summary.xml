@@ -31,6 +31,7 @@
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
@@ -38,6 +39,9 @@
                         android:id="@+id/widget_calories_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
                         android:text="Calories Eaten"
                         android:textColor="@color/widget_text_secondary"
                         android:textSize="11sp" />
@@ -46,6 +50,9 @@
                         android:id="@+id/widget_calories_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
                         android:text="1,350 kcal"
                         android:textColor="@color/widget_text_primary"
                         android:textSize="18sp"
@@ -62,6 +69,9 @@
                         android:id="@+id/widget_calories_remaining"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
                         android:text="650 kcal left"
                         android:textColor="@color/widget_accent_primary"
                         android:textSize="12sp"
@@ -71,6 +81,9 @@
                         android:id="@+id/widget_calories_target"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
                         android:text="Target: 2,000 kcal"
                         android:textColor="@color/widget_text_secondary"
                         android:textSize="10sp" />
@@ -92,24 +105,30 @@
         <LinearLayout
             android:id="@+id/widget_macros_row"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_marginTop="6dp"
+            android:layout_weight="1.15"
             android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/widget_protein_col"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
                 android:background="@drawable/widget_bg_inner"
+                android:gravity="center_vertical"
                 android:orientation="vertical"
                 android:paddingHorizontal="8dp"
-                android:paddingVertical="5dp">
+                android:paddingVertical="4dp">
 
                 <TextView
+                    android:id="@+id/widget_protein_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
                     android:text="Protein"
                     android:textColor="@color/widget_accent_protein"
                     android:textSize="10sp"
@@ -119,6 +138,9 @@
                     android:id="@+id/widget_protein_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
                     android:text="112g"
                     android:textColor="@color/widget_text_primary"
                     android:textSize="12sp"
@@ -138,6 +160,9 @@
                     android:id="@+id/widget_protein_target"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
                     android:text="/ 150g"
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="10sp" />
@@ -146,17 +171,22 @@
             <LinearLayout
                 android:id="@+id/widget_carbs_col"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:layout_marginHorizontal="2dp"
                 android:layout_weight="1"
                 android:background="@drawable/widget_bg_inner"
+                android:gravity="center_vertical"
                 android:orientation="vertical"
                 android:paddingHorizontal="8dp"
-                android:paddingVertical="5dp">
+                android:paddingVertical="4dp">
 
                 <TextView
+                    android:id="@+id/widget_carbs_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
                     android:text="Carbs"
                     android:textColor="@color/widget_accent_carbs"
                     android:textSize="10sp"
@@ -166,6 +196,9 @@
                     android:id="@+id/widget_carbs_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
                     android:text="120g"
                     android:textColor="@color/widget_text_primary"
                     android:textSize="12sp"
@@ -185,6 +218,9 @@
                     android:id="@+id/widget_carbs_target"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
                     android:text="/ 200g"
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="10sp" />
@@ -193,17 +229,22 @@
             <LinearLayout
                 android:id="@+id/widget_fat_col"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:layout_marginStart="4dp"
                 android:layout_weight="1"
                 android:background="@drawable/widget_bg_inner"
+                android:gravity="center_vertical"
                 android:orientation="vertical"
                 android:paddingHorizontal="8dp"
-                android:paddingVertical="5dp">
+                android:paddingVertical="4dp">
 
                 <TextView
+                    android:id="@+id/widget_fat_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
                     android:text="Fat"
                     android:textColor="@color/widget_accent_fat"
                     android:textSize="10sp"
@@ -213,6 +254,9 @@
                     android:id="@+id/widget_fat_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
                     android:text="46g"
                     android:textColor="@color/widget_text_primary"
                     android:textSize="12sp"
@@ -232,6 +276,9 @@
                     android:id="@+id/widget_fat_target"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
                     android:text="/ 65g"
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="10sp" />
@@ -242,12 +289,14 @@
         <LinearLayout
             android:id="@+id/widget_burned_section"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_marginTop="6dp"
+            android:layout_weight="1"
             android:background="@drawable/widget_bg_inner"
+            android:gravity="center_vertical"
             android:orientation="vertical"
             android:paddingHorizontal="10dp"
-            android:paddingVertical="6dp">
+            android:paddingVertical="4dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -259,8 +308,10 @@
                     android:id="@+id/widget_burned_value"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
+                    android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="Burned: 350 kcal"
                     android:textColor="@color/widget_text_primary"
@@ -272,6 +323,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/widget_bg_chip"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
                     android:paddingHorizontal="6dp"
                     android:paddingVertical="2dp"
                     android:text="Net: 1,000 kcal"
@@ -295,6 +349,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="Target: 500 kcal (150 left)"
                 android:textColor="@color/widget_text_secondary"

@@ -7,12 +7,12 @@
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingHorizontal="12dp"
-    android:paddingVertical="6dp">
+    android:paddingVertical="8dp">
 
     <!-- Left: Calories & Net -->
     <LinearLayout
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:layout_marginEnd="12dp"
         android:layout_weight="1.15"
         android:orientation="vertical">
@@ -30,6 +30,7 @@
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="1,350 kcal"
                 android:textColor="@color/widget_text_primary"
@@ -42,6 +43,7 @@
                 android:layout_height="wrap_content"
                 android:background="@drawable/widget_bg_chip"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:paddingHorizontal="6dp"
                 android:paddingVertical="2dp"
@@ -51,15 +53,25 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
         <ProgressBar
             android:id="@+id/widget_compact_cal_progress"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
-            android:layout_height="5dp"
-            android:layout_marginVertical="4dp"
+            android:layout_height="6dp"
+            android:layout_marginVertical="3dp"
             android:max="100"
             android:progress="68"
             android:progressDrawable="@drawable/widget_progress_calories" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -74,6 +86,7 @@
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="650 kcal left"
                 android:textColor="@color/widget_accent_primary"
@@ -85,6 +98,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="Target: 2,000"
                 android:textColor="@color/widget_text_secondary"
@@ -95,7 +109,7 @@
     <!-- Right: Fasting Timer -->
     <LinearLayout
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:layout_weight="0.85"
         android:gravity="center"
         android:orientation="vertical">
@@ -103,9 +117,11 @@
         <TextView
             android:id="@+id/widget_compact_timer_headline"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:ellipsize="end"
-            android:gravity="center_horizontal"
+            android:gravity="center"
+            android:includeFontPadding="false"
             android:maxLines="1"
             android:text="OMAD Opens in"
             android:textColor="@color/widget_text_secondary"
@@ -114,14 +130,12 @@
         <TextView
             android:id="@+id/widget_compact_timer_countdown"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:autoSizeMaxTextSize="14sp"
-            android:autoSizeMinTextSize="11sp"
-            android:autoSizeStepGranularity="1sp"
-            android:autoSizeTextType="uniform"
+            android:layout_height="0dp"
+            android:layout_weight="1.35"
             android:ellipsize="end"
-            android:gravity="center_horizontal"
-            android:maxLines="2"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="1"
             android:text="3h 45m"
             android:textColor="@color/widget_text_primary"
             android:textSize="14sp"
@@ -130,10 +144,12 @@
         <TextView
             android:id="@+id/widget_compact_timer_subtitle"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:ellipsize="end"
-            android:gravity="center_horizontal"
-            android:maxLines="2"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="1"
             android:text="Next meal at 18:00"
             android:textColor="@color/widget_text_secondary"
             android:textSize="10sp" />

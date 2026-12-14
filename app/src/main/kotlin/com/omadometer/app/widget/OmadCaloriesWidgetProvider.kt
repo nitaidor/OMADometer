@@ -12,6 +12,8 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.Color
 import android.os.Build
+import android.os.Bundle
+import android.util.TypedValue
 import android.widget.RemoteViews
 import com.omadometer.app.MainActivity
 import com.omadometer.app.OmadApplication
@@ -40,6 +42,22 @@ class OmadCaloriesWidgetProvider : AppWidgetProvider() {
             try {
                 updateWidgets(context, appWidgetManager, appWidgetIds)
                 OmadWidgetRefresher.refreshAll(context, excludeProvider = OmadCaloriesWidgetProvider::class.java)
+            } finally {
+                pendingResult.finish()
+            }
+        }
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle
+    ) {
+        val pendingResult = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            try {
+                updateWidgets(context, appWidgetManager, intArrayOf(appWidgetId))
             } finally {
                 pendingResult.finish()
             }
@@ -99,36 +117,82 @@ class OmadCaloriesWidgetProvider : AppWidgetProvider() {
             val errorText = Color.parseColor(if (isDark) "#FFB4AB" else "#BA1A1A")
             val trackColor = Color.parseColor(if (isDark) "#2F3A38" else "#C7D6D2")
 
+            val calText = "${PortionRatioEngine.formatCalories(consumed.calories)} kcal"
+            val netText = "Net: ${formatSignedNetCalories(consumed.calories, burned)}"
+            val hasTarget = targetCal != null && targetCal > 0
+            val remaining = if (hasTarget) targetCal!! - consumed.calories.roundToInt() else 0
+            val remainingLabel = when {
+                !hasTarget -> "No target set"
+                remaining >= 0 -> "$remaining kcal left"
+                else -> "${-remaining} kcal over"
+            }
+            val targetLabel = if (hasTarget) "Target: $targetCal kcal" else "Tap to configure"
+            val dm = context.resources.displayMetrics
+
             for (widgetId in appWidgetIds) {
+                val options = appWidgetManager.getAppWidgetOptions(widgetId)
+                val bounds = WidgetLayoutSizing.resolveBoundsDp(
+                    context = context,
+                    options = options,
+                    defaultWidthDp = 280,
+                    defaultHeightDp = 76
+                )
+                val heightScale = (bounds.heightDp / 76f).coerceIn(0.95f, 1.38f)
+                val availWidthPx = (bounds.widthDp - 24f).coerceAtLeast(100f) * dm.density
+                val gapPx = 8f * dm.density
+
+                val netBadgeSp = (10f * heightScale).coerceAtMost(13f)
+                val calValueSp = WidgetLayoutSizing.fitAsymmetricRowLeftSp(
+                    leftText = calText,
+                    rightText = netText,
+                    leftMaxSp = (15.5f * heightScale).coerceAtMost(21f),
+                    rightSp = netBadgeSp,
+                    leftMinSp = 10f,
+                    leftBold = true,
+                    rightBold = true,
+                    dm = dm,
+                    availWidthPx = availWidthPx,
+                    gapPx = gapPx,
+                    rightExtraPx = 12f * dm.density
+                )
+                val bottomSizeSp = WidgetLayoutSizing.fitRowFontSizeSp(
+                    leftText = remainingLabel,
+                    rightText = targetLabel,
+                    maxSp = (10.5f * heightScale).coerceAtMost(13.5f),
+                    minSp = 7.5f,
+                    isBold = false,
+                    dm = dm,
+                    availWidthPx = availWidthPx,
+                    gapPx = gapPx
+                )
+
                 val views = RemoteViews(context.packageName, R.layout.widget_calories_only)
                 views.setOnClickPendingIntent(R.id.widget_cal_root, pendingIntent)
 
                 views.setInt(R.id.widget_cal_root, "setBackgroundResource", cardBg)
                 views.setInt(R.id.widget_cal_net_badge, "setBackgroundResource", chipBg)
 
+                views.setTextViewTextSize(R.id.widget_cal_value, TypedValue.COMPLEX_UNIT_SP, calValueSp)
+                views.setTextViewTextSize(R.id.widget_cal_net_badge, TypedValue.COMPLEX_UNIT_SP, netBadgeSp)
+                views.setTextViewTextSize(R.id.widget_cal_remaining, TypedValue.COMPLEX_UNIT_SP, bottomSizeSp)
+                views.setTextViewTextSize(R.id.widget_cal_target, TypedValue.COMPLEX_UNIT_SP, bottomSizeSp)
+
                 views.setTextColor(R.id.widget_cal_value, primaryText)
                 views.setTextColor(R.id.widget_cal_net_badge, chipText)
                 views.setTextColor(R.id.widget_cal_target, secondaryText)
 
-                views.setTextViewText(
-                    R.id.widget_cal_value,
-                    "${PortionRatioEngine.formatCalories(consumed.calories)} kcal"
-                )
-                views.setTextViewText(
-                    R.id.widget_cal_net_badge,
-                    "Net: ${formatSignedNetCalories(consumed.calories, burned)}"
-                )
+                views.setTextViewText(R.id.widget_cal_value, calText)
+                views.setTextViewText(R.id.widget_cal_net_badge, netText)
 
-                if (targetCal != null && targetCal > 0) {
-                    val remaining = targetCal - consumed.calories.roundToInt()
-                    val remainingLabel = if (remaining >= 0) "$remaining kcal left" else "${-remaining} kcal over"
+                if (hasTarget) {
+                    val safeTarget = targetCal!!
                     views.setTextViewText(R.id.widget_cal_remaining, remainingLabel)
                     views.setTextColor(
                         R.id.widget_cal_remaining,
                         if (remaining >= 0) accentText else errorText
                     )
-                    views.setTextViewText(R.id.widget_cal_target, "Target: $targetCal kcal")
-                    val progress = ((consumed.calories / targetCal.toDouble()) * 100.0)
+                    views.setTextViewText(R.id.widget_cal_target, targetLabel)
+                    val progress = ((consumed.calories / safeTarget.toDouble()) * 100.0)
                         .roundToInt()
                         .coerceIn(0, 100)
                     views.setProgressBar(R.id.widget_cal_progress, 100, progress, false)
@@ -136,7 +200,7 @@ class OmadCaloriesWidgetProvider : AppWidgetProvider() {
                         views.setColorStateList(
                             R.id.widget_cal_progress,
                             "setProgressTintList",
-                            ColorStateList.valueOf(if (consumed.calories > targetCal) errorText else accentText)
+                            ColorStateList.valueOf(if (consumed.calories > safeTarget) errorText else accentText)
                         )
                         views.setColorStateList(
                             R.id.widget_cal_progress,
@@ -145,9 +209,9 @@ class OmadCaloriesWidgetProvider : AppWidgetProvider() {
                         )
                     }
                 } else {
-                    views.setTextViewText(R.id.widget_cal_remaining, "No target set")
+                    views.setTextViewText(R.id.widget_cal_remaining, remainingLabel)
                     views.setTextColor(R.id.widget_cal_remaining, secondaryText)
-                    views.setTextViewText(R.id.widget_cal_target, "Tap to configure")
+                    views.setTextViewText(R.id.widget_cal_target, targetLabel)
                     views.setProgressBar(R.id.widget_cal_progress, 100, 0, false)
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         views.setColorStateList(

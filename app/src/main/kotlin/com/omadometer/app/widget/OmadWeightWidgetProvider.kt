@@ -7,11 +7,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.Typeface
 import android.os.Bundle
 import android.text.format.DateFormat
-import android.util.DisplayMetrics
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
@@ -147,27 +144,32 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
 
             for (widgetId in appWidgetIds) {
                 val options = appWidgetManager.getAppWidgetOptions(widgetId)
-                val effectiveWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
-                    .takeIf { it > 0 } ?: 130
-                val isWide = effectiveWidthDp >= 210
+                val bounds = WidgetLayoutSizing.resolveBoundsDp(
+                    context = context,
+                    options = options,
+                    defaultWidthDp = 130,
+                    defaultHeightDp = 76
+                )
+                val isWide = bounds.widthDp >= 210
+                val heightScale = (bounds.heightDp / 76f).coerceIn(0.95f, 1.35f)
 
-                val availRowPx = (effectiveWidthDp - 24f).coerceAtLeast(80f) * dm.density
+                val availRowPx = (bounds.widthDp - 24f).coerceAtLeast(80f) * dm.density
                 val gapPx = 8f * dm.density
 
-                val labelSizeSp = fitRowFontSizeSp(
+                val labelSizeSp = WidgetLayoutSizing.fitRowFontSizeSp(
                     leftText = "Current Weight",
                     rightText = "Desired Weight",
-                    maxSp = if (isWide) 11f else 9.5f,
+                    maxSp = ((if (isWide) 11.5f else 10f) * heightScale).coerceAtMost(14f),
                     minSp = 7f,
                     isBold = false,
                     dm = dm,
                     availWidthPx = availRowPx,
                     gapPx = gapPx
                 )
-                val valueSizeSp = fitRowFontSizeSp(
+                val valueSizeSp = WidgetLayoutSizing.fitRowFontSizeSp(
                     leftText = combinedCurrentText,
                     rightText = desiredText,
-                    maxSp = if (isWide) 16f else 13f,
+                    maxSp = ((if (isWide) 16.5f else 13.5f) * heightScale).coerceAtMost(21f),
                     minSp = 8f,
                     isBold = true,
                     dm = dm,
@@ -175,9 +177,9 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                     gapPx = gapPx
                 )
                 val timestampSizeSp = if (timestampText != null) {
-                    fitSingleLineSp(
+                    WidgetLayoutSizing.fitSingleLineSp(
                         text = timestampText,
-                        maxSp = if (isWide) 10.5f else 9.5f,
+                        maxSp = ((if (isWide) 11f else 9.5f) * heightScale).coerceAtMost(13.5f),
                         minSp = 7.5f,
                         isBold = false,
                         dm = dm,
@@ -187,9 +189,9 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                     9.5f
                 }
                 val chipSizeSp = if (remainingText != null) {
-                    fitSingleLineSp(
+                    WidgetLayoutSizing.fitSingleLineSp(
                         text = remainingText,
-                        maxSp = if (isWide) 12f else 10.5f,
+                        maxSp = ((if (isWide) 12f else 10.5f) * heightScale).coerceAtMost(15f),
                         minSp = 8f,
                         isBold = true,
                         dm = dm,
@@ -243,52 +245,6 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
 
                 appWidgetManager.updateAppWidget(widgetId, views)
             }
-        }
-
-        private fun fitRowFontSizeSp(
-            leftText: String,
-            rightText: String,
-            maxSp: Float,
-            minSp: Float,
-            isBold: Boolean,
-            dm: DisplayMetrics,
-            availWidthPx: Float,
-            gapPx: Float
-        ): Float {
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                typeface = if (isBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-            }
-            var sp = maxSp
-            while (sp > minSp) {
-                paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, dm)
-                if (paint.measureText(leftText) + paint.measureText(rightText) + gapPx <= availWidthPx) {
-                    return sp
-                }
-                sp -= 0.5f
-            }
-            return minSp
-        }
-
-        private fun fitSingleLineSp(
-            text: String,
-            maxSp: Float,
-            minSp: Float,
-            isBold: Boolean,
-            dm: DisplayMetrics,
-            availWidthPx: Float
-        ): Float {
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                typeface = if (isBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-            }
-            var sp = maxSp
-            while (sp > minSp) {
-                paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, dm)
-                if (paint.measureText(text) <= availWidthPx) {
-                    return sp
-                }
-                sp -= 0.5f
-            }
-            return minSp
         }
     }
 }

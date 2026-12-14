@@ -7,14 +7,16 @@
     android:gravity="center"
     android:orientation="vertical"
     android:paddingHorizontal="10dp"
-    android:paddingVertical="6dp">
+    android:paddingVertical="8dp">
 
     <TextView
         android:id="@+id/widget_timer_only_headline"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:ellipsize="end"
-        android:gravity="center_horizontal"
+        android:gravity="center"
+        android:includeFontPadding="false"
         android:maxLines="1"
         android:text="OMAD Opens in"
         android:textColor="@color/widget_text_secondary"
@@ -23,26 +25,26 @@
     <TextView
         android:id="@+id/widget_timer_only_countdown"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:autoSizeMaxTextSize="14sp"
-        android:autoSizeMinTextSize="11sp"
-        android:autoSizeStepGranularity="1sp"
-        android:autoSizeTextType="uniform"
+        android:layout_height="0dp"
+        android:layout_weight="1.35"
         android:ellipsize="end"
-        android:gravity="center_horizontal"
-        android:maxLines="2"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="1"
         android:text="3h 45m"
         android:textColor="@color/widget_text_primary"
-        android:textSize="14sp"
+        android:textSize="15sp"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/widget_timer_only_subtitle"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:ellipsize="end"
-        android:gravity="center_horizontal"
-        android:maxLines="2"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="1"
         android:text="Next meal at 18:00"
         android:textColor="@color/widget_text_secondary"
         android:textSize="10sp" />

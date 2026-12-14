@@ -10,7 +10,9 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.Color
+import android.os.Bundle
 import android.text.format.DateFormat
+import android.util.TypedValue
 import android.widget.RemoteViews
 import com.omadometer.app.MainActivity
 import com.omadometer.app.OmadApplication
@@ -34,6 +36,22 @@ class OmadTimerWidgetProvider : AppWidgetProvider() {
             try {
                 updateWidgets(context, appWidgetManager, appWidgetIds)
                 OmadWidgetRefresher.refreshAll(context, excludeProvider = OmadTimerWidgetProvider::class.java)
+            } finally {
+                pendingResult.finish()
+            }
+        }
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle
+    ) {
+        val pendingResult = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            try {
+                updateWidgets(context, appWidgetManager, intArrayOf(appWidgetId))
             } finally {
                 pendingResult.finish()
             }
@@ -91,11 +109,52 @@ class OmadTimerWidgetProvider : AppWidgetProvider() {
             val primaryText = Color.parseColor(if (isDark) "#DFE4E2" else "#171D1C")
             val secondaryText = Color.parseColor(if (isDark) "#BEC9C6" else "#3F4947")
 
+            val dm = context.resources.displayMetrics
+
             for (widgetId in appWidgetIds) {
+                val options = appWidgetManager.getAppWidgetOptions(widgetId)
+                val bounds = WidgetLayoutSizing.resolveBoundsDp(
+                    context = context,
+                    options = options,
+                    defaultWidthDp = 140,
+                    defaultHeightDp = 76
+                )
+                val heightScale = (bounds.heightDp / 76f).coerceIn(0.95f, 1.38f)
+                val availWidthPx = (bounds.widthDp - 24f).coerceAtLeast(80f) * dm.density
+
+                val headlineSizeSp = WidgetLayoutSizing.fitSingleLineSp(
+                    text = timerStatus.headline,
+                    maxSp = (11f * heightScale).coerceAtMost(14f),
+                    minSp = 8.5f,
+                    isBold = false,
+                    dm = dm,
+                    availWidthPx = availWidthPx
+                )
+                val countdownSizeSp = WidgetLayoutSizing.fitSingleLineSp(
+                    text = timerStatus.countdownText,
+                    maxSp = (14.5f * heightScale).coerceAtMost(20f),
+                    minSp = 10.5f,
+                    isBold = true,
+                    dm = dm,
+                    availWidthPx = availWidthPx
+                )
+                val subtitleSizeSp = WidgetLayoutSizing.fitSingleLineSp(
+                    text = timerStatus.scheduleSubtitle,
+                    maxSp = (10f * heightScale).coerceAtMost(13f),
+                    minSp = 8f,
+                    isBold = false,
+                    dm = dm,
+                    availWidthPx = availWidthPx
+                )
+
                 val views = RemoteViews(context.packageName, R.layout.widget_timer_only)
                 views.setOnClickPendingIntent(R.id.widget_timer_only_root, pendingIntent)
 
                 views.setInt(R.id.widget_timer_only_root, "setBackgroundResource", cardBg)
+                views.setTextViewTextSize(R.id.widget_timer_only_headline, TypedValue.COMPLEX_UNIT_SP, headlineSizeSp)
+                views.setTextViewTextSize(R.id.widget_timer_only_countdown, TypedValue.COMPLEX_UNIT_SP, countdownSizeSp)
+                views.setTextViewTextSize(R.id.widget_timer_only_subtitle, TypedValue.COMPLEX_UNIT_SP, subtitleSizeSp)
+
                 views.setTextColor(R.id.widget_timer_only_headline, secondaryText)
                 views.setTextColor(R.id.widget_timer_only_countdown, primaryText)
                 views.setTextColor(R.id.widget_timer_only_subtitle, secondaryText)
