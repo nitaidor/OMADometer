@@ -3,6 +3,7 @@ package com.omadometer.app.ui.weight
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.omadometer.app.R
 import com.omadometer.app.data.local.WeighInEntity
 import com.omadometer.app.data.preferences.AppSettings
 import com.omadometer.app.data.preferences.SettingsRepository
@@ -212,14 +213,17 @@ class WeightLossViewModel(
             weighInRepository.saveWeighIn(entity)
             settingsRepository.updateUserProfile(updatedProfile)
 
+            val ctx = settingsRepository.currentLocalizedContext()
             when (val res = automaticTargetsManager.recalculateIfEnabled()) {
-                AutoTargetsResult.Disabled -> statusMessageFlow.value = "Weigh-in saved."
-                is AutoTargetsResult.MissingProfile -> statusMessageFlow.value =
-                    "Weigh-in saved. Add ${res.missingFields.joinToString(", ")} to auto-calculate targets."
+                AutoTargetsResult.Disabled -> statusMessageFlow.value = ctx.getString(R.string.weighin_saved)
+                is AutoTargetsResult.MissingProfile -> statusMessageFlow.value = ctx.getString(
+                    R.string.weighin_saved_missing_profile,
+                    res.missingFields.joinToString(", ")
+                )
                 is AutoTargetsResult.Updated -> statusMessageFlow.value =
-                    "Weigh-in saved & AI daily targets updated."
+                    ctx.getString(R.string.weighin_saved_targets_updated)
                 is AutoTargetsResult.Failed -> statusMessageFlow.value =
-                    "Weigh-in saved. ${res.message}"
+                    ctx.getString(R.string.weighin_saved_with_note, res.message)
             }
         }
     }
@@ -228,7 +232,7 @@ class WeightLossViewModel(
         viewModelScope.launch {
             weighInRepository.deleteWeighIn(weighInId)
             automaticTargetsManager.recalculateIfEnabled()
-            statusMessageFlow.value = "Weigh-in removed."
+            statusMessageFlow.value = settingsRepository.currentLocalizedContext().getString(R.string.weighin_removed)
         }
     }
 

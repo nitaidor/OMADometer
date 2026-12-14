@@ -1,0 +1,663 @@
+<resources>
+    <string name="app_name">OMADometer</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">首页</string>
+    <string name="nav_today">今日</string>
+    <string name="nav_weight">体重</string>
+    <string name="nav_calendar">日历</string>
+    <string name="nav_settings">设置</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="action_back">返回</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_close">关闭</string>
+    <string name="action_save">保存</string>
+    <string name="action_delete">删除</string>
+    <string name="action_edit">编辑</string>
+    <string name="action_remove">移除</string>
+    <string name="action_done">完成</string>
+    <string name="action_ok">确定</string>
+    <string name="action_retry">重试</string>
+    <string name="action_settings">设置</string>
+    <string name="action_expand">展开</string>
+    <string name="action_collapse">收起</string>
+    <string name="action_select">选择</string>
+    <string name="action_select_all">全选</string>
+    <string name="action_deselect_all">取消全选</string>
+    <string name="action_allow">允许</string>
+    <string name="action_send">发送</string>
+    <string name="action_sending">发送中...</string>
+    <string name="label_not_set">未设置</string>
+    <string name="label_optional">可选</string>
+    <string name="label_selected">已选</string>
+
+    <!-- Language & Units -->
+    <string name="lang_system_default">系统默认</string>
+    <string name="unit_g">克</string>
+    <string name="unit_mg">毫克</string>
+    <string name="unit_ml">毫升</string>
+    <string name="unit_oz">盎司</string>
+    <string name="unit_fl_oz">液量盎司</string>
+    <string name="unit_kg">公斤</string>
+    <string name="unit_lbs">磅</string>
+    <string name="unit_cm">厘米</string>
+    <string name="unit_ft">英尺</string>
+    <string name="unit_in">英寸</string>
+    <string name="unit_kcal">千卡</string>
+    <string name="unit_hour_short">小时</string>
+    <string name="unit_minute_short">分钟</string>
+    <string name="unit_second_short">秒</string>
+    <string name="unit_years_short">%d岁</string>
+    <string name="unit_years_full">%d 岁</string>
+    <string name="label_bmi_value">BMI %s</string>
+    <string name="macro_short_p">蛋白</string>
+    <string name="macro_short_c">碳水</string>
+    <string name="macro_short_f">脂肪</string>
+    <string name="macro_summary_line">蛋白 %1$sg \u00B7 碳水 %2$sg \u00B7 脂肪 %3$sg</string>
+    <string name="kcal_macros_line">%1$s 千卡 \u00B7 蛋白 %2$sg \u00B7 碳水 %3$sg \u00B7 脂肪 %4$sg</string>
+
+    <!-- Weight Remaining -->
+    <string name="weight_goal_reached">已达成目标！</string>
+    <string name="weight_to_lose">还需减重 %1$s %2$s</string>
+    <string name="weight_to_gain">还需增重 %1$s %2$s</string>
+
+    <!-- Fasting Timer -->
+    <string name="timer_off_headline">断食计划已关闭</string>
+    <string name="timer_off_countdown">无有效进食窗口</string>
+    <string name="timer_off_subtitle">请在设置中启用 OMAD 或进食窗口</string>
+    <string name="timer_meal_now_headline">OMAD 用餐时间</string>
+    <string name="timer_meal_now_countdown">OMAD 正在进行中</string>
+    <string name="timer_scheduled_at">预定于 %s</string>
+    <string name="timer_meal_approaching_headline">即将到用餐时间</string>
+    <string name="timer_in_duration">%s 后</string>
+    <string name="timer_fasting_headline">断食中</string>
+    <string name="timer_meal_in">距用餐还有 %s</string>
+    <string name="timer_daily_omad_at">每日 OMAD：%s</string>
+    <string name="timer_eating_window_range">进食窗口：%1$s \u2013 %2$s</string>
+    <string name="timer_window_open_headline">进食窗口已开启</string>
+    <string name="timer_closes_in">距关闭还有 %s</string>
+    <string name="timer_window_opens_in">距开启还有 %s</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">OMAD 与称重提醒</string>
+    <string name="notif_channel_desc">在 OMAD 用餐前、进食窗口开启/关闭前以及每日称重时发送提醒</string>
+    <string name="notif_default_body">日程提醒</string>
+    <string name="notif_omad_title">OMAD 用餐提醒</string>
+    <string name="notif_omad_now">到您的 OMAD 用餐时间了（%s）。</string>
+    <string name="notif_omad_soon">距离您的 OMAD 用餐（%1$s）还有 %2$d 分钟。</string>
+    <string name="notif_window_open_title">进食窗口开启</string>
+    <string name="notif_window_open_now">您的进食窗口（%s）现已开启。</string>
+    <string name="notif_window_open_soon">您的进食窗口将在 %1$d 分钟后开启（%2$s）。</string>
+    <string name="notif_window_close_title">进食窗口关闭</string>
+    <string name="notif_window_close_now">您的进食窗口（%s）已关闭。</string>
+    <string name="notif_window_close_soon">您的进食窗口将在 %1$d 分钟后关闭（%2$s）。</string>
+    <string name="notif_weighin_title">每日称重提醒</string>
+    <string name="notif_weighin_body">该记录今天的体重了（%s）。</string>
+
+    <!-- Dashboard & Widgets -->
+    <string name="metric_calories_eaten">摄入热量</string>
+    <string name="metric_protein">蛋白质</string>
+    <string name="metric_carbs">碳水化合物</string>
+    <string name="metric_fat">脂肪</string>
+    <string name="metric_calories_value">%s 千卡</string>
+    <string name="metric_calories_burned_short">已消耗 -%s 千卡</string>
+    <string name="metric_calories_negative">-%s 千卡</string>
+    <string name="metric_grams_value">%sg</string>
+    <string name="metric_of_grams_target">目标 %dg</string>
+    <string name="metric_calories_left">剩余 %d 千卡</string>
+    <string name="metric_calories_over">超出 %d 千卡</string>
+    <string name="metric_target_kcal">目标：%d 千卡</string>
+    <string name="metric_no_target_set">未设目标</string>
+    <string name="metric_no_target_short">无目标</string>
+    <string name="metric_tap_to_configure">点击配置</string>
+    <string name="metric_for_this_date">当前日期</string>
+    <string name="metric_all_hidden">所有仪表盘营养指标已在设置中隐藏。</string>
+    <string name="metric_burned_value">已消耗：%s 千卡</string>
+    <string name="metric_net_badge">净热量：%s</string>
+    <string name="metric_kcal_left_to_burn">还需消耗 %1$d 千卡 \u00B7 目标：%2$d 千卡</string>
+    <string name="metric_left_to_burn_only">还需消耗 %d 千卡</string>
+    <string name="metric_burn_target_reached">消耗目标已达成！ \u00B7 目标：%d 千卡</string>
+    <string name="metric_burn_target_reached_only">消耗目标已达成！</string>
+    <string name="metric_no_burn_target_tap">无消耗目标 \u00B7 点击配置</string>
+    <string name="metric_no_burn_target_date">无消耗目标（%s）</string>
+    <string name="metric_no_burn_target">无消耗目标</string>
+    <string name="metric_net_signed_positive">+%d 千卡</string>
+    <string name="metric_net_signed_negative">%d 千卡</string>
+    <string name="metric_net_zero">0 千卡</string>
+    <string name="widget_current_weight">当前体重</string>
+    <string name="widget_desired_weight">目标体重</string>
+    <string name="widget_no_weighin_yet">暂无称重记录</string>
+    <string name="widget_tap_to_set">点击设置</string>
+
+    <!-- Widget Labels -->
+    <string name="widget_label_summary">营养摘要</string>
+    <string name="widget_label_calories">摄入与净热量</string>
+    <string name="widget_label_timer">断食计时器</string>
+    <string name="widget_label_compact">热量与断食</string>
+    <string name="widget_label_weight">体重与目标</string>
+
+    <!-- Shared Cards & Sheets -->
+    <string name="default_meal_title">餐食</string>
+    <string name="default_scanned_meal_title">扫码识餐</string>
+    <string name="default_logged_meal_title">已记录餐食</string>
+    <string name="default_activity_title">活动</string>
+    <plurals name="items_count">
+        <item quantity="other">%d 项</item>
+    </plurals>
+    <string name="sheet_log_meal_or_activity">记录餐食或活动</string>
+    <string name="sheet_log_a_meal">记录餐食</string>
+    <string name="sheet_take_photo">拍照记录</string>
+    <string name="sheet_take_photo_desc">使用相机 + AI 识别餐盘食物</string>
+    <string name="sheet_choose_gallery">从相册选择</string>
+    <string name="sheet_choose_gallery_desc">选择已有餐食照片进行识别</string>
+    <string name="sheet_log_without_photo">无图记录</string>
+    <string name="sheet_log_without_photo_desc">输入食物或选择已保存食物进行批量查询</string>
+    <string name="sheet_log_activity">记录活动（消耗热量）</string>
+    <string name="sheet_log_activity_desc">手动记录运动或日常活动消耗的热量</string>
+    <string name="error_future_time_select">无法选择未来的时间。</string>
+
+    <!-- Home / Today Screen -->
+    <string name="home_setup_ai_prompt">请在设置中登录账号或添加 AI API 密钥以识别餐食。</string>
+    <string name="home_action_setup">去设置</string>
+    <string name="home_builtin_issue_prefix">内置 AI：%s</string>
+    <string name="home_check_account_settings">请在设置中检查您的账号。</string>
+    <string name="home_action_fix">修复</string>
+    <string name="home_key_issue_format">%1$s：%2$s</string>
+    <string name="home_check_key_settings">请在设置中检查 API 密钥。</string>
+    <string name="home_action_fix_key">修复密钥</string>
+    <string name="home_weight_bmi_format">体重：%1$s \u00B7 %2$s</string>
+    <string name="home_weight_only_format">体重：%s</string>
+    <string name="home_no_weighin_logged">尚未记录体重</string>
+    <string name="home_goal_format">目标：%s</string>
+    <string name="home_set_desired_weight_settings">在设置中设定目标体重</string>
+    <string name="home_updating_ai_targets">正在更新 AI 目标...</string>
+    <string name="action_weigh_in">记体重</string>
+    <string name="home_log_section_title">记录餐食或活动</string>
+    <string name="action_camera">拍照</string>
+    <string name="action_gallery">相册</string>
+    <string name="home_log_without_photo_btn">无图记录（输入食物）</string>
+    <string name="home_todays_entries">今日记录</string>
+    <string name="home_entries_logged_count">已记录 %d 项</string>
+    <string name="home_no_entries_today">今天尚未记录餐食或活动。您可以在上方拍照、输入食物或记录消耗热量。</string>
+
+    <!-- Weigh-In Dialog & Profile -->
+    <string name="weighin_time_title">称重时间</string>
+    <string name="weighin_dialog_edit">编辑称重</string>
+    <string name="weighin_dialog_log">记录体重</string>
+    <string name="weighin_delete_desc">删除称重记录</string>
+    <string name="weighin_weight_label">体重（%s）</string>
+    <string name="weighin_weight_placeholder_imperial">例如 165.0</string>
+    <string name="weighin_weight_placeholder_metric">例如 75.0</string>
+    <string name="weighin_body_profile">身体档案</string>
+    <string name="weighin_edit_profile_desc">编辑档案</string>
+    <string name="weighin_profile_setup_title">个人资料（用于自动 AI 目标计算）</string>
+    <string name="weighin_profile_edit_title">编辑个人资料</string>
+    <string name="profile_height_cm_label">身高（厘米）</string>
+    <string name="profile_height_cm_placeholder">例如 175</string>
+    <string name="profile_height_ft_label">身高（英尺）</string>
+    <string name="profile_height_inches_label">英寸</string>
+    <string name="profile_select_dob">选择出生日期</string>
+    <string name="profile_dob_button">出生日期：%s</string>
+    <string name="profile_biological_sex">生理性别</string>
+    <string name="sex_male">男</string>
+    <string name="sex_female">女</string>
+    <string name="error_invalid_weight">请输入大于 0 的有效体重。</string>
+    <string name="error_future_weighin">称重日期和时间不能晚于当前时间。</string>
+    <string name="error_invalid_height_cm">请输入有效的身高（厘米）。</string>
+    <string name="error_invalid_height_imperial">请输入有效的英尺和英寸（0\u201311 英寸）。</string>
+    <string name="error_future_dob">出生日期不能是未来日期。</string>
+    <string name="weighin_saved">体重已保存。</string>
+    <string name="weighin_saved_missing_profile">体重已保存。请补充 %s 以自动计算目标。</string>
+    <string name="weighin_saved_targets_updated">体重已保存，并已更新 AI 每日目标。</string>
+    <string name="weighin_saved_with_note">体重已保存。%s</string>
+    <string name="weighin_removed">称重记录已移除。</string>
+    <string name="profile_field_weighin">称重</string>
+    <string name="profile_field_height">身高</string>
+    <string name="profile_field_dob">出生日期</string>
+    <string name="profile_field_sex">性别</string>
+    <string name="auto_targets_no_key">未配置有效的 OMADometer 账号或 API 密钥。请在设置中登录或添加密钥以计算自动目标。</string>
+    <string name="auto_targets_failed">自动计算营养目标失败。</string>
+
+    <!-- Weight Loss Screen -->
+    <string name="weight_loss_title">减重追踪</string>
+    <string name="weight_return_current_month">返回\n本月</string>
+    <string name="weight_updating_ai_targets">正在更新自动 AI 目标...</string>
+    <string name="weight_monthly_averages">月度平均值</string>
+    <plurals name="logged_days_count">
+        <item quantity="other">已记录 %d 天</item>
+    </plurals>
+    <string name="weight_avg_eaten">日均摄入</string>
+    <string name="weight_avg_burned">日均消耗</string>
+    <string name="weight_avg_net">日均净热量</string>
+    <string name="weight_weighins_month">称重记录（%s）</string>
+    <string name="weight_tap_to_edit">点击任意记录即可编辑</string>
+    <string name="weight_none_in_month">%s 尚无称重记录。点击上方“+ 记体重”开始追踪。</string>
+    <string name="weight_trend_title">体重趋势</string>
+    <string name="weight_no_entries_plot">本月暂无体重数据可供绘图。</string>
+    <string name="weight_day_1">第1天</string>
+    <string name="weight_day_n">第%d天</string>
+    <string name="weight_dashed_desired">虚线：目标体重（%s）</string>
+
+    <!-- Calendar & Day Timeline -->
+    <string name="calendar_title">饮食日历</string>
+    <string name="calendar_this_month">本月</string>
+    <string name="calendar_prev_month">上个月</string>
+    <string name="calendar_next_month">下个月</string>
+    <string name="timeline_log_fab">记录</string>
+    <string name="timeline_weight_bmi_time">体重：%1$s \u00B7 %2$s（%3$s）</string>
+    <string name="timeline_weight_time">体重：%1$s（%2$s）</string>
+    <string name="timeline_weight_none">体重：当日未记录</string>
+    <string name="timeline_weight_future">体重：未来日期</string>
+    <string name="timeline_add_weigh_in">+ 记体重</string>
+    <string name="timeline_fasting_off">断食计划：关闭</string>
+    <string name="timeline_omad_meal_at">OMAD 用餐时间：%s</string>
+    <string name="timeline_eating_window_at">进食窗口：%1$s \u2013 %2$s</string>
+    <string name="timeline_band_eating_window">进食窗口</string>
+    <string name="timeline_band_omad">OMAD</string>
+
+    <!-- Camera & Photo Review -->
+    <string name="camera_title">扫描餐食照片</string>
+    <string name="camera_permission_title">拍摄餐食照片需要相机权限。</string>
+    <string name="camera_permission_subtitle">您可以在下方授予权限，或从相册选择已有照片。</string>
+    <string name="camera_grant_permission">授予相机权限</string>
+    <string name="camera_choose_gallery_instead">改为从相册选择</string>
+    <string name="camera_error_preview">无法启动相机预览。</string>
+    <string name="camera_error_capture">拍照失败。</string>
+    <string name="camera_take_photo_desc">拍照</string>
+    <string name="photo_review_title">预览照片</string>
+    <string name="photo_review_analyze">分析照片</string>
+    <string name="photo_review_preview_desc">餐食照片预览</string>
+    <string name="photo_review_context_title">为 AI 添加补充说明（可选）</string>
+    <string name="photo_review_context_desc">补充照片中不易看出的细节，例如已去皮、烹饪用油、隐藏夹心，或只吃了一部分。</string>
+    <string name="photo_review_context_placeholder">例如：\"没吃鸡皮\"、\"用了1汤匙橄榄油烹调\"</string>
+
+    <!-- Text Batch & Saved Foods Picker -->
+    <string name="picker_saved_foods_title">从已保存食物中选择</string>
+    <string name="picker_search_placeholder">搜索已保存食物...</string>
+    <string name="picker_empty_saved">您的换算表中还没有已保存的食物。</string>
+    <string name="picker_no_search_match">没有匹配 \"%s\" 的食物。</string>
+    <string name="picker_done_count">完成（已选 %d 项）</string>
+    <string name="batch_title">无图记录</string>
+    <string name="batch_continue_saved">使用已保存食物继续（不调用 AI）</string>
+    <string name="batch_get_foods_mixed">获取食物（AI 识别新增 + %d 项已保存）</string>
+    <string name="batch_get_foods">获取食物与换算比例</string>
+    <string name="batch_target_date">目标日期：%s</string>
+    <string name="batch_no_ai_warning">分析新食物前，请先在设置中登录或添加 AI API 密钥。</string>
+    <string name="batch_intro_title">选择已保存食物或输入新食物</string>
+    <string name="batch_intro_body">\u2022 如果仅从下方的已保存换算表中挑选食物，不会触发 AI 调用（0 消耗，即时完成！）。\n\u2022 如果在文本框中输入新食物，您当前的 AI 服务将一次性批量获取其换算比例。</string>
+    <string name="batch_new_foods_label">新食物（将询问 AI）：</string>
+    <string name="batch_new_foods_field_label">未保存的新食物（若仅用已保存食物则留空）</string>
+    <string name="batch_new_foods_placeholder">例如：\"牛排、两勺熟白米饭、四个水煮蛋\"</string>
+    <string name="batch_saved_section_title">已保存食物换算表</string>
+    <string name="batch_browse_saved">浏览已保存</string>
+    <string name="batch_browse_count">浏览 (%d)</string>
+    <string name="batch_selected_from_chart">已从换算表选择 (%d)：</string>
+
+    <!-- Meal Editor & Meal Details -->
+    <string name="meal_time_title">用餐时间</string>
+    <string name="meal_delete_title">删除这顿餐食？</string>
+    <string name="meal_delete_confirm_details">此操作将永久移除该餐食并更新当天的总计数据。</string>
+    <string name="meal_delete_confirm_editor">此操作将移除该餐食并重新计算当天的热量及三大营养素总计。</string>
+    <string name="meal_details_title">餐食详情</string>
+    <string name="meal_delete_desc">删除餐食</string>
+    <string name="meal_edit_btn">编辑餐食</string>
+    <string name="meal_not_found">未找到餐食。</string>
+    <string name="meal_review_title">确认餐食</string>
+    <string name="meal_units_friendly">常用单位</string>
+    <string name="meal_units_detailed_imperial">精确单位（盎司 / 液量盎司）</string>
+    <string name="meal_units_detailed_metric">精确单位（克 / 毫升）</string>
+    <string name="meal_total_nutrition">总营养成分</string>
+    <string name="meal_food_items_count">食物明细 (%d)</string>
+    <string name="meal_retry_context_title">补充说明后重试</string>
+    <string name="meal_retry_context_body">添加细节或纠错说明（例如：\"没吃鸡皮\"、\"去掉薯条\"、\"米饭是1碗\"）。手动添加及从已保存选择的食物会保留。</string>
+    <string name="meal_retry_context_label">补充说明</string>
+    <string name="meal_retry_context_placeholder">例如：\"没吃皮，去掉薯条\"</string>
+    <string name="meal_retry_btn">重新分析</string>
+    <string name="meal_reanalyzing">正在结合补充说明重新分析...</string>
+    <string name="meal_retry_with_context_btn">补充说明后重新分析</string>
+    <string name="meal_add_food_placeholder">+ 添加食物（例如 3个鸡蛋）</string>
+    <string name="meal_add_food_desc">添加食物</string>
+    <string name="meal_saved_foods_desc">已保存食物</string>
+    <string name="meal_analyzing_ai">正在使用 AI 分析餐食...</string>
+    <string name="meal_analyzing_ai_sub">正在估算常用单位、精确比例、热量与营养素。</string>
+    <string name="meal_could_not_load">无法加载餐食</string>
+    <string name="meal_total_header">总计：%s 千卡</string>
+    <string name="meal_title_label">餐食名称</string>
+    <string name="meal_total_card">本餐总计</string>
+    <string name="meal_empty_items">本餐暂无食物项目，请在下方添加。</string>
+    <string name="meal_fetching_ratio">正在获取份量比例与营养素...</string>
+    <string name="meal_ratio_format">换算：%1$s %2$s = %3$s %4$s</string>
+    <string name="meal_chart_badge">换算表</string>
+    <string name="meal_remove_item_desc">移除 %s</string>
+    <string name="meal_error_missing_id">缺少餐食标识符。</string>
+    <string name="meal_error_not_found">未能找到该餐食。</string>
+    <string name="meal_error_no_photo">未选择餐食照片。</string>
+    <string name="meal_error_read_photo">无法读取照片：%s</string>
+    <string name="meal_error_unknown">未知错误</string>
+    <string name="meal_error_no_ai_retry">未配置有效的 OMADometer 账号或 API 密钥。请在设置中登录或添加密钥，然后点击重试。</string>
+    <string name="meal_error_no_ai">未配置有效的 OMADometer 账号或 API 密钥。请在设置中登录或添加密钥。</string>
+    <string name="meal_error_no_ai_short">无有效 OMADometer 账号或 API 密钥。请在设置中登录或添加密钥。</string>
+    <string name="meal_error_analyze_photo">分析照片失败。</string>
+    <string name="meal_error_no_foods_selected">未选择或输入任何食物。</string>
+    <string name="meal_error_analyze_foods">分析食物失败。</string>
+    <string name="meal_error_fetch_ratio">获取食物比例失败。</string>
+    <string name="meal_error_photo_cache">照片已不在缓存中。</string>
+    <string name="meal_error_reanalyze">重新分析餐食失败。</string>
+    <string name="meal_error_wait_loading">请等待加载中的食物完成，或将其移除。</string>
+    <string name="meal_error_enter_qty">请为至少一种食物输入大于 0 的数量。</string>
+    <string name="meal_error_future">不能记录未来时间的餐食。</string>
+    <string name="meal_error_save">无法保存餐食。</string>
+    <string name="meal_error_delete">删除餐食失败。</string>
+
+    <!-- Activity Editor & Details -->
+    <string name="activity_details_title">活动详情</string>
+    <string name="activity_delete_title">删除活动？</string>
+    <string name="activity_delete_confirm_details">此操作将永久移除该活动，并更新当天的消耗热量与净热量。</string>
+    <string name="activity_delete_confirm_editor">此操作将移除该活动，并重新计算当天的消耗热量与净热量。</string>
+    <string name="activity_edit_btn">编辑活动</string>
+    <string name="activity_log_title">记录活动</string>
+    <string name="activity_not_found">未找到活动。</string>
+    <string name="activity_error_not_found">未能找到该活动。</string>
+    <string name="activity_calories_burned">消耗热量</string>
+    <string name="activity_notes_label">备注</string>
+    <string name="activity_time_title">活动时间</string>
+    <string name="activity_save_changes">保存更改</string>
+    <string name="activity_save_btn">保存活动</string>
+    <string name="activity_name_label">活动名称</string>
+    <string name="activity_name_placeholder">例如：跑步、健身房、步行</string>
+    <string name="activity_burned_field_label">消耗热量（千卡）</string>
+    <string name="activity_burned_placeholder">例如：350</string>
+    <string name="activity_notes_field_label">备注（可选）</string>
+    <string name="activity_notes_placeholder">例如：坡度快走 45 分钟</string>
+    <string name="activity_error_calories">请输入大于 0 的消耗热量。</string>
+    <string name="activity_error_future">不能记录未来时间的活动。</string>
+    <string name="activity_error_save">保存活动失败。</string>
+    <string name="activity_error_delete">删除活动失败。</string>
+
+    <!-- Saved Chart Screen -->
+    <string name="saved_chart_title">已保存换算表</string>
+    <string name="saved_chart_selected_count">已选 %d 项</string>
+    <string name="saved_chart_cancel_selection">取消选择</string>
+    <string name="saved_chart_delete_selected">删除所选</string>
+    <string name="saved_chart_search_placeholder">搜索已保存食物...</string>
+    <string name="saved_chart_empty">暂无已保存换算记录。识别的食物与通过“+ 添加”录入的项目会自动标准化为 1 单位并保存在这里。</string>
+    <string name="saved_chart_no_match">没有匹配 \"%s\" 的已保存食物。</string>
+    <string name="saved_chart_delete_single_title">删除 \"%s\"？</string>
+    <plurals name="entries_selected_delete_title">
+        <item quantity="other">删除所选的 %d 条记录？</item>
+    </plurals>
+    <string name="saved_chart_delete_single_body">已保存的餐食会保留各自原有的营养记录，但之后使用“+ 添加”时会重新向 AI 查询该食物。</string>
+    <string name="saved_chart_delete_mass_body">已保存的餐食会保留各自原有的营养记录，但之后使用“+ 添加”时会重新向 AI 查询这些食物。</string>
+    <string name="saved_chart_delete_count_btn">删除 (%d)</string>
+    <string name="saved_chart_edit_desc">编辑 %s</string>
+    <string name="saved_chart_remove_desc">移除 %s</string>
+    <string name="saved_chart_edit_dialog_title">编辑已保存食物比例</string>
+    <string name="saved_chart_ratio_per_unit">每 1 %s 的比例</string>
+    <string name="saved_chart_default_unit">单位</string>
+    <string name="saved_chart_exact_qty_label">精确数量（%s）</string>
+    <string name="saved_chart_calories_label">热量（千卡）</string>
+    <string name="saved_chart_protein_label">蛋白质（克）</string>
+    <string name="saved_chart_carbs_label">碳水化合物（克）</string>
+    <string name="saved_chart_fat_label">脂肪（克）</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">设置</string>
+    <string name="settings_ai_section_title">AI 与 API 密钥</string>
+    <string name="settings_ai_mode_built_in">内置 AI</string>
+    <string name="settings_ai_mode_byok">BYOK</string>
+    <string name="settings_no_omad_account">无 OMADometer 账号</string>
+    <string name="settings_daily_fair_use_summary">每日公平使用额度：今日已用 %1$d / %2$d</string>
+    <string name="settings_tap_manage_account">点击管理账号</string>
+    <string name="settings_tap_enter_credentials">点击输入用户名和密码</string>
+    <string name="settings_action_check">检查</string>
+    <string name="settings_no_active_key">无有效 API 密钥</string>
+    <string name="settings_key_preview_count">%1$s（已保存 %2$d 个）</string>
+    <string name="settings_tap_to_manage">点击管理</string>
+    <string name="settings_tap_add_key">点击添加 Gemini、Claude 或 ChatGPT 密钥</string>
+    <string name="settings_action_check_key">检查密钥</string>
+    <string name="settings_body_profile_section">身体档案与称重提醒</string>
+    <string name="settings_latest_weighin">最近称重：%s</string>
+    <string name="settings_no_weighin_yet">尚未记录体重（请在首页或体重标签页记录）</string>
+    <string name="settings_height_label">身高</string>
+    <string name="settings_dob_label">出生日期</string>
+    <string name="settings_dob_age_format">%1$s（%2$d 岁）</string>
+    <string name="settings_desired_weight_label">目标体重</string>
+    <string name="settings_edit_profile_goal">编辑档案与目标</string>
+    <string name="settings_desired_weight_field">目标体重（%s）</string>
+    <string name="settings_desired_weight_hint">可选目标体重</string>
+    <string name="settings_save_profile_goal">保存档案与目标</string>
+    <string name="settings_daily_weighin_reminder">每日称重提醒</string>
+    <string name="settings_weighin_reminder_time">称重提醒时间</string>
+    <string name="settings_targets_section">每日营养目标</string>
+    <string name="settings_auto_targets_title">自动目标（AI）</string>
+    <string name="settings_auto_targets_desc">自动读取您最新的称重、身高、年龄（根据出生日期计算）、生理性别与目标体重（如有设置），向当前使用的 AI 请求推荐的每日食物摄入及活动消耗目标。</string>
+    <string name="settings_auto_targets_missing">自动目标缺少以下信息：%s。</string>
+    <string name="settings_calculating_ai_targets">正在计算 AI 目标...</string>
+    <string name="settings_recalculate_now">立即重新计算</string>
+    <string name="settings_calories_label">热量</string>
+    <string name="settings_daily_burn_target">每日消耗目标</string>
+    <string name="settings_edit_targets">编辑目标</string>
+    <string name="settings_targets_hint">将任意字段留空可使其目标区域保持灰显。更新目标不会更改过去日期的历史目标。</string>
+    <string name="settings_daily_burn_target_kcal">每日消耗目标（千卡）</string>
+    <string name="settings_save_targets">保存目标</string>
+    <string name="settings_clear_targets">清空</string>
+    <string name="settings_omad_section">OMAD 与断食计划</string>
+    <string name="settings_omad_off">关闭</string>
+    <string name="settings_omad_single">OMAD</string>
+    <string name="settings_omad_window">时间窗口</string>
+    <string name="settings_omad_off_desc">断食计时器及用餐/窗口提醒已关闭。</string>
+    <string name="settings_daily_omad_time">每日 OMAD 用餐时间</string>
+    <string name="settings_notify_before_meal">餐前提醒</string>
+    <string name="settings_window_starts">窗口开启</string>
+    <string name="settings_window_closes">窗口关闭</string>
+    <string name="settings_notify_before_window_start">窗口开启前提醒</string>
+    <string name="settings_notify_before_window_close">窗口关闭前提醒</string>
+    <string name="settings_omad_meal_picker">OMAD 用餐时间</string>
+    <string name="settings_window_start_picker">进食窗口开启</string>
+    <string name="settings_window_close_picker">进食窗口关闭</string>
+    <string name="settings_weighin_picker">每日称重提醒</string>
+    <string name="settings_lead_minutes_chip">提前 %d 分钟</string>
+    <string name="settings_unset">未设置</string>
+    <string name="settings_exact_alarm_notice">精确闹钟权限已关闭（提醒时间可能会有几分钟偏差）。</string>
+    <plurals name="saved_foods_ratio_count">
+        <item quantity="other">已缓存 %d 条食物比例，用于即时 + 添加</item>
+    </plurals>
+    <string name="settings_appearance_section">外观与显示</string>
+    <string name="settings_language_label">语言</string>
+    <string name="settings_language_dialog_title">应用语言</string>
+    <string name="settings_language_active_system">当前使用：%s</string>
+    <string name="settings_theme_label">主题</string>
+    <string name="settings_option_system">跟随系统</string>
+    <string name="settings_option_light">浅色</string>
+    <string name="settings_option_dark">深色</string>
+    <string name="settings_units_label">计量单位</string>
+    <string name="settings_option_metric">公制</string>
+    <string name="settings_option_imperial">英制</string>
+    <string name="settings_units_active_imperial">当前使用：英制（lbs, ft/in, oz, fl oz）</string>
+    <string name="settings_units_active_metric">当前使用：公制（kg, cm, g, ml）</string>
+    <string name="settings_clock_format">时间格式</string>
+    <string name="settings_clock_24h">24 小时制</string>
+    <string name="settings_clock_12h">12 小时制</string>
+    <string name="settings_date_format">日期格式</string>
+    <string name="settings_dashboard_visibility">首页与单日仪表盘显示项</string>
+    <string name="settings_show_calories">显示摄入热量</string>
+    <string name="settings_show_protein">显示蛋白质</string>
+    <string name="settings_show_carbs">显示碳水化合物</string>
+    <string name="settings_show_fat">显示脂肪</string>
+    <string name="settings_show_burned_net">显示消耗与净热量</string>
+    <string name="settings_show_weight_goal">显示体重与剩余目标</string>
+    <string name="settings_help">帮助</string>
+    <string name="settings_report_feedback">报告问题 / 建议功能</string>
+    <string name="settings_about">关于 OMADometer</string>
+    <string name="settings_check_updates">检查更新</string>
+
+    <!-- Language Switch & Saved Food Translation Dialogs -->
+    <plurals name="saved_foods_count">
+        <item quantity="other">%d 项已保存食物</item>
+    </plurals>
+    <plurals name="ai_requests_count">
+        <item quantity="other">%d 次 AI 请求</item>
+    </plurals>
+    <string name="lang_switch_confirm_title">切换到%s？</string>
+    <string name="lang_switch_confirm_builtin">切换到%1$s前需要先翻译 %2$s。这将消耗您每日公平使用额度中的 %3$s。</string>
+    <string name="lang_switch_confirm_byok">切换到%1$s前需要先翻译 %2$s。这将通过您当前的 API 密钥消耗 %3$s。</string>
+    <string name="lang_switch_confirm_btn">翻译并切换</string>
+    <string name="lang_switch_translating_title">正在翻译已保存食物...</string>
+    <string name="lang_switch_translating_single">正在翻译为%s...</string>
+    <string name="lang_switch_translating_batch">正在翻译为%1$s（第 %2$d / %3$d 批）...</string>
+    <string name="lang_switch_blocked_title">切换语言需要 AI</string>
+    <string name="lang_switch_blocked_body">您有 %1$s 需要在切换到%2$s前进行翻译。请先连接互联网并在设置中登录内置 AI 或添加 API 密钥。</string>
+    <string name="lang_switch_error_title">无法翻译已保存食物</string>
+    <string name="lang_switch_error_fallback">翻译已保存食物失败。</string>
+
+    <!-- Settings ViewModel Status Messages -->
+    <string name="vm_empty_credentials">用户名和密码不能为空。</string>
+    <string name="vm_signed_in_as">已登录为 %s。</string>
+    <string name="vm_error_save_creds">无法保存加密凭据。</string>
+    <string name="vm_invalid_credentials">用户名或密码无效。</string>
+    <string name="vm_signed_out">已退出内置 AI。</string>
+    <string name="vm_verifying_account">正在验证 OMADometer 账号...</string>
+    <string name="vm_error_decrypt_creds">无法解密已存储的凭据。</string>
+    <string name="vm_empty_api_key">API 密钥不能为空。</string>
+    <string name="vm_saved_checking_key">已保存 \"%s\"。正在检查密钥...</string>
+    <string name="vm_error_encrypt_key">无法加密 API 密钥。</string>
+    <string name="vm_checking_key">正在检查 API 密钥...</string>
+    <string name="vm_error_decrypt_key">无法解密已存储的密钥。</string>
+    <string name="vm_profile_saved">个人档案已保存。</string>
+    <string name="vm_auto_targets_disabled">已关闭自动目标。您可以手动编辑目标。</string>
+    <string name="vm_add_missing_targets">请补充 %s 以计算自动目标。</string>
+    <string name="vm_ai_targets_updated">AI 每日目标已更新。</string>
+    <string name="vm_daily_targets_saved">每日目标已保存。</string>
+    <string name="vm_saved_chart_cleared">已清空保存的食物换算表。</string>
+    <string name="vm_account_verified">账号已验证。</string>
+    <string name="vm_daily_fair_use_reached">已达到每日公平使用上限。</string>
+    <string name="vm_key_valid_working">密钥有效且可正常使用。</string>
+    <string name="vm_key_rejected">API 密钥被拒绝。</string>
+    <string name="vm_rate_limit_reached">已达到速率限制。</string>
+
+    <!-- API Keys Dialog -->
+    <string name="api_keys_rename_title">重命名 API 密钥</string>
+    <string name="api_keys_friendly_name">备注名称</string>
+    <string name="api_keys_dialog_title">AI API 密钥</string>
+    <string name="api_keys_dialog_desc">密钥会在设备本地加密保存。选择或添加密钥时会自动检查其是否有效。</string>
+    <string name="api_keys_empty">尚未保存任何 API 密钥。请在下方选择服务商并添加密钥。</string>
+    <string name="api_keys_check_desc">检查密钥</string>
+    <string name="api_keys_rename_desc">重命名</string>
+    <string name="api_keys_add_new_header">添加新密钥</string>
+    <string name="api_keys_select_provider">选择 AI 服务商</string>
+    <string name="api_keys_friendly_name_optional">备注名称（可选）</string>
+    <string name="api_keys_friendly_name_placeholder">例如：个人 %s</string>
+    <string name="api_keys_key_field_label">%s API 密钥</string>
+    <string name="api_keys_hide_key">隐藏密钥</string>
+    <string name="api_keys_show_key">显示密钥</string>
+    <string name="api_keys_add_btn"> 添加 %s 密钥</string>
+    <string name="key_status_unchecked">尚未检查</string>
+    <string name="key_status_checking">正在检查 API 密钥...</string>
+    <string name="key_status_valid">有效</string>
+    <string name="key_status_invalid">无效的 API 密钥</string>
+    <string name="key_status_rate_limited">已达速率限制 / 配额用尽</string>
+    <string name="key_status_network_error">检查密钥时出现网络错误</string>
+
+    <!-- Built-in AI Account Dialog -->
+    <string name="builtin_account_title">OMADometer 账号</string>
+    <string name="builtin_signed_in_as">已登录为 %s</string>
+    <string name="builtin_daily_fair_use">每日公平使用额度：今日已使用 %1$d / %2$d 次请求</string>
+    <string name="action_sign_out">退出登录</string>
+    <string name="builtin_sign_in_prompt">使用您的 OMADometer 账号登录。</string>
+    <string name="builtin_username_label">用户名</string>
+    <string name="builtin_password_label">密码</string>
+    <string name="builtin_hide_password">隐藏密码</string>
+    <string name="builtin_show_password">显示密码</string>
+    <string name="builtin_signing_in">正在登录...</string>
+    <string name="action_sign_in">登录</string>
+
+    <!-- Feedback Dialog -->
+    <string name="feedback_title">报告问题 / 建议功能</string>
+    <string name="feedback_type_bug">问题反馈</string>
+    <string name="feedback_type_feature">功能建议</string>
+    <string name="feedback_summary_label">摘要</string>
+    <string name="feedback_bug_summary_hint">简短描述遇到的问题</string>
+    <string name="feedback_feature_summary_hint">简短概括您的想法</string>
+    <string name="feedback_details_label">详细说明</string>
+    <string name="feedback_bug_details_hint">发生了什么以及如何复现...</string>
+    <string name="feedback_feature_details_hint">描述该功能应如何工作...</string>
+    <string name="feedback_attach_screenshots">附加截图（可选，最多 3 张）</string>
+    <string name="feedback_add_screenshots_count">添加截图 (%d/3)</string>
+    <string name="feedback_screenshot_desc">截图</string>
+    <string name="feedback_remove_screenshot_desc">移除截图</string>
+    <string name="feedback_contact_label">联系方式（可选）</string>
+    <string name="feedback_contact_hint">如需回复请留下邮箱或社交账号</string>
+    <string name="feedback_include_tech_info">包含设备技术信息</string>
+    <string name="feedback_error_empty">请同时填写摘要和详细说明。</string>
+    <string name="feedback_error_read_images">无法读取附加的截图。</string>
+    <string name="feedback_sent_success">谢谢！您的反馈已发送。</string>
+
+    <!-- About & Updates Dialogs -->
+    <string name="about_version_label">版本 %s</string>
+    <string name="about_description">基于 AI（Gemini、Claude、ChatGPT）、Jetpack Compose 与离线换算引擎打造的原生 Android 饮食记录、断食计时与 OMAD 伴侣应用。</string>
+    <string name="about_view_github">在 GitHub 上查看</string>
+    <string name="about_license_footer">基于 MIT 许可证发布 \u00B7 \u00A9 2026 OMADometer</string>
+    <string name="update_checking_title">正在检查更新...</string>
+    <string name="update_checking_desc">正在连接 GitHub 验证最新版本。</string>
+    <string name="update_up_to_date_title">已是最新版本！</string>
+    <string name="update_up_to_date_body">当前安装的 OMADometer %s 已是最新版本。</string>
+    <string name="update_view_past_releases">查看历史版本 (%d)</string>
+    <string name="update_available_title">发现新版本！</string>
+    <string name="update_released_date">发布日期：%s</string>
+    <string name="update_later">稍后</string>
+    <string name="update_to_tag">更新至 %s</string>
+    <string name="update_downloading_title">正在下载 %s...</string>
+    <string name="update_downloading_progress">%1$d%% \u00B7 %2$s</string>
+    <string name="update_permission_title">需要权限</string>
+    <string name="update_permission_body">请在 Android 设置中允许 OMADometer 安装未知应用一次，以便安装 %s。</string>
+    <string name="update_allow_install">允许并安装</string>
+    <string name="update_failed_title">检查更新失败</string>
+    <string name="update_open_github">在 GitHub 上打开版本页面</string>
+
+    <!-- Help Screen -->
+    <string name="help_screen_title">帮助与使用指南</string>
+    <string name="help_expand_all">全部展开</string>
+    <string name="help_collapse_all">全部收起</string>
+    <string name="help_intro">点击下方任意部分，了解 OMADometer 各模块的工作方式。</string>
+
+    <string name="help_topic1_title">1. 快速上手与 AI 接入</string>
+    <string name="help_topic1_summary">使用 OMADometer 账号的内置 AI，或添加您自己的 Gemini、Claude 或 ChatGPT 密钥。</string>
+    <string name="help_topic1_body">OMADometer 在 设置 \u2192 AI 与 API 密钥 中同时支持内置 AI（通过 OMADometer 账号）与自带密钥（BYOK）。\n\n\u2022 内置 AI：选择内置 AI 并登录您的 OMADometer 账号，即可使用每日公平使用额度分析餐食、文本输入和翻译已保存食物，无需配置 API 密钥。\n\u2022 自带密钥 (BYOK)：选择 BYOK 即可使用您自己的 Google Gemini、Anthropic Claude 或 OpenAI (ChatGPT) API 密钥。先选择服务商，可选填一个昵称（如 \"Free Tier\"），然后粘贴密钥。点击任意已保存的密钥即可启用，应用会自动检测其是否有效、受限或无效。\n\u2022 本地安全：您保存的 API 密钥以及 OMADometer 账号密码均在手机本地加密存储。</string>
+
+    <string name="help_topic2_title">2. 记录餐食（拍照、相册与文本）</string>
+    <string name="help_topic2_summary">扫描餐盘、挑选照片，或结合零 AI 消耗的已保存项目批量录入食物。</string>
+    <string name="help_topic2_body">您可以从首页、今日 24 小时视图或日历中的任意日期记录餐食：\n\n\u2022 拍照记录 / 从相册选择：预览照片并在分析前可选添加给 AI 的补充说明（例如去除了鸡皮、烹饪用油、隐藏夹心或只吃了一部分）。AI 会识别画面中的每种食物、估算份量并记录热量与营养素（蛋白质、碳水化合物、脂肪）。照片会以紧凑缩略图形式保存在时间线中。\n\u2022 无图记录：\n  - 点击浏览已保存，从已保存食物换算表中选择已有食物。如果您只选择已保存食物且将新食物输入框留空，应用将完全跳过 AI（0 消耗，即时录入）。\n  - 用逗号或换行分隔输入新食物。您可以用数字或中文数词填写数量（如 \"四个水煮蛋，150g 牛排，半个牛油果\"）以自动预填份量，也可以省略数量稍后填写。</string>
+
+    <string name="help_topic3_title">3. 调整份量与常用单位 vs. 精确单位</string>
+    <string name="help_topic3_summary">无需额外调用 AI，即可即时缩放热量与营养素。</string>
+    <string name="help_topic3_body">在编辑器中打开餐食后，每项食物都会保留各自的换算比例：\n\n\u2022 常用单位 vs. 精确单位：切换餐食顶部的开关，可在日常家用单位（个、片、勺、碗/杯）与精确重量/体积（公制 g、mg、ml 或英制 oz、fl oz）之间切换。\n\u2022 即时计算：修改任意数值都会在本地重新计算对应的换算单位、热量和营养素，无网络延迟也不消耗 API。\n\u2022 添加遗漏食物（+ 添加）：在底部栏输入食物（如 \"3个水煮蛋\" 或 \"6 oz 牛排\"）。若该食物已存在于您的换算表中，无需 AI 即可立即加载；否则通过一次快速查询获取基准比例。\n\u2022 补充说明后重新分析：保存新分析的拍照、相册或批量文本餐食前，点击补充说明后重新分析即可向 AI 提供纠错或补充细节。手动添加或从已保存列表中选取的食物都会保留。\n\u2022 查看 vs. 编辑：点击任意已保存的餐食会先打开只读详情页；若需调整份量、日期或时间，请点击编辑餐食。编辑旧餐食时会保留其原本的食物比例，而新添加的食物会使用您最新的换算表。</string>
+
+    <string name="help_topic4_title">4. 已保存食物换算表</string>
+    <string name="help_topic4_summary">受保护、不会被 AI 覆盖的 1 单位食物基准库。</string>
+    <string name="help_topic4_body">每当 AI 分析一种新食物时，其基准比例都会标准化为 1 个常用单位并保存到您的个人换算表中（例如：1 片 = 10 克 = 70 千卡）。\n\n\u2022 防止覆盖：初次拍照识别、批量文本查询以及 + 添加请求绝不会覆盖您换算表中已有的食物。当 AI 识别到您自定义过的食物时，您保存的数值将保持不变。\n\u2022 搜索、修改与删除：打开 设置 \u2192 已保存换算表，可搜索食物、手动调整精确数量、热量或营养素（同时在跨语言时保持食物名称与单位一致），或确认后删除条目。点击选择或长按任意条目即可多选并批量删除。</string>
+
+    <string name="help_topic5_title">5. 活动、消耗热量与净热量</string>
+    <string name="help_topic5_summary">手动记录运动并追踪摄入、消耗与净热量。</string>
+    <string name="help_topic5_body">除餐食外，您还可以在首页、今日或日历任意日期记录运动或日常活动消耗的热量：\n\n\u2022 手动录入：点击记录活动（消耗热量），填写活动名称、消耗热量、日期、时间和可选备注。\n\u2022 摄入 vs. 消耗 vs. 净热量：每日进度条会对照饮食摄入量，以保持每日饮食预算一致。在三大营养素下方，仪表盘会显示相对于可选消耗目标的总消耗热量，以及净热量（摄入减去消耗，例如 +200 千卡或 -200 千卡）。</string>
+
+    <string name="help_topic6_title">6. 称重、档案与减重追踪</string>
+    <string name="help_topic6_summary">追踪体重曲线、月度平均值及距离目标的剩余重量。</string>
+    <string name="help_topic6_body">可在首页仪表盘或体重标签页追踪您的体重与减重进度：\n\n\u2022 记录称重：在首页（或时间线/体重标签页的任意日期）点击记体重。首次使用时，您还可以填写身高、出生日期与生理性别（男 / 女），之后可随时修改。\n\u2022 日视图与月视图：每日 24 小时视图会显示当天最后一次记录的体重。设置身高后，系统会自动计算 BMI 并显示在首页、今日和体重标签页的体重旁。体重标签页展示月度体重折线图、距离目标体重还差的公斤/克（或磅/盎司），以及摄入、消耗与净热量的月度平均值。\n\u2022 单位：在 设置 \u2192 外观与显示 中选择跟随系统（遵循设备地区格式）、公制（kg, cm, g, ml）或英制（lbs, ft/in, oz, fl oz）。切换时，所有已保存的餐食、体重和图表都会自动换算。</string>
+
+    <string name="help_topic7_title">7. 每日目标与自动 AI 目标</string>
+    <string name="help_topic7_summary">手动设定目标，或让 AI 根据您的身体数据重新计算目标。</string>
+    <string name="help_topic7_body">在 设置 \u2192 每日营养目标 中，您可以设定摄入热量、蛋白质、碳水化合物、脂肪和消耗热量的目标。不想追踪的项目可将输入框留空。\n\n\u2022 自动目标（AI）：勾选自动目标，即可让当前启用的 AI 服务商根据您的体重、身高、年龄（出生日期）、性别和目标体重，计算推荐的每日摄入与活动消耗目标。\n\u2022 自动更新：开启自动目标后，每当您记录新体重或修改身高、出生日期、性别或目标体重，目标都会在后台自动更新。\n\u2022 历史快照：今天更新目标绝不会影响过去日期，每个过往日期都会保留当天生效的目标与断食计划。</string>
+
+    <string name="help_topic8_title">8. OMAD 计时器、进食窗口与提醒</string>
+    <string name="help_topic8_summary">配置 OMAD 用餐时间、进食窗口与称重提醒。</string>
+    <string name="help_topic8_body">在 设置 \u2192 OMAD 与断食计划 中选择您的断食方式：\n\n\u2022 OMAD 用餐：设置每日固定一餐的时间，首页将显示实时倒计时，并可开启餐前提醒（提前 5 到 60 分钟）。\n\u2022 进食窗口：设置开始和结束时间（支持跨午夜的夜间窗口），并可分别为开启前与关闭前设置独立提醒。\n\u2022 每日称重提醒：在身体档案与称重提醒下为您偏好的时间开启每日提醒。\n\u2022 精确闹钟权限：在较新的 Android / Samsung 设备上，如果看到请求允许“闹钟和提醒”的提示，请点击允许，以确保锁屏时提醒也能准时触发。</string>
+
+    <string name="help_topic9_title">9. 日历与 24 小时时间线</string>
+    <string name="help_topic9_summary">按小时浏览过去和未来的每一天。</string>
+    <string name="help_topic9_body">\u2022 日历标签页：整月情况一目了然。每天都会显示摄入热量（按当天目标着色），若记录了活动，下方还会显示消耗热量。\n\u2022 24 小时时间线（今日标签页与日历单日视图）：在按时间顺序排列的 24 小时网格上展示您的餐食、活动、体重以及当天的进食窗口或 OMAD 标记。您可以为当前时间或任何过去的日期/时间补录餐食、活动和称重（未来时间禁止记录）。\n\u2022 未来日期：从今天起的任何日期都会继承您当前生效的目标与断食计划。</string>
+
+    <string name="help_topic10_title">10. 显示、语言、隐私、反馈与更新</string>
+    <string name="help_topic10_summary">自定义语言、主题、格式、仪表盘卡片、反馈与更新。</string>
+    <string name="help_topic10_body">\u2022 语言与已保存食物：在 设置 \u2192 外观与显示 \u2192 语言 中选择系统默认或 12 种支持语言中的任意一种（包括对希伯来语和阿拉伯语的完整 RTL 布局）。切换到新语言时，系统会通过您当前的 AI 服务商自动翻译已保存食物换算表，使后续查询精准匹配，而此前已记录的餐食和活动仍保留原语言。\n\u2022 个性化显示：选择系统 / 浅色 / 深色主题、公制 / 英制 / 系统单位、12 小时或 24 小时制时钟、日期格式（DD/MM/YYYY 或 MM/DD/YYYY），并自由开关首页和单日视图中显示的指标卡片。\n\u2022 主屏幕小组件：可将 5 款 OMADometer 小组件中的任意一款添加到手机主屏幕：营养摘要（3\u00D72\u20134\u00D72）、摄入与净热量（2\u00D71\u20134\u00D71）、断食计时器（2\u00D71）、热量与断食（4\u00D71）或体重与目标（2\u00D71\u20134\u00D71）。所有小组件都会自动适配设备的浅色/深色主题与当前应用语言。\n\u2022 本地隐私：所有餐食记录、照片、体重、已保存食物换算比例以及加密凭据均仅保存在您的设备本地，不使用任何云端营养或体重数据库。\n\u2022 问题反馈与功能建议：打开 设置 \u2192 报告问题 / 建议功能（位于帮助下方），即可直接从应用内发送反馈，最多可附带 3 张可选截图、可选联系方式以及可选的设备诊断信息。\n\u2022 更新：使用设置中的检查更新（或打开应用时的自动启动检查）可在应用内查看更新日志；处于最新版本时可浏览查看历史版本，并直接从 GitHub 下载和安装新版本。</string>
+</resources>

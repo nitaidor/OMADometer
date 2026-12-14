@@ -169,3 +169,16 @@ interface FoodConversionDao {
     @Query("DELETE FROM saved_food_conversions")
     suspend fun clearAll()
 }
+
+@Dao
+interface TextTranslationDao {
+
+    @Query("SELECT * FROM text_translations WHERE langCode = :langCode")
+    fun observeForLanguage(langCode: String): Flow<List<TextTranslationEntity>>
+
+    @Query("SELECT * FROM text_translations WHERE langCode = :langCode")
+    suspend fun getForLanguage(langCode: String): List<TextTranslationEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(entities: List<TextTranslationEntity>)
+}

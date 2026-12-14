@@ -41,9 +41,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.omadometer.app.R
 import com.omadometer.app.data.local.WeighInEntity
 import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.BiologicalSex
@@ -68,6 +71,7 @@ fun WeighInDialog(
     initialMinutesOfDay: Int = LocalTime.now().let { it.hour * 60 + it.minute },
     onDelete: ((weighInId: String) -> Unit)? = null
 ) {
+    val context = LocalContext.current
     val needsProfileSetup = existingProfile.heightCm == null ||
         existingProfile.birthDateIso == null ||
         existingProfile.sex == null
@@ -150,7 +154,7 @@ fun WeighInDialog(
         OmadTimePickerDialog(
             initialMinutesOfDay = selectedMinutes,
             is24Hour = DateTimeFormatters.is24Hour(timeFormat, isSystem24Hour),
-            title = "Weigh-In Time",
+            title = stringResource(R.string.weighin_time_title),
             maxMinutesOfDay = if (selectedDate == today) UnitConverter.currentMinutesOfDay() else null,
             onDismiss = { showWeighInTimePicker = false },
             onConfirm = { pickedMin ->
@@ -186,7 +190,11 @@ fun WeighInDialog(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(if (initialWeighIn != null) "Edit Weigh-In" else "Log Weigh-In")
+                Text(
+                    stringResource(
+                        if (initialWeighIn != null) R.string.weighin_dialog_edit else R.string.weighin_dialog_log
+                    )
+                )
                 if (initialWeighIn != null && onDelete != null) {
                     IconButton(
                         onClick = { onDelete(initialWeighIn.id) },
@@ -194,7 +202,7 @@ fun WeighInDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Delete,
-                            contentDescription = "Delete weigh-in",
+                            contentDescription = stringResource(R.string.weighin_delete_desc),
                             tint = MaterialTheme.colorScheme.error
                         )
                     }
@@ -209,15 +217,23 @@ fun WeighInDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                val weightUnit = UnitConverter.weightUnitLabel(context, isImperial)
                 OutlinedTextField(
                     value = weightText,
                     onValueChange = {
                         weightText = it
                         validationError = null
                     },
-                    label = { Text("Weight (${UnitConverter.weightUnitLabel(isImperial)})") },
-                    placeholder = { Text(if (isImperial) "e.g. 165.0" else "e.g. 75.0") },
-                    suffix = { Text(UnitConverter.weightUnitLabel(isImperial)) },
+                    label = { Text(stringResource(R.string.weighin_weight_label, weightUnit)) },
+                    placeholder = {
+                        Text(
+                            stringResource(
+                                if (isImperial) R.string.weighin_weight_placeholder_imperial
+                                else R.string.weighin_weight_placeholder_metric
+                            )
+                        )
+                    },
+                    suffix = { Text(weightUnit) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
@@ -231,7 +247,7 @@ fun WeighInDialog(
                     AssistChip(
                         onClick = { showWeighInDatePicker = true },
                         label = {
-                            Text(DateTimeFormatters.formatDate(selectedDate, dateFormat))
+                            Text(DateTimeFormatters.formatDate(selectedDate, dateFormat, context))
                         },
                         leadingIcon = {
                             Icon(
@@ -248,7 +264,8 @@ fun WeighInDialog(
                                 DateTimeFormatters.formatTime(
                                     selectedMinutes,
                                     timeFormat,
-                                    isSystem24Hour
+                                    isSystem24Hour,
+                                    context
                                 )
                             )
                         },
@@ -266,9 +283,13 @@ fun WeighInDialog(
 
                 if (!showProfileFields) {
                     val summaryParts = buildList {
-                        existingProfile.heightCm?.let { add(UnitConverter.formatHeight(it, isImperial)) }
-                        UnitConverter.computeAgeYears(existingProfile.birthDateIso)?.let { add("${it}y") }
-                        existingProfile.sex?.let { add(it.displayName) }
+                        existingProfile.heightCm?.let { add(UnitConverter.formatHeight(context, it, isImperial)) }
+                        UnitConverter.computeAgeYears(existingProfile.birthDateIso)?.let {
+                            add(context.getString(R.string.unit_years_short, it))
+                        }
+                        existingProfile.sex?.let { sex ->
+                            add(context.getString(if (sex == BiologicalSex.MALE) R.string.sex_male else R.string.sex_female))
+                        }
                     }
                     Surface(
                         shape = RoundedCornerShape(12.dp),
@@ -286,7 +307,7 @@ fun WeighInDialog(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Body Profile",
+                                    text = stringResource(R.string.weighin_body_profile),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
@@ -298,7 +319,7 @@ fun WeighInDialog(
                             }
                             Icon(
                                 imageVector = Icons.Default.Edit,
-                                contentDescription = "Edit profile",
+                                contentDescription = stringResource(R.string.weighin_edit_profile_desc),
                                 modifier = Modifier.size(18.dp),
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -306,11 +327,10 @@ fun WeighInDialog(
                     }
                 } else {
                     Text(
-                        text = if (needsProfileSetup) {
-                            "Profile Info (used for Automatic AI Targets)"
-                        } else {
-                            "Edit Profile Info"
-                        },
+                        text = stringResource(
+                            if (needsProfileSetup) R.string.weighin_profile_setup_title
+                            else R.string.weighin_profile_edit_title
+                        ),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -319,9 +339,9 @@ fun WeighInDialog(
                         OutlinedTextField(
                             value = heightCmText,
                             onValueChange = { heightCmText = it },
-                            label = { Text("Height (cm)") },
-                            placeholder = { Text("e.g. 175") },
-                            suffix = { Text("cm") },
+                            label = { Text(stringResource(R.string.profile_height_cm_label)) },
+                            placeholder = { Text(stringResource(R.string.profile_height_cm_placeholder)) },
+                            suffix = { Text(stringResource(R.string.unit_cm)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.fillMaxWidth(),
@@ -335,9 +355,9 @@ fun WeighInDialog(
                             OutlinedTextField(
                                 value = heightFeetText,
                                 onValueChange = { heightFeetText = it.filter(Char::isDigit) },
-                                label = { Text("Height (ft)") },
+                                label = { Text(stringResource(R.string.profile_height_ft_label)) },
                                 placeholder = { Text("5") },
-                                suffix = { Text("ft") },
+                                suffix = { Text(stringResource(R.string.unit_ft)) },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.weight(1f),
@@ -346,9 +366,9 @@ fun WeighInDialog(
                             OutlinedTextField(
                                 value = heightInchesText,
                                 onValueChange = { heightInchesText = it.filter(Char::isDigit) },
-                                label = { Text("Inches") },
+                                label = { Text(stringResource(R.string.profile_height_inches_label)) },
                                 placeholder = { Text("9") },
-                                suffix = { Text("in") },
+                                suffix = { Text(stringResource(R.string.unit_in)) },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.weight(1f),
@@ -359,9 +379,9 @@ fun WeighInDialog(
 
                     val dobDisplay = birthDateIso?.let {
                         val age = UnitConverter.computeAgeYears(it)
-                        val formatted = DateTimeFormatters.formatDate(it, dateFormat)
-                        if (age != null) "$formatted (${age}y)" else formatted
-                    } ?: "Select Date of Birth"
+                        val formatted = DateTimeFormatters.formatDate(it, dateFormat, context)
+                        if (age != null) "$formatted (${context.getString(R.string.unit_years_short, age)})" else formatted
+                    } ?: stringResource(R.string.profile_select_dob)
 
                     OutlinedButton(
                         onClick = { showBirthDatePicker = true },
@@ -376,12 +396,12 @@ fun WeighInDialog(
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Date of Birth: $dobDisplay")
+                        Text(stringResource(R.string.profile_dob_button, dobDisplay))
                     }
 
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = "Biological Sex",
+                            text = stringResource(R.string.profile_biological_sex),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -394,7 +414,11 @@ fun WeighInDialog(
                                     icon = {},
                                     shape = SegmentedButtonDefaults.itemShape(idx, sexOptions.size)
                                 ) {
-                                    Text(sex.displayName, maxLines = 1, softWrap = false)
+                                    Text(
+                                        text = stringResource(if (sex == BiologicalSex.MALE) R.string.sex_male else R.string.sex_female),
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
                                 }
                             }
                         }
@@ -415,12 +439,12 @@ fun WeighInDialog(
                 onClick = {
                     val parsedDisplayWeight = weightText.replace(',', '.').trim().toDoubleOrNull()
                     if (parsedDisplayWeight == null || !parsedDisplayWeight.isFinite() || parsedDisplayWeight <= 0.0) {
-                        validationError = "Please enter a valid weight greater than 0."
+                        validationError = context.getString(R.string.error_invalid_weight)
                         return@TextButton
                     }
 
                     if (UnitConverter.isFutureLogDateTime(selectedDate, selectedMinutes)) {
-                        validationError = "Weigh-in date and time cannot be in the future."
+                        validationError = context.getString(R.string.error_future_weighin)
                         return@TextButton
                     }
 
@@ -430,7 +454,7 @@ fun WeighInDialog(
                         if (!isImperial) {
                             val parsedCm = heightCmText.replace(',', '.').trim().toDoubleOrNull()
                             if (heightCmText.isNotBlank() && (parsedCm == null || parsedCm <= 0.0)) {
-                                validationError = "Please enter a valid height in cm."
+                                validationError = context.getString(R.string.error_invalid_height_cm)
                                 return@TextButton
                             }
                             parsedCm ?: existingProfile.heightCm
@@ -440,7 +464,7 @@ fun WeighInDialog(
                             if ((heightFeetText.isNotBlank() || heightInchesText.isNotBlank()) &&
                                 (ft == null || ft < 0 || inc < 0 || inc > 11 || (ft == 0 && inc == 0))
                             ) {
-                                validationError = "Please enter valid feet and inches (0–11 in)."
+                                validationError = context.getString(R.string.error_invalid_height_imperial)
                                 return@TextButton
                             }
                             if (ft != null) UnitConverter.feetAndInchesToCm(ft, inc) else existingProfile.heightCm
@@ -452,7 +476,7 @@ fun WeighInDialog(
                     if (birthDateIso != null) {
                         val dobAge = UnitConverter.computeAgeYears(birthDateIso)
                         if (dobAge == null) {
-                            validationError = "Date of birth cannot be in the future."
+                            validationError = context.getString(R.string.error_future_dob)
                             return@TextButton
                         }
                     }
@@ -465,12 +489,12 @@ fun WeighInDialog(
                     onSave(weightKg, selectedDate, selectedMinutes, updatedProfile)
                 }
             ) {
-                Text("Save", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.action_save), fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )

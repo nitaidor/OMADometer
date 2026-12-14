@@ -32,12 +32,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.omadometer.app.R
 import com.omadometer.app.domain.model.BuiltInAiConfig
 
 @Composable
@@ -72,7 +74,7 @@ fun BuiltInAiDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "OMADometer Account",
+                        text = stringResource(R.string.builtin_account_title),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -80,7 +82,7 @@ fun BuiltInAiDialog(
                         onClick = onDismiss,
                         enabled = !isSigningIn
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = "Close")
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_close))
                     }
                 }
 
@@ -95,7 +97,7 @@ fun BuiltInAiDialog(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
-                                text = "Signed in as ${config.username.lowercase()}",
+                                text = stringResource(R.string.builtin_signed_in_as, config.username.lowercase()),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -107,7 +109,7 @@ fun BuiltInAiDialog(
                             val limit = config.dailyLimit
                             if (used != null && limit != null) {
                                 Text(
-                                    text = "Daily fair-use: $used / $limit requests used today",
+                                    text = stringResource(R.string.builtin_daily_fair_use, used, limit),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.Medium
@@ -133,19 +135,19 @@ fun BuiltInAiDialog(
                             ),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("Sign Out")
+                            Text(stringResource(R.string.action_sign_out))
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                         Button(
                             onClick = onDismiss,
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("Done")
+                            Text(stringResource(R.string.action_done))
                         }
                     }
                 } else {
                     Text(
-                        text = "Sign in with your OMADometer account.",
+                        text = stringResource(R.string.builtin_sign_in_prompt),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -182,7 +184,7 @@ fun BuiltInAiDialog(
                             username = it.lowercase()
                             onClearError()
                         },
-                        label = { Text("Username") },
+                        label = { Text(stringResource(R.string.builtin_username_label)) },
                         singleLine = true,
                         enabled = !isSigningIn,
                         modifier = Modifier.fillMaxWidth(),
@@ -195,7 +197,7 @@ fun BuiltInAiDialog(
                             password = it
                             onClearError()
                         },
-                        label = { Text("Password") },
+                        label = { Text(stringResource(R.string.builtin_password_label)) },
                         singleLine = true,
                         enabled = !isSigningIn,
                         visualTransformation = if (showPassword) {
@@ -215,7 +217,9 @@ fun BuiltInAiDialog(
                                     } else {
                                         Icons.Default.Visibility
                                     },
-                                    contentDescription = if (showPassword) "Hide password" else "Show password"
+                                    contentDescription = stringResource(
+                                        if (showPassword) R.string.builtin_hide_password else R.string.builtin_show_password
+                                    )
                                 )
                             }
                         },
@@ -245,9 +249,9 @@ fun BuiltInAiDialog(
                                     strokeWidth = 2.dp
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Signing in...")
+                                Text(stringResource(R.string.builtin_signing_in))
                             } else {
-                                Text("Sign In")
+                                Text(stringResource(R.string.action_sign_in))
                             }
                         }
                     }

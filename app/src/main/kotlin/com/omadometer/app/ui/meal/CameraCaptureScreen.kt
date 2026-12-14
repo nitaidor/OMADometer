@@ -53,10 +53,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.omadometer.app.R
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.Executors
@@ -107,12 +109,12 @@ fun CameraCaptureScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Scan Meal Photo") },
+                title = { Text(stringResource(R.string.camera_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 },
@@ -141,18 +143,18 @@ fun CameraCaptureScreen(
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "Camera permission is needed to take meal photos.",
+                    text = stringResource(R.string.camera_permission_title),
                     style = MaterialTheme.typography.titleMedium
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "You can grant access below, or pick an existing photo from your gallery.",
+                    text = stringResource(R.string.camera_permission_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(20.dp))
                 Button(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) {
-                    Text("Grant Camera Permission")
+                    Text(stringResource(R.string.camera_grant_permission))
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 OutlinedButton(
@@ -164,7 +166,7 @@ fun CameraCaptureScreen(
                 ) {
                     Icon(Icons.Default.PhotoLibrary, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Choose from Gallery")
+                    Text(stringResource(R.string.sheet_choose_gallery))
                 }
             }
             return@Scaffold
@@ -214,7 +216,7 @@ fun CameraCaptureScreen(
                                 )
                                 cameraError = null
                             } catch (e: Exception) {
-                                cameraError = e.localizedMessage ?: "Unable to start camera preview."
+                                cameraError = e.localizedMessage ?: context.getString(R.string.camera_error_preview)
                             }
                         },
                         ContextCompat.getMainExecutor(ctx)
@@ -248,7 +250,7 @@ fun CameraCaptureScreen(
                                 )
                             }
                         ) {
-                            Text("Choose from Gallery Instead")
+                            Text(stringResource(R.string.camera_choose_gallery_instead))
                         }
                     }
                 }
@@ -271,7 +273,7 @@ fun CameraCaptureScreen(
                     },
                     enabled = !isCapturing
                 ) {
-                    Icon(Icons.Default.PhotoLibrary, contentDescription = "Gallery")
+                    Icon(Icons.Default.PhotoLibrary, contentDescription = stringResource(R.string.action_gallery))
                 }
 
                 Surface(
@@ -295,7 +297,7 @@ fun CameraCaptureScreen(
                                 override fun onError(exception: ImageCaptureException) {
                                     ContextCompat.getMainExecutor(context).execute {
                                         isCapturing = false
-                                        cameraError = exception.localizedMessage ?: "Capture failed."
+                                        cameraError = exception.localizedMessage ?: context.getString(R.string.camera_error_capture)
                                     }
                                 }
                             }
@@ -314,7 +316,7 @@ fun CameraCaptureScreen(
                         } else {
                             Icon(
                                 imageVector = Icons.Default.CameraAlt,
-                                contentDescription = "Take Photo",
+                                contentDescription = stringResource(R.string.camera_take_photo_desc),
                                 tint = Color.Black,
                                 modifier = Modifier.size(32.dp)
                             )

@@ -48,11 +48,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.omadometer.app.R
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.SavedApiKeyUi
@@ -80,12 +82,12 @@ fun ApiKeysDialog(
         var editedName by remember(target.id) { mutableStateOf(target.friendlyName) }
         AlertDialog(
             onDismissRequest = { keyBeingRenamed = null },
-            title = { Text("Rename API Key") },
+            title = { Text(stringResource(R.string.api_keys_rename_title)) },
             text = {
                 OutlinedTextField(
                     value = editedName,
                     onValueChange = { editedName = it },
-                    label = { Text("Friendly Name") },
+                    label = { Text(stringResource(R.string.api_keys_friendly_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -99,12 +101,12 @@ fun ApiKeysDialog(
                         keyBeingRenamed = null
                     }
                 ) {
-                    Text("Save")
+                    Text(stringResource(R.string.action_save))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { keyBeingRenamed = null }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -112,7 +114,7 @@ fun ApiKeysDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("AI API Keys") },
+        title = { Text(stringResource(R.string.api_keys_dialog_title)) },
         text = {
             Column(
                 modifier = Modifier
@@ -122,7 +124,7 @@ fun ApiKeysDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "Keys are encrypted on-device. Choosing or adding a key automatically checks whether it is valid.",
+                    text = stringResource(R.string.api_keys_dialog_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -134,7 +136,7 @@ fun ApiKeysDialog(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "No API keys saved yet. Choose a provider and add a key below.",
+                            text = stringResource(R.string.api_keys_empty),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(12.dp)
@@ -214,7 +216,7 @@ fun ApiKeysDialog(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Refresh,
-                                                contentDescription = "Check key",
+                                                contentDescription = stringResource(R.string.api_keys_check_desc),
                                                 modifier = Modifier.size(18.dp)
                                             )
                                         }
@@ -224,7 +226,7 @@ fun ApiKeysDialog(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Edit,
-                                                contentDescription = "Rename",
+                                                contentDescription = stringResource(R.string.api_keys_rename_desc),
                                                 modifier = Modifier.size(18.dp)
                                             )
                                         }
@@ -234,7 +236,7 @@ fun ApiKeysDialog(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Delete,
-                                                contentDescription = "Delete",
+                                                contentDescription = stringResource(R.string.action_delete),
                                                 modifier = Modifier.size(18.dp)
                                             )
                                         }
@@ -248,13 +250,13 @@ fun ApiKeysDialog(
                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
                 Text(
-                    text = "Add New Key",
+                    text = stringResource(R.string.api_keys_add_new_header),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )
 
                 Text(
-                    text = "Select AI Provider",
+                    text = stringResource(R.string.api_keys_select_provider),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -281,8 +283,8 @@ fun ApiKeysDialog(
                 OutlinedTextField(
                     value = newNameInput,
                     onValueChange = { newNameInput = it },
-                    label = { Text("Friendly Name (optional)") },
-                    placeholder = { Text("e.g. Personal ${selectedProvider.displayName}") },
+                    label = { Text(stringResource(R.string.api_keys_friendly_name_optional)) },
+                    placeholder = { Text(stringResource(R.string.api_keys_friendly_name_placeholder, selectedProvider.displayName)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
@@ -291,7 +293,7 @@ fun ApiKeysDialog(
                 OutlinedTextField(
                     value = newKeyInput,
                     onValueChange = { newKeyInput = it },
-                    label = { Text("${selectedProvider.displayName} API Key") },
+                    label = { Text(stringResource(R.string.api_keys_key_field_label, selectedProvider.displayName)) },
                     placeholder = { Text(selectedProvider.keyHint) },
                     singleLine = true,
                     visualTransformation = if (showSecret) {
@@ -307,7 +309,9 @@ fun ApiKeysDialog(
                                 } else {
                                     Icons.Default.Visibility
                                 },
-                                contentDescription = if (showSecret) "Hide key" else "Show key"
+                                contentDescription = stringResource(
+                                    if (showSecret) R.string.api_keys_hide_key else R.string.api_keys_show_key
+                                )
                             )
                         }
                     },
@@ -336,13 +340,13 @@ fun ApiKeysDialog(
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(" Add ${selectedProvider.displayName} Key", fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.api_keys_add_btn, selectedProvider.displayName), fontWeight = FontWeight.SemiBold)
                 }
             }
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Done")
+                Text(stringResource(R.string.action_done))
             }
         }
     )
@@ -377,17 +381,19 @@ fun ApiKeyStatusRow(
     modifier: Modifier = Modifier
 ) {
     val label = when (status) {
-        ApiKeyValidationStatus.UNCHECKED -> "Not checked yet"
-        ApiKeyValidationStatus.CHECKING -> "Checking API key..."
-        ApiKeyValidationStatus.VALID -> "Valid"
+        ApiKeyValidationStatus.UNCHECKED -> stringResource(R.string.key_status_unchecked)
+        ApiKeyValidationStatus.CHECKING -> stringResource(R.string.key_status_checking)
+        ApiKeyValidationStatus.VALID -> stringResource(R.string.key_status_valid)
         ApiKeyValidationStatus.INVALID ->
             message
                 ?.replace(Regex("\\s*Please pass a valid API key\\.?", RegexOption.IGNORE_CASE), "")
                 ?.trim()
                 ?.takeIf { it.isNotBlank() }
-                ?: "Invalid API key"
-        ApiKeyValidationStatus.RATE_LIMITED -> message?.takeIf { it.isNotBlank() } ?: "Rate limited / quota reached"
-        ApiKeyValidationStatus.NETWORK_ERROR -> message?.takeIf { it.isNotBlank() } ?: "Network error checking key"
+                ?: stringResource(R.string.key_status_invalid)
+        ApiKeyValidationStatus.RATE_LIMITED ->
+            message?.takeIf { it.isNotBlank() } ?: stringResource(R.string.key_status_rate_limited)
+        ApiKeyValidationStatus.NETWORK_ERROR ->
+            message?.takeIf { it.isNotBlank() } ?: stringResource(R.string.key_status_network_error)
     }
 
     val tint = when (status) {

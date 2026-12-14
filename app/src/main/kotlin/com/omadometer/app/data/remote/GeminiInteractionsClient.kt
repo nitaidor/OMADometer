@@ -3,6 +3,7 @@ package com.omadometer.app.data.remote
 import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.domain.model.BiologicalSex
 import java.io.IOException
 import java.net.ConnectException
@@ -15,6 +16,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -75,21 +77,24 @@ interface FoodAiClient {
         mimeType: String = "image/jpeg",
         savedFoodsContext: String? = null,
         userNote: String? = null,
-        provider: AiProvider = AiProvider.GEMINI
+        provider: AiProvider = AiProvider.GEMINI,
+        targetLanguage: AppLanguage = AppLanguage.EN
     ): PhotoMealScanDto
 
     suspend fun analyzeTextMealList(
         apiKey: String,
         rawFoodsText: String,
         savedFoodsContext: String? = null,
-        provider: AiProvider = AiProvider.GEMINI
+        provider: AiProvider = AiProvider.GEMINI,
+        targetLanguage: AppLanguage = AppLanguage.EN
     ): TextBatchMealDto
 
     suspend fun fetchSingleFoodRatio(
         apiKey: String,
         foodName: String,
         savedFoodsContext: String? = null,
-        provider: AiProvider = AiProvider.GEMINI
+        provider: AiProvider = AiProvider.GEMINI,
+        targetLanguage: AppLanguage = AppLanguage.EN
     ): AiFoodRatioDto
 
     suspend fun calculateNutritionTargets(
@@ -101,17 +106,48 @@ interface FoodAiClient {
         desiredWeightKg: Double?,
         provider: AiProvider = AiProvider.GEMINI
     ): AutoTargetsDto
+
+    suspend fun translateFoodTerms(
+        apiKey: String,
+        englishTerms: List<String>,
+        targetLanguage: AppLanguage,
+        provider: AiProvider = AiProvider.GEMINI
+    ): Map<String, String> = emptyMap()
 }
 
 internal object AiPrompts {
-    fun photoScanSystem(savedFoodsContext: String?): String {
+    private fun localizedLanguagePrompt(targetLanguage: AppLanguage): String {
+        val effective = targetLanguage.resolveEffective()
+        if (effective == AppLanguage.EN) return ""
+        val langName = effective.englishName
+        return "\n\nLANGUAGE REQUIREMENT ($langName):\n" +
+            "- Return 'meal_title' naturally in $langName.\n" +
+            "- For every item, you MUST keep 'name' and 'friendly_unit' in canonical English (or exact English saved-chart values), " +
+            "AND set 'name_localized' and 'friendly_unit_localized' to natural $langName translations.\n" +
+            "- Still interpret quantities/numbers/food names written by the user in $langName or English."
+    }
+
+    private fun localizedSingleFoodPrompt(targetLanguage: AppLanguage): String {
+        val effective = targetLanguage.resolveEffective()
+        if (effective == AppLanguage.EN) return ""
+        val langName = effective.englishName
+        return "\n\nLANGUAGE REQUIREMENT ($langName):\n" +
+            "- You MUST keep 'name' and 'friendly_unit' in canonical English, " +
+            "AND set 'name_localized' and 'friendly_unit_localized' to natural $langName translations."
+    }
+
+    fun photoScanSystem(
+        savedFoodsContext: String?,
+        targetLanguage: AppLanguage = AppLanguage.EN
+    ): String {
         val chartContextPrompt = if (!savedFoodsContext.isNullOrBlank()) {
             "\n\nUSER'S SAVED FOOD CONVERSION CHART:\n$savedFoodsContext\n" +
-                "CRITICAL: If any detected food item matches a food in the user's saved chart above, you MUST use that exact food name, friendly unit, and detailed unit, " +
+                "CRITICAL: If any detected food item matches a food in the user's saved chart above, you MUST use that exact canonical English food name, friendly unit, and detailed unit, " +
                 "AND set friendly_amount and detailed_amount to the ACTUAL portion in this meal (incorporating any weights, counts, or portion corrections from the user's additional context — e.g., if the chart says 1 patty = 150 g and the user says '400 grams of meat', return detailed_amount = 400 and friendly_amount = 2.67, scaling calories and macros proportionally to that actual portion)."
         } else {
             ""
         }
+        val langPrompt = localizedLanguagePrompt(targetLanguage)
         return """
             You are a nutrition and portion estimation assistant.
             Analyze the meal photo and identify each distinct food visible.
@@ -120,7 +156,7 @@ internal object AiPrompts {
                - a natural household/friendly unit tailored to that specific food (e.g., spoons, teaspoons, cup, slice, egg, piece, fillet)
                - a precise METRIC unit ONLY ('g', 'mg', or 'ml' — NEVER return 'oz', 'lb', 'fl oz', 'kg', or 'l')
             2. Provide realistic calories, protein_g, carbs_g, and fat_g for that estimated visible portion.
-            3. Ensure friendly_amount > 0 and detailed_amount > 0.$chartContextPrompt
+            3. Ensure friendly_amount > 0 and detailed_amount > 0.$chartContextPrompt$langPrompt
         """.trimIndent()
     }
 
@@ -134,33 +170,55 @@ internal object AiPrompts {
         }
     }
 
-    fun textBatchSystem(savedFoodsContext: String?): String {
+    fun textBatchSystem(
+        savedFoodsContext: String?,
+        targetLanguage: AppLanguage = AppLanguage.EN
+    ): String {
         val chartContextPrompt = if (!savedFoodsContext.isNullOrBlank()) {
-            "\n\nUSER'S SAVED FOOD CONVERSION CHART:\n$savedFoodsContext\nCRITICAL: If any item matches a food in the user's saved chart above, use that exact food name, friendly unit, detailed unit, and baseline calories/macros."
+            "\n\nUSER'S SAVED FOOD CONVERSION CHART:\n$savedFoodsContext\nCRITICAL: If any item matches a food in the user's saved chart above, use that exact canonical English food name, friendly unit, detailed unit, and baseline calories/macros."
         } else {
             ""
         }
+        val langPrompt = localizedLanguagePrompt(targetLanguage)
         return """
             You are a nutrition and portion ratio assistant.
             The user entered a list of foods they ate (without a photo).
             For EVERY food item in the list:
             1. Return a clean baseline conversion entry with a food-appropriate friendly unit (e.g., spoons, egg, slice, cup, piece) and a precise METRIC unit ONLY ('g', 'mg', or 'ml' — NEVER return 'oz', 'lb', 'fl oz', 'kg', or 'l' in detailed_unit), plus calories, protein_g, carbs_g, and fat_g for that baseline portion (friendly_amount > 0, detailed_amount > 0).
-            2. CRITICAL: Check whether the user explicitly typed a quantity for that specific food, written as digits OR English words (e.g., '2 boiled eggs', 'four boiled eggs', 'half an avocado', 'two slices of pizza', '150g steak', '6 oz steak', '4 lb steak', '3 spoons rice'):
-               - If they wrote a quantity (whether in digits or English words like 'one', 'two', 'three', 'four', 'half', etc.), convert that quantity into a numeric Double for explicit_amount (e.g., 4.0 for 'four boiled eggs', 0.5 for 'half an avocado', 4.0 for '4 lb steak'), set explicit_unit_kind to 'friendly' or 'detailed' matching the unit they wrote, and set explicit_unit to the exact unit string they wrote (e.g. 'lb', 'oz', 'g', 'ml', 'fl oz', 'egg', 'spoons').
-               - If they wrote NO quantity (e.g., 'boiled eggs', 'steak', 'rice'), set explicit_amount to null, explicit_unit_kind to null, and explicit_unit to null.$chartContextPrompt
+            2. CRITICAL: Check whether the user explicitly typed a quantity for that specific food, written as digits OR number words (e.g., '2 boiled eggs', 'four boiled eggs', 'half an avocado', 'two slices of pizza', '150g steak', '6 oz steak', '4 lb steak', '3 spoons rice'):
+               - If they wrote a quantity (whether in digits or words like 'one', 'two', 'three', 'four', 'half', etc.), convert that quantity into a numeric Double for explicit_amount (e.g., 4.0 for 'four boiled eggs', 0.5 for 'half an avocado', 4.0 for '4 lb steak'), set explicit_unit_kind to 'friendly' or 'detailed' matching the unit they wrote, and set explicit_unit to the exact unit string they wrote (e.g. 'lb', 'oz', 'g', 'ml', 'fl oz', 'egg', 'spoons').
+               - If they wrote NO quantity (e.g., 'boiled eggs', 'steak', 'rice'), set explicit_amount to null, explicit_unit_kind to null, and explicit_unit to null.$chartContextPrompt$langPrompt
         """.trimIndent()
     }
 
     fun textBatchUser(rawFoodsText: String): String =
         "Analyze these foods and return their metric baseline conversion ratios and any explicit quantities:\n$rawFoodsText"
 
-    val SINGLE_FOOD_SYSTEM = """
+    fun singleFoodSystem(targetLanguage: AppLanguage = AppLanguage.EN): String = """
         You are a nutrition ratio assistant.
         Given a single food item name, return ONE standard baseline conversion unit (typically 1 natural friendly unit such as 1 egg, 1 spoon, 1 slice, 1 cup, or 1 serving) along with its exact METRIC weight/volume equivalent ('g', 'mg', or 'ml' ONLY — NEVER 'oz', 'lb', 'fl oz', 'kg', or 'l'), calories, protein_g, carbs_g, and fat_g.
-        Ensure friendly_amount > 0 and detailed_amount > 0.
+        Ensure friendly_amount > 0 and detailed_amount > 0.${localizedSingleFoodPrompt(targetLanguage)}
     """.trimIndent()
 
+    val SINGLE_FOOD_SYSTEM: String = singleFoodSystem(AppLanguage.EN)
+
     fun singleFoodUser(foodName: String): String = "Food item: $foodName"
+
+    fun translateFoodTermsSystem(targetLanguage: AppLanguage): String {
+        val effective = targetLanguage.resolveEffective()
+        return """
+            You are a culinary and nutrition translator.
+            Translate each English food name and household food unit from the input list into ${effective.englishName}.
+            Rules:
+            1. Keep every 'source' string EXACTLY character-for-character identical to the input list.
+            2. Provide a concise, natural, idiomatic translation for each item in 'translated'.
+            3. Do not omit, merge, or reorder items unnecessarily.
+        """.trimIndent()
+    }
+
+    fun translateFoodTermsUser(englishTerms: List<String>): String = buildJsonArray {
+        englishTerms.forEach { term -> add(JsonPrimitive(term)) }
+    }.toString()
 
     val AUTO_TARGETS_SYSTEM = """
         You are a clinical sports nutritionist and exercise physiologist.
@@ -309,7 +367,8 @@ class GeminiInteractionsClient(
         mimeType: String,
         savedFoodsContext: String?,
         userNote: String?,
-        provider: AiProvider
+        provider: AiProvider,
+        targetLanguage: AppLanguage
     ): PhotoMealScanDto {
         val input = buildJsonArray {
             add(buildJsonObject {
@@ -325,9 +384,9 @@ class GeminiInteractionsClient(
 
         val rawOutput = executeInteraction(
             apiKey = apiKey,
-            systemInstruction = AiPrompts.photoScanSystem(savedFoodsContext),
+            systemInstruction = AiPrompts.photoScanSystem(savedFoodsContext, targetLanguage),
             input = input,
-            schema = GeminiSchemas.photoScanSchema
+            schema = GeminiSchemas.photoScanSchema(targetLanguage)
         )
         return decodeJson(rawOutput)
     }
@@ -336,7 +395,8 @@ class GeminiInteractionsClient(
         apiKey: String,
         rawFoodsText: String,
         savedFoodsContext: String?,
-        provider: AiProvider
+        provider: AiProvider,
+        targetLanguage: AppLanguage
     ): TextBatchMealDto {
         val input = buildJsonArray {
             add(buildJsonObject {
@@ -347,9 +407,9 @@ class GeminiInteractionsClient(
 
         val rawOutput = executeInteraction(
             apiKey = apiKey,
-            systemInstruction = AiPrompts.textBatchSystem(savedFoodsContext),
+            systemInstruction = AiPrompts.textBatchSystem(savedFoodsContext, targetLanguage),
             input = input,
-            schema = GeminiSchemas.textBatchSchema
+            schema = GeminiSchemas.textBatchSchema(targetLanguage)
         )
         return decodeJson(rawOutput)
     }
@@ -358,7 +418,8 @@ class GeminiInteractionsClient(
         apiKey: String,
         foodName: String,
         savedFoodsContext: String?,
-        provider: AiProvider
+        provider: AiProvider,
+        targetLanguage: AppLanguage
     ): AiFoodRatioDto {
         val input = buildJsonArray {
             add(buildJsonObject {
@@ -369,11 +430,43 @@ class GeminiInteractionsClient(
 
         val rawOutput = executeInteraction(
             apiKey = apiKey,
-            systemInstruction = AiPrompts.SINGLE_FOOD_SYSTEM,
+            systemInstruction = AiPrompts.singleFoodSystem(targetLanguage),
             input = input,
-            schema = GeminiSchemas.singleFoodRatioSchema
+            schema = GeminiSchemas.singleFoodRatioSchema(targetLanguage)
         )
         return decodeJson(rawOutput)
+    }
+
+    override suspend fun translateFoodTerms(
+        apiKey: String,
+        englishTerms: List<String>,
+        targetLanguage: AppLanguage,
+        provider: AiProvider
+    ): Map<String, String> {
+        val cleaned = englishTerms.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        if (cleaned.isEmpty() || targetLanguage.resolveEffective() == AppLanguage.EN) {
+            return emptyMap()
+        }
+        val input = buildJsonArray {
+            add(buildJsonObject {
+                put("type", "text")
+                put("text", AiPrompts.translateFoodTermsUser(cleaned))
+            })
+        }
+        val rawOutput = executeInteraction(
+            apiKey = apiKey,
+            systemInstruction = AiPrompts.translateFoodTermsSystem(targetLanguage),
+            input = input,
+            schema = GeminiSchemas.translateFoodTermsSchema
+        )
+        val parsed: FoodTermsTranslationDto = decodeJson(rawOutput)
+        return parsed.translations
+            .mapNotNull { entry ->
+                val src = entry.source.trim()
+                val dst = entry.translated.trim()
+                if (src.isNotEmpty() && dst.isNotEmpty()) src to dst else null
+            }
+            .toMap()
     }
 
     override suspend fun calculateNutritionTargets(

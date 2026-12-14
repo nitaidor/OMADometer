@@ -12,6 +12,8 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.omadometer.app.MainActivity
 import com.omadometer.app.OmadApplication
+import com.omadometer.app.R
+import com.omadometer.app.util.AppLocaleHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -20,9 +22,12 @@ class OmadAlarmReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val pendingResult = goAsync()
+        val localizedCtx = AppLocaleHelper.localizedContext(context, AppLocaleHelper.readSavedLanguage(context))
         val notificationId = intent.getIntExtra(OmadReminderScheduler.EXTRA_NOTIFICATION_ID, 1001)
-        val title = intent.getStringExtra(OmadReminderScheduler.EXTRA_TITLE) ?: "OMADometer"
-        val body = intent.getStringExtra(OmadReminderScheduler.EXTRA_BODY) ?: "Schedule reminder"
+        val title = intent.getStringExtra(OmadReminderScheduler.EXTRA_TITLE)
+            ?: localizedCtx.getString(R.string.app_name)
+        val body = intent.getStringExtra(OmadReminderScheduler.EXTRA_BODY)
+            ?: localizedCtx.getString(R.string.notif_default_body)
 
         val scheduler = OmadReminderScheduler(context)
         scheduler.ensureNotificationChannel()

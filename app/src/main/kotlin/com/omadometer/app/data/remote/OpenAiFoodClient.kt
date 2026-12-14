@@ -2,6 +2,7 @@ package com.omadometer.app.data.remote
 
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.domain.model.BiologicalSex
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -116,7 +117,8 @@ class OpenAiFoodClient(
         mimeType: String,
         savedFoodsContext: String?,
         userNote: String?,
-        provider: AiProvider
+        provider: AiProvider,
+        targetLanguage: AppLanguage
     ): PhotoMealScanDto {
         val userContent = buildJsonArray {
             add(buildJsonObject {
@@ -133,10 +135,10 @@ class OpenAiFoodClient(
 
         val rawOutput = executeChatCompletion(
             apiKey = apiKey,
-            systemInstruction = AiPrompts.photoScanSystem(savedFoodsContext),
+            systemInstruction = AiPrompts.photoScanSystem(savedFoodsContext, targetLanguage),
             userContent = userContent,
             schemaName = "photo_meal_scan",
-            schema = GeminiSchemas.photoScanSchema
+            schema = GeminiSchemas.photoScanSchema(targetLanguage)
         )
         return decodeJson(rawOutput)
     }
@@ -145,7 +147,8 @@ class OpenAiFoodClient(
         apiKey: String,
         rawFoodsText: String,
         savedFoodsContext: String?,
-        provider: AiProvider
+        provider: AiProvider,
+        targetLanguage: AppLanguage
     ): TextBatchMealDto {
         val userContent = buildJsonArray {
             add(buildJsonObject {
@@ -156,10 +159,10 @@ class OpenAiFoodClient(
 
         val rawOutput = executeChatCompletion(
             apiKey = apiKey,
-            systemInstruction = AiPrompts.textBatchSystem(savedFoodsContext),
+            systemInstruction = AiPrompts.textBatchSystem(savedFoodsContext, targetLanguage),
             userContent = userContent,
             schemaName = "text_batch_meal",
-            schema = GeminiSchemas.textBatchSchema
+            schema = GeminiSchemas.textBatchSchema(targetLanguage)
         )
         return decodeJson(rawOutput)
     }
@@ -168,7 +171,8 @@ class OpenAiFoodClient(
         apiKey: String,
         foodName: String,
         savedFoodsContext: String?,
-        provider: AiProvider
+        provider: AiProvider,
+        targetLanguage: AppLanguage
     ): AiFoodRatioDto {
         val userContent = buildJsonArray {
             add(buildJsonObject {
@@ -179,12 +183,45 @@ class OpenAiFoodClient(
 
         val rawOutput = executeChatCompletion(
             apiKey = apiKey,
-            systemInstruction = AiPrompts.SINGLE_FOOD_SYSTEM,
+            systemInstruction = AiPrompts.singleFoodSystem(targetLanguage),
             userContent = userContent,
             schemaName = "single_food_ratio",
-            schema = GeminiSchemas.singleFoodRatioSchema
+            schema = GeminiSchemas.singleFoodRatioSchema(targetLanguage)
         )
         return decodeJson(rawOutput)
+    }
+
+    override suspend fun translateFoodTerms(
+        apiKey: String,
+        englishTerms: List<String>,
+        targetLanguage: AppLanguage,
+        provider: AiProvider
+    ): Map<String, String> {
+        val cleaned = englishTerms.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        if (cleaned.isEmpty() || targetLanguage.resolveEffective() == AppLanguage.EN) {
+            return emptyMap()
+        }
+        val userContent = buildJsonArray {
+            add(buildJsonObject {
+                put("type", "text")
+                put("text", AiPrompts.translateFoodTermsUser(cleaned))
+            })
+        }
+        val rawOutput = executeChatCompletion(
+            apiKey = apiKey,
+            systemInstruction = AiPrompts.translateFoodTermsSystem(targetLanguage),
+            userContent = userContent,
+            schemaName = "translate_food_terms",
+            schema = GeminiSchemas.translateFoodTermsSchema
+        )
+        val parsed: FoodTermsTranslationDto = decodeJson(rawOutput)
+        return parsed.translations
+            .mapNotNull { entry ->
+                val src = entry.source.trim()
+                val dst = entry.translated.trim()
+                if (src.isNotEmpty() && dst.isNotEmpty()) src to dst else null
+            }
+            .toMap()
     }
 
     override suspend fun calculateNutritionTargets(

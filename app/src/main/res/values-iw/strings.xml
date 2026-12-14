@@ -1,0 +1,669 @@
+<resources>
+    <string name="app_name">OMADometer</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">בית</string>
+    <string name="nav_today">היום</string>
+    <string name="nav_weight">משקל</string>
+    <string name="nav_calendar">לוח שנה</string>
+    <string name="nav_settings">הגדרות</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="action_back">חזרה</string>
+    <string name="action_cancel">ביטול</string>
+    <string name="action_close">סגירה</string>
+    <string name="action_save">שמירה</string>
+    <string name="action_delete">מחיקה</string>
+    <string name="action_edit">עריכה</string>
+    <string name="action_remove">הסרה</string>
+    <string name="action_done">סיום</string>
+    <string name="action_ok">אישור</string>
+    <string name="action_retry">ניסיון חוזר</string>
+    <string name="action_settings">הגדרות</string>
+    <string name="action_expand">הרחבה</string>
+    <string name="action_collapse">כיווץ</string>
+    <string name="action_select">בחירה</string>
+    <string name="action_select_all">בחר הכל</string>
+    <string name="action_deselect_all">בטל בחירת הכל</string>
+    <string name="action_allow">אפשר</string>
+    <string name="action_send">שליחה</string>
+    <string name="action_sending">שולח...</string>
+    <string name="label_not_set">לא הוגדר</string>
+    <string name="label_optional">אופציונלי</string>
+    <string name="label_selected">נבחר</string>
+
+    <!-- Language & Units -->
+    <string name="lang_system_default">ברירת מחדל של המערכת</string>
+    <string name="unit_g">גר׳</string>
+    <string name="unit_mg">מ״ג</string>
+    <string name="unit_ml">מ״ל</string>
+    <string name="unit_oz">אונק׳</string>
+    <string name="unit_fl_oz">אונק׳ נוזל</string>
+    <string name="unit_kg">ק״ג</string>
+    <string name="unit_lbs">ליברות</string>
+    <string name="unit_cm">ס״מ</string>
+    <string name="unit_ft">רגל</string>
+    <string name="unit_in">אינץ׳</string>
+    <string name="unit_kcal">קק״ל</string>
+    <string name="unit_hour_short">ש׳</string>
+    <string name="unit_minute_short">ד׳</string>
+    <string name="unit_second_short">שנ׳</string>
+    <string name="unit_years_short">%d שנ׳</string>
+    <string name="unit_years_full">%d שנים</string>
+    <string name="label_bmi_value">BMI %s</string>
+    <string name="macro_short_p">ח</string>
+    <string name="macro_short_c">פ</string>
+    <string name="macro_short_f">ש</string>
+    <string name="macro_summary_line">ח %1$s גר׳ \u00B7 פ %2$s גר׳ \u00B7 ש %3$s גר׳</string>
+    <string name="kcal_macros_line">%1$s קק״ל \u00B7 ח %2$s גר׳ \u00B7 פ %3$s גר׳ \u00B7 ש %4$s גר׳</string>
+
+    <!-- Weight Remaining -->
+    <string name="weight_goal_reached">היעד הושג!</string>
+    <string name="weight_to_lose">נותרו %1$s %2$s לירידה</string>
+    <string name="weight_to_gain">נותרו %1$s %2$s לעלייה</string>
+
+    <!-- Fasting Timer -->
+    <string name="timer_off_headline">לוח הצום כבוי</string>
+    <string name="timer_off_countdown">אין חלון פעיל</string>
+    <string name="timer_off_subtitle">הפעל OMAD או חלון אכילה בהגדרות</string>
+    <string name="timer_meal_now_headline">זמן ארוחת OMAD</string>
+    <string name="timer_meal_now_countdown">OMAD פעיל כעת</string>
+    <string name="timer_scheduled_at">מתוזמן לשעה %s</string>
+    <string name="timer_meal_approaching_headline">הארוחה מתקרבת</string>
+    <string name="timer_in_duration">בעוד %s</string>
+    <string name="timer_fasting_headline">צום</string>
+    <string name="timer_meal_in">ארוחה בעוד %s</string>
+    <string name="timer_daily_omad_at">OMAD יומי בשעה %s</string>
+    <string name="timer_eating_window_range">חלון אכילה: %1$s \u2013 %2$s</string>
+    <string name="timer_window_open_headline">חלון האכילה פתוח</string>
+    <string name="timer_closes_in">נסגר בעוד %s</string>
+    <string name="timer_window_opens_in">החלון נפתח בעוד %s</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">תזכורות OMAD ושקילה</string>
+    <string name="notif_channel_desc">התראות לפני ארוחת ה-OMAD, פתיחת/סגירת חלון האכילה ושקילה יומית</string>
+    <string name="notif_default_body">תזכורת לוח זמנים</string>
+    <string name="notif_omad_title">תזכורת ארוחת OMAD</string>
+    <string name="notif_omad_now">הגיע זמן ארוחת ה-OMAD שלך (%s).</string>
+    <string name="notif_omad_soon">ארוחת ה-OMAD שלך (%1$s) בעוד %2$d דקות.</string>
+    <string name="notif_window_open_title">חלון האכילה נפתח</string>
+    <string name="notif_window_open_now">חלון האכילה שלך (%s) פתוח כעת.</string>
+    <string name="notif_window_open_soon">חלון האכילה שלך ייפתח בעוד %1$d דקות (בשעה %2$s).</string>
+    <string name="notif_window_close_title">חלון האכילה נסגר</string>
+    <string name="notif_window_close_now">חלון האכילה שלך (%s) נסגר.</string>
+    <string name="notif_window_close_soon">חלון האכילה שלך ייסגר בעוד %1$d דקות (בשעה %2$s).</string>
+    <string name="notif_weighin_title">תזכורת שקילה יומית</string>
+    <string name="notif_weighin_body">הגיע הזמן לתעד את המשקל היומי שלך (%s).</string>
+
+    <!-- Dashboard & Widgets -->
+    <string name="metric_calories_eaten">קלוריות שנאכלו</string>
+    <string name="metric_protein">חלבון</string>
+    <string name="metric_carbs">פחמימות</string>
+    <string name="metric_fat">שומן</string>
+    <string name="metric_calories_value">%s קק״ל</string>
+    <string name="metric_calories_burned_short">-%s קק״ל נשרפו</string>
+    <string name="metric_calories_negative">-%s קק״ל</string>
+    <string name="metric_grams_value">%s גר׳</string>
+    <string name="metric_of_grams_target">מתוך %d גר׳</string>
+    <string name="metric_calories_left">נותרו %d קק״ל</string>
+    <string name="metric_calories_over">חריגה של %d קק״ל</string>
+    <string name="metric_target_kcal">יעד: %d קק״ל</string>
+    <string name="metric_no_target_set">לא הוגדר יעד</string>
+    <string name="metric_no_target_short">אין יעד</string>
+    <string name="metric_tap_to_configure">הקש להגדרה</string>
+    <string name="metric_for_this_date">לתאריך זה</string>
+    <string name="metric_all_hidden">כל מדדי התזונה בלוח המחוונים מוסתרים בהגדרות.</string>
+    <string name="metric_burned_value">נשרפו: %s קק״ל</string>
+    <string name="metric_net_badge">נטו: %s</string>
+    <string name="metric_kcal_left_to_burn">נותרו %1$d קק״ל לשריפה \u00B7 יעד: %2$d קק״ל</string>
+    <string name="metric_left_to_burn_only">נותרו %d קק״ל לשריפה</string>
+    <string name="metric_burn_target_reached">יעד השריפה הושג! \u00B7 יעד: %d קק״ל</string>
+    <string name="metric_burn_target_reached_only">יעד השריפה הושג!</string>
+    <string name="metric_no_burn_target_tap">אין יעד שריפה \u00B7 הקש להגדרה</string>
+    <string name="metric_no_burn_target_date">אין יעד שריפה (%s)</string>
+    <string name="metric_no_burn_target">אין יעד שריפה</string>
+    <string name="metric_net_signed_positive">+%d קק״ל</string>
+    <string name="metric_net_signed_negative">%d קק״ל</string>
+    <string name="metric_net_zero">0 קק״ל</string>
+    <string name="widget_current_weight">משקל נוכחי</string>
+    <string name="widget_desired_weight">משקל יעד</string>
+    <string name="widget_no_weighin_yet">אין שקילה עדיין</string>
+    <string name="widget_tap_to_set">הקש להגדרה</string>
+
+    <!-- Widget Labels -->
+    <string name="widget_label_summary">סיכום תזונה</string>
+    <string name="widget_label_calories">קלוריות ונטו</string>
+    <string name="widget_label_timer">טיימר צום</string>
+    <string name="widget_label_compact">קלוריות וצום</string>
+    <string name="widget_label_weight">משקל ויעד</string>
+
+    <!-- Shared Cards & Sheets -->
+    <string name="default_meal_title">ארוחה</string>
+    <string name="default_scanned_meal_title">ארוחה סרוקה</string>
+    <string name="default_logged_meal_title">ארוחה מתועדת</string>
+    <string name="default_activity_title">פעילות</string>
+    <plurals name="items_count">
+        <item quantity="one">פריט %d</item>
+        <item quantity="other">%d פריטים</item>
+    </plurals>
+    <string name="sheet_log_meal_or_activity">תיעוד ארוחה או פעילות</string>
+    <string name="sheet_log_a_meal">תיעוד ארוחה</string>
+    <string name="sheet_take_photo">צילום תמונה</string>
+    <string name="sheet_take_photo_desc">סריקת הצלחת עם מצלמה + AI</string>
+    <string name="sheet_choose_gallery">בחירה מהגלריה</string>
+    <string name="sheet_choose_gallery_desc">בחירת תמונת ארוחה קיימת לסריקה</string>
+    <string name="sheet_log_without_photo">תיעוד ללא תמונה</string>
+    <string name="sheet_log_without_photo_desc">הזנת מזונות או בחירה ממזונות שמורים לחישוב מרוכז</string>
+    <string name="sheet_log_activity">תיעוד פעילות (קלוריות שנשרפו)</string>
+    <string name="sheet_log_activity_desc">תיעוד ידני של אימון או קלוריות פעילות שנשרפו</string>
+    <string name="error_future_time_select">לא ניתן לבחור שעה בעתיד.</string>
+
+    <!-- Home / Today Screen -->
+    <string name="home_setup_ai_prompt">התחבר או הוסף מפתח API של AI בהגדרות כדי לסרוק ארוחות.</string>
+    <string name="home_action_setup">הגדרה</string>
+    <string name="home_builtin_issue_prefix">AI מובנה: %s</string>
+    <string name="home_check_account_settings">בדוק את החשבון שלך בהגדרות.</string>
+    <string name="home_action_fix">תיקון</string>
+    <string name="home_key_issue_format">%1$s: %2$s</string>
+    <string name="home_check_key_settings">בדוק את מפתח ה-API בהגדרות.</string>
+    <string name="home_action_fix_key">תקן מפתח</string>
+    <string name="home_weight_bmi_format">משקל: %1$s \u00B7 %2$s</string>
+    <string name="home_weight_only_format">משקל: %s</string>
+    <string name="home_no_weighin_logged">טרם תועדה שקילה</string>
+    <string name="home_goal_format">יעד: %s</string>
+    <string name="home_set_desired_weight_settings">הגדר משקל יעד בהגדרות</string>
+    <string name="home_updating_ai_targets">מעדכן יעדי AI...</string>
+    <string name="action_weigh_in">שקילה</string>
+    <string name="home_log_section_title">תיעוד ארוחה או פעילות</string>
+    <string name="action_camera">מצלמה</string>
+    <string name="action_gallery">גלריה</string>
+    <string name="home_log_without_photo_btn">תיעוד ללא תמונה (הזנת מזונות)</string>
+    <string name="home_todays_entries">רשומות היום</string>
+    <string name="home_entries_logged_count">%d תועדו</string>
+    <string name="home_no_entries_today">לא תועדו ארוחות או פעילויות היום עדיין. צלם תמונה, הזן מזונות או תעד קלוריות שנשרפו למעלה.</string>
+
+    <!-- Weigh-In Dialog & Profile -->
+    <string name="weighin_time_title">שעת השקילה</string>
+    <string name="weighin_dialog_edit">עריכת שקילה</string>
+    <string name="weighin_dialog_log">תיעוד שקילה</string>
+    <string name="weighin_delete_desc">מחיקת שקילה</string>
+    <string name="weighin_weight_label">משקל (%s)</string>
+    <string name="weighin_weight_placeholder_imperial">לדוגמה: 165.0</string>
+    <string name="weighin_weight_placeholder_metric">לדוגמה: 75.0</string>
+    <string name="weighin_body_profile">פרופיל גוף</string>
+    <string name="weighin_edit_profile_desc">עריכת פרופיל</string>
+    <string name="weighin_profile_setup_title">פרטי פרופיל (משמשים ליעדי AI אוטומטיים)</string>
+    <string name="weighin_profile_edit_title">עריכת פרטי פרופיל</string>
+    <string name="profile_height_cm_label">גובה (ס״מ)</string>
+    <string name="profile_height_cm_placeholder">לדוגמה: 175</string>
+    <string name="profile_height_ft_label">גובה (רגל)</string>
+    <string name="profile_height_inches_label">אינצ׳ים</string>
+    <string name="profile_select_dob">בחירת תאריך לידה</string>
+    <string name="profile_dob_button">תאריך לידה: %s</string>
+    <string name="profile_biological_sex">מין ביולוגי</string>
+    <string name="sex_male">זכר</string>
+    <string name="sex_female">נקבה</string>
+    <string name="error_invalid_weight">אנא הזן משקל תקין גדול מ-0.</string>
+    <string name="error_future_weighin">תאריך ושעת השקילה אינם יכולים להיות בעתיד.</string>
+    <string name="error_invalid_height_cm">אנא הזן גובה תקין בס״מ.</string>
+    <string name="error_invalid_height_imperial">אנא הזן רגל ואינצ׳ים תקינים (0\u201311 אינץ׳).</string>
+    <string name="error_future_dob">תאריך הלידה אינו יכול להיות בעתיד.</string>
+    <string name="weighin_saved">השקילה נשמרה.</string>
+    <string name="weighin_saved_missing_profile">השקילה נשמרה. הוסף %s כדי לחשב יעדים אוטומטית.</string>
+    <string name="weighin_saved_targets_updated">השקילה נשמרה ויעדי ה-AI היומיים עודכנו.</string>
+    <string name="weighin_saved_with_note">השקילה נשמרה. %s</string>
+    <string name="weighin_removed">השקילה הוסרה.</string>
+    <string name="profile_field_weighin">שקילה</string>
+    <string name="profile_field_height">גובה</string>
+    <string name="profile_field_dob">תאריך לידה</string>
+    <string name="profile_field_sex">מין</string>
+    <string name="auto_targets_no_key">אין חשבון OMADometer פעיל או מפתח API מוגדר. התחבר או הוסף מפתח בהגדרות כדי לחשב יעדים אוטומטיים.</string>
+    <string name="auto_targets_failed">חישוב יעדי התזונה האוטומטיים נכשל.</string>
+
+    <!-- Weight Loss Screen -->
+    <string name="weight_loss_title">ירידה במשקל</string>
+    <string name="weight_return_current_month">חזרה\nלחודש הנוכחי</string>
+    <string name="weight_updating_ai_targets">מעדכן יעדי AI אוטומטיים...</string>
+    <string name="weight_monthly_averages">ממוצעים חודשיים</string>
+    <plurals name="logged_days_count">
+        <item quantity="one">יום מתועד %d</item>
+        <item quantity="other">%d ימים מתועדים</item>
+    </plurals>
+    <string name="weight_avg_eaten">ממוצע נאכל</string>
+    <string name="weight_avg_burned">ממוצע נשרף</string>
+    <string name="weight_avg_net">ממוצע נטו</string>
+    <string name="weight_weighins_month">שקילות (%s)</string>
+    <string name="weight_tap_to_edit">הקש על כל רשומה לעריכה</string>
+    <string name="weight_none_in_month">טרם תועדו שקילות ב-%s. הקש על + שקילה למעלה כדי להתחיל לעקוב.</string>
+    <string name="weight_trend_title">מגמת משקל</string>
+    <string name="weight_no_entries_plot">אין רשומות משקל להצגה בגרף החודש.</string>
+    <string name="weight_day_1">יום 1</string>
+    <string name="weight_day_n">יום %d</string>
+    <string name="weight_dashed_desired">קו מקווקו: משקל יעד (%s)</string>
+
+    <!-- Calendar & Day Timeline -->
+    <string name="calendar_title">לוח ארוחות</string>
+    <string name="calendar_this_month">החודש</string>
+    <string name="calendar_prev_month">חודש קודם</string>
+    <string name="calendar_next_month">חודש הבא</string>
+    <string name="timeline_log_fab">תיעוד</string>
+    <string name="timeline_weight_bmi_time">משקל: %1$s \u00B7 %2$s (%3$s)</string>
+    <string name="timeline_weight_time">משקל: %1$s (בשעה %2$s)</string>
+    <string name="timeline_weight_none">משקל: לא תועד ליום זה</string>
+    <string name="timeline_weight_future">משקל: תאריך עתידי</string>
+    <string name="timeline_add_weigh_in">+ שקילה</string>
+    <string name="timeline_fasting_off">לוח צום: כבוי</string>
+    <string name="timeline_omad_meal_at">שעת ארוחת OMAD: %s</string>
+    <string name="timeline_eating_window_at">חלון אכילה: %1$s \u2013 %2$s</string>
+    <string name="timeline_band_eating_window">חלון אכילה</string>
+    <string name="timeline_band_omad">OMAD</string>
+
+    <!-- Camera & Photo Review -->
+    <string name="camera_title">סריקת תמונת ארוחה</string>
+    <string name="camera_permission_title">נדרשת הרשאת מצלמה לצילום תמונות ארוחה.</string>
+    <string name="camera_permission_subtitle">ניתן להעניק גישה למטה, או לבחור תמונה קיימת מהגלריה.</string>
+    <string name="camera_grant_permission">הענקת הרשאת מצלמה</string>
+    <string name="camera_choose_gallery_instead">בחירה מהגלריה במקום</string>
+    <string name="camera_error_preview">לא ניתן להפעיל את תצוגת המצלמה.</string>
+    <string name="camera_error_capture">הצילום נכשל.</string>
+    <string name="camera_take_photo_desc">צילום תמונה</string>
+    <string name="photo_review_title">סקירת תמונה</string>
+    <string name="photo_review_analyze">ניתוח תמונה</string>
+    <string name="photo_review_preview_desc">תצוגה מקדימה של תמונת הארוחה</string>
+    <string name="photo_review_context_title">הוספת הקשר ל-AI (אופציונלי)</string>
+    <string name="photo_review_context_desc">שתף פרטים שאינם ברורים מהתמונה, כגון עור שהוסר, שמני בישול, מילויים נסתרים, או אם אכלת רק חלק מהצלחת.</string>
+    <string name="photo_review_context_placeholder">לדוגמה: \"לא אכלתי את עור העוף\", \"בושל בכף שמן זית\"</string>
+
+    <!-- Text Batch & Saved Foods Picker -->
+    <string name="picker_saved_foods_title">בחירה ממזונות שמורים</string>
+    <string name="picker_search_placeholder">חיפוש מזון שמור...</string>
+    <string name="picker_empty_saved">אין עדיין מזונות שמורים בטבלת ההמרות שלך.</string>
+    <string name="picker_no_search_match">אין מזונות התואמים ל-\"%s\".</string>
+    <string name="picker_done_count">סיום (%d נבחרו)</string>
+    <string name="batch_title">תיעוד ללא תמונה</string>
+    <string name="batch_continue_saved">המשך עם מזונות שמורים (ללא קריאת AI)</string>
+    <string name="batch_get_foods_mixed">קבלת מזונות (AI לחדשים + %d שמורים)</string>
+    <string name="batch_get_foods">קבלת מזונות ויחסים</string>
+    <string name="batch_target_date">תאריך יעד: %s</string>
+    <string name="batch_no_ai_warning">התחבר או הוסף מפתח API של AI בהגדרות לפני ניתוח מזונות חדשים.</string>
+    <string name="batch_intro_title">בחר מזונות שמורים או הזן פריטים חדשים</string>
+    <string name="batch_intro_body">\u2022 אם תבחר רק מזונות מהטבלה השמורה למטה, לא מתבצעת קריאת AI (0 טוקנים, מיידי!).\n\u2022 אם תזין מזונות חדשים בתיבת הטקסט, ספק ה-AI הפעיל שלך יביא את היחסים שלהם במנה אחת.</string>
+    <string name="batch_new_foods_label">מזונות חדשים (יישלחו ל-AI):</string>
+    <string name="batch_new_foods_field_label">מזונות חדשים לא שמורים (אופציונלי אם משתמשים בשמורים)</string>
+    <string name="batch_new_foods_placeholder">לדוגמה: \"סטייק, שתי כפות אורז לבן מבושל, ארבע ביצים קשות\"</string>
+    <string name="batch_saved_section_title">טבלת מזונות שמורים</string>
+    <string name="batch_browse_saved">עיון בשמורים</string>
+    <string name="batch_browse_count">עיון (%d)</string>
+    <string name="batch_selected_from_chart">נבחרו מהטבלה השמורה (%d):</string>
+
+    <!-- Meal Editor & Meal Details -->
+    <string name="meal_time_title">שעת הארוחה</string>
+    <string name="meal_delete_title">למחוק את הארוחה?</string>
+    <string name="meal_delete_confirm_details">פעולה זו תסיר את הארוחה לצמיתות ותעדכן את הסיכומים של אותו יום.</string>
+    <string name="meal_delete_confirm_editor">פעולה זו תסיר את הארוחה ותחשב מחדש את סיכומי הקלוריות והמאקרו של אותו יום.</string>
+    <string name="meal_details_title">פרטי ארוחה</string>
+    <string name="meal_delete_desc">מחיקת ארוחה</string>
+    <string name="meal_edit_btn">עריכת ארוחה</string>
+    <string name="meal_not_found">הארוחה לא נמצאה.</string>
+    <string name="meal_review_title">סקירת ארוחה</string>
+    <string name="meal_units_friendly">יחידות ידידותיות</string>
+    <string name="meal_units_detailed_imperial">מפורט (אונק׳ / אונק׳ נוזל)</string>
+    <string name="meal_units_detailed_metric">מפורט (גר׳ / מ״ל)</string>
+    <string name="meal_total_nutrition">סך ערכים תזונתיים</string>
+    <string name="meal_food_items_count">פריטי מזון (%d)</string>
+    <string name="meal_retry_context_title">ניסיון חוזר עם הקשר נוסף</string>
+    <string name="meal_retry_context_body">הוסף פרטים או תיקונים (לדוגמה: \"לא אכלתי את עור העוף\", \"הסר את הצ׳יפס\", \"האורז היה כוס אחת\"). מזונות שהוספו ידנית או מהשמורים יישמרו.</string>
+    <string name="meal_retry_context_label">הקשר נוסף</string>
+    <string name="meal_retry_context_placeholder">לדוגמה: \"לא אכלתי את העור, הסר צ׳יפס\"</string>
+    <string name="meal_retry_btn">ניתוח מחדש</string>
+    <string name="meal_reanalyzing">מנתח מחדש עם הקשר...</string>
+    <string name="meal_retry_with_context_btn">נסה שוב עם הקשר נוסף</string>
+    <string name="meal_add_food_placeholder">+ הוסף מזון (לדוגמה: 3 ביצים)</string>
+    <string name="meal_add_food_desc">הוספת מזון</string>
+    <string name="meal_saved_foods_desc">מזונות שמורים</string>
+    <string name="meal_analyzing_ai">מנתח ארוחה באמצעות AI...</string>
+    <string name="meal_analyzing_ai_sub">מעריך יחידות ידידותיות, יחסים מדויקים, קלוריות ומאקרו.</string>
+    <string name="meal_could_not_load">לא ניתן לטעון את הארוחה</string>
+    <string name="meal_total_header">סה״כ: %s קק״ל</string>
+    <string name="meal_title_label">שם הארוחה</string>
+    <string name="meal_total_card">סה״כ ארוחה</string>
+    <string name="meal_empty_items">אין עדיין פריטים בארוחה זו. הוסף פריט למטה.</string>
+    <string name="meal_fetching_ratio">מביא יחס מנה ומאקרו...</string>
+    <string name="meal_ratio_format">יחס: %1$s %2$s = %3$s %4$s</string>
+    <string name="meal_chart_badge">טבלה</string>
+    <string name="meal_remove_item_desc">הסרת %s</string>
+    <string name="meal_error_missing_id">מזהה ארוחה חסר.</string>
+    <string name="meal_error_not_found">הארוחה לא נמצאה.</string>
+    <string name="meal_error_no_photo">לא נבחרה תמונת ארוחה.</string>
+    <string name="meal_error_read_photo">לא ניתן לקרוא את התמונה: %s</string>
+    <string name="meal_error_unknown">שגיאה לא ידועה</string>
+    <string name="meal_error_no_ai_retry">אין חשבון OMADometer פעיל או מפתח API מוגדר. התחבר או הוסף מפתח בהגדרות, ולאחר מכן הקש על ניסיון חוזר.</string>
+    <string name="meal_error_no_ai">אין חשבון OMADometer פעיל או מפתח API מוגדר. התחבר או הוסף מפתח בהגדרות.</string>
+    <string name="meal_error_no_ai_short">אין חשבון OMADometer פעיל או מפתח API. התחבר או הוסף מפתח בהגדרות.</string>
+    <string name="meal_error_analyze_photo">ניתוח התמונה נכשל.</string>
+    <string name="meal_error_no_foods_selected">לא נבחרו ולא הוזנו פריטי מזון.</string>
+    <string name="meal_error_analyze_foods">ניתוח המזונות נכשל.</string>
+    <string name="meal_error_fetch_ratio">שליפת יחס המזון נכשלה.</string>
+    <string name="meal_error_photo_cache">התמונה אינה שמורה עוד במטמון.</string>
+    <string name="meal_error_reanalyze">ניתוח הארוחה מחדש נכשל.</string>
+    <string name="meal_error_wait_loading">אנא המתן לסיום טעינת פריטי המזון, או הסר אותם.</string>
+    <string name="meal_error_enter_qty">הזן כמות גדולה מ-0 עבור לפחות פריט מזון אחד.</string>
+    <string name="meal_error_future">לא ניתן לתעד ארוחה בעתיד.</string>
+    <string name="meal_error_save">לא ניתן לשמור את הארוחה.</string>
+    <string name="meal_error_delete">מחיקת הארוחה נכשלה.</string>
+
+    <!-- Activity Editor & Details -->
+    <string name="activity_details_title">פרטי פעילות</string>
+    <string name="activity_delete_title">למחוק את הפעילות?</string>
+    <string name="activity_delete_confirm_details">פעולה זו תסיר את הפעילות לצמיתות ותעדכן את הקלוריות שנשרפו והנטו של אותו יום.</string>
+    <string name="activity_delete_confirm_editor">פעולה זו תסיר את הפעילות ותחשב מחדש את הקלוריות שנשרפו והנטו של אותו יום.</string>
+    <string name="activity_edit_btn">עריכת פעילות</string>
+    <string name="activity_log_title">תיעוד פעילות</string>
+    <string name="activity_not_found">הפעילות לא נמצאה.</string>
+    <string name="activity_error_not_found">הפעילות לא נמצאה.</string>
+    <string name="activity_calories_burned">קלוריות שנשרפו</string>
+    <string name="activity_notes_label">הערות</string>
+    <string name="activity_time_title">שעת הפעילות</string>
+    <string name="activity_save_changes">שמירת שינויים</string>
+    <string name="activity_save_btn">שמירת פעילות</string>
+    <string name="activity_name_label">שם הפעילות</string>
+    <string name="activity_name_placeholder">לדוגמה: ריצה, חדר כושר, הליכה</string>
+    <string name="activity_burned_field_label">קלוריות שנשרפו (קק״ל)</string>
+    <string name="activity_burned_placeholder">לדוגמה: 350</string>
+    <string name="activity_notes_field_label">הערות (אופציונלי)</string>
+    <string name="activity_notes_placeholder">לדוגמה: הליכה של 45 דקות בשיפוע</string>
+    <string name="activity_error_calories">הזן קלוריות שנשרפו הגדולות מ-0.</string>
+    <string name="activity_error_future">לא ניתן לתעד פעילות בעתיד.</string>
+    <string name="activity_error_save">שמירת הפעילות נכשלה.</string>
+    <string name="activity_error_delete">מחיקת הפעילות נכשלה.</string>
+
+    <!-- Saved Chart Screen -->
+    <string name="saved_chart_title">טבלת המרות שמורה</string>
+    <string name="saved_chart_selected_count">%d נבחרו</string>
+    <string name="saved_chart_cancel_selection">ביטול בחירה</string>
+    <string name="saved_chart_delete_selected">מחיקת נבחרים</string>
+    <string name="saved_chart_search_placeholder">חיפוש מזונות שמורים...</string>
+    <string name="saved_chart_empty">אין עדיין המרות שמורות. מזונות שנסרקו והוספות ב-\"+ הוסף\" נשמרים כאן אוטומטית, מנורמלים ליחידה 1.</string>
+    <string name="saved_chart_no_match">אין מזונות שמורים התואמים ל-\"%s\".</string>
+    <string name="saved_chart_delete_single_title">למחוק את \"%s\"?</string>
+    <plurals name="entries_selected_delete_title">
+        <item quantity="one">למחוק רשומה %d שנבחרה?</item>
+        <item quantity="other">למחוק %d רשומות שנבחרו?</item>
+    </plurals>
+    <string name="saved_chart_delete_single_body">ארוחות שמורות ישמרו על נתוני התזונה שלהן, אך \"+ הוסף\" ישאל את ה-AI שוב עבור מזון זה.</string>
+    <string name="saved_chart_delete_mass_body">ארוחות שמורות ישמרו על נתוני התזונה שלהן, אך \"+ הוסף\" ישאל את ה-AI שוב עבור מזונות אלה.</string>
+    <string name="saved_chart_delete_count_btn">מחיקה (%d)</string>
+    <string name="saved_chart_edit_desc">עריכת %s</string>
+    <string name="saved_chart_remove_desc">הסרת %s</string>
+    <string name="saved_chart_edit_dialog_title">עריכת יחס מזון שמור</string>
+    <string name="saved_chart_ratio_per_unit">יחס ל-1 %s</string>
+    <string name="saved_chart_default_unit">יחידה</string>
+    <string name="saved_chart_exact_qty_label">כמות מדויקת (%s)</string>
+    <string name="saved_chart_calories_label">קלוריות (קק״ל)</string>
+    <string name="saved_chart_protein_label">חלבון (גר׳)</string>
+    <string name="saved_chart_carbs_label">פחמימות (גר׳)</string>
+    <string name="saved_chart_fat_label">שומן (גר׳)</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">הגדרות</string>
+    <string name="settings_ai_section_title">בינה מלאכותית ומפתחות API</string>
+    <string name="settings_ai_mode_built_in">AI מובנה</string>
+    <string name="settings_ai_mode_byok">BYOK</string>
+    <string name="settings_no_omad_account">אין חשבון OMADometer</string>
+    <string name="settings_daily_fair_use_summary">שימוש הוגן יומי: %1$d / %2$d בשימוש היום</string>
+    <string name="settings_tap_manage_account">הקש לניהול החשבון</string>
+    <string name="settings_tap_enter_credentials">הקש להזנת שם משתמש וסיסמה</string>
+    <string name="settings_action_check">בדיקה</string>
+    <string name="settings_no_active_key">אין מפתח API פעיל</string>
+    <string name="settings_key_preview_count">%1$s (%2$d שמורים)</string>
+    <string name="settings_tap_to_manage">הקש לניהול</string>
+    <string name="settings_tap_add_key">הקש להוספת מפתח Gemini, Claude או ChatGPT</string>
+    <string name="settings_action_check_key">בדיקת מפתח</string>
+    <string name="settings_body_profile_section">פרופיל גוף ותזכורת שקילה</string>
+    <string name="settings_latest_weighin">שקילה אחרונה: %s</string>
+    <string name="settings_no_weighin_yet">טרם תועדה שקילה (תעד בלשונית בית או משקל)</string>
+    <string name="settings_height_label">גובה</string>
+    <string name="settings_dob_label">תאריך לידה</string>
+    <string name="settings_dob_age_format">%1$s (%2$d שנים)</string>
+    <string name="settings_desired_weight_label">משקל יעד</string>
+    <string name="settings_edit_profile_goal">עריכת פרופיל ויעד</string>
+    <string name="settings_desired_weight_field">משקל יעד (%s)</string>
+    <string name="settings_desired_weight_hint">משקל יעד אופציונלי</string>
+    <string name="settings_save_profile_goal">שמירת פרופיל ויעד</string>
+    <string name="settings_daily_weighin_reminder">תזכורת שקילה יומית</string>
+    <string name="settings_weighin_reminder_time">שעת תזכורת שקילה</string>
+    <string name="settings_targets_section">יעדי תזונה יומיים</string>
+    <string name="settings_auto_targets_title">יעדים אוטומטיים (AI)</string>
+    <string name="settings_auto_targets_desc">שואב אוטומטית את השקילה האחרונה, הגובה, הגיל (מתאריך הלידה), המין הביולוגי ומשקל היעד (אם הוגדר) כדי לבקש מה-AI הפעיל יעדי צריכת מזון ושריפה יומיים מומלצים.</string>
+    <string name="settings_auto_targets_missing">חסר לחישוב יעדים אוטומטיים: %s.</string>
+    <string name="settings_calculating_ai_targets">מחשב יעדי AI...</string>
+    <string name="settings_recalculate_now">חשב מחדש כעת</string>
+    <string name="settings_calories_label">קלוריות</string>
+    <string name="settings_daily_burn_target">יעד שריפה יומי</string>
+    <string name="settings_edit_targets">עריכת יעדים</string>
+    <string name="settings_targets_hint">השאר כל שדה ריק כדי להשאיר את סעיף היעד שלו אפור. עדכון יעדים שומר על היעדים של ימים קודמים.</string>
+    <string name="settings_daily_burn_target_kcal">יעד שריפה יומי (קק״ל)</string>
+    <string name="settings_save_targets">שמירת יעדים</string>
+    <string name="settings_clear_targets">ניקוי</string>
+    <string name="settings_omad_section">OMAD ולוח צום</string>
+    <string name="settings_omad_off">כבוי</string>
+    <string name="settings_omad_single">OMAD</string>
+    <string name="settings_omad_window">חלון</string>
+    <string name="settings_omad_off_desc">טיימר הצום והתזכורות לארוחה או לחלון כבויים.</string>
+    <string name="settings_daily_omad_time">שעת ארוחת OMAD יומית</string>
+    <string name="settings_notify_before_meal">התראה לפני הארוחה</string>
+    <string name="settings_window_starts">פתיחת החלון</string>
+    <string name="settings_window_closes">סגירת החלון</string>
+    <string name="settings_notify_before_window_start">התראה לפני פתיחת החלון</string>
+    <string name="settings_notify_before_window_close">התראה לפני סגירת החלון</string>
+    <string name="settings_omad_meal_picker">שעת ארוחת OMAD</string>
+    <string name="settings_window_start_picker">פתיחת חלון האכילה</string>
+    <string name="settings_window_close_picker">סגירת חלון האכילה</string>
+    <string name="settings_weighin_picker">תזכורת שקילה יומית</string>
+    <string name="settings_lead_minutes_chip">%d ד׳ לפני</string>
+    <string name="settings_unset">לא הוגדר</string>
+    <string name="settings_exact_alarm_notice">הרשאת התראות מדויקות כבויה (התראות עשויות לסטות במספר דקות).</string>
+    <plurals name="saved_foods_ratio_count">
+        <item quantity="one">יחס מזון %d שמור במטמון להוספה מיידית</item>
+        <item quantity="other">%d יחסי מזון שמורים במטמון להוספה מיידית</item>
+    </plurals>
+    <string name="settings_appearance_section">מראה ותצוגה</string>
+    <string name="settings_language_label">שפה</string>
+    <string name="settings_language_dialog_title">שפת האפליקציה</string>
+    <string name="settings_language_active_system">פעיל: %s</string>
+    <string name="settings_theme_label">ערכת נושא</string>
+    <string name="settings_option_system">מערכת</string>
+    <string name="settings_option_light">בהיר</string>
+    <string name="settings_option_dark">כהה</string>
+    <string name="settings_units_label">יחידות מידה</string>
+    <string name="settings_option_metric">מטרי</string>
+    <string name="settings_option_imperial">אימפריאלי</string>
+    <string name="settings_units_active_imperial">פעיל: אימפריאלי (ליברות, רגל/אינץ׳, אונק׳, אונק׳ נוזל)</string>
+    <string name="settings_units_active_metric">פעיל: מטרי (ק״ג, ס״מ, גר׳, מ״ל)</string>
+    <string name="settings_clock_format">תבנית שעון</string>
+    <string name="settings_clock_24h">24 שעות</string>
+    <string name="settings_clock_12h">12 שעות</string>
+    <string name="settings_date_format">תבנית תאריך</string>
+    <string name="settings_dashboard_visibility">נראות לוח הבית והיום</string>
+    <string name="settings_show_calories">הצג קלוריות שנאכלו</string>
+    <string name="settings_show_protein">הצג חלבון</string>
+    <string name="settings_show_carbs">הצג פחמימות</string>
+    <string name="settings_show_fat">הצג שומן</string>
+    <string name="settings_show_burned_net">הצג קלוריות שנשרפו ונטו</string>
+    <string name="settings_show_weight_goal">הצג משקל ויעד שנותר</string>
+    <string name="settings_help">עזרה</string>
+    <string name="settings_report_feedback">דיווח על באג / הצעת תכונה</string>
+    <string name="settings_about">אודות OMADometer</string>
+    <string name="settings_check_updates">בדיקת עדכונים</string>
+
+    <!-- Language Switch & Saved Food Translation Dialogs -->
+    <plurals name="saved_foods_count">
+        <item quantity="one">מזון שמור %d</item>
+        <item quantity="other">%d מזונות שמורים</item>
+    </plurals>
+    <plurals name="ai_requests_count">
+        <item quantity="one">בקשת AI %d</item>
+        <item quantity="other">%d בקשות AI</item>
+    </plurals>
+    <string name="lang_switch_confirm_title">לעבור לשפה %s?</string>
+    <string name="lang_switch_confirm_builtin">מעבר ל-%1$s מחייב תרגום של %2$s תחילה. פעולה זו תשתמש ב-%3$s מתוך מגבלת השימוש ההוגן היומית שלך.</string>
+    <string name="lang_switch_confirm_byok">מעבר ל-%1$s מחייב תרגום של %2$s תחילה. פעולה זו תשתמש ב-%3$s עם מפתח ה-API הפעיל שלך.</string>
+    <string name="lang_switch_confirm_btn">תרגם ועבור</string>
+    <string name="lang_switch_translating_title">מתרגם מזונות שמורים...</string>
+    <string name="lang_switch_translating_single">מתרגם ל-%s...</string>
+    <string name="lang_switch_translating_batch">מתרגם ל-%1$s (קבוצה %2$d מתוך %3$d)...</string>
+    <string name="lang_switch_blocked_title">נדרש AI להחלפת שפה</string>
+    <string name="lang_switch_blocked_body">יש לך %1$s שחייבים להיות מתורגמים לפני המעבר ל-%2$s. התחבר לאינטרנט והתחבר ל-AI מובנה או הוסף מפתח API בהגדרות תחילה.</string>
+    <string name="lang_switch_error_title">לא ניתן לתרגם מזונות שמורים</string>
+    <string name="lang_switch_error_fallback">תרגום המזונות השמורים נכשל.</string>
+
+    <!-- Settings ViewModel Status Messages -->
+    <string name="vm_empty_credentials">שם המשתמש והסיסמה אינם יכולים להיות ריקים.</string>
+    <string name="vm_signed_in_as">מחובר בתור %s.</string>
+    <string name="vm_error_save_creds">לא ניתן לשמור את פרטי ההתחברות המוצפנים.</string>
+    <string name="vm_invalid_credentials">שם משתמש או סיסמה שגויים.</string>
+    <string name="vm_signed_out">התנתקת מ-AI מובנה.</string>
+    <string name="vm_verifying_account">מאמת חשבון OMADometer...</string>
+    <string name="vm_error_decrypt_creds">לא ניתן לפענח את פרטי ההתחברות השמורים.</string>
+    <string name="vm_empty_api_key">מפתח ה-API אינו יכול להיות ריק.</string>
+    <string name="vm_saved_checking_key">\"%s\" נשמר. בודק מפתח...</string>
+    <string name="vm_error_encrypt_key">לא ניתן להצפין את מפתח ה-API.</string>
+    <string name="vm_checking_key">בודק מפתח API...</string>
+    <string name="vm_error_decrypt_key">לא ניתן לפענח את המפתח השמור.</string>
+    <string name="vm_profile_saved">הפרופיל נשמר.</string>
+    <string name="vm_auto_targets_disabled">היעדים האוטומטיים הושבתו. ניתן לערוך יעדים ידנית.</string>
+    <string name="vm_add_missing_targets">הוסף %s כדי לחשב יעדים אוטומטיים.</string>
+    <string name="vm_ai_targets_updated">יעדי ה-AI היומיים עודכנו.</string>
+    <string name="vm_daily_targets_saved">היעדים היומיים נשמרו.</string>
+    <string name="vm_saved_chart_cleared">טבלת ההמרות השמורה נוקתה.</string>
+    <string name="vm_account_verified">החשבון אומת.</string>
+    <string name="vm_daily_fair_use_reached">הגעת למגבלת השימוש ההוגן היומית.</string>
+    <string name="vm_key_valid_working">המפתח תקין ופועל.</string>
+    <string name="vm_key_rejected">מפתח ה-API נדחה.</string>
+    <string name="vm_rate_limit_reached">הגעת למגבלת הקצב.</string>
+
+    <!-- API Keys Dialog -->
+    <string name="api_keys_rename_title">שינוי שם מפתח API</string>
+    <string name="api_keys_friendly_name">שם ידידותי</string>
+    <string name="api_keys_dialog_title">מפתחות AI API</string>
+    <string name="api_keys_dialog_desc">המפתחות מוצפנים במכשיר. בחירה או הוספה של מפתח בודקת אוטומטית אם הוא תקין.</string>
+    <string name="api_keys_empty">טרם נשמרו מפתחות API. בחר ספק והוסף מפתח למטה.</string>
+    <string name="api_keys_check_desc">בדיקת מפתח</string>
+    <string name="api_keys_rename_desc">שינוי שם</string>
+    <string name="api_keys_add_new_header">הוספת מפתח חדש</string>
+    <string name="api_keys_select_provider">בחירת ספק AI</string>
+    <string name="api_keys_friendly_name_optional">שם ידידותי (אופציונלי)</string>
+    <string name="api_keys_friendly_name_placeholder">לדוגמה: %s אישי</string>
+    <string name="api_keys_key_field_label">מפתח API של %s</string>
+    <string name="api_keys_hide_key">הסתר מפתח</string>
+    <string name="api_keys_show_key">הצג מפתח</string>
+    <string name="api_keys_add_btn"> הוסף מפתח %s</string>
+    <string name="key_status_unchecked">טרם נבדק</string>
+    <string name="key_status_checking">בודק מפתח API...</string>
+    <string name="key_status_valid">תקין</string>
+    <string name="key_status_invalid">מפתח API לא תקין</string>
+    <string name="key_status_rate_limited">חריגה ממגבלת קצב / מכסה</string>
+    <string name="key_status_network_error">שגיאת רשת בבדיקת המפתח</string>
+
+    <!-- Built-in AI Account Dialog -->
+    <string name="builtin_account_title">חשבון OMADometer</string>
+    <string name="builtin_signed_in_as">מחובר בתור %s</string>
+    <string name="builtin_daily_fair_use">שימוש הוגן יומי: %1$d / %2$d בקשות נוצלו היום</string>
+    <string name="action_sign_out">התנתקות</string>
+    <string name="builtin_sign_in_prompt">התחבר באמצעות חשבון ה-OMADometer שלך.</string>
+    <string name="builtin_username_label">שם משתמש</string>
+    <string name="builtin_password_label">סיסמה</string>
+    <string name="builtin_hide_password">הסתר סיסמה</string>
+    <string name="builtin_show_password">הצג סיסמה</string>
+    <string name="builtin_signing_in">מתחבר...</string>
+    <string name="action_sign_in">התחברות</string>
+
+    <!-- Feedback Dialog -->
+    <string name="feedback_title">דיווח באג / הצעת תכונה</string>
+    <string name="feedback_type_bug">דיווח באג</string>
+    <string name="feedback_type_feature">בקשת תכונה</string>
+    <string name="feedback_summary_label">תקציר</string>
+    <string name="feedback_bug_summary_hint">תיאור קצר של התקלה</string>
+    <string name="feedback_feature_summary_hint">סיכום קצר של הרעיון שלך</string>
+    <string name="feedback_details_label">פרטים</string>
+    <string name="feedback_bug_details_hint">מה קרה וכיצד לשחזר את התקלה...</string>
+    <string name="feedback_feature_details_hint">תאר כיצד התכונה הזו צריכה לעבוד...</string>
+    <string name="feedback_attach_screenshots">צירוף צילומי מסך (אופציונלי, עד 3)</string>
+    <string name="feedback_add_screenshots_count">הוספת צילומי מסך (%d/3)</string>
+    <string name="feedback_screenshot_desc">צילום מסך</string>
+    <string name="feedback_remove_screenshot_desc">הסרת צילום מסך</string>
+    <string name="feedback_contact_label">יצירת קשר (אופציונלי)</string>
+    <string name="feedback_contact_hint">דוא״ל או כינוי אם ברצונך לקבל תשובה</string>
+    <string name="feedback_include_tech_info">כלול מידע טכני</string>
+    <string name="feedback_error_empty">אנא הזן גם תקציר וגם פרטים.</string>
+    <string name="feedback_error_read_images">לא ניתן לקרוא את צילומי המסך שצורפו.</string>
+    <string name="feedback_sent_success">תודה! הדיווח שלך נשלח.</string>
+
+    <!-- About & Updates Dialogs -->
+    <string name="about_version_label">גרסה %s</string>
+    <string name="about_description">מעקב תזונה מקורי ל-Android, טיימר צום ובן לוויה ל-OMAD המופעל על ידי AI (Gemini, Claude, ChatGPT), Jetpack Compose ומנוע יחסים לא מקוון.</string>
+    <string name="about_view_github">הצגה ב-GitHub</string>
+    <string name="about_license_footer">מופץ תחת רישיון MIT \u00B7 \u00A9 2026 OMADometer</string>
+    <string name="update_checking_title">בודק עדכונים...</string>
+    <string name="update_checking_desc">מתחבר ל-GitHub לאימות הגרסה האחרונה.</string>
+    <string name="update_up_to_date_title">הגרסה שלך מעודכנת!</string>
+    <string name="update_up_to_date_body">OMADometer %s היא הגרסה החדשה ביותר המותקנת כעת.</string>
+    <string name="update_view_past_releases">הצג גרסאות קודמות (%d)</string>
+    <string name="update_available_title">גרסה חדשה זמינה!</string>
+    <string name="update_released_date">שוחררה ב-%s</string>
+    <string name="update_later">מאוחר יותר</string>
+    <string name="update_to_tag">עדכן ל-%s</string>
+    <string name="update_downloading_title">מוריד את %s...</string>
+    <string name="update_downloading_progress">%1$d%% \u00B7 %2$s</string>
+    <string name="update_permission_title">נדרשת הרשאה</string>
+    <string name="update_permission_body">אפשר ל-OMADometer להתקין אפליקציות לא מוכרות פעם אחת בהגדרות Android כדי שיוכל להתקין את %s.</string>
+    <string name="update_allow_install">אפשר והתקן</string>
+    <string name="update_failed_title">בדיקת העדכונים נכשלה</string>
+    <string name="update_open_github">פתח גרסה ב-GitHub</string>
+
+    <!-- Help Screen -->
+    <string name="help_screen_title">עזרה ומדריך למשתמש</string>
+    <string name="help_expand_all">הרחב הכל</string>
+    <string name="help_collapse_all">כווץ הכל</string>
+    <string name="help_intro">הקש על כל סעיף למטה כדי ללמוד כיצד פועל כל חלק ב-OMADometer.</string>
+
+    <string name="help_topic1_title">1. תחילת העבודה וגישה ל-AI</string>
+    <string name="help_topic1_summary">השתמש ב-AI מובנה עם חשבון OMADometer, או הוסף מפתח Gemini, Claude או ChatGPT משלך.</string>
+    <string name="help_topic1_body">OMADometer תומך הן ב-AI מובנה (דרך חשבון OMADometer) והן בשימוש במפתח משלך (BYOK) דרך הגדרות \u2192 בינה מלאכותית ומפתחות API.\n\n\u2022 AI מובנה: בחר ב-AI מובנה והתחבר עם חשבון ה-OMADometer שלך כדי לנתח ארוחות, רשומות טקסט ולתרגם מזונות שמורים באמצעות מכסת השימוש ההוגן היומית ללא צורך בהגדרת מפתח API.\n\u2022 הבא מפתח משלך (BYOK): בחר ב-BYOK כדי להשתמש במפתח ה-API שלך מ-Google Gemini, Anthropic Claude או OpenAI (ChatGPT). בחר תחילה את הספק, הוסף כינוי אופציונלי (לדוגמה: \"שכבה חינמית\") והדבק את המפתח. הקש על כל מפתח שמור כדי להפוך אותו לפעיל; האפליקציה בודקת אוטומטית אם הוא תקין, מוגבל בקצב או שגוי.\n\u2022 אבטחה במכשיר: הן מפתחות ה-API השמורים שלך והן סיסמת חשבון ה-OMADometer מוצפנים מקומית בטלפון שלך.</string>
+
+    <string name="help_topic2_title">2. תיעוד ארוחות (תמונה, גלריה וטקסט)</string>
+    <string name="help_topic2_summary">סרוק את הצלחת, בחר תמונה או הזן מזונות בקבוצה עם פריטים שמורים ללא AI.</string>
+    <string name="help_topic2_body">ניתן לתעד ארוחות מלשונית הבית, מתצוגת 24 השעות של היום, או מכל תאריך בלוח השנה:\n\n\u2022 צילום תמונה / בחירה מהגלריה: סקור את התמונה והוסף הערות הקשר אופציונליות עבור ה-AI (כגון עור שהוסר, שמני בישול או מנות חלקיות) לפני הניתוח. ה-AI מזהה כל מזון גלוי, מעריך מנות ומתעד קלוריות ומאקרו (חלבון, פחמימות, שומן). התמונה נשמרת כתמונה ממוזערת קומפקטית בציר הזמן שלך.\n\u2022 תיעוד ללא תמונה:\n  - הקש על עיון בשמורים כדי לבחור מזונות שכבר קיימים בטבלת ההמרות השמורה שלך. אם תבחר רק מזונות שמורים ותשאיר את תיבת המזונות החדשים ריקה, האפליקציה מדלגת על ה-AI לחלוטין (0 טוקנים, הזנה מיידית).\n  - הזן מזונות חדשים מופרדים בפסיקים או בשורות חדשות. ניתן לכלול כמויות במספרים או במילים (לדוגמה: \"ארבע ביצים קשות, 150 גרם סטייק, חצי אבוקדו\") כדי למלא כמויות מראש אוטומטית, או להשאיר ללא כמויות ולמלא לאחר מכן.</string>
+
+    <string name="help_topic3_title">3. עריכת מנות ויחידות ידידותיות מול מפורטות</string>
+    <string name="help_topic3_summary">התאם קלוריות ומאקרו מיידית ללא קריאות AI נוספות.</string>
+    <string name="help_topic3_body">ברגע שארוחה נפתחת בעורך, כל פריט שומר על יחס ההמרה שלו:\n\n\u2022 יחידות ידידותיות מול יחידות מפורטות: הפוך את המתג בחלק העליון של הארוחה כדי לעבור בין יחידות ביתיות יומיומיות (ביצים, פרוסות, כפות, כוסות) למשקל/נפח מדויקים (גר׳, מ״ג, מ״ל, או אונק׳, אונק׳ נוזל במצב אימפריאלי).\n\u2022 חישוב מיידי: שינוי כל מספר מחשב מחדש את היחידה המקבילה, הקלוריות והמאקרו של הפריט מקומית ללא עיכוב רשת או שימוש ב-API.\n\u2022 הוספת מזונות חסרים (+ הוסף): הקלד מזון בסרגל התחתון (לדוגמה: \"3 ביצים קשות\" או \"6 אונק׳ סטייק\"). אם המזון כבר תואם לטבלת ההמרות השמורה שלך, הוא נטען מיידית ללא AI; אחרת שליפה מהירה אחת מביאה את יחס הבסיס שלו.\n\u2022 נסה שוב עם הקשר נוסף: לפני שמירת ארוחה שנותחה מתמונה, גלריה או הזנת טקסט, הקש על נסה שוב עם הקשר נוסף כדי להוסיף תיקונים או פרטים נוספים ל-AI. כל המזונות שהוספת ידנית או מתוך עיון בשמורים נשארים ללא שינוי.\n\u2022 צפייה מול עריכה: הקשה על כל ארוחה שמורה פותחת תחילה תצוגה לקריאה בלבד; הקש על עריכת ארוחה כשברצונך לשנות מנות, תאריך או שעה. עריכת ארוחה ישנה משמרת את יחסי המזון המקוריים שלה בעוד שהוספת פריטים חדשים משתמשת בטבלה העדכנית ביותר שלך.</string>
+
+    <string name="help_topic4_title">4. טבלת המרות מזון שמורה</string>
+    <string name="help_topic4_summary">בסיסי מזון ליחידה 1 המוגנים מפני דריסת AI.</string>
+    <string name="help_topic4_body">בכל פעם שה-AI מנתח מזון חדש, יחס הבסיס שלו נשמר בטבלת ההמרות האישית שלך כשהוא מנורמל ליחידה ידידותית 1 (לדוגמה, פרוסה 1 = 10 גר׳ = 70 קק״ל).\n\n\u2022 מוגן מפני דריסה: סריקות תמונה ראשוניות, חיפושי טקסט מרוכזים ובקשות + הוסף לעולם לא ידרסו מזונות שכבר קיימים בטבלה שלך. בכל פעם שה-AI מזהה מזון שכבר התאמת אישית, המספרים השמורים שלך נשארים שלמים.\n\u2022 חיפוש, התאמה אישית ומחיקה: פתח הגדרות \u2192 טבלת המרות שמורה כדי לחפש במזונות שלך, להתאים כמות מדויקת, קלוריות או מאקרו ידנית (תוך שמירה על עקביות שמות המזונות והיחידות בין שפות), או למחוק פריטים (עם אישור). הקש על בחירה או לחץ לחיצה ארוכה על כל רשומה לבחירה מרובה ומחיקה קבוצתית.</string>
+
+    <string name="help_topic5_title">5. פעילויות, קלוריות שנשרפו וקלוריות נטו</string>
+    <string name="help_topic5_summary">תעד אימונים ידנית ועקוב אחר קלוריות שנאכלו, נשרפו ונטו.</string>
+    <string name="help_topic5_body">לצד ארוחות, תוכל לתעד קלוריות שנשרפו מאימון או מפעילות יומיומית בבית, בהיום או בכל יום בלוח השנה:\n\n\u2022 הזנה ידנית: הקש על תיעוד פעילות (קלוריות שנשרפו), והזן שם פעילות, קלוריות שנשרפו, תאריך, שעה והערות אופציונליות.\n\u2022 נאכל מול נשרף מול נטו: סרגל ההתקדמות היומי שלך משווה מול מזון שנאכל כך שתקציב הצריכה היומי שלך יישאר עקבי. ממש מתחת למאקרו, לוח המחוונים מציג את סך הקלוריות שנשרפו מול יעד השריפה האופציונלי שלך ואת הקלוריות נטו (נאכל פחות נשרף, לדוגמה +200 קק״ל או -200 קק״ל).</string>
+
+    <string name="help_topic6_title">6. שקילות, פרופיל ומעקב ירידה במשקל</string>
+    <string name="help_topic6_summary">עקוב אחר גרף המשקל, הממוצעים החודשיים והמשקל שנותר ליעד.</string>
+    <string name="help_topic6_body">עקוב אחר משקל הגוף וההתקדמות לאורך זמן מלוח הבית או מלשונית משקל:\n\n\u2022 תיעוד שקילה: הקש על שקילה בבית (או בכל יום בציר הזמן/בלשונית משקל). בפעם הראשונה תוכל להזין גם גובה, תאריך לידה ומין ביולוגי (זכר / נקבה), ולעדכן אותם בכל עת בהמשך.\n\u2022 תצוגות יומיות וחודשיות: תצוגת 24 השעות של כל יום מציגה את השקילה האחרונה שתועדה באותו תאריך. כשהגובה מוגדר, ה-BMI שלך מחושב אוטומטית ומוצג לצד המשקל בלשוניות בית, היום ומשקל. לשונית משקל מציגה גרף קו חודשי של המשקל שלך, הקילוגרמים/גרמים (או ליברות/אונקיות) שנותרו כדי להגיע למשקל היעד שלך, וממוצעים חודשיים של קלוריות שנאכלו, נשרפו ונטו.\n\u2022 יחידות: בהגדרות \u2192 מראה ותצוגה, בחר מערכת (עוקב אחר תבנית האזור של המכשיר), מטרי (ק״ג, ס״מ, גר׳, מ״ל) או אימפריאלי (ליברות, רגל/אינץ׳, אונק׳, אונק׳ נוזל). כל הארוחות, המשקלים והגרפים השמורים מומרים אוטומטית בעת ההחלפה.</string>
+
+    <string name="help_topic7_title">7. יעדים יומיים ויעדי AI אוטומטיים</string>
+    <string name="help_topic7_summary">הגדר יעדים ידניים או תן ל-AI לחשב מחדש יעדים מנתוני הגוף שלך.</string>
+    <string name="help_topic7_body">בהגדרות \u2192 יעדי תזונה יומיים, תוכל להגדיר יעדים עבור קלוריות שנאכלו, חלבון, פחמימות, שומן וקלוריות שנשרפו. השאר כל שדה ריק אם אינך מעוניין לעקוב אחר יעד למדד זה.\n\n\u2022 יעדים אוטומטיים (AI): סמן יעדים אוטומטיים כדי לאפשר לספק ה-AI הפעיל שלך לחשב יעדי צריכה יומית מומלצים ויעדי שריפת פעילות גופנית מתוך המשקל, הגובה, הגיל (תאריך לידה), המין ומשקל היעד שלך.\n\u2022 עדכונים אוטומטיים: בכל פעם שמתעדים שקילה חדשה או עורכים גובה, תאריך לידה, מין או משקל יעד בזמן שיעדים אוטומטיים מופעלים, היעדים מתעדכנים אוטומטית ברקע.\n\u2022 תיעוד היסטורי: עדכון יעדים היום לעולם אינו משנה ימים קודמים: כל תאריך עבר שומר על היעדים ולוח הצום שהיו פעילים באותו יום.</string>
+
+    <string name="help_topic8_title">8. טיימר OMAD, חלונות צום ותזכורות</string>
+    <string name="help_topic8_summary">הגדר שעת ארוחת OMAD, חלונות אכילה והתראות שקילה.</string>
+    <string name="help_topic8_body">תחת הגדרות \u2192 OMAD ולוח צום, בחר כיצד לצום:\n\n\u2022 ארוחת OMAD: הגדר שעת ארוחה יומית אחת עם ספירה לאחור חיה במסך הבית ותזכורת אופציונלית (5 עד 60 דקות לפני).\n\u2022 חלון אכילה: הגדר שעת פתיחה וסגירה (כולל חלונות ליליים החוצים חצות) עם תזכורות עצמאיות לפני הפתיחה ולפני הסגירה.\n\u2022 התראת שקילה יומית: הפעל תזכורת יומית בשעה המועדפת עליך תחת פרופיל גוף ותזכורת שקילה.\n\u2022 הרשאת התראה מדויקת: במכשירי Android / Samsung חדשים יותר, אם מופיעה הודעה המבקשת לאפשר התראות ותזכורות, הקש על אפשר כדי שהתראות יופעלו בזמן גם כשהטלפון נעול.</string>
+
+    <string name="help_topic9_title">9. לוח שנה וציר זמן של 24 שעות</string>
+    <string name="help_topic9_summary">עיין בימים קודמים ועתידיים שעה אחר שעה.</string>
+    <string name="help_topic9_body">\u2022 לשונית לוח שנה: צפה בחודש שלם במבט אחד. הימים מציגים מזון שנאכל (בצבע יחסי ליעד של אותו יום) עם קלוריות שנשרפו מתחת כשפעילויות תועדו.\n\u2022 ציר זמן של 24 שעות (לשונית היום ותצוגת יום בלוח השנה): מציג את הארוחות, הפעילויות, המשקל וסימון חלון האכילה או ה-OMAD של אותו יום על רשת כרונולוגית של 24 שעות. ניתן לתעד או לעדכן בדיעבד ארוחות, פעילויות ושקילות לזמן הנוכחי או לכל תאריך/שעה בעבר (תיעוד בעתיד חסום).\n\u2022 תאריכים עתידיים: כל תאריך מהיום והלאה יורש את היעדים ולוח הצום הפעילים שלך כעת.</string>
+
+    <string name="help_topic10_title">10. תצוגה, שפות, פרטיות, משוב ועדכונים</string>
+    <string name="help_topic10_summary">התאם אישית שפות, ערכות נושא, תבניות, כרטיסי לוח, משוב ועדכונים.</string>
+    <string name="help_topic10_body">\u2022 שפה ומזונות שמורים: תחת הגדרות \u2192 מראה ותצוגה \u2192 שפה, בחר ברירת מחדל של המערכת או כל אחת מ-12 השפות הנתמכות (כולל פריסת RTL מלאה לעברית וערבית). מעבר לשפה חדשה מתרגם אוטומטית את טבלת המרות המזון השמורה שלך באמצעות ספק ה-AI הפעיל כדי שחיפושים חדשים יתאימו בצורה חלקה, בעוד ארוחות ופעילויות שתועדו בעבר נשארות בשפתן המקורית.\n\u2022 התאמת תצוגה אישית: בחר ערכת נושא של המערכת / בהירה / כהה, יחידות מטריות / אימפריאליות / מערכת, שעון 12 או 24 שעות, תבנית תאריך (יום/חודש/שנה DD/MM/YYYY או חודש/יום/שנה MM/DD/YYYY), ובחר אילו כרטיסי מדדים יוצגו בבית ובתצוגת היום.\n\u2022 ווידג׳טים למסך הבית: הוסף כל אחד מ-5 הווידג׳טים של OMADometer למסך הבית של הטלפון שלך: סיכום תזונה (3\u00D72\u20134\u00D72), קלוריות ונטו (2\u00D71\u20134\u00D71), טיימר צום (2\u00D71), קלוריות וצום (4\u00D71), או משקל ויעד (2\u00D71\u20134\u00D71). כל הווידג׳טים מתאימים את עצמם אוטומטית לערכת הנושא הבהירה/כהה ולשפת האפליקציה הפעילה.\n\u2022 פרטיות מקומית: כל יומני הארוחות, התמונות, השקילות, יחסי המרות המזון השמורים ופרטי ההתחברות המוצפנים נשמרים מקומית במכשירך. לא נעשה שימוש במסד נתונים בענן לתזונה או משקל.\n\u2022 דיווח באגים ובקשות תכונות: פתח הגדרות \u2192 דיווח על באג / הצעת תכונה (מתחת לעזרה) כדי לשלוח משוב ישירות מהאפליקציה, עם עד 3 צילומי מסך אופציונליים, פרטי קשר אופציונליים ואבחון מכשיר בהסכמתך.\n\u2022 עדכונים: השתמש בבדיקת עדכונים בהגדרות (או בבדיקה האוטומטית בפתיחת האפליקציה) כדי לצפות בהערות גרסה באפליקציה, לדפדף בהצג גרסאות קודמות כשהאפליקציה מעודכנת, ולהוריד/להתקין גרסאות חדשות ישירות מ-GitHub.</string>
+</resources>

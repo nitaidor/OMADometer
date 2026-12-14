@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -440,11 +441,13 @@ fun MainNavigation() {
 
             entry<TextBatchEntryRoute> { route ->
                 SubRouteScaffold {
+                    val textEntryContext = LocalContext.current
                     val settings by container.settingsRepository.settingsFlow
                         .collectAsStateWithLifecycle(initialValue = AppSettings())
                     val formattedDate = DateTimeFormatters.formatDate(
                         route.targetDateIso,
-                        settings.dateFormat
+                        settings.dateFormat,
+                        textEntryContext
                     )
                     TextBatchEntryScreen(
                         targetDateLabel = formattedDate,
@@ -475,6 +478,7 @@ fun MainNavigation() {
                             route = route,
                             mealRepository = container.mealRepository,
                             foodConversionRepository = container.foodConversionRepository,
+                            foodTranslationRepository = container.foodTranslationRepository,
                             settingsRepository = container.settingsRepository,
                             foodAiClient = container.foodAiClient,
                             imageStorageHelper = container.imageStorageHelper
@@ -495,6 +499,7 @@ fun MainNavigation() {
                         settingsRepository = container.settingsRepository,
                         mealRepository = container.mealRepository,
                         foodConversionRepository = container.foodConversionRepository,
+                        foodTranslationRepository = container.foodTranslationRepository,
                         weighInRepository = container.weighInRepository,
                         foodAiClient = container.foodAiClient,
                         automaticTargetsManager = container.automaticTargetsManager,
@@ -534,6 +539,7 @@ fun MainNavigation() {
                             settingsRepository = container.settingsRepository,
                             mealRepository = container.mealRepository,
                             foodConversionRepository = container.foodConversionRepository,
+                            foodTranslationRepository = container.foodTranslationRepository,
                             weighInRepository = container.weighInRepository,
                             foodAiClient = container.foodAiClient,
                             automaticTargetsManager = container.automaticTargetsManager,
@@ -604,36 +610,41 @@ private fun OmadBottomBar(
     selectedRoute: NavKey,
     onSelect: (NavKey) -> Unit
 ) {
+    val homeLabel = stringResource(R.string.nav_home)
+    val todayLabel = stringResource(R.string.nav_today)
+    val weightLabel = stringResource(R.string.nav_weight)
+    val calendarLabel = stringResource(R.string.nav_calendar)
+    val settingsLabel = stringResource(R.string.nav_settings)
     NavigationBar {
         NavigationBarItem(
             selected = selectedRoute is HomeRoute,
             onClick = { onSelect(HomeRoute) },
-            icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
-            label = { Text("Home", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
+            icon = { Icon(Icons.Default.Home, contentDescription = homeLabel) },
+            label = { Text(homeLabel, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
         )
         NavigationBarItem(
             selected = selectedRoute is TodayTimelineRoute,
             onClick = { onSelect(TodayTimelineRoute) },
-            icon = { Icon(Icons.Default.Schedule, contentDescription = "Today") },
-            label = { Text("Today", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
+            icon = { Icon(Icons.Default.Schedule, contentDescription = todayLabel) },
+            label = { Text(todayLabel, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
         )
         NavigationBarItem(
             selected = selectedRoute is WeightRoute,
             onClick = { onSelect(WeightRoute) },
-            icon = { Icon(Icons.Default.MonitorWeight, contentDescription = "Weight") },
-            label = { Text("Weight", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
+            icon = { Icon(Icons.Default.MonitorWeight, contentDescription = weightLabel) },
+            label = { Text(weightLabel, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
         )
         NavigationBarItem(
             selected = selectedRoute is CalendarRoute,
             onClick = { onSelect(CalendarRoute) },
-            icon = { Icon(Icons.Default.CalendarMonth, contentDescription = "Calendar") },
-            label = { Text("Calendar", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
+            icon = { Icon(Icons.Default.CalendarMonth, contentDescription = calendarLabel) },
+            label = { Text(calendarLabel, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
         )
         NavigationBarItem(
             selected = selectedRoute is SettingsRoute,
             onClick = { onSelect(SettingsRoute) },
-            icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
-            label = { Text("Settings", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
+            icon = { Icon(Icons.Default.Settings, contentDescription = settingsLabel) },
+            label = { Text(settingsLabel, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
         )
     }
 }

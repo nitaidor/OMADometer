@@ -21,6 +21,7 @@ import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.domain.logic.OmadTimerCalculator
 import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.ui.components.formatSignedNetCalories
+import com.omadometer.app.util.AppLocaleHelper
 import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlin.math.roundToInt
@@ -92,6 +93,7 @@ class OmadCompactRowWidgetProvider : AppWidgetProvider() {
             val todayIso = LocalDate.now().toString()
 
             val settings = container.settingsRepository.getCurrentSettings()
+            val localizedCtx = AppLocaleHelper.localizedContext(context, settings.languagePreference)
             val meals = container.mealRepository.observeMealsForDate(todayIso).first()
             val activities = container.activityRepository.observeActivitiesForDate(todayIso).first()
 
@@ -101,6 +103,7 @@ class OmadCompactRowWidgetProvider : AppWidgetProvider() {
             val isSystem24Hour = DateFormat.is24HourFormat(context)
 
             val timerStatus = OmadTimerCalculator.computeStatus(
+                context = localizedCtx,
                 config = settings.omadSchedule,
                 now = LocalDateTime.now(),
                 timeFormat = settings.timeFormat,
@@ -129,16 +132,26 @@ class OmadCompactRowWidgetProvider : AppWidgetProvider() {
             val errorText = Color.parseColor(if (isDark) "#FFB4AB" else "#BA1A1A")
             val trackColor = Color.parseColor(if (isDark) "#2F3A38" else "#C7D6D2")
 
-            val calText = "${PortionRatioEngine.formatCalories(consumed.calories)} kcal"
-            val netText = "Net: ${formatSignedNetCalories(consumed.calories, burned)}"
+            val calText = localizedCtx.getString(
+                R.string.metric_calories_value,
+                PortionRatioEngine.formatCalories(consumed.calories)
+            )
+            val netText = localizedCtx.getString(
+                R.string.metric_net_badge,
+                formatSignedNetCalories(localizedCtx, consumed.calories, burned)
+            )
             val validTarget = targetCal?.takeIf { it > 0 }
             val remaining = if (validTarget != null) validTarget - consumed.calories.roundToInt() else 0
             val remainingLabel = when {
-                validTarget == null -> "No target set"
-                remaining >= 0 -> "$remaining kcal left"
-                else -> "${-remaining} kcal over"
+                validTarget == null -> localizedCtx.getString(R.string.metric_no_target_set)
+                remaining >= 0 -> localizedCtx.getString(R.string.metric_calories_left, remaining)
+                else -> localizedCtx.getString(R.string.metric_calories_over, -remaining)
             }
-            val targetLabel = if (validTarget != null) "Target: $validTarget kcal" else "Tap to configure"
+            val targetLabel = if (validTarget != null) {
+                localizedCtx.getString(R.string.metric_target_kcal, validTarget)
+            } else {
+                localizedCtx.getString(R.string.metric_tap_to_configure)
+            }
             val dm = context.resources.displayMetrics
 
             for (widgetId in appWidgetIds) {

@@ -33,18 +33,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.omadometer.app.R
 import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.ui.components.BurnAccent
+import com.omadometer.app.util.DateTimeFormatters
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 @Composable
 fun CalendarScreen(
@@ -73,8 +75,8 @@ fun CalendarContent(
     onDateClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val monthFormatter = remember { DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault()) }
-    val monthLabel = state.displayedMonth.format(monthFormatter)
+    val context = LocalContext.current
+    val monthLabel = DateTimeFormatters.formatMonthYear(state.displayedMonth, context)
     val isCurrentMonth = state.displayedMonth == YearMonth.from(state.today)
 
     val cells: List<LocalDate?> = remember(state.displayedMonth) {
@@ -103,13 +105,13 @@ fun CalendarContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Meal Calendar",
+                    text = stringResource(R.string.calendar_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )
                 if (!isCurrentMonth) {
                     TextButton(onClick = onJumpToday) {
-                        Text("This Month")
+                        Text(stringResource(R.string.calendar_this_month))
                     }
                 }
             }
@@ -131,7 +133,7 @@ fun CalendarContent(
                     IconButton(onClick = onPreviousMonth) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                            contentDescription = "Previous month"
+                            contentDescription = stringResource(R.string.calendar_prev_month)
                         )
                     }
                     Text(
@@ -142,7 +144,7 @@ fun CalendarContent(
                     IconButton(onClick = onNextMonth) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = "Next month"
+                            contentDescription = stringResource(R.string.calendar_next_month)
                         )
                     }
                 }
@@ -150,7 +152,7 @@ fun CalendarContent(
         }
 
         item {
-            val weekdayLabels = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
+            val weekdayLabels = DateTimeFormatters.sundayFirstWeekdayShortLabels(context)
             Row(modifier = Modifier.fillMaxWidth()) {
                 weekdayLabels.forEach { dayName ->
                     Text(

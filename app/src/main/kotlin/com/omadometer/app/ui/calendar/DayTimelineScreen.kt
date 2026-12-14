@@ -57,12 +57,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.omadometer.app.R
 import com.omadometer.app.data.local.ActivityEntity
 import com.omadometer.app.data.local.MealWithItems
 import com.omadometer.app.data.local.WeighInEntity
@@ -79,6 +81,7 @@ import com.omadometer.app.ui.components.LogMealSourceSheet
 import com.omadometer.app.ui.components.WeighInDialog
 import com.omadometer.app.ui.theme.WindowBandBorder
 import com.omadometer.app.ui.theme.WindowBandLight
+import com.omadometer.app.util.AppLocaleHelper
 import com.omadometer.app.util.DateTimeFormatters
 import java.io.File
 import java.time.LocalDate
@@ -173,7 +176,7 @@ fun DayTimelineScreen(
         )
     }
 
-    val dateLabel = DateTimeFormatters.formatDate(state.date, state.settings.dateFormat)
+    val dateLabel = DateTimeFormatters.formatDate(state.date, state.settings.dateFormat, context)
     val schedule = state.dayScheduleAndTargets
     val scrollState = rememberScrollState()
     val density = LocalDensity.current
@@ -219,7 +222,7 @@ fun DayTimelineScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 }
@@ -230,7 +233,7 @@ fun DayTimelineScreen(
                 ExtendedFloatingActionButton(
                     onClick = { showLogSourceSheet = true },
                     icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    text = { Text("Log") }
+                    text = { Text(stringResource(R.string.timeline_log_fab)) }
                 )
             }
         }
@@ -398,6 +401,7 @@ private fun DayWeightBanner(
     canEdit: Boolean,
     onClick: () -> Unit
 ) {
+    val context = LocalContext.current
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
@@ -424,22 +428,23 @@ private fun DayWeightBanner(
                 )
                 Text(
                     text = if (weighIn != null) {
-                        val weightLabel = UnitConverter.formatWeight(weighIn.weightKg, isImperial)
-                        val bmiLabel = UnitConverter.formatBmi(weighIn.weightKg, heightCm)
+                        val weightLabel = UnitConverter.formatWeight(context, weighIn.weightKg, isImperial)
+                        val bmiLabel = UnitConverter.formatBmi(context, weighIn.weightKg, heightCm)
                         val tLabel = DateTimeFormatters.formatTime(
                             weighIn.minutesOfDay,
                             timeFormat,
-                            isSystem24Hour
+                            isSystem24Hour,
+                            context
                         )
                         if (bmiLabel != null) {
-                            "Weight: $weightLabel \u00B7 $bmiLabel ($tLabel)"
+                            stringResource(R.string.timeline_weight_bmi_time, weightLabel, bmiLabel, tLabel)
                         } else {
-                            "Weight: $weightLabel (at $tLabel)"
+                            stringResource(R.string.timeline_weight_time, weightLabel, tLabel)
                         }
                     } else if (canEdit) {
-                        "Weight: Not logged for this day"
+                        stringResource(R.string.timeline_weight_none)
                     } else {
-                        "Weight: Future date"
+                        stringResource(R.string.timeline_weight_future)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
@@ -449,7 +454,7 @@ private fun DayWeightBanner(
             }
             if (canEdit) {
                 Text(
-                    text = if (weighIn != null) "Edit" else "+ Weigh In",
+                    text = if (weighIn != null) stringResource(R.string.action_edit) else stringResource(R.string.timeline_add_weigh_in),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.SemiBold,
@@ -466,25 +471,28 @@ private fun ScheduleSnapshotBanner(
     timeFormat: TimeFormatPreference,
     isSystem24Hour: Boolean
 ) {
+    val context = LocalContext.current
     val label = when (schedule?.mode) {
-        null, OmadMode.OFF -> "Fasting schedule: Off"
+        null, OmadMode.OFF -> stringResource(R.string.timeline_fasting_off)
         OmadMode.SINGLE_MEAL_TIME -> {
             val t = DateTimeFormatters.formatTime(
                 schedule.startMinutesOfDay,
                 timeFormat,
-                isSystem24Hour
+                isSystem24Hour,
+                context
             )
-            "OMAD Meal Time: $t"
+            stringResource(R.string.timeline_omad_meal_at, t)
         }
         OmadMode.EATING_WINDOW -> {
             val start = DateTimeFormatters.formatTime(
                 schedule.startMinutesOfDay,
                 timeFormat,
-                isSystem24Hour
+                isSystem24Hour,
+                context
             )
             val endMin = schedule.endMinutesOfDay ?: ((schedule.startMinutesOfDay + 120) % 1440)
-            val end = DateTimeFormatters.formatTime(endMin, timeFormat, isSystem24Hour)
-            "Eating Window: $start \u2013 $end"
+            val end = DateTimeFormatters.formatTime(endMin, timeFormat, isSystem24Hour, context)
+            stringResource(R.string.timeline_eating_window_at, start, end)
         }
     }
 
@@ -528,6 +536,7 @@ private fun Vertical24HourTimeline(
     onMealClick: (String) -> Unit,
     onActivityClick: (String) -> Unit
 ) {
+    val context = LocalContext.current
     val hourLabelWidth = if (is24HourDisplay) 52.dp else 64.dp
     val eventStartPadding = hourLabelWidth + 6.dp
 
@@ -540,7 +549,12 @@ private fun Vertical24HourTimeline(
         for (hour in 0 until TOTAL_TIMELINE_HOURS) {
             val exactLineY = layout.hourTops[hour] + TIMELINE_TOP_PAD
             Text(
-                text = DateTimeFormatters.formatHourLabel(hour, timeFormat, isSystem24Hour),
+                text = DateTimeFormatters.formatHourLabel(
+                    hour,
+                    timeFormat,
+                    isSystem24Hour,
+                    AppLocaleHelper.localeOf(context)
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -600,7 +614,7 @@ private fun Vertical24HourTimeline(
                                 .testTag("timeline_window_band")
                         ) {
                             Text(
-                                text = "Eating Window",
+                                text = stringResource(R.string.timeline_band_eating_window),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = WindowBandBorder,
                                 fontWeight = FontWeight.SemiBold,
@@ -631,7 +645,7 @@ private fun Vertical24HourTimeline(
                                 color = MaterialTheme.colorScheme.primaryContainer
                             ) {
                                 Text(
-                                    text = "OMAD",
+                                    text = stringResource(R.string.timeline_band_omad),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -685,11 +699,13 @@ private fun TimelineMealCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val totals = MealRepository.computeTotals(listOf(mealWithItems))
     val timeLabel = DateTimeFormatters.formatTime(
         minutesOfDay = mealWithItems.meal.minutesOfDay,
         preference = timeFormat,
-        isSystem24Hour = isSystem24Hour
+        isSystem24Hour = isSystem24Hour,
+        context = context
     )
     val thumbFile = mealWithItems.meal.thumbnailPath?.let { File(it) }?.takeIf { it.exists() }
 
@@ -745,7 +761,7 @@ private fun TimelineMealCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = mealWithItems.meal.title.ifBlank { "Meal" },
+                        text = mealWithItems.meal.title.ifBlank { stringResource(R.string.default_meal_title) },
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -762,10 +778,13 @@ private fun TimelineMealCard(
                 }
 
                 Text(
-                    text = "${PortionRatioEngine.formatCalories(totals.calories)} kcal \u00B7 " +
-                        "P ${PortionRatioEngine.formatMacro(totals.proteinGrams)}g \u00B7 " +
-                        "C ${PortionRatioEngine.formatMacro(totals.carbsGrams)}g \u00B7 " +
-                        "F ${PortionRatioEngine.formatMacro(totals.fatGrams)}g",
+                    text = stringResource(
+                        R.string.kcal_macros_line,
+                        PortionRatioEngine.formatCalories(totals.calories),
+                        PortionRatioEngine.formatMacro(totals.proteinGrams),
+                        PortionRatioEngine.formatMacro(totals.carbsGrams),
+                        PortionRatioEngine.formatMacro(totals.fatGrams)
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -784,10 +803,12 @@ private fun TimelineActivityCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val timeLabel = DateTimeFormatters.formatTime(
         minutesOfDay = activity.minutesOfDay,
         preference = timeFormat,
-        isSystem24Hour = isSystem24Hour
+        isSystem24Hour = isSystem24Hour,
+        context = context
     )
 
     Surface(
@@ -831,7 +852,7 @@ private fun TimelineActivityCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = activity.title.ifBlank { "Activity" },
+                        text = activity.title.ifBlank { stringResource(R.string.default_activity_title) },
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -848,7 +869,10 @@ private fun TimelineActivityCard(
                 }
 
                 Text(
-                    text = "-${PortionRatioEngine.formatCalories(activity.caloriesBurned)} kcal burned",
+                    text = stringResource(
+                        R.string.metric_calories_burned_short,
+                        PortionRatioEngine.formatCalories(activity.caloriesBurned)
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = BurnAccent,
                     fontWeight = FontWeight.Medium,

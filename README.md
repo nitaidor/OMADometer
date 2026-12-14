@@ -26,7 +26,8 @@ Tracking meals and sticking to an intermittent fasting or One Meal A Day (OMAD) 
 * **Home Screen Widgets:** Five device-theme-aware home screen widgets (**Nutrition Summary** (3×2–4×2), **Calories & Net** (2×1–4×1), **Fasting Timer** (2×1), **Calories & Fasting** (4×1), and **Weight & Goal** (2×1–4×1)) with synchronized updates.
 * **Flexible AI Access (Built-in AI & BYOK):** Switch between Built-in AI (sign in with an OMADometer account with a daily fair-use allowance) and Bring Your Own Key (BYOK) to store multiple Gemini, Claude, and ChatGPT API keys encrypted on-device with live connection testing (`Valid`, `Invalid`, `Rate Limited`).
 * **In-App Bug Reports & Feature Requests:** Submit bug reports or feature ideas directly from Settings, with up to 3 optional screenshots, optional contact info, and opt-in device diagnostics.
-* **Personalized Dashboard & Display:** Set custom calorie and macro goals, toggle dashboard metric visibility, choose $12$h/$24$h clock and date formats, and switch between System, Light, and Dark themes.
+* **Multi-Language & RTL Support:** Full UI localization in **12 languages** (**English**, **עברית**, **العربية**, **Español**, **Português (Brasil)**, **Deutsch**, **Français**, **Русский**, **Italiano**, **日本語**, **한국어**, **简体中文**) plus **System Default**, including full Right-to-Left (RTL) layout for Hebrew and Arabic, localized home screen widgets and notifications, and cached `English -> target` translation of your Saved Food Conversion Chart.
+* **Personalized Dashboard & Display:** Set custom calorie and macro goals, toggle dashboard metric visibility, choose $12$h/$24$h clock and date formats, choose your app language, and switch between System, Light, and Dark themes.
 
 ## Installation
 

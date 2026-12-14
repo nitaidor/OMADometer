@@ -1,0 +1,681 @@
+<resources>
+    <string name="app_name">OMADometer</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Главная</string>
+    <string name="nav_today">Сегодня</string>
+    <string name="nav_weight">Вес</string>
+    <string name="nav_calendar">Календарь</string>
+    <string name="nav_settings">Настройки</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="action_back">Назад</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_edit">Изменить</string>
+    <string name="action_remove">Убрать</string>
+    <string name="action_done">Готово</string>
+    <string name="action_ok">ОК</string>
+    <string name="action_retry">Повторить</string>
+    <string name="action_settings">Настройки</string>
+    <string name="action_expand">Развернуть</string>
+    <string name="action_collapse">Свернуть</string>
+    <string name="action_select">Выбрать</string>
+    <string name="action_select_all">Выбрать все</string>
+    <string name="action_deselect_all">Снять выделение</string>
+    <string name="action_allow">Разрешить</string>
+    <string name="action_send">Отправить</string>
+    <string name="action_sending">Отправка...</string>
+    <string name="label_not_set">Не задано</string>
+    <string name="label_optional">Необязательно</string>
+    <string name="label_selected">Выбрано</string>
+
+    <!-- Language & Units -->
+    <string name="lang_system_default">По умолчанию (система)</string>
+    <string name="unit_g">г</string>
+    <string name="unit_mg">мг</string>
+    <string name="unit_ml">мл</string>
+    <string name="unit_oz">унц.</string>
+    <string name="unit_fl_oz">жидк. унц.</string>
+    <string name="unit_kg">кг</string>
+    <string name="unit_lbs">фунт.</string>
+    <string name="unit_cm">см</string>
+    <string name="unit_ft">фт</string>
+    <string name="unit_in">дюйм.</string>
+    <string name="unit_kcal">ккал</string>
+    <string name="unit_hour_short">ч</string>
+    <string name="unit_minute_short">м</string>
+    <string name="unit_second_short">с</string>
+    <string name="unit_years_short">%d л.</string>
+    <string name="unit_years_full">%d лет</string>
+    <string name="label_bmi_value">ИМТ %s</string>
+    <string name="macro_short_p">Б</string>
+    <string name="macro_short_c">У</string>
+    <string name="macro_short_f">Ж</string>
+    <string name="macro_summary_line">Б %1$sг \u00B7 У %2$sг \u00B7 Ж %3$sг</string>
+    <string name="kcal_macros_line">%1$s ккал \u00B7 Б %2$sг \u00B7 У %3$sг \u00B7 Ж %4$sг</string>
+
+    <!-- Weight Remaining -->
+    <string name="weight_goal_reached">Цель достигнута!</string>
+    <string name="weight_to_lose">Осталось сбросить %1$s %2$s</string>
+    <string name="weight_to_gain">Осталось набрать %1$s %2$s</string>
+
+    <!-- Fasting Timer -->
+    <string name="timer_off_headline">График голодания выкл.</string>
+    <string name="timer_off_countdown">Нет активного окна</string>
+    <string name="timer_off_subtitle">Включите OMAD или окно питания в Настройках</string>
+    <string name="timer_meal_now_headline">Время приёма пищи OMAD</string>
+    <string name="timer_meal_now_countdown">OMAD сейчас активен</string>
+    <string name="timer_scheduled_at">Запланировано на %s</string>
+    <string name="timer_meal_approaching_headline">Скоро приём пищи</string>
+    <string name="timer_in_duration">Через %s</string>
+    <string name="timer_fasting_headline">Голодание</string>
+    <string name="timer_meal_in">Приём пищи через %s</string>
+    <string name="timer_daily_omad_at">Ежедневный OMAD в %s</string>
+    <string name="timer_eating_window_range">Окно питания: %1$s \u2013 %2$s</string>
+    <string name="timer_window_open_headline">Окно питания открыто</string>
+    <string name="timer_closes_in">Закроется через %s</string>
+    <string name="timer_window_opens_in">Откроется через %s</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">Напоминания об OMAD и взвешивании</string>
+    <string name="notif_channel_desc">Уведомления перед приёмом пищи OMAD, открытием и закрытием окна питания и ежедневным взвешиванием</string>
+    <string name="notif_default_body">Напоминание по расписанию</string>
+    <string name="notif_omad_title">Напоминание об OMAD</string>
+    <string name="notif_omad_now">Наступило время приёма пищи OMAD (%s).</string>
+    <string name="notif_omad_soon">Ваш приём пищи OMAD (%1$s) через %2$d мин.</string>
+    <string name="notif_window_open_title">Открытие окна питания</string>
+    <string name="notif_window_open_now">Ваше окно питания (%s) открыто.</string>
+    <string name="notif_window_open_soon">Окно питания откроется через %1$d мин (в %2$s).</string>
+    <string name="notif_window_close_title">Закрытие окна питания</string>
+    <string name="notif_window_close_now">Ваше окно питания (%s) закрылось.</string>
+    <string name="notif_window_close_soon">Окно питания закроется через %1$d мин (в %2$s).</string>
+    <string name="notif_weighin_title">Напоминание о взвешивании</string>
+    <string name="notif_weighin_body">Время записать ежедневный вес (%s).</string>
+
+    <!-- Dashboard & Widgets -->
+    <string name="metric_calories_eaten">Съедено калорий</string>
+    <string name="metric_protein">Белки</string>
+    <string name="metric_carbs">Углеводы</string>
+    <string name="metric_fat">Жиры</string>
+    <string name="metric_calories_value">%s ккал</string>
+    <string name="metric_calories_burned_short">-%s ккал сожжено</string>
+    <string name="metric_calories_negative">-%s ккал</string>
+    <string name="metric_grams_value">%sг</string>
+    <string name="metric_of_grams_target">из %dг</string>
+    <string name="metric_calories_left">Осталось %d ккал</string>
+    <string name="metric_calories_over">Превышение на %d ккал</string>
+    <string name="metric_target_kcal">Цель: %d ккал</string>
+    <string name="metric_no_target_set">Цель не задана</string>
+    <string name="metric_no_target_short">Без цели</string>
+    <string name="metric_tap_to_configure">Нажмите для настройки</string>
+    <string name="metric_for_this_date">На эту дату</string>
+    <string name="metric_all_hidden">Все показатели питания на панели скрыты в Настройках.</string>
+    <string name="metric_burned_value">Сожжено: %s ккал</string>
+    <string name="metric_net_badge">Нетто: %s</string>
+    <string name="metric_kcal_left_to_burn">Осталось сжечь %1$d ккал \u00B7 Цель: %2$d ккал</string>
+    <string name="metric_left_to_burn_only">Осталось сжечь %d ккал</string>
+    <string name="metric_burn_target_reached">Цель по сжиганию достигнута! \u00B7 Цель: %d ккал</string>
+    <string name="metric_burn_target_reached_only">Цель по сжиганию достигнута!</string>
+    <string name="metric_no_burn_target_tap">Нет цели по расходу \u00B7 Нажмите для настройки</string>
+    <string name="metric_no_burn_target_date">Нет цели по расходу (%s)</string>
+    <string name="metric_no_burn_target">Нет цели по расходу</string>
+    <string name="metric_net_signed_positive">+%d ккал</string>
+    <string name="metric_net_signed_negative">%d ккал</string>
+    <string name="metric_net_zero">0 ккал</string>
+    <string name="widget_current_weight">Текущий вес</string>
+    <string name="widget_desired_weight">Желаемый вес</string>
+    <string name="widget_no_weighin_yet">Взвешиваний пока нет</string>
+    <string name="widget_tap_to_set">Нажмите, чтобы задать</string>
+
+    <!-- Widget Labels -->
+    <string name="widget_label_summary">Сводка питания</string>
+    <string name="widget_label_calories">Калории и нетто</string>
+    <string name="widget_label_timer">Таймер голодания</string>
+    <string name="widget_label_compact">Калории и голодание</string>
+    <string name="widget_label_weight">Вес и цель</string>
+
+    <!-- Shared Cards & Sheets -->
+    <string name="default_meal_title">Приём пищи</string>
+    <string name="default_scanned_meal_title">Распознанный приём пищи</string>
+    <string name="default_logged_meal_title">Записанный приём пищи</string>
+    <string name="default_activity_title">Активность</string>
+    <plurals name="items_count">
+        <item quantity="one">%d позиция</item>
+        <item quantity="few">%d позиции</item>
+        <item quantity="many">%d позиций</item>
+        <item quantity="other">%d позиций</item>
+    </plurals>
+    <string name="sheet_log_meal_or_activity">Добавить приём пищи или активность</string>
+    <string name="sheet_log_a_meal">Добавить приём пищи</string>
+    <string name="sheet_take_photo">Сделать фото</string>
+    <string name="sheet_take_photo_desc">Сканировать блюдо с помощью камеры и ИИ</string>
+    <string name="sheet_choose_gallery">Выбрать из галереи</string>
+    <string name="sheet_choose_gallery_desc">Выбрать готовое фото блюда для анализа</string>
+    <string name="sheet_log_without_photo">Записать без фото</string>
+    <string name="sheet_log_without_photo_desc">Ввести продукты или выбрать сохранённые для пакетного расчёта</string>
+    <string name="sheet_log_activity">Добавить активность (расход калорий)</string>
+    <string name="sheet_log_activity_desc">Вручную записать тренировку или сожжённые калории</string>
+    <string name="error_future_time_select">Нельзя выбрать время в будущем.</string>
+
+    <!-- Home / Today Screen -->
+    <string name="home_setup_ai_prompt">Войдите в аккаунт или добавьте API-ключ ИИ в Настройках, чтобы сканировать блюда.</string>
+    <string name="home_action_setup">Настроить</string>
+    <string name="home_builtin_issue_prefix">Встроенный ИИ: %s</string>
+    <string name="home_check_account_settings">Проверьте аккаунт в Настройках.</string>
+    <string name="home_action_fix">Исправить</string>
+    <string name="home_key_issue_format">%1$s: %2$s</string>
+    <string name="home_check_key_settings">Проверьте API-ключ в Настройках.</string>
+    <string name="home_action_fix_key">Проверить ключ</string>
+    <string name="home_weight_bmi_format">Вес: %1$s \u00B7 %2$s</string>
+    <string name="home_weight_only_format">Вес: %s</string>
+    <string name="home_no_weighin_logged">Взвешиваний пока нет</string>
+    <string name="home_goal_format">Цель: %s</string>
+    <string name="home_set_desired_weight_settings">Укажите желаемый вес в Настройках</string>
+    <string name="home_updating_ai_targets">Обновление ИИ-целей...</string>
+    <string name="action_weigh_in">Взвеситься</string>
+    <string name="home_log_section_title">Добавить приём пищи или активность</string>
+    <string name="action_camera">Камера</string>
+    <string name="action_gallery">Галерея</string>
+    <string name="home_log_without_photo_btn">Записать без фото (ввести продукты)</string>
+    <string name="home_todays_entries">Записи за сегодня</string>
+    <string name="home_entries_logged_count">Записано: %d</string>
+    <string name="home_no_entries_today">Сегодня пока нет записей о приёмах пищи или активностях. Сделайте фото, введите продукты или добавьте сожжённые калории выше.</string>
+
+    <!-- Weigh-In Dialog & Profile -->
+    <string name="weighin_time_title">Время взвешивания</string>
+    <string name="weighin_dialog_edit">Изменить взвешивание</string>
+    <string name="weighin_dialog_log">Записать взвешивание</string>
+    <string name="weighin_delete_desc">Удалить взвешивание</string>
+    <string name="weighin_weight_label">Вес (%s)</string>
+    <string name="weighin_weight_placeholder_imperial">напр. 165.0</string>
+    <string name="weighin_weight_placeholder_metric">напр. 75.0</string>
+    <string name="weighin_body_profile">Параметры тела</string>
+    <string name="weighin_edit_profile_desc">Изменить профиль</string>
+    <string name="weighin_profile_setup_title">Данные профиля (для автоматических ИИ-целей)</string>
+    <string name="weighin_profile_edit_title">Редактировать данные профиля</string>
+    <string name="profile_height_cm_label">Рост (см)</string>
+    <string name="profile_height_cm_placeholder">напр. 175</string>
+    <string name="profile_height_ft_label">Рост (фт)</string>
+    <string name="profile_height_inches_label">Дюймы</string>
+    <string name="profile_select_dob">Выбрать дату рождения</string>
+    <string name="profile_dob_button">Дата рождения: %s</string>
+    <string name="profile_biological_sex">Биологический пол</string>
+    <string name="sex_male">Мужской</string>
+    <string name="sex_female">Женский</string>
+    <string name="error_invalid_weight">Введите корректный вес больше 0.</string>
+    <string name="error_future_weighin">Дата и время взвешивания не могут быть в будущем.</string>
+    <string name="error_invalid_height_cm">Введите корректный рост в см.</string>
+    <string name="error_invalid_height_imperial">Введите корректные футы и дюймы (0\u201311 дюйм.).</string>
+    <string name="error_future_dob">Дата рождения не может быть в будущем.</string>
+    <string name="weighin_saved">Взвешивание сохранено.</string>
+    <string name="weighin_saved_missing_profile">Взвешивание сохранено. Добавьте %s для авторасчёта целей.</string>
+    <string name="weighin_saved_targets_updated">Взвешивание сохранено, дневные ИИ-цели обновлены.</string>
+    <string name="weighin_saved_with_note">Взвешивание сохранено. %s</string>
+    <string name="weighin_removed">Взвешивание удалено.</string>
+    <string name="profile_field_weighin">Взвешивание</string>
+    <string name="profile_field_height">Рост</string>
+    <string name="profile_field_dob">Дата рождения</string>
+    <string name="profile_field_sex">Пол</string>
+    <string name="auto_targets_no_key">Не настроен активный аккаунт OMADometer или API-ключ. Войдите или добавьте ключ в Настройках для расчёта автоматических целей.</string>
+    <string name="auto_targets_failed">Не удалось рассчитать автоматические цели питания.</string>
+
+    <!-- Weight Loss Screen -->
+    <string name="weight_loss_title">Динамика веса</string>
+    <string name="weight_return_current_month">Вернуться к\nтекущему месяцу</string>
+    <string name="weight_updating_ai_targets">Обновление автоматических ИИ-целей...</string>
+    <string name="weight_monthly_averages">Средние за месяц</string>
+    <plurals name="logged_days_count">
+        <item quantity="one">%d учтённый день</item>
+        <item quantity="few">%d учтённых дня</item>
+        <item quantity="many">%d учтённых дней</item>
+        <item quantity="other">%d учтённых дней</item>
+    </plurals>
+    <string name="weight_avg_eaten">Ср. съедено</string>
+    <string name="weight_avg_burned">Ср. сожжено</string>
+    <string name="weight_avg_net">Ср. нетто</string>
+    <string name="weight_weighins_month">Взвешивания (%s)</string>
+    <string name="weight_tap_to_edit">Нажмите на любую запись, чтобы изменить</string>
+    <string name="weight_none_in_month">В %s ещё нет записей веса. Нажмите + Взвеситься выше, чтобы начать отслеживание.</string>
+    <string name="weight_trend_title">График веса</string>
+    <string name="weight_no_entries_plot">В этом месяце нет записей веса для построения графика.</string>
+    <string name="weight_day_1">День 1</string>
+    <string name="weight_day_n">День %d</string>
+    <string name="weight_dashed_desired">Пунктир: желаемый вес (%s)</string>
+
+    <!-- Calendar & Day Timeline -->
+    <string name="calendar_title">Календарь питания</string>
+    <string name="calendar_this_month">Этот месяц</string>
+    <string name="calendar_prev_month">Предыдущий месяц</string>
+    <string name="calendar_next_month">Следующий месяц</string>
+    <string name="timeline_log_fab">Запись</string>
+    <string name="timeline_weight_bmi_time">Вес: %1$s \u00B7 %2$s (%3$s)</string>
+    <string name="timeline_weight_time">Вес: %1$s (в %2$s)</string>
+    <string name="timeline_weight_none">Вес: за этот день не записан</string>
+    <string name="timeline_weight_future">Вес: будущая дата</string>
+    <string name="timeline_add_weigh_in">+ Взвеситься</string>
+    <string name="timeline_fasting_off">График голодания: выкл.</string>
+    <string name="timeline_omad_meal_at">Приём пищи OMAD: %s</string>
+    <string name="timeline_eating_window_at">Окно питания: %1$s \u2013 %2$s</string>
+    <string name="timeline_band_eating_window">Окно питания</string>
+    <string name="timeline_band_omad">OMAD</string>
+
+    <!-- Camera & Photo Review -->
+    <string name="camera_title">Сканировать фото блюда</string>
+    <string name="camera_permission_title">Для съёмки блюд требуется доступ к камере.</string>
+    <string name="camera_permission_subtitle">Вы можете предоставить доступ ниже или выбрать готовое фото из галереи.</string>
+    <string name="camera_grant_permission">Разрешить доступ к камере</string>
+    <string name="camera_choose_gallery_instead">Выбрать из галереи</string>
+    <string name="camera_error_preview">Не удалось запустить предпросмотр камеры.</string>
+    <string name="camera_error_capture">Не удалось сделать снимок.</string>
+    <string name="camera_take_photo_desc">Сделать фото</string>
+    <string name="photo_review_title">Проверка фото</string>
+    <string name="photo_review_analyze">Анализировать фото</string>
+    <string name="photo_review_preview_desc">Предпросмотр фото блюда</string>
+    <string name="photo_review_context_title">Добавить пояснение для ИИ (необязательно)</string>
+    <string name="photo_review_context_desc">Укажите детали, которые не видны на фото: снятая кожа, масло для жарки, скрытая начинка или если вы съели не всю порцию.</string>
+    <string name="photo_review_context_placeholder">напр., \"Кожицу с курицы не ел\", \"Жарилось на 1 ст. л. оливкового масла\"</string>
+
+    <!-- Text Batch & Saved Foods Picker -->
+    <string name="picker_saved_foods_title">Выбрать из сохранённых продуктов</string>
+    <string name="picker_search_placeholder">Поиск сохранённых продуктов...</string>
+    <string name="picker_empty_saved">В вашей таблице пересчёта пока нет сохранённых продуктов.</string>
+    <string name="picker_no_search_match">Нет продуктов по запросу \"%s\".</string>
+    <string name="picker_done_count">Готово (выбрано: %d)</string>
+    <string name="batch_title">Запись без фото</string>
+    <string name="batch_continue_saved">Продолжить с сохранёнными (без запроса к ИИ)</string>
+    <string name="batch_get_foods_mixed">Получить продукты (ИИ для новых + %d сохранённых)</string>
+    <string name="batch_get_foods">Получить продукты и пропорции</string>
+    <string name="batch_target_date">Целевая дата: %s</string>
+    <string name="batch_no_ai_warning">Перед анализом новых продуктов войдите в аккаунт или добавьте API-ключ ИИ в Настройках.</string>
+    <string name="batch_intro_title">Выберите сохранённые или введите новые</string>
+    <string name="batch_intro_body">\u2022 Если выбрать только продукты из вашей сохранённой таблицы ниже, запрос к ИИ НЕ выполняется (0 токенов, мгновенно!).\n\u2022 Если ввести новые продукты в текстовое поле, ваш активный ИИ-провайдер получит их пропорции одним пакетом.</string>
+    <string name="batch_new_foods_label">Новые продукты (спросит ИИ):</string>
+    <string name="batch_new_foods_field_label">Несохранённые новые продукты (необязательно при выборе сохранённых)</string>
+    <string name="batch_new_foods_placeholder">напр., \"стейк, две ложки варёного белого риса, четыре варёных яйца\"</string>
+    <string name="batch_saved_section_title">Таблица сохранённых продуктов</string>
+    <string name="batch_browse_saved">Обзор сохранённых</string>
+    <string name="batch_browse_count">Обзор (%d)</string>
+    <string name="batch_selected_from_chart">Выбрано из таблицы (%d):</string>
+
+    <!-- Meal Editor & Meal Details -->
+    <string name="meal_time_title">Время приёма пищи</string>
+    <string name="meal_delete_title">Удалить приём пищи?</string>
+    <string name="meal_delete_confirm_details">Приём пищи будет удалён безвозвратно, а итоги за день обновятся.</string>
+    <string name="meal_delete_confirm_editor">Приём пищи будет удалён, а калории и БЖУ за этот день пересчитаются.</string>
+    <string name="meal_details_title">Детали приёма пищи</string>
+    <string name="meal_delete_desc">Удалить приём пищи</string>
+    <string name="meal_edit_btn">Изменить приём пищи</string>
+    <string name="meal_not_found">Приём пищи не найден.</string>
+    <string name="meal_review_title">Проверка приёма пищи</string>
+    <string name="meal_units_friendly">Привычные единицы</string>
+    <string name="meal_units_detailed_imperial">Точные (унц. / жидк. унц.)</string>
+    <string name="meal_units_detailed_metric">Точные (г / мл)</string>
+    <string name="meal_total_nutrition">Общая пищевая ценность</string>
+    <string name="meal_food_items_count">Продукты (%d)</string>
+    <string name="meal_retry_context_title">Повторить с дополнительным контекстом</string>
+    <string name="meal_retry_context_body">Добавьте детали или исправления (напр., \"кожу с курицы не ел\", \"убрать картофель фри\", \"риса была 1 чашка\"). Добавленные вручную и сохранённые продукты останутся.</string>
+    <string name="meal_retry_context_label">Дополнительный контекст</string>
+    <string name="meal_retry_context_placeholder">напр., \"Кожу не ел, убрать картофель фри\"</string>
+    <string name="meal_retry_btn">Пересчитать</string>
+    <string name="meal_reanalyzing">Повторный анализ с учётом контекста...</string>
+    <string name="meal_retry_with_context_btn">Повторить анализ с дополнительным контекстом</string>
+    <string name="meal_add_food_placeholder">+ Добавить продукт (напр. 3 яйца)</string>
+    <string name="meal_add_food_desc">Добавить продукт</string>
+    <string name="meal_saved_foods_desc">Сохранённые продукты</string>
+    <string name="meal_analyzing_ai">Анализ блюда с помощью ИИ...</string>
+    <string name="meal_analyzing_ai_sub">Определение привычных единиц, точных пропорций, калорий и БЖУ.</string>
+    <string name="meal_could_not_load">Не удалось загрузить приём пищи</string>
+    <string name="meal_total_header">Итого: %s ккал</string>
+    <string name="meal_title_label">Название приёма пищи</string>
+    <string name="meal_total_card">Итого за приём пищи</string>
+    <string name="meal_empty_items">В этом приёме пищи пока нет продуктов. Добавьте ниже.</string>
+    <string name="meal_fetching_ratio">Загрузка пропорции порции и БЖУ...</string>
+    <string name="meal_ratio_format">Пропорция: %1$s %2$s = %3$s %4$s</string>
+    <string name="meal_chart_badge">Таблица</string>
+    <string name="meal_remove_item_desc">Убрать %s</string>
+    <string name="meal_error_missing_id">Отсутствует идентификатор приёма пищи.</string>
+    <string name="meal_error_not_found">Приём пищи не найден.</string>
+    <string name="meal_error_no_photo">Фото блюда не выбрано.</string>
+    <string name="meal_error_read_photo">Не удалось прочитать фото: %s</string>
+    <string name="meal_error_unknown">неизвестная ошибка</string>
+    <string name="meal_error_no_ai_retry">Не настроен активный аккаунт OMADometer или API-ключ. Войдите или добавьте ключ в Настройках, затем нажмите Повторить.</string>
+    <string name="meal_error_no_ai">Не настроен активный аккаунт OMADometer или API-ключ. Войдите или добавьте ключ в Настройках.</string>
+    <string name="meal_error_no_ai_short">Нет активного аккаунта OMADometer или API-ключа. Войдите или добавьте ключ в Настройках.</string>
+    <string name="meal_error_analyze_photo">Не удалось проанализировать фото.</string>
+    <string name="meal_error_no_foods_selected">Не выбраны и не введены продукты.</string>
+    <string name="meal_error_analyze_foods">Не удалось проанализировать продукты.</string>
+    <string name="meal_error_fetch_ratio">Не удалось получить пропорцию продукта.</string>
+    <string name="meal_error_photo_cache">Фото больше не хранится в кэше.</string>
+    <string name="meal_error_reanalyze">Не удалось повторно проанализировать приём пищи.</string>
+    <string name="meal_error_wait_loading">Дождитесь завершения загрузки продуктов или удалите их.</string>
+    <string name="meal_error_enter_qty">Укажите количество больше 0 хотя бы для одного продукта.</string>
+    <string name="meal_error_future">Нельзя записать приём пищи в будущем.</string>
+    <string name="meal_error_save">Не удалось сохранить приём пищи.</string>
+    <string name="meal_error_delete">Не удалось удалить приём пищи.</string>
+
+    <!-- Activity Editor & Details -->
+    <string name="activity_details_title">Детали активности</string>
+    <string name="activity_delete_title">Удалить активность?</string>
+    <string name="activity_delete_confirm_details">Эта активность будет удалена безвозвратно, а сожжённые и нетто-калории за день обновятся.</string>
+    <string name="activity_delete_confirm_editor">Активность будет удалена, а сожжённые и нетто-калории за день пересчитаются.</string>
+    <string name="activity_edit_btn">Изменить активность</string>
+    <string name="activity_log_title">Добавить активность</string>
+    <string name="activity_not_found">Активность не найдена.</string>
+    <string name="activity_error_not_found">Активность не найдена.</string>
+    <string name="activity_calories_burned">Сожжено калорий</string>
+    <string name="activity_notes_label">Заметки</string>
+    <string name="activity_time_title">Время активности</string>
+    <string name="activity_save_changes">Сохранить изменения</string>
+    <string name="activity_save_btn">Сохранить активность</string>
+    <string name="activity_name_label">Название активности</string>
+    <string name="activity_name_placeholder">напр. Бег, Зал, Ходьба</string>
+    <string name="activity_burned_field_label">Сожжено калорий (ккал)</string>
+    <string name="activity_burned_placeholder">напр. 350</string>
+    <string name="activity_notes_field_label">Заметки (необязательно)</string>
+    <string name="activity_notes_placeholder">напр. 45 мин ходьбы в горку</string>
+    <string name="activity_error_calories">Укажите количество сожжённых калорий больше 0.</string>
+    <string name="activity_error_future">Нельзя записать активность в будущем.</string>
+    <string name="activity_error_save">Не удалось сохранить активность.</string>
+    <string name="activity_error_delete">Не удалось удалить активность.</string>
+
+    <!-- Saved Chart Screen -->
+    <string name="saved_chart_title">Таблица сохранённых пропорций</string>
+    <string name="saved_chart_selected_count">Выбрано: %d</string>
+    <string name="saved_chart_cancel_selection">Отменить выбор</string>
+    <string name="saved_chart_delete_selected">Удалить выбранное</string>
+    <string name="saved_chart_search_placeholder">Поиск сохранённых продуктов...</string>
+    <string name="saved_chart_empty">Сохранённых пропорций пока нет. Распознанные продукты и записи через + Добавить автоматически сохраняются здесь в пересчёте на 1 единицу.</string>
+    <string name="saved_chart_no_match">Нет сохранённых продуктов по запросу \"%s\".</string>
+    <string name="saved_chart_delete_single_title">Удалить \"%s\"?</string>
+    <plurals name="entries_selected_delete_title">
+        <item quantity="one">Удалить %d выбранную запись?</item>
+        <item quantity="few">Удалить %d выбранные записи?</item>
+        <item quantity="many">Удалить %d выбранных записей?</item>
+        <item quantity="other">Удалить %d выбранных записей?</item>
+    </plurals>
+    <string name="saved_chart_delete_single_body">Сохранённые приёмы пищи сохранят свои показатели, но кнопка + Добавить снова запросит этот продукт у ИИ.</string>
+    <string name="saved_chart_delete_mass_body">Сохранённые приёмы пищи сохранят свои показатели, но кнопка + Добавить снова запросит эти продукты у ИИ.</string>
+    <string name="saved_chart_delete_count_btn">Удалить (%d)</string>
+    <string name="saved_chart_edit_desc">Изменить %s</string>
+    <string name="saved_chart_remove_desc">Убрать %s</string>
+    <string name="saved_chart_edit_dialog_title">Изменить пропорцию продукта</string>
+    <string name="saved_chart_ratio_per_unit">Пропорция на 1 %s</string>
+    <string name="saved_chart_default_unit">единица</string>
+    <string name="saved_chart_exact_qty_label">Точное кол-во (%s)</string>
+    <string name="saved_chart_calories_label">Калории (ккал)</string>
+    <string name="saved_chart_protein_label">Белки (г)</string>
+    <string name="saved_chart_carbs_label">Углеводы (г)</string>
+    <string name="saved_chart_fat_label">Жиры (г)</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_ai_section_title">ИИ и API-ключи</string>
+    <string name="settings_ai_mode_built_in">Встроенный ИИ</string>
+    <string name="settings_ai_mode_byok">BYOK</string>
+    <string name="settings_no_omad_account">Нет аккаунта OMADometer</string>
+    <string name="settings_daily_fair_use_summary">Дневной лимит: использовано %1$d / %2$d сегодня</string>
+    <string name="settings_tap_manage_account">Нажмите для управления аккаунтом</string>
+    <string name="settings_tap_enter_credentials">Нажмите, чтобы ввести логин и пароль</string>
+    <string name="settings_action_check">Проверить</string>
+    <string name="settings_no_active_key">Нет активного API-ключа</string>
+    <string name="settings_key_preview_count">%1$s (сохранено: %2$d)</string>
+    <string name="settings_tap_to_manage">Нажмите для управления</string>
+    <string name="settings_tap_add_key">Нажмите, чтобы добавить ключ Gemini, Claude или ChatGPT</string>
+    <string name="settings_action_check_key">Проверить ключ</string>
+    <string name="settings_body_profile_section">Параметры тела и напоминание о взвешивании</string>
+    <string name="settings_latest_weighin">Последнее взвешивание: %s</string>
+    <string name="settings_no_weighin_yet">Взвешиваний пока нет (добавьте на вкладке Главная или Вес)</string>
+    <string name="settings_height_label">Рост</string>
+    <string name="settings_dob_label">Дата рождения</string>
+    <string name="settings_dob_age_format">%1$s (%2$d лет)</string>
+    <string name="settings_desired_weight_label">Желаемый вес</string>
+    <string name="settings_edit_profile_goal">Изменить профиль и цель</string>
+    <string name="settings_desired_weight_field">Желаемый вес (%s)</string>
+    <string name="settings_desired_weight_hint">Необязательный целевой вес</string>
+    <string name="settings_save_profile_goal">Сохранить профиль и цель</string>
+    <string name="settings_daily_weighin_reminder">Ежедневное напоминание о взвешивании</string>
+    <string name="settings_weighin_reminder_time">Время напоминания о взвешивании</string>
+    <string name="settings_targets_section">Дневные нормы питания</string>
+    <string name="settings_auto_targets_title">Автоматические цели (ИИ)</string>
+    <string name="settings_auto_targets_desc">Автоматически использует ваше последнее взвешивание, рост, возраст (по дате рождения), биологический пол и желаемый вес (если задан), чтобы запросить у активного ИИ рекомендуемые дневные нормы потребления и расхода калорий.</string>
+    <string name="settings_auto_targets_missing">Не хватает для автоцелей: %s.</string>
+    <string name="settings_calculating_ai_targets">Расчёт ИИ-целей...</string>
+    <string name="settings_recalculate_now">Пересчитать сейчас</string>
+    <string name="settings_calories_label">Калории</string>
+    <string name="settings_daily_burn_target">Дневная цель расхода</string>
+    <string name="settings_edit_targets">Изменить цели</string>
+    <string name="settings_targets_hint">Оставьте любое поле пустым, чтобы его блок оставался неактивным. Обновление целей не меняет прошлые дни.</string>
+    <string name="settings_daily_burn_target_kcal">Дневная цель расхода (ккал)</string>
+    <string name="settings_save_targets">Сохранить цели</string>
+    <string name="settings_clear_targets">Очистить</string>
+    <string name="settings_omad_section">OMAD и график голодания</string>
+    <string name="settings_omad_off">Выкл.</string>
+    <string name="settings_omad_single">OMAD</string>
+    <string name="settings_omad_window">Окно</string>
+    <string name="settings_omad_off_desc">Таймер голодания и уведомления о приёме пищи или окне питания отключены.</string>
+    <string name="settings_daily_omad_time">Ежедневное время приёма пищи OMAD</string>
+    <string name="settings_notify_before_meal">Напомнить до еды</string>
+    <string name="settings_window_starts">Начало окна</string>
+    <string name="settings_window_closes">Закрытие окна</string>
+    <string name="settings_notify_before_window_start">Напомнить до открытия окна</string>
+    <string name="settings_notify_before_window_close">Напомнить до закрытия окна</string>
+    <string name="settings_omad_meal_picker">Время приёма пищи OMAD</string>
+    <string name="settings_window_start_picker">Открытие окна питания</string>
+    <string name="settings_window_close_picker">Закрытие окна питания</string>
+    <string name="settings_weighin_picker">Ежедневное напоминание о взвешивании</string>
+    <string name="settings_lead_minutes_chip">за %d мин</string>
+    <string name="settings_unset">Не задано</string>
+    <string name="settings_exact_alarm_notice">Разрешение на точные будильники выключено (уведомления могут приходить с задержкой в несколько минут).</string>
+    <plurals name="saved_foods_ratio_count">
+        <item quantity="one">Кэширована %d пропорция для мгновенного + Добавить</item>
+        <item quantity="few">Кэшированы %d пропорции для мгновенного + Добавить</item>
+        <item quantity="many">Кэшировано %d пропорций для мгновенного + Добавить</item>
+        <item quantity="other">Кэшировано %d пропорций для мгновенного + Добавить</item>
+    </plurals>
+    <string name="settings_appearance_section">Внешний вид и отображение</string>
+    <string name="settings_language_label">Язык</string>
+    <string name="settings_language_dialog_title">Язык приложения</string>
+    <string name="settings_language_active_system">Активен: %s</string>
+    <string name="settings_theme_label">Тема</string>
+    <string name="settings_option_system">Системная</string>
+    <string name="settings_option_light">Светлая</string>
+    <string name="settings_option_dark">Тёмная</string>
+    <string name="settings_units_label">Единицы измерения</string>
+    <string name="settings_option_metric">Метрическая</string>
+    <string name="settings_option_imperial">Имперская</string>
+    <string name="settings_units_active_imperial">Активно: Имперская (lbs, ft/in, oz, fl oz)</string>
+    <string name="settings_units_active_metric">Активно: Метрическая (кг, см, г, мл)</string>
+    <string name="settings_clock_format">Формат времени</string>
+    <string name="settings_clock_24h">24-часовой</string>
+    <string name="settings_clock_12h">12-часовой</string>
+    <string name="settings_date_format">Формат даты</string>
+    <string name="settings_dashboard_visibility">Отображение на Главной и в Дне</string>
+    <string name="settings_show_calories">Показывать съеденные калории</string>
+    <string name="settings_show_protein">Показывать белки</string>
+    <string name="settings_show_carbs">Показывать углеводы</string>
+    <string name="settings_show_fat">Показывать жиры</string>
+    <string name="settings_show_burned_net">Показывать сожжённые и нетто</string>
+    <string name="settings_show_weight_goal">Показывать вес и остаток до цели</string>
+    <string name="settings_help">Справка</string>
+    <string name="settings_report_feedback">Сообщить об ошибке / предложить идею</string>
+    <string name="settings_about">О приложении OMADometer</string>
+    <string name="settings_check_updates">Проверить обновления</string>
+
+    <!-- Language Switch & Saved Food Translation Dialogs -->
+    <plurals name="saved_foods_count">
+        <item quantity="one">%d сохранённый продукт</item>
+        <item quantity="few">%d сохранённых продукта</item>
+        <item quantity="many">%d сохранённых продуктов</item>
+        <item quantity="other">%d сохранённых продуктов</item>
+    </plurals>
+    <plurals name="ai_requests_count">
+        <item quantity="one">%d запрос к ИИ</item>
+        <item quantity="few">%d запроса к ИИ</item>
+        <item quantity="many">%d запросов к ИИ</item>
+        <item quantity="other">%d запросов к ИИ</item>
+    </plurals>
+    <string name="lang_switch_confirm_title">Переключить на %s?</string>
+    <string name="lang_switch_confirm_builtin">Для переключения на %1$s необходимо сначала перевести %2$s. Это использует %3$s из вашего дневного лимита.</string>
+    <string name="lang_switch_confirm_byok">Для переключения на %1$s необходимо сначала перевести %2$s. Это использует %3$s через ваш активный API-ключ.</string>
+    <string name="lang_switch_confirm_btn">Перевести и переключить</string>
+    <string name="lang_switch_translating_title">Перевод сохранённых продуктов...</string>
+    <string name="lang_switch_translating_single">Перевод на %s...</string>
+    <string name="lang_switch_translating_batch">Перевод на %1$s (пакет %2$d из %3$d)...</string>
+    <string name="lang_switch_blocked_title">Для смены языка нужен ИИ</string>
+    <string name="lang_switch_blocked_body">У вас есть %1$s, которые нужно перевести перед переключением на %2$s. Подключитесь к интернету и войдите во встроенный ИИ или добавьте API-ключ в Настройках.</string>
+    <string name="lang_switch_error_title">Не удалось перевести сохранённые продукты</string>
+    <string name="lang_switch_error_fallback">Ошибка перевода сохранённых продуктов.</string>
+
+    <!-- Settings ViewModel Status Messages -->
+    <string name="vm_empty_credentials">Имя пользователя и пароль не могут быть пустыми.</string>
+    <string name="vm_signed_in_as">Вы вошли как %s.</string>
+    <string name="vm_error_save_creds">Не удалось сохранить зашифрованные данные входа.</string>
+    <string name="vm_invalid_credentials">Неверное имя пользователя или пароль.</string>
+    <string name="vm_signed_out">Вы вышли из встроенного ИИ.</string>
+    <string name="vm_verifying_account">Проверка аккаунта OMADometer...</string>
+    <string name="vm_error_decrypt_creds">Не удалось расшифровать сохранённые данные входа.</string>
+    <string name="vm_empty_api_key">API-ключ не может быть пустым.</string>
+    <string name="vm_saved_checking_key">Сохранено: \"%s\". Проверка ключа...</string>
+    <string name="vm_error_encrypt_key">Не удалось зашифровать API-ключ.</string>
+    <string name="vm_checking_key">Проверка API-ключа...</string>
+    <string name="vm_error_decrypt_key">Не удалось расшифровать сохранённый ключ.</string>
+    <string name="vm_profile_saved">Профиль сохранён.</string>
+    <string name="vm_auto_targets_disabled">Автоматические цели отключены. Вы можете изменить цели вручную.</string>
+    <string name="vm_add_missing_targets">Добавьте %s для расчёта автоматических целей.</string>
+    <string name="vm_ai_targets_updated">Дневные ИИ-цели обновлены.</string>
+    <string name="vm_daily_targets_saved">Дневные цели сохранены.</string>
+    <string name="vm_saved_chart_cleared">Таблица сохранённых пропорций очищена.</string>
+    <string name="vm_account_verified">Аккаунт подтверждён.</string>
+    <string name="vm_daily_fair_use_reached">Дневной лимит использования достигнут.</string>
+    <string name="vm_key_valid_working">Ключ действителен и работает.</string>
+    <string name="vm_key_rejected">API-ключ отклонён.</string>
+    <string name="vm_rate_limit_reached">Достигнут лимит запросов.</string>
+
+    <!-- API Keys Dialog -->
+    <string name="api_keys_rename_title">Переименовать API-ключ</string>
+    <string name="api_keys_friendly_name">Понятное название</string>
+    <string name="api_keys_dialog_title">API-ключи ИИ</string>
+    <string name="api_keys_dialog_desc">Ключи шифруются на устройстве. При выборе или добавлении ключа автоматически проверяется его действительность.</string>
+    <string name="api_keys_empty">Сохранённых API-ключей пока нет. Выберите провайдера и добавьте ключ ниже.</string>
+    <string name="api_keys_check_desc">Проверить ключ</string>
+    <string name="api_keys_rename_desc">Переименовать</string>
+    <string name="api_keys_add_new_header">Добавить новый ключ</string>
+    <string name="api_keys_select_provider">Выберите ИИ-провайдера</string>
+    <string name="api_keys_friendly_name_optional">Название (необязательно)</string>
+    <string name="api_keys_friendly_name_placeholder">напр. Личный %s</string>
+    <string name="api_keys_key_field_label">API-ключ %s</string>
+    <string name="api_keys_hide_key">Скрыть ключ</string>
+    <string name="api_keys_show_key">Показать ключ</string>
+    <string name="api_keys_add_btn"> Добавить ключ %s</string>
+    <string name="key_status_unchecked">Ещё не проверен</string>
+    <string name="key_status_checking">Проверка API-ключа...</string>
+    <string name="key_status_valid">Действителен</string>
+    <string name="key_status_invalid">Недействительный API-ключ</string>
+    <string name="key_status_rate_limited">Превышен лимит запросов / квота</string>
+    <string name="key_status_network_error">Ошибка сети при проверке ключа</string>
+
+    <!-- Built-in AI Account Dialog -->
+    <string name="builtin_account_title">Аккаунт OMADometer</string>
+    <string name="builtin_signed_in_as">Вы вошли как %s</string>
+    <string name="builtin_daily_fair_use">Дневной лимит: использовано %1$d / %2$d запросов сегодня</string>
+    <string name="action_sign_out">Выйти</string>
+    <string name="builtin_sign_in_prompt">Войдите в свой аккаунт OMADometer.</string>
+    <string name="builtin_username_label">Имя пользователя</string>
+    <string name="builtin_password_label">Пароль</string>
+    <string name="builtin_hide_password">Скрыть пароль</string>
+    <string name="builtin_show_password">Показать пароль</string>
+    <string name="builtin_signing_in">Выполняется вход...</string>
+    <string name="action_sign_in">Войти</string>
+
+    <!-- Feedback Dialog -->
+    <string name="feedback_title">Сообщить об ошибке / предложить идею</string>
+    <string name="feedback_type_bug">Отчёт об ошибке</string>
+    <string name="feedback_type_feature">Запрос функции</string>
+    <string name="feedback_summary_label">Кратко</string>
+    <string name="feedback_bug_summary_hint">Краткое описание проблемы</string>
+    <string name="feedback_feature_summary_hint">Краткая суть вашей идеи</string>
+    <string name="feedback_details_label">Подробности</string>
+    <string name="feedback_bug_details_hint">Что произошло и как это воспроизвести...</string>
+    <string name="feedback_feature_details_hint">Опишите, как должна работать эта функция...</string>
+    <string name="feedback_attach_screenshots">Прикрепить скриншоты (необязательно, до 3)</string>
+    <string name="feedback_add_screenshots_count">Добавить скриншоты (%d/3)</string>
+    <string name="feedback_screenshot_desc">Скриншот</string>
+    <string name="feedback_remove_screenshot_desc">Удалить скриншот</string>
+    <string name="feedback_contact_label">Контакт (необязательно)</string>
+    <string name="feedback_contact_hint">Эл. почта или ник, если нужен ответ</string>
+    <string name="feedback_include_tech_info">Включить техническую информацию</string>
+    <string name="feedback_error_empty">Заполните краткое описание и подробности.</string>
+    <string name="feedback_error_read_images">Не удалось прочитать прикреплённые скриншоты.</string>
+    <string name="feedback_sent_success">Спасибо! Ваш отзыв отправлен.</string>
+
+    <!-- About & Updates Dialogs -->
+    <string name="about_version_label">Версия %s</string>
+    <string name="about_description">Нативный Android-трекер питания, таймер голодания и помощник для OMAD на базе ИИ (Gemini, Claude, ChatGPT), Jetpack Compose и автономного движка пропорций.</string>
+    <string name="about_view_github">Открыть на GitHub</string>
+    <string name="about_license_footer">Выпущено под лицензией MIT \u00B7 \u00A9 2026 OMADometer</string>
+    <string name="update_checking_title">Проверка обновлений...</string>
+    <string name="update_checking_desc">Подключение к GitHub для проверки последней версии.</string>
+    <string name="update_up_to_date_title">У вас актуальная версия!</string>
+    <string name="update_up_to_date_body">Установлена новейшая версия OMADometer %s.</string>
+    <string name="update_view_past_releases">Прошлые релизы (%d)</string>
+    <string name="update_available_title">Доступна новая версия!</string>
+    <string name="update_released_date">Выпущено %s</string>
+    <string name="update_later">Позже</string>
+    <string name="update_to_tag">Обновить до %s</string>
+    <string name="update_downloading_title">Загрузка %s...</string>
+    <string name="update_downloading_progress">%1$d%% \u00B7 %2$s</string>
+    <string name="update_permission_title">Требуется разрешение</string>
+    <string name="update_permission_body">Разрешите OMADometer установку неизвестных приложений в настройках Android, чтобы установить %s.</string>
+    <string name="update_allow_install">Разрешить и установить</string>
+    <string name="update_failed_title">Ошибка проверки обновлений</string>
+    <string name="update_open_github">Открыть релиз на GitHub</string>
+
+    <!-- Help Screen -->
+    <string name="help_screen_title">Справка и руководство</string>
+    <string name="help_expand_all">Развернуть все</string>
+    <string name="help_collapse_all">Свернуть все</string>
+    <string name="help_intro">Нажмите на любой раздел ниже, чтобы узнать, как устроен OMADometer.</string>
+
+    <string name="help_topic1_title">1. Начало работы и доступ к ИИ</string>
+    <string name="help_topic1_summary">Используйте встроенный ИИ с аккаунтом OMADometer или добавьте свой ключ Gemini, Claude или ChatGPT.</string>
+    <string name="help_topic1_body">OMADometer поддерживает как встроенный ИИ (через аккаунт OMADometer), так и собственный ключ BYOK в Настройки \u2192 ИИ и API-ключи.\n\n\u2022 Встроенный ИИ: выберите Встроенный ИИ и войдите в аккаунт OMADometer, чтобы анализировать блюда, текстовые записи и переводить сохранённые продукты в рамках дневного лимита без настройки API-ключа.\n\u2022 Свой ключ (BYOK): выберите BYOK, чтобы использовать собственный API-ключ Google Gemini, Anthropic Claude или OpenAI (ChatGPT). Сначала выберите провайдера, при желании укажите название (напр., \"Free Tier\") и вставьте ключ. Нажмите на сохранённый ключ, чтобы сделать его активным; приложение автоматически проверит, действителен ли он, ограничен или неверен.\n\u2022 Локальная безопасность: ваши API-ключи и пароль от аккаунта OMADometer шифруются локально на телефоне.</string>
+
+    <string name="help_topic2_title">2. Запись приёмов пищи (фото, галерея и текст)</string>
+    <string name="help_topic2_summary">Сканируйте тарелку, выбирайте фото или вводите список продуктов без затрат ИИ на сохранённые позиции.</string>
+    <string name="help_topic2_body">Записывать приёмы пищи можно на вкладке Главная, в 24-часовом экране Сегодня или за любую дату в Календаре:\n\n\u2022 Сделать фото / Выбрать из галереи: проверьте снимок и при желании добавьте пояснение для ИИ (например, снятая кожа, масло для жарки или неполная порция) перед анализом. ИИ распознает видимые продукты, оценит порции и запишет калории и БЖУ (Белки, Углеводы, Жиры). Фото сохраняется как компактная миниатюра на ленте дня.\n\u2022 Записать без фото:\n  - Нажмите Обзор сохранённых, чтобы выбрать продукты из вашей таблицы сохранённых пропорций. Если выбрать только сохранённые позиции и оставить поле новых продуктов пустым, приложение вообще не обращается к ИИ (0 токенов, мгновенно).\n  - Введите новые продукты через запятую или с новой строки. Можно указать количество цифрами или словами (напр., \"четыре варёных яйца, 150г стейка, половина авокадо\") для автозаполнения, либо не указывать и заполнить позже.</string>
+
+    <string name="help_topic3_title">3. Изменение порций и привычные vs. точные единицы</string>
+    <string name="help_topic3_summary">Мгновенно пересчитывайте калории и БЖУ без лишних запросов к ИИ.</string>
+    <string name="help_topic3_body">Когда приём пищи открыт в редакторе, каждая позиция хранит собственную пропорцию пересчёта:\n\n\u2022 Привычные и точные единицы: переключайте тумблер вверху блюда между бытовыми единицами (штуки, ломтики, ложки, чашки) и точным весом/объёмом (г, мг, мл или унции и жидкие унции в имперском режиме).\n\u2022 Мгновенный расчёт: изменение любого числа локально пересчитывает эквивалентную единицу, калории и БЖУ без задержек сети и расхода API.\n\u2022 Добавление недостающих продуктов (+ Добавить): введите продукт в нижней строке (напр., \"3 варёных яйца\" или \"6 oz стейк\"). Если продукт уже есть в вашей таблице пересчёта, он загрузится мгновенно без ИИ; иначе один быстрый запрос получит его базовую пропорцию.\n\u2022 Повторить анализ с дополнительным контекстом: перед сохранением нового фото-, галерейного или текстового приёма пищи нажмите Повторить анализ с дополнительным контекстом, чтобы передать ИИ уточнения или правки. Продукты, добавленные вручную или из обзора сохранённых, не удаляются.\n\u2022 Просмотр и редактирование: нажатие на сохранённый приём пищи открывает режим просмотра; нажмите Изменить приём пищи, чтобы скорректировать порции, дату или время. При редактировании старых записей сохраняются их прежние пропорции, а новые позиции используют актуальную таблицу.</string>
+
+    <string name="help_topic4_title">4. Таблица сохранённых пропорций</string>
+    <string name="help_topic4_summary">Базовые нормы на 1 единицу продукта, защищённые от перезаписи ИИ.</string>
+    <string name="help_topic4_body">Когда ИИ анализирует новый продукт, его базовая пропорция сохраняется в вашей личной таблице с приведением к 1 привычной единице (например, 1 ломтик = 10 г = 70 ккал).\n\n\u2022 Защита от перезаписи: фотосканирование, пакетный текстовый ввод и кнопка + Добавить никогда не перезаписывают продукты, уже имеющиеся в таблице. Если ИИ распознаёт продукт, который вы уже настроили, ваши сохранённые значения остаются нетронутыми.\n\u2022 Поиск, настройка и удаление: откройте Настройки \u2192 Таблица сохранённых пропорций для поиска продуктов, ручной правки точного веса, калорий или БЖУ (с сохранением названий и единиц на разных языках) или удаления записей с подтверждением. Нажмите Выбрать или удерживайте любую запись для пакетного удаления.</string>
+
+    <string name="help_topic5_title">5. Активности, сожжённые калории и нетто</string>
+    <string name="help_topic5_summary">Записывайте тренировки вручную и отслеживайте съеденные, сожжённые и нетто-калории.</string>
+    <string name="help_topic5_body">Помимо еды, вы можете учитывать калории, сожжённые на тренировках или в течение дня, на экранах Главная, Сегодня или в Календаре:\n\n\u2022 Ручной ввод: нажмите Добавить активность (расход калорий), укажите название, сожжённые калории, дату, время и при желании заметки.\n\u2022 Съедено, сожжено и нетто: дневная шкала прогресса сравнивается со съеденными калориями, чтобы ваш бюджет питания оставался стабильным. Сразу под БЖУ на панели показаны суммарно сожжённые калории относительно вашей цели расхода и итоговые нетто-калории (Съедено минус Сожжено, напр. +200 ккал или -200 ккал).</string>
+
+    <string name="help_topic6_title">6. Взвешивания, профиль и динамика веса</string>
+    <string name="help_topic6_summary">Отслеживайте график веса, средние показатели за месяц и остаток до цели.</string>
+    <string name="help_topic6_body">Следите за весом тела и прогрессом на Главной панели или на вкладке Вес:\n\n\u2022 Запись взвешивания: нажмите Взвеситься на Главной (или в ленте любого дня / на вкладке Вес). В первый раз вы также можете указать рост, дату рождения и биологический пол (Мужской / Женский) и менять их позже в любой момент.\n\u2022 Дневной и месячный виды: 24-часовой вид дня показывает последнее взвешивание за эту дату. Когда задан рост, автоматически рассчитывается ИМТ и отображается рядом с весом на вкладках Главная, Сегодня и Вес. На вкладке Вес показан месячный линейный график веса, остаток килограммов (или фунтов) до желаемого веса и средние значения за месяц по съеденным, сожжённым и нетто-калориям.\n\u2022 Единицы: в Настройки \u2192 Внешний вид и отображение выберите Системная (по формату региона устройства), Метрическая (кг, см, г, мл) или Имперская (lbs, ft/in, oz, fl oz). Все сохранённые блюда, взвешивания и графики пересчитываются автоматически.</string>
+
+    <string name="help_topic7_title">7. Дневные нормы и автоматические ИИ-цели</string>
+    <string name="help_topic7_summary">Задавайте цели вручную или поручите ИИ рассчитать их по параметрам тела.</string>
+    <string name="help_topic7_body">В разделе Настройки \u2192 Дневные нормы питания можно задать цели по съеденным калориям, белкам, углеводам, жирам и сожжённым калориям. Оставьте любое поле пустым, если не хотите отслеживать цель по нему.\n\n\u2022 Автоматические цели (ИИ): включите Автоматические цели, чтобы активный ИИ-провайдер рассчитывал рекомендуемые дневные нормы питания и активного расхода на основе веса, роста, возраста (по дате рождения), пола и желаемого веса.\n\u2022 Автообновление: при включённых автоматических целях каждое новое взвешивание или изменение роста, даты рождения, пола или желаемого веса автоматически обновляет цели в фоне.\n\u2022 Исторические снимки: обновление целей сегодня не меняет прошлые дни: за каждой прошедшей датой сохраняются цели и график голодания, действовавшие в тот день.</string>
+
+    <string name="help_topic8_title">8. Таймер OMAD, окна питания и напоминания</string>
+    <string name="help_topic8_summary">Настройте время приёма пищи OMAD, окна питания и напоминания о взвешивании.</string>
+    <string name="help_topic8_body">В разделе Настройки \u2192 OMAD и график голодания выберите режим голодания:\n\n\u2022 Приём пищи OMAD: задайте одно ежедневное время еды с живым обратным отсчётом на Главной и необязательным напоминанием (за 5 до 60 минут).\n\u2022 Окно питания: задайте время начала и окончания (включая ночные интервалы через полночь) с отдельными напоминаниями перед открытием и закрытием.\n\u2022 Ежедневное напоминание о взвешивании: включите уведомление на удобное время в разделе Параметры тела и напоминание о взвешивании.\n\u2022 Точные будильники: на новых устройствах Android и Samsung при появлении запроса разрешите Будильники и напоминания, чтобы уведомления срабатывали точно по времени даже при заблокированном экране.</string>
+
+    <string name="help_topic9_title">9. Календарь и 24-часовая лента дня</string>
+    <string name="help_topic9_summary">Просматривайте прошлые и будущие дни по часам.</string>
+    <string name="help_topic9_body">\u2022 Вкладка Календарь: весь месяц на одном экране. Для каждого дня показаны съеденные калории (с цветовой индикацией относительно цели дня), а под ними сожжённые калории, если были записаны активности.\n\u2022 24-часовая лента (вкладка Сегодня и просмотр дня в Календаре): отображает ваши приёмы пищи, активности, вес и окно питания или отметку OMAD на хронологической 24-часовой сетке. Вы можете добавлять приёмы пищи, активности и взвешивания на текущее или любое прошедшее время (записи в будущем запрещены).\n\u2022 Будущие даты: любая дата начиная с сегодняшней наследует текущие активные цели и график голодания.</string>
+
+    <string name="help_topic10_title">10. Оформление, языки, приватность, отзывы и обновления</string>
+    <string name="help_topic10_summary">Настраивайте язык, тему, форматы, карточки панели, обратную связь и обновления.</string>
+    <string name="help_topic10_body">\u2022 Язык и сохранённые продукты: в Настройки \u2192 Внешний вид и отображение \u2192 Язык выберите Системный или любой из 12 поддерживаемых языков (включая полную поддержку RTL для иврита и арабского). При смене языка таблица сохранённых пропорций автоматически переводится через активный ИИ-провайдер, чтобы новые запросы точно совпадали, тогда как ранее записанные приёмы пищи и активности остаются на языке оригинала.\n\u2022 Персонализация отображения: выберите тему (Системная / Светлая / Тёмная), единицы (Метрическая / Имперская / Системная), 12- или 24-часовой формат времени, формат даты (ДД/ММ/ГГГГ или ММ/ДД/ГГГГ) и видимость карточек на Главной и в Дневном просмотре.\n\u2022 Виджеты рабочего стола: добавьте любой из 5 виджетов OMADometer: Сводка питания (3\u00D72\u20134\u00D72), Калории и нетто (2\u00D71\u20134\u00D71), Таймер голодания (2\u00D71), Калории и голодание (4\u00D71) или Вес и цель (2\u00D71\u20134\u00D71). Все виджеты автоматически подстраиваются под светлую/тёмную тему и активный язык приложения.\n\u2022 Локальная конфиденциальность: все записи питания, фото, вес, сохранённые пропорции и зашифрованные ключи хранятся локально на вашем устройстве. Облачная база данных питания или веса не используется.\n\u2022 Ошибки и пожелания: откройте Настройки \u2192 Сообщить об ошибке / предложить идею (под Справкой), чтобы отправить отзыв прямо из приложения с прикреплением до 3 скриншотов, контактом по желанию и добровольной диагностикой устройства.\n\u2022 Обновления: используйте Проверить обновления в Настройках (или автоматическую проверку при запуске приложения), чтобы читать описания релизов в приложении, открывать Прошлые релизы при актуальной версии и скачивать/устанавливать обновления напрямую с GitHub.</string>
+</resources>

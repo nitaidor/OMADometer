@@ -3,8 +3,12 @@ package com.omadometer.app.data.remote
 import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.domain.model.BiologicalSex
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
@@ -302,5 +306,58 @@ class GeminiSchemasAndParserTest {
         assertTrue(withNote.startsWith(withoutNote))
         assertTrue(withNote.contains("Additional context from the user"))
         assertTrue(withNote.contains("Didn't eat the chicken skin"))
+    }
+
+    @Test
+    fun schemas_enforceDetailedUnitEnumAndBilingualLocalizedFields() {
+        val enDetailedUnit = GeminiSchemas.singleFoodRatioSchema(AppLanguage.EN)["properties"]!!
+            .jsonObject["detailed_unit"]!!.jsonObject
+        val enumVals = enDetailedUnit["enum"]!!.jsonArray.map { it.jsonPrimitive.content }
+        assertEquals(listOf("g", "mg", "ml"), enumVals)
+
+        val enRequired = GeminiSchemas.singleFoodRatioSchema(AppLanguage.EN)["required"]!!
+            .jsonArray.map { it.jsonPrimitive.content }
+        assertFalse(enRequired.contains("name_localized"))
+        assertFalse(enRequired.contains("friendly_unit_localized"))
+
+        val heProps = GeminiSchemas.singleFoodRatioSchema(AppLanguage.HE)["properties"]!!.jsonObject
+        assertTrue(heProps.containsKey("name_localized"))
+        assertTrue(heProps.containsKey("friendly_unit_localized"))
+        val heRequired = GeminiSchemas.singleFoodRatioSchema(AppLanguage.HE)["required"]!!
+            .jsonArray.map { it.jsonPrimitive.content }
+        assertTrue(heRequired.contains("name_localized"))
+        assertTrue(heRequired.contains("friendly_unit_localized"))
+    }
+
+    @Test
+    fun translateFoodTerms_sendsTranslationRequestAndMapsResponse() = runTest {
+        val innerJson = """{"translations":[{"source":"Boiled Egg","translated":"Huevo cocido"},{"source":"egg","translated":"huevo"}]}"""
+            .replace("\"", "\\\"")
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                {
+                  "id": "int_tr_1",
+                  "status": "completed",
+                  "steps": [
+                    {
+                      "type": "model_output",
+                      "content": [{"type": "text", "text": "$innerJson"}]
+                    }
+                  ]
+                }
+                """.trimIndent()
+            )
+        )
+
+        val translated = client.translateFoodTerms(
+            apiKey = "test-key",
+            englishTerms = listOf("Boiled Egg", "egg"),
+            targetLanguage = AppLanguage.ES
+        )
+        val req = server.takeRequest()
+        assertEquals("/v1beta/interactions", req.path)
+        assertEquals("Huevo cocido", translated["Boiled Egg"])
+        assertEquals("huevo", translated["egg"])
     }
 }

@@ -17,6 +17,7 @@ import com.omadometer.app.data.repository.ActivityRepository
 import com.omadometer.app.data.repository.AutomaticTargetsManager
 import com.omadometer.app.data.repository.FoodConversionRepository
 import com.omadometer.app.data.repository.FoodConversionStore
+import com.omadometer.app.data.repository.FoodTranslationRepository
 import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.data.repository.WeighInRepository
 import com.omadometer.app.notifications.OmadReminderScheduler
@@ -43,6 +44,10 @@ class AppContainer(application: Application) {
         }
     )
     val foodAiClient: FoodAiClient = RoutingFoodAiClient(builtInClient = builtInAiClient)
+    val foodTranslationRepository: FoodTranslationRepository = FoodTranslationRepository(
+        dao = database.textTranslationDao(),
+        foodAiClient = foodAiClient
+    )
     val feedbackClient: FeedbackClient = FeedbackClient()
     val automaticTargetsManager: AutomaticTargetsManager = AutomaticTargetsManager(
         settingsRepository = settingsRepository,

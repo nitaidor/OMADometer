@@ -3,20 +3,25 @@ package com.omadometer.app.ui.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.omadometer.app.R
 import com.omadometer.app.data.local.SavedFoodConversionEntity
 import com.omadometer.app.data.local.WeighInEntity
 import com.omadometer.app.data.preferences.AppSettings
 import com.omadometer.app.data.preferences.SettingsRepository
 import com.omadometer.app.data.remote.CloudProxyFoodAiClient
 import com.omadometer.app.data.remote.FoodAiClient
+import com.omadometer.app.data.remote.GeminiApiException
+import com.omadometer.app.data.remote.GeminiErrorKind
 import com.omadometer.app.data.repository.AutoTargetsResult
 import com.omadometer.app.data.repository.AutomaticTargetsManager
 import com.omadometer.app.data.repository.FoodConversionStore
+import com.omadometer.app.data.repository.FoodTranslationRepository
 import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.data.repository.WeighInRepository
 import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.domain.model.DashboardVisibilityConfig
 import com.omadometer.app.domain.model.DateFormatPreference
 import com.omadometer.app.domain.model.MeasurementUnitPreference
@@ -26,7 +31,10 @@ import com.omadometer.app.domain.model.ThemePreference
 import com.omadometer.app.domain.model.TimeFormatPreference
 import com.omadometer.app.domain.model.UserProfileConfig
 import com.omadometer.app.notifications.OmadReminderScheduler
+import com.omadometer.app.util.AppLocaleHelper
 import java.time.LocalDate
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -36,6 +44,41 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+sealed interface LanguageSwitchState {
+    data object Idle : LanguageSwitchState
+    data class ConfirmTranslation(
+        val targetLanguage: AppLanguage,
+        val effectiveLanguage: AppLanguage,
+        val savedFoodCount: Int,
+        val requestCount: Int,
+        val isBuiltInAi: Boolean,
+        val missingTerms: List<String>
+    ) : LanguageSwitchState
+    data class Translating(
+        val targetLanguage: AppLanguage,
+        val effectiveLanguage: AppLanguage,
+        val completedBatches: Int,
+        val totalBatches: Int
+    ) : LanguageSwitchState
+    data class BlockedNoAi(
+        val targetLanguage: AppLanguage,
+        val effectiveLanguage: AppLanguage,
+        val savedFoodCount: Int
+    ) : LanguageSwitchState
+    data class Error(
+        val targetLanguage: AppLanguage,
+        val message: String
+    ) : LanguageSwitchState
+}
+
+private data class SettingsMetaUi(
+    val isCalculating: Boolean,
+    val statusMessage: String?,
+    val isBuiltInSigningIn: Boolean,
+    val builtInSignInError: String?,
+    val languageSwitchState: LanguageSwitchState
+)
+
 data class SettingsUiState(
     val isLoaded: Boolean = false,
     val settings: AppSettings = AppSettings(),
@@ -44,13 +87,15 @@ data class SettingsUiState(
     val isAutoTargetsCalculating: Boolean = false,
     val statusMessage: String? = null,
     val isBuiltInSigningIn: Boolean = false,
-    val builtInSignInError: String? = null
+    val builtInSignInError: String? = null,
+    val languageSwitchState: LanguageSwitchState = LanguageSwitchState.Idle
 )
 
 class SettingsViewModel(
     private val settingsRepository: SettingsRepository,
     private val mealRepository: MealRepository,
     private val foodConversionRepository: FoodConversionStore,
+    private val foodTranslationRepository: FoodTranslationRepository,
     private val weighInRepository: WeighInRepository,
     private val foodAiClient: FoodAiClient,
     private val automaticTargetsManager: AutomaticTargetsManager,
@@ -60,6 +105,9 @@ class SettingsViewModel(
     private val statusMessageFlow = MutableStateFlow<String?>(null)
     private val builtInSigningInFlow = MutableStateFlow(false)
     private val builtInSignInErrorFlow = MutableStateFlow<String?>(null)
+    private val languageSwitchStateFlow = MutableStateFlow<LanguageSwitchState>(LanguageSwitchState.Idle)
+    private var languageTranslationJob: Job? = null
+
     private val builtInAuthUiFlow = combine(
         builtInSigningInFlow,
         builtInSignInErrorFlow
@@ -67,9 +115,16 @@ class SettingsViewModel(
     private val metaUiFlow = combine(
         automaticTargetsManager.isCalculating,
         statusMessageFlow,
-        builtInAuthUiFlow
-    ) { isCalculating, message, authUi ->
-        Triple(isCalculating, message, authUi)
+        builtInAuthUiFlow,
+        languageSwitchStateFlow
+    ) { isCalculating, message, authUi, langState ->
+        SettingsMetaUi(
+            isCalculating = isCalculating,
+            statusMessage = message,
+            isBuiltInSigningIn = authUi.first,
+            builtInSignInError = authUi.second,
+            languageSwitchState = langState
+        )
     }
     private val settingsMutationMutex = Mutex()
 
@@ -78,18 +133,24 @@ class SettingsViewModel(
         foodConversionRepository.observeAll(),
         weighInRepository.observeLatestWeighInOverall(),
         metaUiFlow
-    ) { settings, chartItems, latestWeighIn, (isCalculating, message, authUi) ->
+    ) { settings, chartItems, latestWeighIn, meta ->
         SettingsUiState(
             isLoaded = true,
             settings = settings,
             savedChartItems = chartItems,
             latestWeighIn = latestWeighIn,
-            isAutoTargetsCalculating = isCalculating,
-            statusMessage = message,
-            isBuiltInSigningIn = authUi.first,
-            builtInSignInError = authUi.second
+            isAutoTargetsCalculating = meta.isCalculating,
+            statusMessage = meta.statusMessage,
+            isBuiltInSigningIn = meta.isBuiltInSigningIn,
+            builtInSignInError = meta.builtInSignInError,
+            languageSwitchState = meta.languageSwitchState
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+
+    private fun str(resId: Int, vararg formatArgs: Any): String {
+        val ctx = settingsRepository.currentLocalizedContext()
+        return if (formatArgs.isEmpty()) ctx.getString(resId) else ctx.getString(resId, *formatArgs)
+    }
 
     fun dismissStatusMessage() {
         statusMessageFlow.value = null
@@ -112,7 +173,7 @@ class SettingsViewModel(
     fun signInBuiltInAi(username: String, password: String, onSuccess: () -> Unit) {
         val cleanUser = username.trim().lowercase()
         if (cleanUser.isEmpty() || password.isEmpty()) {
-            builtInSignInErrorFlow.value = "Username and password cannot be empty."
+            builtInSignInErrorFlow.value = str(R.string.vm_empty_credentials)
             return
         }
         viewModelScope.launch {
@@ -137,16 +198,16 @@ class SettingsViewModel(
                 }.onSuccess {
                     builtInSigningInFlow.value = false
                     builtInSignInErrorFlow.value = null
-                    statusMessageFlow.value = "Signed in as $cleanUser."
+                    statusMessageFlow.value = str(R.string.vm_signed_in_as, cleanUser)
                     onSuccess()
                 }.onFailure { err ->
                     builtInSigningInFlow.value = false
-                    builtInSignInErrorFlow.value = err.localizedMessage ?: "Could not save encrypted credentials."
+                    builtInSignInErrorFlow.value = err.localizedMessage ?: str(R.string.vm_error_save_creds)
                 }
             } else {
                 val errMsg = result?.message?.takeIf { it.isNotBlank() }
                     ?: checkOutcome.exceptionOrNull()?.localizedMessage?.takeIf { it.isNotBlank() }
-                    ?: "Invalid username or password."
+                    ?: str(R.string.vm_invalid_credentials)
                 builtInSigningInFlow.value = false
                 builtInSignInErrorFlow.value = errMsg
             }
@@ -163,18 +224,18 @@ class SettingsViewModel(
         viewModelScope.launch {
             settingsRepository.clearBuiltInCredentials()
             builtInSignInErrorFlow.value = null
-            statusMessageFlow.value = "Signed out of Built-in AI."
+            statusMessageFlow.value = str(R.string.vm_signed_out)
         }
     }
 
     private suspend fun verifyBuiltInAi(emitStatusSnackbar: Boolean = false) {
         settingsRepository.updateBuiltInAiStatus(
             status = ApiKeyValidationStatus.CHECKING,
-            message = "Verifying OMADometer account..."
+            message = str(R.string.vm_verifying_account)
         )
         val encoded = settingsRepository.getBuiltInEncodedCredentials()
         if (encoded == null) {
-            val msg = "Could not decrypt stored credentials."
+            val msg = str(R.string.vm_error_decrypt_creds)
             settingsRepository.updateBuiltInAiStatus(
                 status = ApiKeyValidationStatus.INVALID,
                 message = msg
@@ -198,17 +259,17 @@ class SettingsViewModel(
     fun addApiKey(plainKey: String, friendlyName: String?, provider: AiProvider = AiProvider.GEMINI) {
         val trimmed = plainKey.trim()
         if (trimmed.isEmpty()) {
-            statusMessageFlow.value = "API key cannot be empty."
+            statusMessageFlow.value = str(R.string.vm_empty_api_key)
             return
         }
         viewModelScope.launch {
             runCatching {
                 settingsRepository.addApiKey(trimmed, friendlyName, provider)
             }.onSuccess { created ->
-                statusMessageFlow.value = "Saved \"${created.friendlyName}\". Checking key..."
+                statusMessageFlow.value = str(R.string.vm_saved_checking_key, created.friendlyName)
                 verifyKeyById(created.id)
             }.onFailure { err ->
-                statusMessageFlow.value = err.localizedMessage ?: "Could not encrypt API key."
+                statusMessageFlow.value = err.localizedMessage ?: str(R.string.vm_error_encrypt_key)
             }
         }
     }
@@ -241,14 +302,14 @@ class SettingsViewModel(
         settingsRepository.updateApiKeyStatus(
             id = id,
             status = ApiKeyValidationStatus.CHECKING,
-            message = "Checking API key..."
+            message = str(R.string.vm_checking_key)
         )
         val keyPair = settingsRepository.getApiKeyWithProviderById(id)
         if (keyPair == null) {
             settingsRepository.updateApiKeyStatus(
                 id = id,
                 status = ApiKeyValidationStatus.INVALID,
-                message = "Could not decrypt stored key."
+                message = str(R.string.vm_error_decrypt_key)
             )
             return
         }
@@ -271,9 +332,9 @@ class SettingsViewModel(
         viewModelScope.launch {
             settingsRepository.updateUserProfile(updatedProfile)
             if (updatedProfile.automaticTargetsEnabled) {
-                runAutoTargetsRecalculation(savedPrefix = "Profile saved.")
+                runAutoTargetsRecalculation(savedPrefix = str(R.string.vm_profile_saved))
             } else {
-                statusMessageFlow.value = "Profile saved."
+                statusMessageFlow.value = str(R.string.vm_profile_saved)
             }
         }
     }
@@ -286,7 +347,7 @@ class SettingsViewModel(
             if (enabled) {
                 runAutoTargetsRecalculation(savedPrefix = null)
             } else {
-                statusMessageFlow.value = "Automatic targets disabled. You can edit targets manually."
+                statusMessageFlow.value = str(R.string.vm_auto_targets_disabled)
             }
         }
     }
@@ -306,13 +367,13 @@ class SettingsViewModel(
                 val missingList = result.missingFields.joinToString(", ")
                 statusMessageFlow.value = listOfNotNull(
                     savedPrefix,
-                    "Add $missingList to calculate automatic targets."
+                    str(R.string.vm_add_missing_targets, missingList)
                 ).joinToString(" ")
             }
             is AutoTargetsResult.Updated -> {
                 statusMessageFlow.value = listOfNotNull(
                     savedPrefix,
-                    "AI daily targets updated."
+                    str(R.string.vm_ai_targets_updated)
                 ).joinToString(" ")
             }
             is AutoTargetsResult.Failed -> {
@@ -336,7 +397,7 @@ class SettingsViewModel(
                     newTargets = newTargets
                 )
                 settingsRepository.updateTargets(newTargets)
-                statusMessageFlow.value = "Daily targets saved."
+                statusMessageFlow.value = str(R.string.vm_daily_targets_saved)
             }
         }
     }
@@ -414,7 +475,170 @@ class SettingsViewModel(
     fun clearSavedChart() {
         viewModelScope.launch {
             foodConversionRepository.clearAll()
-            statusMessageFlow.value = "Saved conversion chart cleared."
+            statusMessageFlow.value = str(R.string.vm_saved_chart_cleared)
+        }
+    }
+
+    fun dismissLanguageDialog() {
+        if (languageSwitchStateFlow.value !is LanguageSwitchState.Translating) {
+            languageSwitchStateFlow.value = LanguageSwitchState.Idle
+        }
+    }
+
+    fun requestLanguageChange(targetLanguage: AppLanguage) {
+        if (languageSwitchStateFlow.value is LanguageSwitchState.Translating) return
+        viewModelScope.launch {
+            val settings = settingsRepository.getCurrentSettings()
+            if (targetLanguage == settings.languagePreference) return@launch
+
+            val sysLocale = AppLocaleHelper.systemLocale()
+            val effectiveCurrent = settings.languagePreference.resolveEffective(sysLocale)
+            val effectiveTarget = targetLanguage.resolveEffective(sysLocale)
+
+            if (effectiveTarget == AppLanguage.EN || effectiveTarget == effectiveCurrent) {
+                commitLanguageChange(targetLanguage, settings.omadSchedule, settings.timeFormat)
+                return@launch
+            }
+
+            val savedFoods = foodConversionRepository.getAllList()
+            val summary = foodTranslationRepository.analyzeMissingSavedFoods(savedFoods, effectiveTarget)
+            if (summary.missingTerms.isEmpty()) {
+                commitLanguageChange(targetLanguage, settings.omadSchedule, settings.timeFormat)
+                return@launch
+            }
+
+            if (!settings.hasActiveAiCredential) {
+                languageSwitchStateFlow.value = LanguageSwitchState.BlockedNoAi(
+                    targetLanguage = targetLanguage,
+                    effectiveLanguage = effectiveTarget,
+                    savedFoodCount = summary.affectedSavedFoodCount
+                )
+                return@launch
+            }
+
+            languageSwitchStateFlow.value = LanguageSwitchState.ConfirmTranslation(
+                targetLanguage = targetLanguage,
+                effectiveLanguage = effectiveTarget,
+                savedFoodCount = summary.affectedSavedFoodCount,
+                requestCount = summary.batchCount,
+                isBuiltInAi = settings.aiAccessMode == AiAccessMode.BUILT_IN,
+                missingTerms = summary.missingTerms
+            )
+        }
+    }
+
+    fun confirmLanguageSwitch() {
+        val confirm = languageSwitchStateFlow.value as? LanguageSwitchState.ConfirmTranslation ?: return
+        languageTranslationJob?.cancel()
+        languageTranslationJob = viewModelScope.launch {
+            val settings = settingsRepository.getCurrentSettings()
+            val keyPair = settingsRepository.getActiveApiKeyWithProvider()
+            if (keyPair == null) {
+                languageSwitchStateFlow.value = LanguageSwitchState.BlockedNoAi(
+                    targetLanguage = confirm.targetLanguage,
+                    effectiveLanguage = confirm.effectiveLanguage,
+                    savedFoodCount = confirm.savedFoodCount
+                )
+                return@launch
+            }
+            val (provider, apiKey) = keyPair
+
+            languageSwitchStateFlow.value = LanguageSwitchState.Translating(
+                targetLanguage = confirm.targetLanguage,
+                effectiveLanguage = confirm.effectiveLanguage,
+                completedBatches = 0,
+                totalBatches = confirm.requestCount.coerceAtLeast(1)
+            )
+
+            try {
+                foodTranslationRepository.translateMissingSavedFoods(
+                    apiKey = apiKey,
+                    provider = provider,
+                    missingTerms = confirm.missingTerms,
+                    targetLanguage = confirm.effectiveLanguage,
+                    onBatchProgress = { done, total ->
+                        languageSwitchStateFlow.value = LanguageSwitchState.Translating(
+                            targetLanguage = confirm.targetLanguage,
+                            effectiveLanguage = confirm.effectiveLanguage,
+                            completedBatches = done,
+                            totalBatches = total.coerceAtLeast(1)
+                        )
+                    }
+                )
+                commitLanguageChange(
+                    targetLanguage = confirm.targetLanguage,
+                    schedule = settings.omadSchedule,
+                    timeFormat = settings.timeFormat
+                )
+                languageSwitchStateFlow.value = LanguageSwitchState.Idle
+            } catch (cancel: CancellationException) {
+                languageSwitchStateFlow.value = LanguageSwitchState.Idle
+                throw cancel
+            } catch (e: GeminiApiException) {
+                syncKeyStatusAfterLanguageError(settings, e.kind, e.message)
+                languageSwitchStateFlow.value = LanguageSwitchState.Error(
+                    targetLanguage = confirm.targetLanguage,
+                    message = e.message
+                )
+            } catch (e: Exception) {
+                languageSwitchStateFlow.value = LanguageSwitchState.Error(
+                    targetLanguage = confirm.targetLanguage,
+                    message = e.localizedMessage ?: str(R.string.lang_switch_error_fallback)
+                )
+            }
+        }
+    }
+
+    fun cancelLanguageSwitch() {
+        languageTranslationJob?.cancel()
+        languageTranslationJob = null
+        languageSwitchStateFlow.value = LanguageSwitchState.Idle
+    }
+
+    private suspend fun commitLanguageChange(
+        targetLanguage: AppLanguage,
+        schedule: OmadScheduleConfig,
+        timeFormat: TimeFormatPreference
+    ) {
+        settingsRepository.updateLanguagePreference(targetLanguage)
+        reminderScheduler.rescheduleAll(
+            config = schedule,
+            timeFormat = timeFormat
+        )
+    }
+
+    private suspend fun syncKeyStatusAfterLanguageError(
+        settings: AppSettings,
+        kind: GeminiErrorKind,
+        message: String
+    ) {
+        if (settings.aiAccessMode == AiAccessMode.BUILT_IN) {
+            when (kind) {
+                GeminiErrorKind.UNAUTHORIZED -> settingsRepository.updateBuiltInAiStatus(
+                    status = ApiKeyValidationStatus.INVALID,
+                    message = message
+                )
+                GeminiErrorKind.RATE_LIMITED -> settingsRepository.updateBuiltInAiStatus(
+                    status = ApiKeyValidationStatus.RATE_LIMITED,
+                    message = message
+                )
+                else -> Unit
+            }
+        } else {
+            val activeId = settings.activeApiKeyId ?: return
+            when (kind) {
+                GeminiErrorKind.UNAUTHORIZED -> settingsRepository.updateApiKeyStatus(
+                    id = activeId,
+                    status = ApiKeyValidationStatus.INVALID,
+                    message = message
+                )
+                GeminiErrorKind.RATE_LIMITED -> settingsRepository.updateApiKeyStatus(
+                    id = activeId,
+                    status = ApiKeyValidationStatus.RATE_LIMITED,
+                    message = message
+                )
+                else -> Unit
+            }
         }
     }
 
@@ -422,6 +646,7 @@ class SettingsViewModel(
         private val settingsRepository: SettingsRepository,
         private val mealRepository: MealRepository,
         private val foodConversionRepository: FoodConversionStore,
+        private val foodTranslationRepository: FoodTranslationRepository,
         private val weighInRepository: WeighInRepository,
         private val foodAiClient: FoodAiClient,
         private val automaticTargetsManager: AutomaticTargetsManager,
@@ -433,6 +658,7 @@ class SettingsViewModel(
                 settingsRepository = settingsRepository,
                 mealRepository = mealRepository,
                 foodConversionRepository = foodConversionRepository,
+                foodTranslationRepository = foodTranslationRepository,
                 weighInRepository = weighInRepository,
                 foodAiClient = foodAiClient,
                 automaticTargetsManager = automaticTargetsManager,

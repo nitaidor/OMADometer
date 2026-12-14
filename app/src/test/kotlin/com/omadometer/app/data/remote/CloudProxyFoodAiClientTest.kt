@@ -2,6 +2,7 @@ package com.omadometer.app.data.remote
 
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.domain.model.BiologicalSex
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
@@ -152,5 +153,80 @@ class CloudProxyFoodAiClientTest {
             .validateApiKey("cred", AiProvider.BUILT_IN)
         assertEquals(ApiKeyValidationStatus.INVALID, placeholderVerify.status)
         assertTrue(placeholderVerify.message.contains("not configured", ignoreCase = true))
+    }
+
+    @Test
+    fun languageAndTranslateEndpoint_sendLanguageFieldAndParseMap() = runTest {
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                {
+                  "data": {
+                    "meal_title": "Bistec y Huevos",
+                    "items": [
+                      {
+                        "name": "Boiled Egg",
+                        "name_localized": "Huevo cocido",
+                        "friendly_amount": 1.0,
+                        "friendly_unit": "egg",
+                        "friendly_unit_localized": "huevo",
+                        "detailed_amount": 50.0,
+                        "detailed_unit": "g",
+                        "calories": 78.0,
+                        "protein_g": 6.3,
+                        "carbs_g": 0.6,
+                        "fat_g": 5.3,
+                        "explicit_amount": 2.0,
+                        "explicit_unit_kind": "friendly",
+                        "explicit_unit": "huevo"
+                      }
+                    ]
+                  },
+                  "quota": {"used": 7, "limit": 30}
+                }
+                """.trimIndent()
+            )
+        )
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                {
+                  "data": {
+                    "translations": [
+                      {"source": "Grilled Beef Patty", "translated": "Hamburguesa a la parrilla"}
+                    ]
+                  },
+                  "quota": {"used": 8, "limit": 30}
+                }
+                """.trimIndent()
+            )
+        )
+
+        val client = CloudProxyFoodAiClient(baseUrl = server.url("/").toString())
+        val meal = client.analyzeTextMealList(
+            apiKey = "cred",
+            rawFoodsText = "2 huevos",
+            savedFoodsContext = null,
+            provider = AiProvider.BUILT_IN,
+            targetLanguage = AppLanguage.ES
+        )
+        val batchReq = server.takeRequest()
+        assertEquals("/ai/text-batch", batchReq.path)
+        assertTrue(batchReq.body.readUtf8().contains("\"language\":\"es\""))
+        assertEquals("Huevo cocido", meal.items.first().nameLocalized)
+        assertEquals("huevo", meal.items.first().friendlyUnitLocalized)
+
+        val tr = client.translateFoodTerms(
+            apiKey = "cred",
+            englishTerms = listOf("Grilled Beef Patty"),
+            targetLanguage = AppLanguage.ES,
+            provider = AiProvider.BUILT_IN
+        )
+        val trReq = server.takeRequest()
+        assertEquals("/ai/translate", trReq.path)
+        val trBody = trReq.body.readUtf8()
+        assertTrue(trBody.contains("\"language\":\"es\""))
+        assertTrue(trBody.contains("Grilled Beef Patty"))
+        assertEquals("Hamburguesa a la parrilla", tr["Grilled Beef Patty"])
     }
 }

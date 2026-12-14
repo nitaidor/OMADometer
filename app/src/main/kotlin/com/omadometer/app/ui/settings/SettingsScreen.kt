@@ -27,8 +27,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
@@ -39,10 +41,12 @@ import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.TableChart
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -54,6 +58,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -78,21 +83,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omadometer.app.OmadApplication
+import com.omadometer.app.R
 import com.omadometer.app.data.repository.AutomaticTargetsManager
 import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.domain.model.BiologicalSex
 import com.omadometer.app.domain.model.DateFormatPreference
 import com.omadometer.app.domain.model.MeasurementUnitPreference
@@ -102,6 +112,7 @@ import com.omadometer.app.domain.model.ThemePreference
 import com.omadometer.app.domain.model.TimeFormatPreference
 import com.omadometer.app.ui.components.OmadDatePickerDialog
 import com.omadometer.app.ui.components.OmadTimePickerDialog
+import com.omadometer.app.util.AppLocaleHelper
 import com.omadometer.app.util.DateTimeFormatters
 import java.time.LocalDate
 
@@ -140,6 +151,7 @@ fun SettingsScreen(
     var showBuiltInAiDialog by remember { mutableStateOf(false) }
     var showFeedbackDialog by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
+    var showLanguageDialog by remember { mutableStateOf(false) }
     var showBirthDatePicker by remember { mutableStateOf(false) }
     var timePickerTarget by remember { mutableStateOf<ActiveTimePickerTarget?>(null) }
     var pendingNotificationAction by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -259,6 +271,187 @@ fun SettingsScreen(
         )
     }
 
+    if (showLanguageDialog) {
+        AlertDialog(
+            onDismissRequest = { showLanguageDialog = false },
+            title = { Text(stringResource(R.string.settings_language_dialog_title)) },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 360.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    AppLanguage.selectableLanguages.forEach { lang ->
+                        val isSelected = settings.languagePreference == lang
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    showLanguageDialog = false
+                                    viewModel.requestLanguageChange(lang)
+                                }
+                                .padding(horizontal = 4.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = isSelected,
+                                onClick = {
+                                    showLanguageDialog = false
+                                    viewModel.requestLanguageChange(lang)
+                                }
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = AppLocaleHelper.languageDisplayName(context, lang),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+                                )
+                                if (lang == AppLanguage.SYSTEM) {
+                                    val resolved = AppLanguage.SYSTEM.resolveEffective(AppLocaleHelper.systemLocale())
+                                    Text(
+                                        text = stringResource(R.string.settings_language_active_system, resolved.nativeName),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showLanguageDialog = false }) {
+                    Text(stringResource(R.string.action_close))
+                }
+            }
+        )
+    }
+
+    when (val langState = state.languageSwitchState) {
+        LanguageSwitchState.Idle -> Unit
+        is LanguageSwitchState.ConfirmTranslation -> {
+            val langName = langState.effectiveLanguage.nativeName
+            val foodWord = pluralStringResource(
+                R.plurals.saved_foods_count,
+                langState.savedFoodCount,
+                langState.savedFoodCount
+            )
+            val reqWord = pluralStringResource(
+                R.plurals.ai_requests_count,
+                langState.requestCount,
+                langState.requestCount
+            )
+            val detail = if (langState.isBuiltInAi) {
+                stringResource(R.string.lang_switch_confirm_builtin, langName, foodWord, reqWord)
+            } else {
+                stringResource(R.string.lang_switch_confirm_byok, langName, foodWord, reqWord)
+            }
+            AlertDialog(
+                onDismissRequest = viewModel::dismissLanguageDialog,
+                title = { Text(stringResource(R.string.lang_switch_confirm_title, langName)) },
+                text = { Text(detail) },
+                confirmButton = {
+                    Button(onClick = viewModel::confirmLanguageSwitch) {
+                        Text(stringResource(R.string.lang_switch_confirm_btn))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = viewModel::dismissLanguageDialog) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
+                }
+            )
+        }
+        is LanguageSwitchState.Translating -> {
+            val langName = langState.effectiveLanguage.nativeName
+            Dialog(onDismissRequest = {}) {
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    tonalElevation = 6.dp,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.lang_switch_translating_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            CircularProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 3.dp)
+                            Column(modifier = Modifier.weight(1f)) {
+                                val progressLine = if (langState.totalBatches > 1) {
+                                    stringResource(
+                                        R.string.lang_switch_translating_batch,
+                                        langName,
+                                        langState.completedBatches,
+                                        langState.totalBatches
+                                    )
+                                } else {
+                                    stringResource(R.string.lang_switch_translating_single, langName)
+                                }
+                                Text(
+                                    text = progressLine,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            TextButton(onClick = viewModel::cancelLanguageSwitch) {
+                                Text(stringResource(R.string.action_cancel))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        is LanguageSwitchState.BlockedNoAi -> {
+            val langName = langState.effectiveLanguage.nativeName
+            val foodWord = pluralStringResource(
+                R.plurals.saved_foods_count,
+                langState.savedFoodCount,
+                langState.savedFoodCount
+            )
+            AlertDialog(
+                onDismissRequest = viewModel::dismissLanguageDialog,
+                title = { Text(stringResource(R.string.lang_switch_blocked_title)) },
+                text = {
+                    Text(stringResource(R.string.lang_switch_blocked_body, foodWord, langName))
+                },
+                confirmButton = {
+                    TextButton(onClick = viewModel::dismissLanguageDialog) {
+                        Text(stringResource(R.string.action_ok))
+                    }
+                }
+            )
+        }
+        is LanguageSwitchState.Error -> {
+            AlertDialog(
+                onDismissRequest = viewModel::dismissLanguageDialog,
+                title = { Text(stringResource(R.string.lang_switch_error_title)) },
+                text = { Text(langState.message) },
+                confirmButton = {
+                    TextButton(onClick = viewModel::dismissLanguageDialog) {
+                        Text(stringResource(R.string.action_ok))
+                    }
+                }
+            )
+        }
+    }
+
     val hasAnyProfileData = profile.heightCm != null ||
         profile.birthDateIso != null ||
         profile.sex != null ||
@@ -331,10 +524,10 @@ fun SettingsScreen(
             ActiveTimePickerTarget.WEIGH_IN_REMINDER -> schedule.weighInReminderMinutesOfDay
         }
         val dialogTitle = when (target) {
-            ActiveTimePickerTarget.OMAD_MEAL -> "OMAD Meal Time"
-            ActiveTimePickerTarget.WINDOW_START -> "Eating Window Starts"
-            ActiveTimePickerTarget.WINDOW_CLOSE -> "Eating Window Closes"
-            ActiveTimePickerTarget.WEIGH_IN_REMINDER -> "Daily Weigh-In Reminder"
+            ActiveTimePickerTarget.OMAD_MEAL -> stringResource(R.string.settings_omad_meal_picker)
+            ActiveTimePickerTarget.WINDOW_START -> stringResource(R.string.settings_window_start_picker)
+            ActiveTimePickerTarget.WINDOW_CLOSE -> stringResource(R.string.settings_window_close_picker)
+            ActiveTimePickerTarget.WEIGH_IN_REMINDER -> stringResource(R.string.settings_weighin_picker)
         }
         OmadTimePickerDialog(
             initialMinutesOfDay = initialMinutes,
@@ -405,12 +598,12 @@ fun SettingsScreen(
         topBar = {
             if (onBack != null) {
                 TopAppBar(
-                    title = { Text("Settings") },
+                    title = { Text(stringResource(R.string.settings_title)) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back"
+                                contentDescription = stringResource(R.string.action_back)
                             )
                         }
                     }
@@ -428,7 +621,7 @@ fun SettingsScreen(
             if (onBack == null) {
                 item {
                     Text(
-                        text = "Settings",
+                        text = stringResource(R.string.settings_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold
                     )
@@ -456,14 +649,14 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "AI & API Keys",
+                            text = stringResource(R.string.settings_ai_section_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
 
                         val aiModeOptions = listOf(
-                            AiAccessMode.BUILT_IN to "Built-in AI",
-                            AiAccessMode.BYOK to "BYOK"
+                            AiAccessMode.BUILT_IN to stringResource(R.string.settings_ai_mode_built_in),
+                            AiAccessMode.BYOK to stringResource(R.string.settings_ai_mode_byok)
                         )
                         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                             aiModeOptions.forEachIndexed { idx, (mode, label) ->
@@ -500,7 +693,7 @@ fun SettingsScreen(
                                                 text = if (builtIn.isConfigured) {
                                                     builtIn.username
                                                 } else {
-                                                    "No OMADometer account"
+                                                    stringResource(R.string.settings_no_omad_account)
                                                 },
                                                 style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.SemiBold,
@@ -517,7 +710,7 @@ fun SettingsScreen(
                                             val limit = builtIn.dailyLimit
                                             if (used != null && limit != null) {
                                                 Text(
-                                                    text = "Daily fair-use: $used / $limit used today",
+                                                    text = stringResource(R.string.settings_daily_fair_use_summary, used, limit),
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     maxLines = 1,
@@ -525,7 +718,7 @@ fun SettingsScreen(
                                                 )
                                             }
                                             Text(
-                                                text = "Tap to manage account",
+                                                text = stringResource(R.string.settings_tap_manage_account),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 maxLines = 1
@@ -536,7 +729,7 @@ fun SettingsScreen(
                                             )
                                         } else {
                                             Text(
-                                                text = "Tap to enter username & password",
+                                                text = stringResource(R.string.settings_tap_enter_credentials),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -548,7 +741,7 @@ fun SettingsScreen(
                                         onClick = { viewModel.checkBuiltInAi() },
                                         enabled = builtIn.validationStatus != ApiKeyValidationStatus.CHECKING
                                     ) {
-                                        Text("Check", maxLines = 1, softWrap = false)
+                                        Text(stringResource(R.string.settings_action_check), maxLines = 1, softWrap = false)
                                     }
                                 }
                             }
@@ -571,7 +764,7 @@ fun SettingsScreen(
                                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                                         ) {
                                             Text(
-                                                text = activeKey?.friendlyName ?: "No active API key",
+                                                text = activeKey?.friendlyName ?: stringResource(R.string.settings_no_active_key),
                                                 style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.SemiBold,
                                                 maxLines = 1,
@@ -584,14 +777,18 @@ fun SettingsScreen(
                                         }
                                         if (activeKey != null) {
                                             Text(
-                                                text = "${activeKey.maskedPreview} (${settings.apiKeys.size} saved)",
+                                                text = stringResource(
+                                                    R.string.settings_key_preview_count,
+                                                    activeKey.maskedPreview,
+                                                    settings.apiKeys.size
+                                                ),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                             Text(
-                                                text = "Tap to manage",
+                                                text = stringResource(R.string.settings_tap_to_manage),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 maxLines = 1
@@ -602,7 +799,7 @@ fun SettingsScreen(
                                             )
                                         } else {
                                             Text(
-                                                text = "Tap to add a Gemini, Claude, or ChatGPT key",
+                                                text = stringResource(R.string.settings_tap_add_key),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -614,7 +811,7 @@ fun SettingsScreen(
                                         onClick = { viewModel.checkActiveApiKey() },
                                         enabled = activeKey.validationStatus != ApiKeyValidationStatus.CHECKING
                                     ) {
-                                        Text("Check Key", maxLines = 1, softWrap = false)
+                                        Text(stringResource(R.string.settings_action_check_key), maxLines = 1, softWrap = false)
                                     }
                                 }
                             }
@@ -625,7 +822,8 @@ fun SettingsScreen(
 
             // 2. Body Profile & Weigh-In Reminder
             item {
-                SettingsSectionCard(title = "Body Profile & Weigh-In Reminder") {
+                val notSetLabel = stringResource(R.string.label_not_set)
+                SettingsSectionCard(title = stringResource(R.string.settings_body_profile_section)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -640,8 +838,11 @@ fun SettingsScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
                                 text = state.latestWeighIn?.let {
-                                    "Latest weigh-in: ${UnitConverter.formatWeight(it.weightKg, isImperial)}"
-                                } ?: "No weigh-in logged yet (log on Home or Weight tab)",
+                                    stringResource(
+                                        R.string.settings_latest_weighin,
+                                        UnitConverter.formatWeight(context, it.weightKg, isImperial)
+                                    )
+                                } ?: stringResource(R.string.settings_no_weighin_yet),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -652,7 +853,8 @@ fun SettingsScreen(
                                         minutesOfDay = latest.minutesOfDay,
                                         datePreference = settings.dateFormat,
                                         timePreference = settings.timeFormat,
-                                        isSystem24Hour = isSystem24Hour
+                                        isSystem24Hour = isSystem24Hour,
+                                        context = context
                                     ),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -672,28 +874,36 @@ fun SettingsScreen(
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 ProfileReadOnlyRow(
-                                    label = "Height",
+                                    label = stringResource(R.string.settings_height_label),
                                     value = profile.heightCm?.let {
-                                        UnitConverter.formatHeight(it, isImperial)
-                                    } ?: "Not set"
+                                        UnitConverter.formatHeight(context, it, isImperial)
+                                    } ?: notSetLabel
                                 )
                                 ProfileReadOnlyRow(
-                                    label = "Date of Birth",
+                                    label = stringResource(R.string.settings_dob_label),
                                     value = profile.birthDateIso?.let { iso ->
                                         val age = UnitConverter.computeAgeYears(iso)
-                                        val formatted = DateTimeFormatters.formatDate(iso, settings.dateFormat)
-                                        if (age != null) "$formatted ($age years)" else formatted
-                                    } ?: "Not set"
+                                        val formatted = DateTimeFormatters.formatDate(iso, settings.dateFormat, context)
+                                        if (age != null) {
+                                            stringResource(R.string.settings_dob_age_format, formatted, age)
+                                        } else {
+                                            formatted
+                                        }
+                                    } ?: notSetLabel
                                 )
                                 ProfileReadOnlyRow(
-                                    label = "Biological Sex",
-                                    value = profile.sex?.displayName ?: "Not set"
+                                    label = stringResource(R.string.profile_biological_sex),
+                                    value = when (profile.sex) {
+                                        BiologicalSex.MALE -> stringResource(R.string.sex_male)
+                                        BiologicalSex.FEMALE -> stringResource(R.string.sex_female)
+                                        null -> notSetLabel
+                                    }
                                 )
                                 ProfileReadOnlyRow(
-                                    label = "Desired Weight",
+                                    label = stringResource(R.string.settings_desired_weight_label),
                                     value = profile.desiredWeightKg?.let {
-                                        UnitConverter.formatWeight(it, isImperial)
-                                    } ?: "Not set"
+                                        UnitConverter.formatWeight(context, it, isImperial)
+                                    } ?: notSetLabel
                                 )
 
                                 Spacer(modifier = Modifier.height(4.dp))
@@ -714,7 +924,7 @@ fun SettingsScreen(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text("Edit Profile & Goal")
+                                    Text(stringResource(R.string.settings_edit_profile_goal))
                                 }
                             }
                         }
@@ -723,9 +933,9 @@ fun SettingsScreen(
                             OutlinedTextField(
                                 value = heightCmText,
                                 onValueChange = { heightCmText = it },
-                                label = { Text("Height (cm)") },
-                                placeholder = { Text("e.g. 175") },
-                                suffix = { Text("cm") },
+                                label = { Text(stringResource(R.string.profile_height_cm_label)) },
+                                placeholder = { Text(stringResource(R.string.profile_height_cm_placeholder)) },
+                                suffix = { Text(stringResource(R.string.unit_cm)) },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.fillMaxWidth(),
@@ -739,9 +949,9 @@ fun SettingsScreen(
                                 OutlinedTextField(
                                     value = heightFeetText,
                                     onValueChange = { heightFeetText = it.filter(Char::isDigit) },
-                                    label = { Text("Height (ft)") },
+                                    label = { Text(stringResource(R.string.profile_height_ft_label)) },
                                     placeholder = { Text("5") },
-                                    suffix = { Text("ft") },
+                                    suffix = { Text(stringResource(R.string.unit_ft)) },
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     modifier = Modifier.weight(1f),
@@ -750,9 +960,9 @@ fun SettingsScreen(
                                 OutlinedTextField(
                                     value = heightInchesText,
                                     onValueChange = { heightInchesText = it.filter(Char::isDigit) },
-                                    label = { Text("Inches") },
+                                    label = { Text(stringResource(R.string.profile_height_inches_label)) },
                                     placeholder = { Text("9") },
-                                    suffix = { Text("in") },
+                                    suffix = { Text(stringResource(R.string.unit_in)) },
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     modifier = Modifier.weight(1f),
@@ -763,9 +973,13 @@ fun SettingsScreen(
 
                         val dobText = birthDateIso?.let { iso ->
                             val age = UnitConverter.computeAgeYears(iso)
-                            val formatted = DateTimeFormatters.formatDate(iso, settings.dateFormat)
-                            if (age != null) "$formatted ($age years)" else formatted
-                        } ?: "Not set"
+                            val formatted = DateTimeFormatters.formatDate(iso, settings.dateFormat, context)
+                            if (age != null) {
+                                stringResource(R.string.settings_dob_age_format, formatted, age)
+                            } else {
+                                formatted
+                            }
+                        } ?: notSetLabel
 
                         OutlinedButton(
                             onClick = { showBirthDatePicker = true },
@@ -776,12 +990,12 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Date of Birth: $dobText")
+                            Text(stringResource(R.string.profile_dob_button, dobText))
                         }
 
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                text = "Biological Sex",
+                                text = stringResource(R.string.profile_biological_sex),
                                 style = MaterialTheme.typography.labelLarge
                             )
                             val sexOptions = listOf(BiologicalSex.MALE, BiologicalSex.FEMALE)
@@ -793,18 +1007,28 @@ fun SettingsScreen(
                                         icon = {},
                                         shape = SegmentedButtonDefaults.itemShape(idx, sexOptions.size)
                                     ) {
-                                        Text(sex.displayName, maxLines = 1, softWrap = false)
+                                        Text(
+                                            text = stringResource(
+                                                when (sex) {
+                                                    BiologicalSex.MALE -> R.string.sex_male
+                                                    BiologicalSex.FEMALE -> R.string.sex_female
+                                                }
+                                            ),
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
                                     }
                                 }
                             }
                         }
 
+                        val weightUnitStr = UnitConverter.weightUnitLabel(context, isImperial)
                         OutlinedTextField(
                             value = desiredWeightText,
                             onValueChange = { desiredWeightText = it },
-                            label = { Text("Desired Weight (${UnitConverter.weightUnitLabel(isImperial)})") },
-                            placeholder = { Text("Optional goal weight") },
-                            suffix = { Text(UnitConverter.weightUnitLabel(isImperial)) },
+                            label = { Text(stringResource(R.string.settings_desired_weight_field, weightUnitStr)) },
+                            placeholder = { Text(stringResource(R.string.settings_desired_weight_hint)) },
+                            suffix = { Text(weightUnitStr) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.fillMaxWidth(),
@@ -825,7 +1049,7 @@ fun SettingsScreen(
                                     shape = RoundedCornerShape(12.dp),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                                 ) {
-                                    AutoFitSegmentedLabel("Cancel")
+                                    AutoFitSegmentedLabel(stringResource(R.string.action_cancel))
                                 }
                             }
                             Button(
@@ -870,7 +1094,7 @@ fun SettingsScreen(
                                 shape = RoundedCornerShape(12.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                             ) {
-                                AutoFitSegmentedLabel("Save Profile & Goal")
+                                AutoFitSegmentedLabel(stringResource(R.string.settings_save_profile_goal))
                             }
                         }
                     }
@@ -883,7 +1107,7 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Daily weigh-in reminder",
+                            text = stringResource(R.string.settings_daily_weighin_reminder),
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f)
                         )
@@ -907,11 +1131,12 @@ fun SettingsScreen(
 
                     if (schedule.notifyWeighInEnabled) {
                         ScheduleTimeRow(
-                            label = "Weigh-In Reminder Time",
+                            label = stringResource(R.string.settings_weighin_reminder_time),
                             value = DateTimeFormatters.formatTime(
                                 schedule.weighInReminderMinutesOfDay,
                                 settings.timeFormat,
-                                isSystem24Hour
+                                isSystem24Hour,
+                                context
                             ),
                             onClick = { timePickerTarget = ActiveTimePickerTarget.WEIGH_IN_REMINDER }
                         )
@@ -927,10 +1152,12 @@ fun SettingsScreen(
                 val isAuto = profile.automaticTargetsEnabled
                 val missingFields = AutomaticTargetsManager.missingProfileFields(
                     profile = profile,
-                    latestWeightKg = state.latestWeighIn?.weightKg
+                    latestWeightKg = state.latestWeighIn?.weightKg,
+                    context = context
                 )
+                val notSetLabel = stringResource(R.string.label_not_set)
 
-                SettingsSectionCard(title = "Daily Nutrition Targets") {
+                SettingsSectionCard(title = stringResource(R.string.settings_targets_section)) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -944,12 +1171,12 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.width(6.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Automatic Targets (AI)",
+                                text = stringResource(R.string.settings_auto_targets_title),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = "Automatically pulls your latest weigh-in, height, age (from date of birth), biological sex, and desired weight (if set) to ask your active AI for recommended daily food intake & active burn targets.",
+                                text = stringResource(R.string.settings_auto_targets_desc),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -959,7 +1186,10 @@ fun SettingsScreen(
                     if (isAuto) {
                         if (missingFields.isNotEmpty()) {
                             Text(
-                                text = "Missing for automatic targets: ${missingFields.joinToString(", ")}.",
+                                text = stringResource(
+                                    R.string.settings_auto_targets_missing,
+                                    missingFields.joinToString(", ")
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error
                             )
@@ -976,13 +1206,13 @@ fun SettingsScreen(
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = "Calculating AI targets...",
+                                        text = stringResource(R.string.settings_calculating_ai_targets),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.primary
                                     )
                                 } else {
                                     TextButton(onClick = viewModel::recalculateAutomaticTargetsNow) {
-                                        Text("Recalculate Now")
+                                        Text(stringResource(R.string.settings_recalculate_now))
                                     }
                                 }
                             }
@@ -1000,24 +1230,34 @@ fun SettingsScreen(
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 ProfileReadOnlyRow(
-                                    label = "Calories",
-                                    value = settings.targets.calories?.let { "$it kcal" } ?: "Not set"
+                                    label = stringResource(R.string.settings_calories_label),
+                                    value = settings.targets.calories?.let {
+                                        stringResource(R.string.metric_calories_value, it.toString())
+                                    } ?: notSetLabel
                                 )
                                 ProfileReadOnlyRow(
-                                    label = "Protein",
-                                    value = settings.targets.proteinGrams?.let { "${it}g" } ?: "Not set"
+                                    label = stringResource(R.string.metric_protein),
+                                    value = settings.targets.proteinGrams?.let {
+                                        stringResource(R.string.metric_grams_value, it.toString())
+                                    } ?: notSetLabel
                                 )
                                 ProfileReadOnlyRow(
-                                    label = "Carbs",
-                                    value = settings.targets.carbsGrams?.let { "${it}g" } ?: "Not set"
+                                    label = stringResource(R.string.metric_carbs),
+                                    value = settings.targets.carbsGrams?.let {
+                                        stringResource(R.string.metric_grams_value, it.toString())
+                                    } ?: notSetLabel
                                 )
                                 ProfileReadOnlyRow(
-                                    label = "Fat",
-                                    value = settings.targets.fatGrams?.let { "${it}g" } ?: "Not set"
+                                    label = stringResource(R.string.metric_fat),
+                                    value = settings.targets.fatGrams?.let {
+                                        stringResource(R.string.metric_grams_value, it.toString())
+                                    } ?: notSetLabel
                                 )
                                 ProfileReadOnlyRow(
-                                    label = "Daily Burn Target",
-                                    value = settings.targets.caloriesBurned?.let { "$it kcal" } ?: "Not set"
+                                    label = stringResource(R.string.settings_daily_burn_target),
+                                    value = settings.targets.caloriesBurned?.let {
+                                        stringResource(R.string.metric_calories_value, it.toString())
+                                    } ?: notSetLabel
                                 )
 
                                 if (!isAuto) {
@@ -1038,14 +1278,14 @@ fun SettingsScreen(
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
-                                        Text("Edit Targets")
+                                        Text(stringResource(R.string.settings_edit_targets))
                                     }
                                 }
                             }
                         }
                     } else {
                         Text(
-                            text = "Leave any field empty to keep its target section grayed out. Updating targets preserves past days' targets.",
+                            text = stringResource(R.string.settings_targets_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1057,13 +1297,13 @@ fun SettingsScreen(
                             TargetNumberField(
                                 value = caloriesText,
                                 onValueChange = { caloriesText = it.filter(Char::isDigit) },
-                                label = "Calories (kcal)",
+                                label = stringResource(R.string.saved_chart_calories_label),
                                 modifier = Modifier.weight(1f)
                             )
                             TargetNumberField(
                                 value = proteinText,
                                 onValueChange = { proteinText = it.filter(Char::isDigit) },
-                                label = "Protein (g)",
+                                label = stringResource(R.string.saved_chart_protein_label),
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -1074,20 +1314,20 @@ fun SettingsScreen(
                             TargetNumberField(
                                 value = carbsText,
                                 onValueChange = { carbsText = it.filter(Char::isDigit) },
-                                label = "Carbs (g)",
+                                label = stringResource(R.string.saved_chart_carbs_label),
                                 modifier = Modifier.weight(1f)
                             )
                             TargetNumberField(
                                 value = fatText,
                                 onValueChange = { fatText = it.filter(Char::isDigit) },
-                                label = "Fat (g)",
+                                label = stringResource(R.string.saved_chart_fat_label),
                                 modifier = Modifier.weight(1f)
                             )
                         }
                         TargetNumberField(
                             value = burnedText,
                             onValueChange = { burnedText = it.filter(Char::isDigit) },
-                            label = "Daily Burn Target (kcal)",
+                            label = stringResource(R.string.settings_daily_burn_target_kcal),
                             modifier = Modifier.fillMaxWidth()
                         )
 
@@ -1105,7 +1345,7 @@ fun SettingsScreen(
                                     shape = RoundedCornerShape(12.dp),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                                 ) {
-                                    AutoFitSegmentedLabel("Cancel")
+                                    AutoFitSegmentedLabel(stringResource(R.string.action_cancel))
                                 }
                             }
                             Button(
@@ -1131,7 +1371,7 @@ fun SettingsScreen(
                                 shape = RoundedCornerShape(12.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                             ) {
-                                AutoFitSegmentedLabel("Save Targets")
+                                AutoFitSegmentedLabel(stringResource(R.string.settings_save_targets))
                             }
                             OutlinedButton(
                                 onClick = {
@@ -1147,7 +1387,7 @@ fun SettingsScreen(
                                 shape = RoundedCornerShape(12.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                             ) {
-                                AutoFitSegmentedLabel("Clear")
+                                AutoFitSegmentedLabel(stringResource(R.string.settings_clear_targets))
                             }
                         }
                     }
@@ -1156,11 +1396,11 @@ fun SettingsScreen(
 
             // 4. OMAD & Fasting Schedule
             item {
-                SettingsSectionCard(title = "OMAD & Fasting Schedule") {
+                SettingsSectionCard(title = stringResource(R.string.settings_omad_section)) {
                     val modeOptions = listOf(
-                        OmadMode.OFF to "Off",
-                        OmadMode.SINGLE_MEAL_TIME to "OMAD",
-                        OmadMode.EATING_WINDOW to "Window"
+                        OmadMode.OFF to stringResource(R.string.settings_omad_off),
+                        OmadMode.SINGLE_MEAL_TIME to stringResource(R.string.settings_omad_single),
+                        OmadMode.EATING_WINDOW to stringResource(R.string.settings_omad_window)
                     )
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         modeOptions.forEachIndexed { index, (mode, label) ->
@@ -1183,7 +1423,7 @@ fun SettingsScreen(
                     when (schedule.mode) {
                         OmadMode.OFF -> {
                             Text(
-                                text = "Fasting timer and meal/window reminders are turned off.",
+                                text = stringResource(R.string.settings_omad_off_desc),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1193,16 +1433,17 @@ fun SettingsScreen(
                             val timeLabel = DateTimeFormatters.formatTime(
                                 schedule.startMinutesOfDay,
                                 settings.timeFormat,
-                                isSystem24Hour
+                                isSystem24Hour,
+                                context
                             )
                             ScheduleTimeRow(
-                                label = "Daily OMAD Meal Time",
+                                label = stringResource(R.string.settings_daily_omad_time),
                                 value = timeLabel,
                                 onClick = { timePickerTarget = ActiveTimePickerTarget.OMAD_MEAL }
                             )
 
                             ReminderToggleWithChips(
-                                title = "Notify before meal",
+                                title = stringResource(R.string.settings_notify_before_meal),
                                 checked = schedule.notifyBeforeMealEnabled,
                                 selectedLeads = schedule.mealLeadMinutes,
                                 onCheckedChange = { enable ->
@@ -1238,28 +1479,30 @@ fun SettingsScreen(
                             val startLabel = DateTimeFormatters.formatTime(
                                 schedule.startMinutesOfDay,
                                 settings.timeFormat,
-                                isSystem24Hour
+                                isSystem24Hour,
+                                context
                             )
                             val closeMin = schedule.endMinutesOfDay ?: ((schedule.startMinutesOfDay + 120) % 1440)
                             val closeLabel = DateTimeFormatters.formatTime(
                                 closeMin,
                                 settings.timeFormat,
-                                isSystem24Hour
+                                isSystem24Hour,
+                                context
                             )
 
                             ScheduleTimeRow(
-                                label = "Window Starts",
+                                label = stringResource(R.string.settings_window_starts),
                                 value = startLabel,
                                 onClick = { timePickerTarget = ActiveTimePickerTarget.WINDOW_START }
                             )
                             ScheduleTimeRow(
-                                label = "Window Closes",
+                                label = stringResource(R.string.settings_window_closes),
                                 value = closeLabel,
                                 onClick = { timePickerTarget = ActiveTimePickerTarget.WINDOW_CLOSE }
                             )
 
                             ReminderToggleWithChips(
-                                title = "Notify before window starts",
+                                title = stringResource(R.string.settings_notify_before_window_start),
                                 checked = schedule.notifyBeforeWindowStartEnabled,
                                 selectedLeads = schedule.windowStartLeadMinutes,
                                 onCheckedChange = { enable ->
@@ -1291,7 +1534,7 @@ fun SettingsScreen(
                             )
 
                             ReminderToggleWithChips(
-                                title = "Notify before window closes",
+                                title = stringResource(R.string.settings_notify_before_window_close),
                                 checked = schedule.notifyBeforeWindowCloseEnabled,
                                 selectedLeads = schedule.windowCloseLeadMinutes,
                                 onCheckedChange = { enable ->
@@ -1334,8 +1577,12 @@ fun SettingsScreen(
             item {
                 SettingsNavigationRowCard(
                     icon = Icons.Default.TableChart,
-                    title = "Saved Food Conversion Chart",
-                    subtitle = "${state.savedChartItems.size} food ratio${if (state.savedChartItems.size == 1) "" else "s"} cached for instant + Add",
+                    title = stringResource(R.string.saved_chart_title),
+                    subtitle = pluralStringResource(
+                        R.plurals.saved_foods_ratio_count,
+                        state.savedChartItems.size,
+                        state.savedChartItems.size
+                    ),
                     onClick = onOpenSavedChart
                 )
             }
@@ -1343,12 +1590,57 @@ fun SettingsScreen(
             // 6. Appearance & Display
             item {
                 val vis = settings.dashboardVisibility
-                SettingsSectionCard(title = "Appearance & Display") {
-                    Text("Theme", style = MaterialTheme.typography.labelLarge)
+                SettingsSectionCard(title = stringResource(R.string.settings_appearance_section)) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { showLanguageDialog = true }
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Language,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text(
+                                        stringResource(R.string.settings_language_label),
+                                        style = MaterialTheme.typography.labelLarge
+                                    )
+                                    Text(
+                                        text = AppLocaleHelper.languageDisplayName(context, settings.languagePreference),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(stringResource(R.string.settings_theme_label), style = MaterialTheme.typography.labelLarge)
                     val themeOptions = listOf(
-                        ThemePreference.MATCH_SYSTEM to "System",
-                        ThemePreference.LIGHT to "Light",
-                        ThemePreference.DARK to "Dark"
+                        ThemePreference.MATCH_SYSTEM to stringResource(R.string.settings_option_system),
+                        ThemePreference.LIGHT to stringResource(R.string.settings_option_light),
+                        ThemePreference.DARK to stringResource(R.string.settings_option_dark)
                     )
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         themeOptions.forEachIndexed { idx, (pref, label) ->
@@ -1377,11 +1669,11 @@ fun SettingsScreen(
                     }
 
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text("Measurement Units", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.settings_units_label), style = MaterialTheme.typography.labelLarge)
                     val unitOptions = listOf(
-                        MeasurementUnitPreference.MATCH_SYSTEM to "System",
-                        MeasurementUnitPreference.METRIC to "Metric",
-                        MeasurementUnitPreference.IMPERIAL to "Imperial"
+                        MeasurementUnitPreference.MATCH_SYSTEM to stringResource(R.string.settings_option_system),
+                        MeasurementUnitPreference.METRIC to stringResource(R.string.settings_option_metric),
+                        MeasurementUnitPreference.IMPERIAL to stringResource(R.string.settings_option_imperial)
                     )
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         unitOptions.forEachIndexed { idx, (pref, label) ->
@@ -1397,20 +1689,20 @@ fun SettingsScreen(
                     }
                     Text(
                         text = if (isImperial) {
-                            "Active: Imperial (lbs, ft/in, oz, fl oz)"
+                            stringResource(R.string.settings_units_active_imperial)
                         } else {
-                            "Active: Metric (kg, cm, g, ml)"
+                            stringResource(R.string.settings_units_active_metric)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text("Clock Format", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.settings_clock_format), style = MaterialTheme.typography.labelLarge)
                     val timeOptions = listOf(
-                        TimeFormatPreference.MATCH_SYSTEM to "System",
-                        TimeFormatPreference.HOUR_24 to "24-hour",
-                        TimeFormatPreference.HOUR_12 to "12-hour"
+                        TimeFormatPreference.MATCH_SYSTEM to stringResource(R.string.settings_option_system),
+                        TimeFormatPreference.HOUR_24 to stringResource(R.string.settings_clock_24h),
+                        TimeFormatPreference.HOUR_12 to stringResource(R.string.settings_clock_12h)
                     )
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         timeOptions.forEachIndexed { idx, (pref, label) ->
@@ -1426,9 +1718,9 @@ fun SettingsScreen(
                     }
 
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text("Date Format", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.settings_date_format), style = MaterialTheme.typography.labelLarge)
                     val dateOptions = listOf(
-                        DateFormatPreference.MATCH_SYSTEM to "System",
+                        DateFormatPreference.MATCH_SYSTEM to stringResource(R.string.settings_option_system),
                         DateFormatPreference.DD_MM_YYYY to "DD/MM/YYYY",
                         DateFormatPreference.MM_DD_YYYY to "MM/DD/YYYY"
                     )
@@ -1446,23 +1738,23 @@ fun SettingsScreen(
                     }
 
                     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                    Text("Home & Day Dashboard Visibility", style = MaterialTheme.typography.labelLarge)
-                    VisibilitySwitchRow("Show Calories Eaten", vis.showCalories) {
+                    Text(stringResource(R.string.settings_dashboard_visibility), style = MaterialTheme.typography.labelLarge)
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_calories), vis.showCalories) {
                         viewModel.updateDashboardVisibility(vis.copy(showCalories = it))
                     }
-                    VisibilitySwitchRow("Show Protein", vis.showProtein) {
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_protein), vis.showProtein) {
                         viewModel.updateDashboardVisibility(vis.copy(showProtein = it))
                     }
-                    VisibilitySwitchRow("Show Carbs", vis.showCarbs) {
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_carbs), vis.showCarbs) {
                         viewModel.updateDashboardVisibility(vis.copy(showCarbs = it))
                     }
-                    VisibilitySwitchRow("Show Fat", vis.showFat) {
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_fat), vis.showFat) {
                         viewModel.updateDashboardVisibility(vis.copy(showFat = it))
                     }
-                    VisibilitySwitchRow("Show Calories Burned & Net", vis.showCaloriesBurned) {
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_burned_net), vis.showCaloriesBurned) {
                         viewModel.updateDashboardVisibility(vis.copy(showCaloriesBurned = it))
                     }
-                    VisibilitySwitchRow("Show Weight & Remaining Goal", vis.showWeightGoal) {
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_weight_goal), vis.showWeightGoal) {
                         viewModel.updateDashboardVisibility(vis.copy(showWeightGoal = it))
                     }
                 }
@@ -1472,7 +1764,7 @@ fun SettingsScreen(
             item {
                 SettingsNavigationRowCard(
                     icon = Icons.AutoMirrored.Filled.HelpOutline,
-                    title = "Help",
+                    title = stringResource(R.string.settings_help),
                     subtitle = null,
                     onClick = onOpenHelp
                 )
@@ -1482,7 +1774,7 @@ fun SettingsScreen(
             item {
                 SettingsNavigationRowCard(
                     icon = Icons.Default.BugReport,
-                    title = "Report a Bug / Suggest a Feature",
+                    title = stringResource(R.string.settings_report_feedback),
                     subtitle = null,
                     onClick = { showFeedbackDialog = true }
                 )
@@ -1492,7 +1784,7 @@ fun SettingsScreen(
             item {
                 SettingsNavigationRowCard(
                     icon = Icons.Default.Info,
-                    title = "About OMADometer",
+                    title = stringResource(R.string.settings_about),
                     subtitle = null,
                     onClick = { showAboutDialog = true }
                 )
@@ -1502,7 +1794,7 @@ fun SettingsScreen(
             item {
                 SettingsNavigationRowCard(
                     icon = Icons.Default.SystemUpdate,
-                    title = "Check for Updates",
+                    title = stringResource(R.string.settings_check_updates),
                     subtitle = null,
                     onClick = { app.container.updateManager.checkForUpdatesManual() }
                 )
@@ -1516,6 +1808,7 @@ private fun ProfileReadOnlyRow(
     label: String,
     value: String
 ) {
+    val notSetLabel = stringResource(R.string.label_not_set)
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1530,7 +1823,7 @@ private fun ProfileReadOnlyRow(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
-            color = if (value == "Not set") {
+            color = if (value == notSetLabel) {
                 MaterialTheme.colorScheme.onSurfaceVariant
             } else {
                 MaterialTheme.colorScheme.onSurface
@@ -1682,7 +1975,7 @@ private fun ReminderToggleWithChips(
                     FilterChip(
                         selected = lead in selectedLeads,
                         onClick = { onToggleLead(lead) },
-                        label = { Text("${lead}m before") }
+                        label = { Text(stringResource(R.string.settings_lead_minutes_chip, lead)) }
                     )
                 }
             }
@@ -1702,7 +1995,7 @@ private fun TargetNumberField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        placeholder = { Text("Unset") },
+        placeholder = { Text(stringResource(R.string.settings_unset)) },
         enabled = enabled,
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -1740,7 +2033,7 @@ private fun ExactAlarmsPermissionBanner() {
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
-            text = "Exact alarms permission is off (alerts may vary by a few minutes).",
+            text = stringResource(R.string.settings_exact_alarm_notice),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f)
@@ -1760,7 +2053,7 @@ private fun ExactAlarmsPermissionBanner() {
                 }
             }
         ) {
-            Text("Allow")
+            Text(stringResource(R.string.action_allow))
         }
     }
 }

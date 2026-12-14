@@ -1,6 +1,7 @@
 package com.omadometer.app.data.remote
 
 import com.omadometer.app.domain.logic.UnitConverter
+import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.domain.model.FoodBaseline
 import com.omadometer.app.domain.model.NutritionTargets
 import kotlinx.serialization.SerialName
@@ -24,7 +25,9 @@ data class AiFoodRatioDto(
     val calories: Double,
     @SerialName("protein_g") val proteinG: Double,
     @SerialName("carbs_g") val carbsG: Double,
-    @SerialName("fat_g") val fatG: Double
+    @SerialName("fat_g") val fatG: Double,
+    @SerialName("name_localized") val nameLocalized: String? = null,
+    @SerialName("friendly_unit_localized") val friendlyUnitLocalized: String? = null
 ) {
     fun toBaseline(): FoodBaseline = UnitConverter.canonicalizeFoodBaseline(
         FoodBaseline(
@@ -59,7 +62,9 @@ data class TextBatchFoodDto(
     @SerialName("fat_g") val fatG: Double,
     @SerialName("explicit_amount") val explicitAmount: Double? = null,
     @SerialName("explicit_unit_kind") val explicitUnitKind: String? = null,
-    @SerialName("explicit_unit") val explicitUnit: String? = null
+    @SerialName("explicit_unit") val explicitUnit: String? = null,
+    @SerialName("name_localized") val nameLocalized: String? = null,
+    @SerialName("friendly_unit_localized") val friendlyUnitLocalized: String? = null
 ) {
     fun toBaseline(): FoodBaseline = UnitConverter.canonicalizeFoodBaseline(
         FoodBaseline(
@@ -98,6 +103,17 @@ data class AutoTargetsDto(
     )
 }
 
+@Serializable
+data class TranslatedTermDto(
+    val source: String,
+    val translated: String
+)
+
+@Serializable
+data class FoodTermsTranslationDto(
+    val translations: List<TranslatedTermDto> = emptyList()
+)
+
 object GeminiSchemas {
 
     private fun positiveNumberProp(description: String): JsonObject = buildJsonObject {
@@ -123,93 +139,152 @@ object GeminiSchemas {
         put("description", description)
     }
 
-    private fun baseFoodProperties(): MutableMap<String, JsonElement> = linkedMapOf(
-        "name" to stringProp("Concise, recognizable food name, e.g. 'Cooked White Rice' or 'Boiled Egg'."),
-        "friendly_amount" to positiveNumberProp("Quantity in the food-appropriate friendly unit (must be > 0)."),
-        "friendly_unit" to stringProp("Human-friendly household unit best suited to this food, e.g. 'spoons', 'teaspoons', 'egg', 'slices', 'cup', 'piece'."),
-        "detailed_amount" to positiveNumberProp("Equivalent quantity in metric ('g', 'mg', or 'ml' ONLY, must be > 0)."),
-        "detailed_unit" to stringProp("Metric unit ONLY: 'g', 'mg', or 'ml'. NEVER return imperial units like 'oz', 'lb', or 'fl oz'."),
-        "calories" to nonNegativeNumberProp("Total kilocalories for that exact portion."),
-        "protein_g" to nonNegativeNumberProp("Protein in grams for that exact portion."),
-        "carbs_g" to nonNegativeNumberProp("Total carbohydrates in grams for that exact portion."),
-        "fat_g" to nonNegativeNumberProp("Total fat in grams for that exact portion.")
-    )
+    private fun baseFoodProperties(targetLanguage: AppLanguage = AppLanguage.EN): MutableMap<String, JsonElement> {
+        val props = linkedMapOf<String, JsonElement>(
+            "name" to stringProp("Concise, recognizable canonical English food name, e.g. 'Cooked White Rice' or 'Boiled Egg'."),
+            "friendly_amount" to positiveNumberProp("Quantity in the food-appropriate friendly unit (must be > 0)."),
+            "friendly_unit" to stringProp("Natural household/friendly unit in canonical English, e.g. 'spoons', 'teaspoons', 'egg', 'slices', 'cup', 'piece'."),
+            "detailed_amount" to positiveNumberProp("Equivalent quantity in metric ('g', 'mg', or 'ml' ONLY, must be > 0)."),
+            "detailed_unit" to buildJsonObject {
+                put("type", "string")
+                put("enum", JsonArray(listOf(JsonPrimitive("g"), JsonPrimitive("mg"), JsonPrimitive("ml"))))
+                put("description", "Metric unit ONLY: 'g', 'mg', or 'ml'. NEVER return imperial units like 'oz', 'lb', or 'fl oz'.")
+            },
+            "calories" to nonNegativeNumberProp("Total kilocalories for that exact portion."),
+            "protein_g" to nonNegativeNumberProp("Protein in grams for that exact portion."),
+            "carbs_g" to nonNegativeNumberProp("Total carbohydrates in grams for that exact portion."),
+            "fat_g" to nonNegativeNumberProp("Total fat in grams for that exact portion.")
+        )
+        if (targetLanguage != AppLanguage.EN) {
+            val langName = targetLanguage.englishName
+            props["name_localized"] = stringProp("Natural, idiomatic translation of 'name' in $langName.")
+            props["friendly_unit_localized"] = stringProp("Natural, idiomatic translation of 'friendly_unit' in $langName.")
+        }
+        return props
+    }
 
-    private val baseRequiredFields: List<String> = listOf(
-        "name",
-        "friendly_amount",
-        "friendly_unit",
-        "detailed_amount",
-        "detailed_unit",
-        "calories",
-        "protein_g",
-        "carbs_g",
-        "fat_g"
-    )
+    private fun baseRequiredFields(targetLanguage: AppLanguage = AppLanguage.EN): List<String> {
+        val base = mutableListOf(
+            "name",
+            "friendly_amount",
+            "friendly_unit",
+            "detailed_amount",
+            "detailed_unit",
+            "calories",
+            "protein_g",
+            "carbs_g",
+            "fat_g"
+        )
+        if (targetLanguage != AppLanguage.EN) {
+            base += "name_localized"
+            base += "friendly_unit_localized"
+        }
+        return base
+    }
 
-    val photoScanSchema: JsonObject = buildJsonObject {
+    fun photoScanSchema(targetLanguage: AppLanguage = AppLanguage.EN): JsonObject {
+        val titleDesc = if (targetLanguage == AppLanguage.EN) {
+            "Short descriptive title for the meal, e.g. 'Steak, Rice & Eggs'."
+        } else {
+            "Short descriptive title for the meal written in ${targetLanguage.englishName}."
+        }
+        return buildJsonObject {
+            put("type", "object")
+            put("additionalProperties", false)
+            put("properties", buildJsonObject {
+                put("meal_title", stringProp(titleDesc))
+                put("items", buildJsonObject {
+                    put("type", "array")
+                    put("minItems", 1)
+                    put("items", buildJsonObject {
+                        put("type", "object")
+                        put("additionalProperties", false)
+                        put("properties", JsonObject(baseFoodProperties(targetLanguage)))
+                        put("required", JsonArray(baseRequiredFields(targetLanguage).map { JsonPrimitive(it) }))
+                    })
+                })
+            })
+            put("required", JsonArray(listOf(JsonPrimitive("meal_title"), JsonPrimitive("items"))))
+        }
+    }
+
+    val photoScanSchema: JsonObject = photoScanSchema(AppLanguage.EN)
+
+    fun textBatchSchema(targetLanguage: AppLanguage = AppLanguage.EN): JsonObject {
+        val titleDesc = if (targetLanguage == AppLanguage.EN) {
+            "Short descriptive title summarizing the foods entered."
+        } else {
+            "Short descriptive title summarizing the foods entered, written in ${targetLanguage.englishName}."
+        }
+        return buildJsonObject {
+            put("type", "object")
+            put("additionalProperties", false)
+            put("properties", buildJsonObject {
+                put("meal_title", stringProp(titleDesc))
+                put("items", buildJsonObject {
+                    put("type", "array")
+                    put("minItems", 1)
+                    put("items", buildJsonObject {
+                        put("type", "object")
+                        put("additionalProperties", false)
+                        val props = baseFoodProperties(targetLanguage).apply {
+                            put("explicit_amount", buildJsonObject {
+                                put("type", JsonArray(listOf(JsonPrimitive("number"), JsonPrimitive("null"))))
+                                put("description", "Numeric quantity ONLY if the user explicitly specified a number for this food (e.g. 2 for '2 boiled eggs', 4 for '4 lb steak'); otherwise null.")
+                            })
+                            put("explicit_unit_kind", buildJsonObject {
+                                put("type", JsonArray(listOf(JsonPrimitive("string"), JsonPrimitive("null"))))
+                                put("enum", JsonArray(listOf(JsonPrimitive("friendly"), JsonPrimitive("detailed"), JsonNull)))
+                                put("description", "'friendly' or 'detailed' ONLY if the user explicitly gave an amount, matching the unit they wrote; otherwise null.")
+                            })
+                            put("explicit_unit", buildJsonObject {
+                                put("type", JsonArray(listOf(JsonPrimitive("string"), JsonPrimitive("null"))))
+                                put("description", "Exact unit string the user wrote for explicit_amount (e.g., 'g', 'oz', 'lb', 'ml', 'fl oz', 'egg', 'spoons'), or null if no explicit amount.")
+                            })
+                        }
+                        put("properties", JsonObject(props))
+                        put(
+                            "required",
+                            JsonArray((baseRequiredFields(targetLanguage) + listOf("explicit_amount", "explicit_unit_kind", "explicit_unit")).map {
+                                JsonPrimitive(it)
+                            })
+                        )
+                    })
+                })
+            })
+            put("required", JsonArray(listOf(JsonPrimitive("meal_title"), JsonPrimitive("items"))))
+        }
+    }
+
+    val textBatchSchema: JsonObject = textBatchSchema(AppLanguage.EN)
+
+    fun singleFoodRatioSchema(targetLanguage: AppLanguage = AppLanguage.EN): JsonObject = buildJsonObject {
+        put("type", "object")
+        put("additionalProperties", false)
+        put("properties", JsonObject(baseFoodProperties(targetLanguage)))
+        put("required", JsonArray(baseRequiredFields(targetLanguage).map { JsonPrimitive(it) }))
+    }
+
+    val singleFoodRatioSchema: JsonObject = singleFoodRatioSchema(AppLanguage.EN)
+
+    val translateFoodTermsSchema: JsonObject = buildJsonObject {
         put("type", "object")
         put("additionalProperties", false)
         put("properties", buildJsonObject {
-            put("meal_title", stringProp("Short descriptive title for the meal, e.g. 'Steak, Rice & Eggs'."))
-            put("items", buildJsonObject {
+            put("translations", buildJsonObject {
                 put("type", "array")
-                put("minItems", 1)
                 put("items", buildJsonObject {
                     put("type", "object")
                     put("additionalProperties", false)
-                    put("properties", JsonObject(baseFoodProperties()))
-                    put("required", JsonArray(baseRequiredFields.map { JsonPrimitive(it) }))
+                    put("properties", buildJsonObject {
+                        put("source", stringProp("Exact original English string provided in the input list."))
+                        put("translated", stringProp("Natural culinary translation in the requested target language."))
+                    })
+                    put("required", JsonArray(listOf(JsonPrimitive("source"), JsonPrimitive("translated"))))
                 })
             })
         })
-        put("required", JsonArray(listOf(JsonPrimitive("meal_title"), JsonPrimitive("items"))))
-    }
-
-    val textBatchSchema: JsonObject = buildJsonObject {
-        put("type", "object")
-        put("additionalProperties", false)
-        put("properties", buildJsonObject {
-            put("meal_title", stringProp("Short descriptive title summarizing the foods entered."))
-            put("items", buildJsonObject {
-                put("type", "array")
-                put("minItems", 1)
-                put("items", buildJsonObject {
-                    put("type", "object")
-                    put("additionalProperties", false)
-                    val props = baseFoodProperties().apply {
-                        put("explicit_amount", buildJsonObject {
-                            put("type", JsonArray(listOf(JsonPrimitive("number"), JsonPrimitive("null"))))
-                            put("description", "Numeric quantity ONLY if the user explicitly specified a number for this food (e.g. 2 for '2 boiled eggs', 4 for '4 lb steak'); otherwise null.")
-                        })
-                        put("explicit_unit_kind", buildJsonObject {
-                            put("type", JsonArray(listOf(JsonPrimitive("string"), JsonPrimitive("null"))))
-                            put("enum", JsonArray(listOf(JsonPrimitive("friendly"), JsonPrimitive("detailed"), JsonNull)))
-                            put("description", "'friendly' or 'detailed' ONLY if the user explicitly gave an amount, matching the unit they wrote; otherwise null.")
-                        })
-                        put("explicit_unit", buildJsonObject {
-                            put("type", JsonArray(listOf(JsonPrimitive("string"), JsonPrimitive("null"))))
-                            put("description", "Exact unit string the user wrote for explicit_amount (e.g., 'g', 'oz', 'lb', 'ml', 'fl oz', 'egg', 'spoons'), or null if no explicit amount.")
-                        })
-                    }
-                    put("properties", JsonObject(props))
-                    put(
-                        "required",
-                        JsonArray((baseRequiredFields + listOf("explicit_amount", "explicit_unit_kind", "explicit_unit")).map {
-                            JsonPrimitive(it)
-                        })
-                    )
-                })
-            })
-        })
-        put("required", JsonArray(listOf(JsonPrimitive("meal_title"), JsonPrimitive("items"))))
-    }
-
-    val singleFoodRatioSchema: JsonObject = buildJsonObject {
-        put("type", "object")
-        put("additionalProperties", false)
-        put("properties", JsonObject(baseFoodProperties()))
-        put("required", JsonArray(baseRequiredFields.map { JsonPrimitive(it) }))
+        put("required", JsonArray(listOf(JsonPrimitive("translations"))))
     }
 
     val autoTargetsSchema: JsonObject = buildJsonObject {

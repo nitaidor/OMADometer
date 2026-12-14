@@ -2,6 +2,7 @@ package com.omadometer.app.data.remote
 
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.domain.model.BiologicalSex
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -115,7 +116,8 @@ class ClaudeFoodClient(
         mimeType: String,
         savedFoodsContext: String?,
         userNote: String?,
-        provider: AiProvider
+        provider: AiProvider,
+        targetLanguage: AppLanguage
     ): PhotoMealScanDto {
         val content = buildJsonArray {
             add(buildJsonObject {
@@ -134,9 +136,9 @@ class ClaudeFoodClient(
 
         val jsonText = executeStructuredToolCall(
             apiKey = apiKey,
-            systemInstruction = AiPrompts.photoScanSystem(savedFoodsContext),
+            systemInstruction = AiPrompts.photoScanSystem(savedFoodsContext, targetLanguage),
             userContent = content,
-            schema = GeminiSchemas.photoScanSchema
+            schema = GeminiSchemas.photoScanSchema(targetLanguage)
         )
         return decodeJson(jsonText)
     }
@@ -145,7 +147,8 @@ class ClaudeFoodClient(
         apiKey: String,
         rawFoodsText: String,
         savedFoodsContext: String?,
-        provider: AiProvider
+        provider: AiProvider,
+        targetLanguage: AppLanguage
     ): TextBatchMealDto {
         val content = buildJsonArray {
             add(buildJsonObject {
@@ -156,9 +159,9 @@ class ClaudeFoodClient(
 
         val jsonText = executeStructuredToolCall(
             apiKey = apiKey,
-            systemInstruction = AiPrompts.textBatchSystem(savedFoodsContext),
+            systemInstruction = AiPrompts.textBatchSystem(savedFoodsContext, targetLanguage),
             userContent = content,
-            schema = GeminiSchemas.textBatchSchema
+            schema = GeminiSchemas.textBatchSchema(targetLanguage)
         )
         return decodeJson(jsonText)
     }
@@ -167,7 +170,8 @@ class ClaudeFoodClient(
         apiKey: String,
         foodName: String,
         savedFoodsContext: String?,
-        provider: AiProvider
+        provider: AiProvider,
+        targetLanguage: AppLanguage
     ): AiFoodRatioDto {
         val content = buildJsonArray {
             add(buildJsonObject {
@@ -178,11 +182,43 @@ class ClaudeFoodClient(
 
         val jsonText = executeStructuredToolCall(
             apiKey = apiKey,
-            systemInstruction = AiPrompts.SINGLE_FOOD_SYSTEM,
+            systemInstruction = AiPrompts.singleFoodSystem(targetLanguage),
             userContent = content,
-            schema = GeminiSchemas.singleFoodRatioSchema
+            schema = GeminiSchemas.singleFoodRatioSchema(targetLanguage)
         )
         return decodeJson(jsonText)
+    }
+
+    override suspend fun translateFoodTerms(
+        apiKey: String,
+        englishTerms: List<String>,
+        targetLanguage: AppLanguage,
+        provider: AiProvider
+    ): Map<String, String> {
+        val cleaned = englishTerms.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        if (cleaned.isEmpty() || targetLanguage.resolveEffective() == AppLanguage.EN) {
+            return emptyMap()
+        }
+        val content = buildJsonArray {
+            add(buildJsonObject {
+                put("type", "text")
+                put("text", AiPrompts.translateFoodTermsUser(cleaned))
+            })
+        }
+        val jsonText = executeStructuredToolCall(
+            apiKey = apiKey,
+            systemInstruction = AiPrompts.translateFoodTermsSystem(targetLanguage),
+            userContent = content,
+            schema = GeminiSchemas.translateFoodTermsSchema
+        )
+        val parsed: FoodTermsTranslationDto = decodeJson(jsonText)
+        return parsed.translations
+            .mapNotNull { entry ->
+                val src = entry.source.trim()
+                val dst = entry.translated.trim()
+                if (src.isNotEmpty() && dst.isNotEmpty()) src to dst else null
+            }
+            .toMap()
     }
 
     override suspend fun calculateNutritionTargets(

@@ -20,6 +20,7 @@ import com.omadometer.app.data.repository.ActivityRepository
 import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.ui.components.formatSignedNetCalories
+import com.omadometer.app.util.AppLocaleHelper
 import java.time.LocalDate
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
@@ -122,26 +123,47 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
             val burnColor = Color.parseColor("#FF7043")
 
             val dm = context.resources.displayMetrics
+            val localizedCtx = AppLocaleHelper.localizedContext(context, settings.languagePreference)
             val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
-            val calValueText = "${PortionRatioEngine.formatCalories(consumed.calories)} kcal"
+            val caloriesLabelText = localizedCtx.getString(R.string.metric_calories_eaten)
+            val proteinLabelText = localizedCtx.getString(R.string.metric_protein)
+            val carbsLabelText = localizedCtx.getString(R.string.metric_carbs)
+            val fatLabelText = localizedCtx.getString(R.string.metric_fat)
+            val calValueText = localizedCtx.getString(
+                R.string.metric_calories_value,
+                PortionRatioEngine.formatCalories(consumed.calories)
+            )
             val validCalTarget = targets.calories?.takeIf { it > 0 }
             val calRemaining = if (validCalTarget != null) validCalTarget - consumed.calories.roundToInt() else 0
             val calRemainingLabel = when {
-                validCalTarget == null -> "No target set"
-                calRemaining >= 0 -> "$calRemaining kcal left"
-                else -> "${-calRemaining} kcal over"
+                validCalTarget == null -> localizedCtx.getString(R.string.metric_no_target_set)
+                calRemaining >= 0 -> localizedCtx.getString(R.string.metric_calories_left, calRemaining)
+                else -> localizedCtx.getString(R.string.metric_calories_over, -calRemaining)
             }
-            val calTargetLabel = if (validCalTarget != null) "Target: $validCalTarget kcal" else "Tap to configure"
+            val calTargetLabel = if (validCalTarget != null) {
+                localizedCtx.getString(R.string.metric_target_kcal, validCalTarget)
+            } else {
+                localizedCtx.getString(R.string.metric_tap_to_configure)
+            }
 
-            val burnedValueText = "Burned: ${PortionRatioEngine.formatCalories(burned)} kcal"
-            val netBadgeText = "Net: ${formatSignedNetCalories(consumed.calories, burned)}"
+            val burnedValueText = localizedCtx.getString(
+                R.string.metric_burned_value,
+                PortionRatioEngine.formatCalories(burned)
+            )
+            val netBadgeText = localizedCtx.getString(
+                R.string.metric_net_badge,
+                formatSignedNetCalories(localizedCtx, consumed.calories, burned)
+            )
             val burnTarget = targets.caloriesBurned
             val burnSubtitle = if (burnTarget != null && burnTarget > 0) {
                 val rem = burnTarget - burned.roundToInt()
-                if (rem > 0) "$rem kcal left to burn \u00B7 Target: $burnTarget kcal"
-                else "Burn target reached! \u00B7 Target: $burnTarget kcal"
+                if (rem > 0) {
+                    localizedCtx.getString(R.string.metric_kcal_left_to_burn, rem, burnTarget)
+                } else {
+                    localizedCtx.getString(R.string.metric_burn_target_reached, burnTarget)
+                }
             } else {
-                "No burn target"
+                localizedCtx.getString(R.string.metric_no_burn_target)
             }
 
             for (widgetId in appWidgetIds) {
@@ -158,7 +180,7 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
 
                 val calLabelSp = (11f * heightScale).coerceIn(8.5f, 13f)
                 val calRemainingSp = WidgetLayoutSizing.fitAsymmetricRowLeftSp(
-                    leftText = "Calories Eaten",
+                    leftText = caloriesLabelText,
                     rightText = calRemainingLabel,
                     leftMaxSp = (12f * heightScale).coerceIn(9f, 14f),
                     rightSp = calLabelSp,
@@ -251,6 +273,11 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                 views.setTextColor(R.id.widget_net_badge, chipText)
                 views.setTextColor(R.id.widget_burned_subtitle, secondaryText)
 
+                views.setTextViewText(R.id.widget_calories_label, caloriesLabelText)
+                views.setTextViewText(R.id.widget_protein_label, proteinLabelText)
+                views.setTextViewText(R.id.widget_carbs_label, carbsLabelText)
+                views.setTextViewText(R.id.widget_fat_label, fatLabelText)
+
                 // Calories Eaten
                 views.setViewVisibility(
                     R.id.widget_calories_section,
@@ -304,6 +331,7 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                 )
 
                 updateMacroColumn(
+                    localizedCtx = localizedCtx,
                     views = views,
                     valueId = R.id.widget_protein_value,
                     targetId = R.id.widget_protein_target,
@@ -314,6 +342,7 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                     trackColor = trackColor
                 )
                 updateMacroColumn(
+                    localizedCtx = localizedCtx,
                     views = views,
                     valueId = R.id.widget_carbs_value,
                     targetId = R.id.widget_carbs_target,
@@ -324,6 +353,7 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                     trackColor = trackColor
                 )
                 updateMacroColumn(
+                    localizedCtx = localizedCtx,
                     views = views,
                     valueId = R.id.widget_fat_value,
                     targetId = R.id.widget_fat_target,
@@ -357,6 +387,7 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
         }
 
         private fun updateMacroColumn(
+            localizedCtx: Context,
             views: RemoteViews,
             valueId: Int,
             targetId: Int,
@@ -366,11 +397,15 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
             accentColor: Int,
             trackColor: Int
         ) {
-            views.setTextViewText(valueId, "${PortionRatioEngine.formatMacro(consumedGrams)}g")
+            views.setTextViewText(
+                valueId,
+                localizedCtx.getString(R.string.metric_grams_value, PortionRatioEngine.formatMacro(consumedGrams))
+            )
             val validTarget = targetGrams?.takeIf { it > 0 }
             views.setTextViewText(
                 targetId,
-                validTarget?.let { "of ${it}g" } ?: "No target"
+                validTarget?.let { localizedCtx.getString(R.string.metric_of_grams_target, it) }
+                    ?: localizedCtx.getString(R.string.metric_no_target_short)
             )
             val progress = if (validTarget != null) {
                 ((consumedGrams / validTarget.toDouble()) * 100.0).roundToInt().coerceIn(0, 100)

@@ -111,3 +111,15 @@ data class SavedFoodConversionEntity(
     val baselineFatGrams: Double,
     val updatedAtEpochMs: Long
 )
+
+@Entity(
+    tableName = "text_translations",
+    primaryKeys = ["sourceText", "langCode"],
+    indices = [Index("langCode")]
+)
+data class TextTranslationEntity(
+    val sourceText: String,
+    val langCode: String,
+    val translatedText: String,
+    val updatedAtEpochMs: Long
+)

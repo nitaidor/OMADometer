@@ -1,8 +1,10 @@
 package com.omadometer.app.domain.logic
 
+import android.content.Context
 import android.icu.util.LocaleData
 import android.icu.util.ULocale
 import android.os.Build
+import com.omadometer.app.R
 import com.omadometer.app.domain.model.FoodBaseline
 import com.omadometer.app.domain.model.MeasurementUnitPreference
 import java.math.BigDecimal
@@ -43,6 +45,9 @@ object UnitConverter {
 
     fun weightUnitLabel(isImperial: Boolean): String = if (isImperial) "lbs" else "kg"
 
+    fun weightUnitLabel(context: Context, isImperial: Boolean): String =
+        context.getString(if (isImperial) R.string.unit_lbs else R.string.unit_kg)
+
     fun kgToDisplayWeight(kg: Double, isImperial: Boolean): Double {
         return if (isImperial) kg * LBS_PER_KG else kg
     }
@@ -58,6 +63,15 @@ object UnitConverter {
 
     fun formatWeight(kg: Double, isImperial: Boolean, maxDecimals: Int = 2): String {
         return "${formatWeightValue(kg, isImperial, maxDecimals)} ${weightUnitLabel(isImperial)}"
+    }
+
+    fun formatWeight(
+        context: Context,
+        kg: Double,
+        isImperial: Boolean,
+        maxDecimals: Int = 2
+    ): String {
+        return "${formatWeightValue(kg, isImperial, maxDecimals)} ${weightUnitLabel(context, isImperial)}"
     }
 
     fun formatRemainingWeight(
@@ -89,6 +103,36 @@ object UnitConverter {
         }
     }
 
+    fun formatRemainingWeight(
+        context: Context,
+        currentKg: Double,
+        desiredKg: Double,
+        isImperial: Boolean
+    ): String {
+        val diffKg = currentKg - desiredKg
+        if (abs(diffKg) < 0.05) return context.getString(R.string.weight_goal_reached)
+        val losing = diffKg > 0.0
+        val absKg = abs(diffKg)
+        val resId = if (losing) R.string.weight_to_lose else R.string.weight_to_gain
+
+        return if (!isImperial) {
+            if (absKg >= 1.0) {
+                context.getString(resId, formatDecimal(absKg, 1), context.getString(R.string.unit_kg))
+            } else {
+                val grams = (absKg * 1000.0).roundToInt().coerceAtLeast(1)
+                context.getString(resId, grams.toString(), context.getString(R.string.unit_g))
+            }
+        } else {
+            val absLbs = absKg * LBS_PER_KG
+            if (absLbs >= 1.0) {
+                context.getString(resId, formatDecimal(absLbs, 1), context.getString(R.string.unit_lbs))
+            } else {
+                val oz = (absLbs * 16.0).roundToInt().coerceAtLeast(1)
+                context.getString(resId, oz.toString(), context.getString(R.string.unit_oz))
+            }
+        }
+    }
+
     fun cmToFeetAndInches(cm: Double): Pair<Int, Int> {
         val totalInches = (cm / CM_PER_INCH).roundToInt().coerceAtLeast(0)
         val feet = totalInches / 12
@@ -104,6 +148,15 @@ object UnitConverter {
     fun formatHeight(cm: Double, isImperial: Boolean): String {
         return if (!isImperial) {
             "${formatDecimal(cm, 1)} cm"
+        } else {
+            val (ft, inc) = cmToFeetAndInches(cm)
+            "${ft}' ${inc}\""
+        }
+    }
+
+    fun formatHeight(context: Context, cm: Double, isImperial: Boolean): String {
+        return if (!isImperial) {
+            "${formatDecimal(cm, 1)} ${context.getString(R.string.unit_cm)}"
         } else {
             val (ft, inc) = cmToFeetAndInches(cm)
             "${ft}' ${inc}\""
@@ -134,6 +187,11 @@ object UnitConverter {
     fun formatBmi(weightKg: Double, heightCm: Double?): String? {
         val bmi = computeBmi(weightKg, heightCm) ?: return null
         return "BMI ${formatDecimal(bmi, 1)}"
+    }
+
+    fun formatBmi(context: Context, weightKg: Double, heightCm: Double?): String? {
+        val bmi = computeBmi(weightKg, heightCm) ?: return null
+        return context.getString(R.string.label_bmi_value, formatDecimal(bmi, 1))
     }
 
     fun currentMinutesOfDay(now: LocalTime = LocalTime.now()): Int =

@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -91,7 +92,7 @@ private fun OmadBadgeIcon(modifier: Modifier = Modifier) {
     ) {
         Image(
             painter = painterResource(R.drawable.ic_launcher_foreground),
-            contentDescription = "OMADometer",
+            contentDescription = stringResource(R.string.app_name),
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer(scaleX = 1.45f, scaleY = 1.45f)
@@ -104,7 +105,7 @@ fun AboutOmadometerDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    val versionLabel = "Version ${BuildConfig.VERSION_NAME}"
+    val versionLabel = stringResource(R.string.about_version_label, BuildConfig.VERSION_NAME)
 
     val maxDialogHeight = (LocalConfiguration.current.screenHeightDp * 0.85f).dp
     val maxNotesListHeight = (LocalConfiguration.current.screenHeightDp * 0.34f).dp.coerceIn(180.dp, 300.dp)
@@ -126,7 +127,7 @@ fun AboutOmadometerDialog(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
+                        contentDescription = stringResource(R.string.action_close),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -143,7 +144,7 @@ fun AboutOmadometerDialog(
                     Spacer(modifier = Modifier.height(2.dp))
 
                     Text(
-                        text = "OMADometer",
+                        text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold
                     )
@@ -155,7 +156,7 @@ fun AboutOmadometerDialog(
                     )
 
                     Text(
-                        text = "A native Android diet tracker, fasting timer, and OMAD companion powered by AI (Gemini, Claude, ChatGPT), Jetpack Compose, and an offline ratio engine.",
+                        text = stringResource(R.string.about_description),
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -180,7 +181,7 @@ fun AboutOmadometerDialog(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("View on GitHub")
+                        Text(stringResource(R.string.about_view_github))
                         Spacer(modifier = Modifier.width(6.dp))
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.OpenInNew,
@@ -192,7 +193,7 @@ fun AboutOmadometerDialog(
                     HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
                     Text(
-                        text = "Released under the MIT License \u00B7 \u00A9 2026 OMADometer",
+                        text = stringResource(R.string.about_license_footer),
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontSize = 10.sp,
                             letterSpacing = 0.sp
@@ -258,7 +259,7 @@ fun UpdateStatusDialog(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
+                        contentDescription = stringResource(R.string.action_close),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -280,13 +281,13 @@ fun UpdateStatusDialog(
                                 modifier = Modifier.size(44.dp)
                             )
                             Text(
-                                text = "Checking for Updates...",
+                                text = stringResource(R.string.update_checking_title),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center
                             )
                             Text(
-                                text = "Connecting to GitHub to verify the latest release.",
+                                text = stringResource(R.string.update_checking_desc),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
@@ -303,18 +304,27 @@ fun UpdateStatusDialog(
                                 modifier = Modifier.size(52.dp)
                             )
                             Text(
-                                text = "You're Up to Date!",
+                                text = stringResource(R.string.update_up_to_date_title),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center
                             )
+                            val upToDateBody = stringResource(
+                                R.string.update_up_to_date_body,
+                                state.currentVersionTag
+                            )
+                            val tagStart = upToDateBody.indexOf(state.currentVersionTag)
                             Text(
                                 text = buildAnnotatedString {
-                                    append("OMADometer ")
-                                    withStyle(SpanStyle(color = UpToDateGreen, fontWeight = FontWeight.SemiBold)) {
-                                        append(state.currentVersionTag)
+                                    if (tagStart >= 0) {
+                                        append(upToDateBody.substring(0, tagStart))
+                                        withStyle(SpanStyle(color = UpToDateGreen, fontWeight = FontWeight.SemiBold)) {
+                                            append(state.currentVersionTag)
+                                        }
+                                        append(upToDateBody.substring(tagStart + state.currentVersionTag.length))
+                                    } else {
+                                        append(upToDateBody)
                                     }
-                                    append(" is currently the newest version installed.")
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -337,7 +347,10 @@ fun UpdateStatusDialog(
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Text(
-                                            text = "View Past Releases (${state.pastReleases.size})",
+                                            text = stringResource(
+                                                R.string.update_view_past_releases,
+                                                state.pastReleases.size
+                                            ),
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.SemiBold
                                         )
@@ -347,7 +360,9 @@ fun UpdateStatusDialog(
                                             } else {
                                                 Icons.Default.KeyboardArrowDown
                                             },
-                                            contentDescription = if (showPastReleases) "Collapse" else "Expand"
+                                            contentDescription = stringResource(
+                                                if (showPastReleases) R.string.action_collapse else R.string.action_expand
+                                            )
                                         )
                                     }
                                 }
@@ -366,7 +381,7 @@ fun UpdateStatusDialog(
                                 modifier = Modifier.heightIn(min = 44.dp),
                                 shape = RoundedCornerShape(12.dp)
                             ) {
-                                Text("Done")
+                                Text(stringResource(R.string.action_done))
                             }
                         }
 
@@ -374,7 +389,7 @@ fun UpdateStatusDialog(
                             val info = state.info
                             OmadBadgeIcon()
                             Text(
-                                text = "New Version Available!",
+                                text = stringResource(R.string.update_available_title),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center
@@ -403,7 +418,7 @@ fun UpdateStatusDialog(
                             )
                             info.publishedDateLabel?.let { dateStr ->
                                 Text(
-                                    text = "Released $dateStr",
+                                    text = stringResource(R.string.update_released_date, dateStr),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -429,7 +444,7 @@ fun UpdateStatusDialog(
                                     shape = RoundedCornerShape(12.dp),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
                                 ) {
-                                    Text("Later", maxLines = 1, softWrap = false)
+                                    Text(stringResource(R.string.update_later), maxLines = 1, softWrap = false)
                                 }
                                 Button(
                                     onClick = { onStartUpdate(info) },
@@ -450,7 +465,7 @@ fun UpdateStatusDialog(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = "Update to ${info.latestTag}",
+                                        text = stringResource(R.string.update_to_tag, info.latestTag),
                                         maxLines = 1,
                                         softWrap = false,
                                         overflow = TextOverflow.Ellipsis
@@ -463,7 +478,7 @@ fun UpdateStatusDialog(
                             val info = state.info
                             OmadBadgeIcon()
                             Text(
-                                text = "Downloading ${info.latestTag}...",
+                                text = stringResource(R.string.update_downloading_title, info.latestTag),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center
@@ -481,7 +496,7 @@ fun UpdateStatusDialog(
                                     gapSize = 0.dp
                                 )
                                 Text(
-                                    text = "$pct% \u00B7 ${info.apkAssetName}",
+                                    text = stringResource(R.string.update_downloading_progress, pct, info.apkAssetName),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -499,20 +514,20 @@ fun UpdateStatusDialog(
                                 modifier = Modifier.heightIn(min = 44.dp),
                                 shape = RoundedCornerShape(12.dp)
                             ) {
-                                Text("Cancel")
+                                Text(stringResource(R.string.action_cancel))
                             }
                         }
 
                         is UpdateDialogState.PermissionRequired -> {
                             OmadBadgeIcon()
                             Text(
-                                text = "Permission Required",
+                                text = stringResource(R.string.update_permission_title),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center
                             )
                             Text(
-                                text = "Allow OMADometer to install unknown apps once in Android Settings so it can install ${state.info.latestTag}.",
+                                text = stringResource(R.string.update_permission_body, state.info.latestTag),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
@@ -529,7 +544,7 @@ fun UpdateStatusDialog(
                                     shape = RoundedCornerShape(12.dp),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
                                 ) {
-                                    Text("Cancel", maxLines = 1, softWrap = false)
+                                    Text(stringResource(R.string.action_cancel), maxLines = 1, softWrap = false)
                                 }
                                 Button(
                                     onClick = onOpenInstallSettings,
@@ -543,7 +558,7 @@ fun UpdateStatusDialog(
                                         contentColor = Color.White
                                     )
                                 ) {
-                                    Text("Allow & Install", maxLines = 1, softWrap = false)
+                                    Text(stringResource(R.string.update_allow_install), maxLines = 1, softWrap = false)
                                 }
                             }
                         }
@@ -556,7 +571,7 @@ fun UpdateStatusDialog(
                                 modifier = Modifier.size(48.dp)
                             )
                             Text(
-                                text = "Update Check Failed",
+                                text = stringResource(R.string.update_failed_title),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center
@@ -578,7 +593,7 @@ fun UpdateStatusDialog(
                                         .heightIn(min = 44.dp),
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
-                                    Text("Close")
+                                    Text(stringResource(R.string.action_close))
                                 }
                                 Button(
                                     onClick = {
@@ -594,7 +609,7 @@ fun UpdateStatusDialog(
                                         .heightIn(min = 44.dp),
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
-                                    Text("Retry")
+                                    Text(stringResource(R.string.action_retry))
                                 }
                             }
                             state.retryInfo?.let { info ->
@@ -606,7 +621,7 @@ fun UpdateStatusDialog(
                                     modifier = Modifier.heightIn(min = 44.dp),
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
-                                    Text("Open Release on GitHub")
+                                    Text(stringResource(R.string.update_open_github))
                                 }
                             }
                         }
@@ -672,7 +687,9 @@ private fun ReleaseNotesItemCard(item: ReleaseNotesItem) {
                     } else {
                         Icons.Default.KeyboardArrowDown
                     },
-                    contentDescription = if (expanded) "Collapse" else "Expand",
+                    contentDescription = stringResource(
+                        if (expanded) R.string.action_collapse else R.string.action_expand
+                    ),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)
                 )

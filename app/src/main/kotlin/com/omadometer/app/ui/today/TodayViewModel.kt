@@ -3,6 +3,7 @@ package com.omadometer.app.ui.today
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.omadometer.app.R
 import com.omadometer.app.data.local.ActivityEntity
 import com.omadometer.app.data.local.MealWithItems
 import com.omadometer.app.data.preferences.AppSettings
@@ -156,19 +157,22 @@ class TodayViewModel(
             weighInRepository.saveWeighIn(entity)
             settingsRepository.updateUserProfile(updatedProfile)
 
+            val ctx = settingsRepository.currentLocalizedContext()
             when (val result = automaticTargetsManager.recalculateIfEnabled()) {
                 AutoTargetsResult.Disabled -> {
-                    statusMessageFlow.value = "Weigh-in saved."
+                    statusMessageFlow.value = ctx.getString(R.string.weighin_saved)
                 }
                 is AutoTargetsResult.MissingProfile -> {
-                    statusMessageFlow.value =
-                        "Weigh-in saved. Add ${result.missingFields.joinToString(", ")} to auto-calculate targets."
+                    statusMessageFlow.value = ctx.getString(
+                        R.string.weighin_saved_missing_profile,
+                        result.missingFields.joinToString(", ")
+                    )
                 }
                 is AutoTargetsResult.Updated -> {
-                    statusMessageFlow.value = "Weigh-in saved & AI daily targets updated."
+                    statusMessageFlow.value = ctx.getString(R.string.weighin_saved_targets_updated)
                 }
                 is AutoTargetsResult.Failed -> {
-                    statusMessageFlow.value = "Weigh-in saved. ${result.message}"
+                    statusMessageFlow.value = ctx.getString(R.string.weighin_saved_with_note, result.message)
                 }
             }
         }

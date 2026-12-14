@@ -35,9 +35,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.omadometer.app.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,12 +55,12 @@ fun PhotoReviewScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Review Photo") },
+                title = { Text(stringResource(R.string.photo_review_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 }
@@ -79,7 +81,7 @@ fun PhotoReviewScreen(
                         modifier = Modifier.heightIn(min = 48.dp),
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Text("Back")
+                        Text(stringResource(R.string.action_back))
                     }
                     Button(
                         onClick = { onAnalyzeClick(noteText) },
@@ -94,7 +96,7 @@ fun PhotoReviewScreen(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Analyze Photo", fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.photo_review_analyze), fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -117,7 +119,7 @@ fun PhotoReviewScreen(
             ) {
                 AsyncImage(
                     model = photoUri,
-                    contentDescription = "Meal photo preview",
+                    contentDescription = stringResource(R.string.photo_review_preview_desc),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxSize()
@@ -127,12 +129,12 @@ fun PhotoReviewScreen(
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Add Context for AI (Optional)",
+                    text = stringResource(R.string.photo_review_context_title),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "Share details not obvious from the photo, such as removed skin, cooking oils, hidden fillings, or if you only ate part of the plate.",
+                    text = stringResource(R.string.photo_review_context_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -140,7 +142,7 @@ fun PhotoReviewScreen(
                     value = noteText,
                     onValueChange = { noteText = it },
                     placeholder = {
-                        Text("e.g., \"Didn't eat the chicken skin\", \"Cooked in 1 tbsp olive oil\"")
+                        Text(stringResource(R.string.photo_review_context_placeholder))
                     },
                     minLines = 2,
                     maxLines = 3,

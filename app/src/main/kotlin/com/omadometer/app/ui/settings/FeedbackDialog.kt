@@ -52,11 +52,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import coil3.compose.AsyncImage
 import com.omadometer.app.BuildConfig
+import com.omadometer.app.R
 import com.omadometer.app.data.remote.FeedbackClient
 import com.omadometer.app.data.remote.FeedbackResult
 import com.omadometer.app.data.remote.FeedbackSubmission
@@ -72,6 +75,7 @@ fun FeedbackDialog(
     onSentSuccess: (String) -> Unit
 ) {
     val config = LocalConfiguration.current
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
     var selectedType by remember { mutableStateOf(FeedbackType.BUG) }
@@ -127,7 +131,7 @@ fun FeedbackDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Report Bug / Suggest Feature",
+                        text = stringResource(R.string.feedback_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f)
@@ -137,7 +141,7 @@ fun FeedbackDialog(
                         enabled = !isSending,
                         modifier = Modifier.size(32.dp)
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = "Close")
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_close))
                     }
                 }
 
@@ -158,7 +162,11 @@ fun FeedbackDialog(
                                 icon = {},
                                 shape = SegmentedButtonDefaults.itemShape(idx, types.size)
                             ) {
-                                Text(type.displayName, maxLines = 1, softWrap = false)
+                                val typeLabel = when (type) {
+                                    FeedbackType.BUG -> stringResource(R.string.feedback_type_bug)
+                                    FeedbackType.FEATURE -> stringResource(R.string.feedback_type_feature)
+                                }
+                                Text(typeLabel, maxLines = 1, softWrap = false)
                             }
                         }
                     }
@@ -166,13 +174,13 @@ fun FeedbackDialog(
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it; errorMessage = null },
-                        label = { Text("Summary") },
+                        label = { Text(stringResource(R.string.feedback_summary_label)) },
                         placeholder = {
                             Text(
                                 if (selectedType == FeedbackType.BUG) {
-                                    "Short description of the issue"
+                                    stringResource(R.string.feedback_bug_summary_hint)
                                 } else {
-                                    "Short summary of your idea"
+                                    stringResource(R.string.feedback_feature_summary_hint)
                                 }
                             )
                         },
@@ -185,13 +193,13 @@ fun FeedbackDialog(
                     OutlinedTextField(
                         value = description,
                         onValueChange = { description = it; errorMessage = null },
-                        label = { Text("Details") },
+                        label = { Text(stringResource(R.string.feedback_details_label)) },
                         placeholder = {
                             Text(
                                 if (selectedType == FeedbackType.BUG) {
-                                    "What happened and how to reproduce it..."
+                                    stringResource(R.string.feedback_bug_details_hint)
                                 } else {
-                                    "Describe how this feature should work..."
+                                    stringResource(R.string.feedback_feature_details_hint)
                                 }
                             )
                         },
@@ -221,9 +229,9 @@ fun FeedbackDialog(
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 if (selectedUris.isEmpty()) {
-                                    "Attach Screenshots (Optional, max 3)"
+                                    stringResource(R.string.feedback_attach_screenshots)
                                 } else {
-                                    "Add Screenshots (${selectedUris.size}/3)"
+                                    stringResource(R.string.feedback_add_screenshots_count, selectedUris.size)
                                 }
                             )
                         }
@@ -237,7 +245,7 @@ fun FeedbackDialog(
                                     Box(modifier = Modifier.size(64.dp)) {
                                         AsyncImage(
                                             model = uri,
-                                            contentDescription = "Screenshot",
+                                            contentDescription = stringResource(R.string.feedback_screenshot_desc),
                                             contentScale = ContentScale.Crop,
                                             modifier = Modifier
                                                 .fillMaxSize()
@@ -257,7 +265,7 @@ fun FeedbackDialog(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Close,
-                                                contentDescription = "Remove screenshot",
+                                                contentDescription = stringResource(R.string.feedback_remove_screenshot_desc),
                                                 modifier = Modifier.size(13.dp)
                                             )
                                         }
@@ -270,8 +278,8 @@ fun FeedbackDialog(
                     OutlinedTextField(
                         value = contact,
                         onValueChange = { contact = it },
-                        label = { Text("Contact (Optional)") },
-                        placeholder = { Text("Email or handle if you want a reply") },
+                        label = { Text(stringResource(R.string.feedback_contact_label)) },
+                        placeholder = { Text(stringResource(R.string.feedback_contact_hint)) },
                         singleLine = true,
                         enabled = !isSending,
                         modifier = Modifier.fillMaxWidth(),
@@ -293,7 +301,7 @@ fun FeedbackDialog(
                                 enabled = !isSending
                             )
                             Text(
-                                text = "Include technical info",
+                                text = stringResource(R.string.feedback_include_tech_info),
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Medium
                             )
@@ -326,13 +334,13 @@ fun FeedbackDialog(
                         onClick = onDismiss,
                         enabled = !isSending
                     ) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.action_cancel))
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
                         onClick = {
                             if (title.trim().isEmpty() || description.trim().isEmpty()) {
-                                errorMessage = "Please enter both a summary and details."
+                                errorMessage = context.getString(R.string.feedback_error_empty)
                                 return@Button
                             }
                             isSending = true
@@ -344,7 +352,7 @@ fun FeedbackDialog(
                                     }
                                 }.getOrElse { err ->
                                     isSending = false
-                                    errorMessage = err.localizedMessage ?: "Could not read attached screenshots."
+                                    errorMessage = err.localizedMessage ?: context.getString(R.string.feedback_error_read_images)
                                     return@launch
                                 }
 
@@ -361,7 +369,7 @@ fun FeedbackDialog(
                                 isSending = false
                                 when (result) {
                                     FeedbackResult.Success -> {
-                                        onSentSuccess("Thank you! Your report has been sent.")
+                                        onSentSuccess(context.getString(R.string.feedback_sent_success))
                                     }
                                     is FeedbackResult.Error -> {
                                         errorMessage = result.message
@@ -378,9 +386,9 @@ fun FeedbackDialog(
                                 strokeWidth = 2.dp
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Sending...")
+                            Text(stringResource(R.string.action_sending))
                         } else {
-                            Text("Send")
+                            Text(stringResource(R.string.action_send))
                         }
                     }
                 }

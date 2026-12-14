@@ -16,6 +16,7 @@ import com.omadometer.app.MainActivity
 import com.omadometer.app.OmadApplication
 import com.omadometer.app.R
 import com.omadometer.app.domain.logic.UnitConverter
+import com.omadometer.app.util.AppLocaleHelper
 import com.omadometer.app.util.DateTimeFormatters
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -79,10 +80,14 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
             val container = app.container
 
             val settings = container.settingsRepository.getCurrentSettings()
+            val localizedCtx = AppLocaleHelper.localizedContext(context, settings.languagePreference)
             val latestWeight = container.weighInRepository.getLatestWeighInOverall()
             val isImperial = UnitConverter.isImperial(settings.measurementUnit)
             val desiredKg = settings.userProfile.desiredWeightKg
             val heightCm = settings.userProfile.heightCm
+
+            val currentWeightLabel = localizedCtx.getString(R.string.widget_current_weight)
+            val desiredWeightLabel = localizedCtx.getString(R.string.widget_desired_weight)
 
             val launchIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -104,10 +109,10 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
             val chipText = Color.parseColor(if (isDark) "#A7F3EA" else "#00201D")
 
             val weightOnlyText = latestWeight?.let {
-                UnitConverter.formatWeight(it.weightKg, isImperial)
-            } ?: "No weigh-in yet"
+                UnitConverter.formatWeight(localizedCtx, it.weightKg, isImperial)
+            } ?: localizedCtx.getString(R.string.widget_no_weighin_yet)
             val bmiText = latestWeight?.let {
-                UnitConverter.formatBmi(it.weightKg, heightCm)
+                UnitConverter.formatBmi(localizedCtx, it.weightKg, heightCm)
             }
             val combinedCurrentText = if (latestWeight != null && bmiText != null) {
                 "$weightOnlyText \u00B7 $bmiText"
@@ -116,11 +121,12 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
             }
 
             val desiredText = desiredKg?.let {
-                UnitConverter.formatWeight(it, isImperial)
-            } ?: "Tap to set"
+                UnitConverter.formatWeight(localizedCtx, it, isImperial)
+            } ?: localizedCtx.getString(R.string.widget_tap_to_set)
 
             val remainingText = if (latestWeight != null && desiredKg != null) {
                 UnitConverter.formatRemainingWeight(
+                    context = localizedCtx,
                     currentKg = latestWeight.weightKg,
                     desiredKg = desiredKg,
                     isImperial = isImperial
@@ -136,7 +142,8 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                     minutesOfDay = it.minutesOfDay,
                     datePreference = settings.dateFormat,
                     timePreference = settings.timeFormat,
-                    isSystem24Hour = isSystem24Hour
+                    isSystem24Hour = isSystem24Hour,
+                    context = localizedCtx
                 )
             }
 
@@ -158,8 +165,8 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                 val gapPx = (if (isWide) 8f else 4f) * dm.density
 
                 var labelSizeSp = WidgetLayoutSizing.fitRowFontSizeSp(
-                    leftText = "Current Weight",
-                    rightText = "Desired Weight",
+                    leftText = currentWeightLabel,
+                    rightText = desiredWeightLabel,
                     maxSp = (11.5f * heightScale).coerceAtMost(14f),
                     minSp = 7f,
                     isBold = false,
@@ -245,6 +252,8 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                 views.setTextColor(R.id.widget_weight_timestamp, secondaryText)
                 views.setTextColor(R.id.widget_weight_remaining_chip, chipText)
 
+                views.setTextViewText(R.id.widget_weight_current_label, currentWeightLabel)
+                views.setTextViewText(R.id.widget_weight_desired_label, desiredWeightLabel)
                 views.setTextViewText(R.id.widget_weight_current_value, combinedCurrentText)
                 views.setTextViewText(R.id.widget_weight_desired_value, desiredText)
 

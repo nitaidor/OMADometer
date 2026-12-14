@@ -16,6 +16,7 @@ import com.omadometer.app.data.security.SecretCipher
 import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.domain.model.BiologicalSex
 import com.omadometer.app.domain.model.BuiltInAiConfig
 import com.omadometer.app.domain.model.DashboardVisibilityConfig
@@ -29,6 +30,8 @@ import com.omadometer.app.domain.model.SavedApiKeyUi
 import com.omadometer.app.domain.model.ThemePreference
 import com.omadometer.app.domain.model.TimeFormatPreference
 import com.omadometer.app.domain.model.UserProfileConfig
+import com.omadometer.app.util.AppLocaleHelper
+import com.omadometer.app.widget.OmadWidgetRefresher
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -113,7 +116,8 @@ data class AppSettings(
     val measurementUnit: MeasurementUnitPreference = MeasurementUnitPreference.MATCH_SYSTEM,
     val userProfile: UserProfileConfig = UserProfileConfig(),
     val omadSchedule: OmadScheduleConfig = OmadScheduleConfig(),
-    val portionViewMode: PortionViewMode = PortionViewMode.FRIENDLY
+    val portionViewMode: PortionViewMode = PortionViewMode.FRIENDLY,
+    val languagePreference: AppLanguage = AppLanguage.SYSTEM
 ) {
     val hasActiveAiCredential: Boolean
         get() = when (aiAccessMode) {
@@ -126,7 +130,8 @@ class SettingsRepository(
     context: Context,
     private val cipher: SecretCipher = ApiKeyCrypto()
 ) {
-    private val dataStore = context.applicationContext.omadSettingsDataStore
+    private val appContext = context.applicationContext
+    private val dataStore = appContext.omadSettingsDataStore
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     private object Keys {
@@ -162,6 +167,7 @@ class SettingsRepository(
         val AUTOMATIC_TARGETS_ENABLED = booleanPreferencesKey("automatic_targets_enabled")
         val OMAD_SCHEDULE_JSON = stringPreferencesKey("omad_schedule_json")
         val PORTION_VIEW_MODE = stringPreferencesKey("portion_view_mode")
+        val LANGUAGE_PREFERENCE = stringPreferencesKey("language_preference")
     }
 
     val settingsFlow: Flow<AppSettings> = dataStore.data.map { prefs ->
@@ -437,6 +443,16 @@ class SettingsRepository(
         dataStore.edit { prefs -> prefs[Keys.PORTION_VIEW_MODE] = mode.name }
     }
 
+    suspend fun updateLanguagePreference(language: AppLanguage) {
+        AppLocaleHelper.saveLanguage(appContext, language)
+        AppLocaleHelper.syncSystemPerAppLocale(appContext, language)
+        dataStore.edit { prefs -> prefs[Keys.LANGUAGE_PREFERENCE] = language.code }
+        OmadWidgetRefresher.refreshAll(appContext)
+    }
+
+    fun currentLocalizedContext(): Context =
+        AppLocaleHelper.localizedContext(appContext, AppLocaleHelper.readSavedLanguage(appContext))
+
     private fun parseSettings(prefs: Preferences): AppSettings {
         val records = decodeKeyRecords(prefs[Keys.API_KEYS_JSON])
         val activeId = prefs[Keys.ACTIVE_KEY_ID]?.takeIf { id -> records.any { it.id == id } }
@@ -494,6 +510,8 @@ class SettingsRepository(
             ?.let { raw -> runCatching { PortionViewMode.valueOf(raw) }.getOrNull() }
             ?: PortionViewMode.FRIENDLY
 
+        val languagePreference = AppLanguage.fromCode(prefs[Keys.LANGUAGE_PREFERENCE])
+
         val aiAccessMode = prefs[Keys.AI_ACCESS_MODE]
             ?.let { raw -> runCatching { AiAccessMode.valueOf(raw) }.getOrNull() }
             ?: AiAccessMode.BYOK
@@ -526,7 +544,8 @@ class SettingsRepository(
             measurementUnit = measurementUnit,
             userProfile = userProfile,
             omadSchedule = schedule,
-            portionViewMode = portionViewMode
+            portionViewMode = portionViewMode,
+            languagePreference = languagePreference
         )
     }
 

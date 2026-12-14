@@ -1,0 +1,687 @@
+<resources>
+    <string name="app_name">OMADometer</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_today">اليوم</string>
+    <string name="nav_weight">الوزن</string>
+    <string name="nav_calendar">التقويم</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="action_back">رجوع</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_edit">تعديل</string>
+    <string name="action_remove">إزالة</string>
+    <string name="action_done">تم</string>
+    <string name="action_ok">موافق</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="action_settings">الإعدادات</string>
+    <string name="action_expand">توسيع</string>
+    <string name="action_collapse">طي</string>
+    <string name="action_select">تحديد</string>
+    <string name="action_select_all">تحديد الكل</string>
+    <string name="action_deselect_all">إلغاء تحديد الكل</string>
+    <string name="action_allow">سماح</string>
+    <string name="action_send">إرسال</string>
+    <string name="action_sending">جاري الإرسال...</string>
+    <string name="label_not_set">غير محدد</string>
+    <string name="label_optional">اختياري</string>
+    <string name="label_selected">محدد</string>
+
+    <!-- Language & Units -->
+    <string name="lang_system_default">لغة النظام الافتراضية</string>
+    <string name="unit_g">غ</string>
+    <string name="unit_mg">ملغ</string>
+    <string name="unit_ml">مل</string>
+    <string name="unit_oz">أونصة</string>
+    <string name="unit_fl_oz">أونصة سائلة</string>
+    <string name="unit_kg">كغ</string>
+    <string name="unit_lbs">رطل</string>
+    <string name="unit_cm">سم</string>
+    <string name="unit_ft">قدم</string>
+    <string name="unit_in">بوصة</string>
+    <string name="unit_kcal">سعرة</string>
+    <string name="unit_hour_short">س</string>
+    <string name="unit_minute_short">د</string>
+    <string name="unit_second_short">ث</string>
+    <string name="unit_years_short">%d س</string>
+    <string name="unit_years_full">%d سنة</string>
+    <string name="label_bmi_value">مؤشر كتلة الجسم %s</string>
+    <string name="macro_short_p">ب</string>
+    <string name="macro_short_c">ك</string>
+    <string name="macro_short_f">د</string>
+    <string name="macro_summary_line">ب %1$s غ \u00B7 ك %2$s غ \u00B7 د %3$s غ</string>
+    <string name="kcal_macros_line">%1$s سعرة \u00B7 ب %2$s غ \u00B7 ك %3$s غ \u00B7 د %4$s غ</string>
+
+    <!-- Weight Remaining -->
+    <string name="weight_goal_reached">تم تحقيق الهدف!</string>
+    <string name="weight_to_lose">متبقي %1$s %2$s للخسارة</string>
+    <string name="weight_to_gain">متبقي %1$s %2$s للزيادة</string>
+
+    <!-- Fasting Timer -->
+    <string name="timer_off_headline">جدول الصيام متوقف</string>
+    <string name="timer_off_countdown">لا توجد نافذة نشطة</string>
+    <string name="timer_off_subtitle">فعّل OMAD أو نافذة الأكل في الإعدادات</string>
+    <string name="timer_meal_now_headline">وقت وجبة OMAD</string>
+    <string name="timer_meal_now_countdown">OMAD نشط الآن</string>
+    <string name="timer_scheduled_at">مجدولة في %s</string>
+    <string name="timer_meal_approaching_headline">اقترب موعد الوجبة</string>
+    <string name="timer_in_duration">خلال %s</string>
+    <string name="timer_fasting_headline">صيام</string>
+    <string name="timer_meal_in">الوجبة خلال %s</string>
+    <string name="timer_daily_omad_at">OMAD يومي في %s</string>
+    <string name="timer_eating_window_range">نافذة الأكل: %1$s \u2013 %2$s</string>
+    <string name="timer_window_open_headline">نافذة الأكل مفتوحة</string>
+    <string name="timer_closes_in">تغلق خلال %s</string>
+    <string name="timer_window_opens_in">تفتح النافذة خلال %s</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">تذكيرات OMAD والوزن</string>
+    <string name="notif_channel_desc">تنبيهات قبل وجبة OMAD وفتح/إغلاق نافذة الأكل والوزن اليومي</string>
+    <string name="notif_default_body">تذكير بالجدول</string>
+    <string name="notif_omad_title">تذكير وجبة OMAD</string>
+    <string name="notif_omad_now">حان وقت وجبة OMAD (%s).</string>
+    <string name="notif_omad_soon">وجبة OMAD الخاصة بك (%1$s) بعد %2$d دقيقة.</string>
+    <string name="notif_window_open_title">فتح نافذة الأكل</string>
+    <string name="notif_window_open_now">نافذة الأكل (%s) مفتوحة الآن.</string>
+    <string name="notif_window_open_soon">تفتح نافذة الأكل بعد %1$d دقيقة (في %2$s).</string>
+    <string name="notif_window_close_title">إغلاق نافذة الأكل</string>
+    <string name="notif_window_close_now">أغلقت نافذة الأكل (%s).</string>
+    <string name="notif_window_close_soon">تغلق نافذة الأكل بعد %1$d دقيقة (في %2$s).</string>
+    <string name="notif_weighin_title">تذكير الوزن اليومي</string>
+    <string name="notif_weighin_body">حان وقت تسجيل وزنك اليومي (%s).</string>
+
+    <!-- Dashboard & Widgets -->
+    <string name="metric_calories_eaten">السعرات المتناولة</string>
+    <string name="metric_protein">البروتين</string>
+    <string name="metric_carbs">الكربوهيدرات</string>
+    <string name="metric_fat">الدهون</string>
+    <string name="metric_calories_value">%s سعرة</string>
+    <string name="metric_calories_burned_short">-%s سعرة محروقة</string>
+    <string name="metric_calories_negative">-%s سعرة</string>
+    <string name="metric_grams_value">%s غ</string>
+    <string name="metric_of_grams_target">من %d غ</string>
+    <string name="metric_calories_left">متبقي %d سعرة</string>
+    <string name="metric_calories_over">تجاوز بـ %d سعرة</string>
+    <string name="metric_target_kcal">الهدف: %d سعرة</string>
+    <string name="metric_no_target_set">لم يتم تعيين هدف</string>
+    <string name="metric_no_target_short">بلا هدف</string>
+    <string name="metric_tap_to_configure">اضغط للضبط</string>
+    <string name="metric_for_this_date">لهذا التاريخ</string>
+    <string name="metric_all_hidden">جميع مقاييس التغذية في لوحة المعلومات مخفية في الإعدادات.</string>
+    <string name="metric_burned_value">المحروق: %s سعرة</string>
+    <string name="metric_net_badge">الصافي: %s</string>
+    <string name="metric_kcal_left_to_burn">متبقي %1$d سعرة للحرق \u00B7 الهدف: %2$d سعرة</string>
+    <string name="metric_left_to_burn_only">متبقي %d سعرة للحرق</string>
+    <string name="metric_burn_target_reached">تم بلوغ هدف الحرق! \u00B7 الهدف: %d سعرة</string>
+    <string name="metric_burn_target_reached_only">تم بلوغ هدف الحرق!</string>
+    <string name="metric_no_burn_target_tap">بلا هدف حرق \u00B7 اضغط للضبط</string>
+    <string name="metric_no_burn_target_date">بلا هدف حرق (%s)</string>
+    <string name="metric_no_burn_target">بلا هدف حرق</string>
+    <string name="metric_net_signed_positive">+%d سعرة</string>
+    <string name="metric_net_signed_negative">%d سعرة</string>
+    <string name="metric_net_zero">0 سعرة</string>
+    <string name="widget_current_weight">الوزن الحالي</string>
+    <string name="widget_desired_weight">الوزن المستهدف</string>
+    <string name="widget_no_weighin_yet">لا يوجد تسجيل وزن بعد</string>
+    <string name="widget_tap_to_set">اضغط للتعيين</string>
+
+    <!-- Widget Labels -->
+    <string name="widget_label_summary">ملخص التغذية</string>
+    <string name="widget_label_calories">السعرات والصافي</string>
+    <string name="widget_label_timer">مؤقت الصيام</string>
+    <string name="widget_label_compact">السعرات والصيام</string>
+    <string name="widget_label_weight">الوزن والهدف</string>
+
+    <!-- Shared Cards & Sheets -->
+    <string name="default_meal_title">وجبة</string>
+    <string name="default_scanned_meal_title">وجبة ممسوحة</string>
+    <string name="default_logged_meal_title">وجبة مسجلة</string>
+    <string name="default_activity_title">نشاط</string>
+    <plurals name="items_count">
+        <item quantity="one">%d عنصر</item>
+        <item quantity="two">عنصران (%d)</item>
+        <item quantity="few">%d عناصر</item>
+        <item quantity="many">%d عنصرًا</item>
+        <item quantity="other">%d عنصر</item>
+    </plurals>
+    <string name="sheet_log_meal_or_activity">تسجيل وجبة أو نشاط</string>
+    <string name="sheet_log_a_meal">تسجيل وجبة</string>
+    <string name="sheet_take_photo">التقاط صورة</string>
+    <string name="sheet_take_photo_desc">امسح طبقك بالكاميرا + الذكاء الاصطناعي</string>
+    <string name="sheet_choose_gallery">الاختيار من المعرض</string>
+    <string name="sheet_choose_gallery_desc">اختر صورة وجبة موجودة لمسحها</string>
+    <string name="sheet_log_without_photo">التسجيل بدون صورة</string>
+    <string name="sheet_log_without_photo_desc">أدخل الأطعمة أو اختر من المحفوظة للبحث المجمع</string>
+    <string name="sheet_log_activity">تسجيل نشاط (السعرات المحروقة)</string>
+    <string name="sheet_log_activity_desc">سجّل يدويًا التمرين أو السعرات النشطة المحروقة</string>
+    <string name="error_future_time_select">لا يمكن اختيار وقت في المستقبل.</string>
+
+    <!-- Home / Today Screen -->
+    <string name="home_setup_ai_prompt">سجّل الدخول أو أضف مفتاح API للذكاء الاصطناعي في الإعدادات لمسح الوجبات.</string>
+    <string name="home_action_setup">إعداد</string>
+    <string name="home_builtin_issue_prefix">الذكاء الاصطناعي المدمج: %s</string>
+    <string name="home_check_account_settings">تحقق من حسابك في الإعدادات.</string>
+    <string name="home_action_fix">إصلاح</string>
+    <string name="home_key_issue_format">%1$s: %2$s</string>
+    <string name="home_check_key_settings">تحقق من مفتاح API في الإعدادات.</string>
+    <string name="home_action_fix_key">إصلاح المفتاح</string>
+    <string name="home_weight_bmi_format">الوزن: %1$s \u00B7 %2$s</string>
+    <string name="home_weight_only_format">الوزن: %s</string>
+    <string name="home_no_weighin_logged">لم يتم تسجيل وزن بعد</string>
+    <string name="home_goal_format">الهدف: %s</string>
+    <string name="home_set_desired_weight_settings">حدد الوزن المستهدف في الإعدادات</string>
+    <string name="home_updating_ai_targets">جاري تحديث أهداف الذكاء الاصطناعي...</string>
+    <string name="action_weigh_in">تسجيل الوزن</string>
+    <string name="home_log_section_title">تسجيل وجبة أو نشاط</string>
+    <string name="action_camera">الكاميرا</string>
+    <string name="action_gallery">المعرض</string>
+    <string name="home_log_without_photo_btn">التسجيل بدون صورة (إدخال الأطعمة)</string>
+    <string name="home_todays_entries">سجلات اليوم</string>
+    <string name="home_entries_logged_count">%d مسجل</string>
+    <string name="home_no_entries_today">لم يتم تسجيل وجبات أو أنشطة اليوم بعد. التقط صورة أو أدخل أطعمة أو سجّل السعرات المحروقة أعلاه.</string>
+
+    <!-- Weigh-In Dialog & Profile -->
+    <string name="weighin_time_title">وقت تسجيل الوزن</string>
+    <string name="weighin_dialog_edit">تعديل تسجيل الوزن</string>
+    <string name="weighin_dialog_log">تسجيل الوزن</string>
+    <string name="weighin_delete_desc">حذف تسجيل الوزن</string>
+    <string name="weighin_weight_label">الوزن (%s)</string>
+    <string name="weighin_weight_placeholder_imperial">مثال: 165.0</string>
+    <string name="weighin_weight_placeholder_metric">مثال: 75.0</string>
+    <string name="weighin_body_profile">ملف الجسم</string>
+    <string name="weighin_edit_profile_desc">تعديل الملف الشخصي</string>
+    <string name="weighin_profile_setup_title">معلومات الملف الشخصي (تُستخدم لأهداف الذكاء الاصطناعي التلقائية)</string>
+    <string name="weighin_profile_edit_title">تعديل معلومات الملف الشخصي</string>
+    <string name="profile_height_cm_label">الطول (سم)</string>
+    <string name="profile_height_cm_placeholder">مثال: 175</string>
+    <string name="profile_height_ft_label">الطول (قدم)</string>
+    <string name="profile_height_inches_label">بوصة</string>
+    <string name="profile_select_dob">اختر تاريخ الميلاد</string>
+    <string name="profile_dob_button">تاريخ الميلاد: %s</string>
+    <string name="profile_biological_sex">الجنس البيولوجي</string>
+    <string name="sex_male">ذكر</string>
+    <string name="sex_female">أنثى</string>
+    <string name="error_invalid_weight">يرجى إدخال وزن صحيح أكبر من 0.</string>
+    <string name="error_future_weighin">لا يمكن أن يكون تاريخ ووقت تسجيل الوزن في المستقبل.</string>
+    <string name="error_invalid_height_cm">يرجى إدخال طول صحيح بالسنتيمتر.</string>
+    <string name="error_invalid_height_imperial">يرجى إدخال أقدام وبوصات صحيحة (0\u201311 بوصة).</string>
+    <string name="error_future_dob">لا يمكن أن يكون تاريخ الميلاد في المستقبل.</string>
+    <string name="weighin_saved">تم حفظ الوزن.</string>
+    <string name="weighin_saved_missing_profile">تم حفظ الوزن. أضف %s لحساب الأهداف تلقائيًا.</string>
+    <string name="weighin_saved_targets_updated">تم حفظ الوزن وتحديث الأهداف اليومية للذكاء الاصطناعي.</string>
+    <string name="weighin_saved_with_note">تم حفظ الوزن. %s</string>
+    <string name="weighin_removed">تمت إزالة تسجيل الوزن.</string>
+    <string name="profile_field_weighin">تسجيل الوزن</string>
+    <string name="profile_field_height">الطول</string>
+    <string name="profile_field_dob">تاريخ الميلاد</string>
+    <string name="profile_field_sex">الجنس</string>
+    <string name="auto_targets_no_key">لا يوجد حساب OMADometer نشط أو مفتاح API مهيأ. سجّل الدخول أو أضف مفتاحًا في الإعدادات لحساب الأهداف التلقائية.</string>
+    <string name="auto_targets_failed">فشل حساب أهداف التغذية التلقائية.</string>
+
+    <!-- Weight Loss Screen -->
+    <string name="weight_loss_title">إنقاص الوزن</string>
+    <string name="weight_return_current_month">العودة إلى\nالشهر الحالي</string>
+    <string name="weight_updating_ai_targets">جاري تحديث أهداف الذكاء الاصطناعي التلقائية...</string>
+    <string name="weight_monthly_averages">المتوسطات الشهرية</string>
+    <plurals name="logged_days_count">
+        <item quantity="one">يوم مسجل (%d)</item>
+        <item quantity="two">يومان مسجلان (%d)</item>
+        <item quantity="few">%d أيام مسجلة</item>
+        <item quantity="many">%d يومًا مسجلًا</item>
+        <item quantity="other">%d يوم مسجل</item>
+    </plurals>
+    <string name="weight_avg_eaten">متوسط المتناول</string>
+    <string name="weight_avg_burned">متوسط المحروق</string>
+    <string name="weight_avg_net">متوسط الصافي</string>
+    <string name="weight_weighins_month">تسجيلات الوزن (%s)</string>
+    <string name="weight_tap_to_edit">اضغط على أي سجل للتعديل</string>
+    <string name="weight_none_in_month">لا توجد تسجيلات وزن في %s بعد. اضغط على + تسجيل الوزن أعلاه لبدء التتبع.</string>
+    <string name="weight_trend_title">مؤشر تغير الوزن</string>
+    <string name="weight_no_entries_plot">لا توجد بيانات وزن للرسم البياني هذا الشهر.</string>
+    <string name="weight_day_1">اليوم 1</string>
+    <string name="weight_day_n">اليوم %d</string>
+    <string name="weight_dashed_desired">الخط المتقطع: الوزن المستهدف (%s)</string>
+
+    <!-- Calendar & Day Timeline -->
+    <string name="calendar_title">تقويم الوجبات</string>
+    <string name="calendar_this_month">هذا الشهر</string>
+    <string name="calendar_prev_month">الشهر السابق</string>
+    <string name="calendar_next_month">الشهر التالي</string>
+    <string name="timeline_log_fab">تسجيل</string>
+    <string name="timeline_weight_bmi_time">الوزن: %1$s \u00B7 %2$s (%3$s)</string>
+    <string name="timeline_weight_time">الوزن: %1$s (في %2$s)</string>
+    <string name="timeline_weight_none">الوزن: غير مسجل لهذا اليوم</string>
+    <string name="timeline_weight_future">الوزن: تاريخ مستقبلي</string>
+    <string name="timeline_add_weigh_in">+ تسجيل الوزن</string>
+    <string name="timeline_fasting_off">جدول الصيام: متوقف</string>
+    <string name="timeline_omad_meal_at">وقت وجبة OMAD: %s</string>
+    <string name="timeline_eating_window_at">نافذة الأكل: %1$s \u2013 %2$s</string>
+    <string name="timeline_band_eating_window">نافذة الأكل</string>
+    <string name="timeline_band_omad">OMAD</string>
+
+    <!-- Camera & Photo Review -->
+    <string name="camera_title">مسح صورة الوجبة</string>
+    <string name="camera_permission_title">إذن الكاميرا مطلوب لالتقاط صور الوجبات.</string>
+    <string name="camera_permission_subtitle">يمكنك منح الإذن أدناه، أو اختيار صورة موجودة من المعرض.</string>
+    <string name="camera_grant_permission">منح إذن الكاميرا</string>
+    <string name="camera_choose_gallery_instead">الاختيار من المعرض بدلًا من ذلك</string>
+    <string name="camera_error_preview">تعذر بدء معاينة الكاميرا.</string>
+    <string name="camera_error_capture">فشل التقاط الصورة.</string>
+    <string name="camera_take_photo_desc">التقاط صورة</string>
+    <string name="photo_review_title">مراجعة الصورة</string>
+    <string name="photo_review_analyze">تحليل الصورة</string>
+    <string name="photo_review_preview_desc">معاينة صورة الوجبة</string>
+    <string name="photo_review_context_title">إضافة سياق للذكاء الاصطناعي (اختياري)</string>
+    <string name="photo_review_context_desc">شارك تفاصيل غير واضحة في الصورة، مثل إزالة الجلد أو زيوت الطهي أو الحشوات المخفية، أو إذا أكلت جزءًا فقط من الطبق.</string>
+    <string name="photo_review_context_placeholder">مثال: \"لم آكل جلد الدجاج\"، \"مطبوخ بملعقة كبيرة زيت زيتون\"</string>
+
+    <!-- Text Batch & Saved Foods Picker -->
+    <string name="picker_saved_foods_title">الاختيار من الأطعمة المحفوظة</string>
+    <string name="picker_search_placeholder">البحث في الأطعمة المحفوظة...</string>
+    <string name="picker_empty_saved">لا توجد أطعمة محفوظة في جدول التحويل بعد.</string>
+    <string name="picker_no_search_match">لا توجد أطعمة تطابق \"%s\".</string>
+    <string name="picker_done_count">تم (%d محدد)</string>
+    <string name="batch_title">التسجيل بدون صورة</string>
+    <string name="batch_continue_saved">المتابعة بالأطعمة المحفوظة (بدون استدعاء AI)</string>
+    <string name="batch_get_foods_mixed">جلب الأطعمة (AI للجديدة + %d محفوظ)</string>
+    <string name="batch_get_foods">جلب الأطعمة والنسب</string>
+    <string name="batch_target_date">التاريخ المستهدف: %s</string>
+    <string name="batch_no_ai_warning">سجّل الدخول أو أضف مفتاح API للذكاء الاصطناعي في الإعدادات قبل تحليل أطعمة جديدة.</string>
+    <string name="batch_intro_title">اختر أطعمة محفوظة أو أدخل عناصر جديدة</string>
+    <string name="batch_intro_body">\u2022 إذا اخترت أطعمة من جدولك المحفوظ أدناه فقط، فلن يتم استدعاء الذكاء الاصطناعي (0 رموز، فوري!).\n\u2022 إذا أدخلت أطعمة جديدة في مربع النص، سيجلب مزود الذكاء الاصطناعي النشط نسبها في دفعة واحدة.</string>
+    <string name="batch_new_foods_label">أطعمة جديدة (ستُسأل للذكاء الاصطناعي):</string>
+    <string name="batch_new_foods_field_label">أطعمة جديدة غير محفوظة (اختياري عند استخدام المحفوظة)</string>
+    <string name="batch_new_foods_placeholder">مثال: \"شريحة لحم، ملعقتان أرز أبيض مطبوخ، أربع بيضات مسلوقة\"</string>
+    <string name="batch_saved_section_title">جدول الأطعمة المحفوظة</string>
+    <string name="batch_browse_saved">تصفح المحفوظة</string>
+    <string name="batch_browse_count">تصفح (%d)</string>
+    <string name="batch_selected_from_chart">المحدد من الجدول المحفوظ (%d):</string>
+
+    <!-- Meal Editor & Meal Details -->
+    <string name="meal_time_title">وقت الوجبة</string>
+    <string name="meal_delete_title">حذف الوجبة؟</string>
+    <string name="meal_delete_confirm_details">سيؤدي هذا إلى إزالة الوجبة نهائيًا وتحديث إجماليات ذلك اليوم.</string>
+    <string name="meal_delete_confirm_editor">سيؤدي هذا إلى إزالة الوجبة وإعادة حساب إجمالي السعرات والماكروز لذلك اليوم.</string>
+    <string name="meal_details_title">تفاصيل الوجبة</string>
+    <string name="meal_delete_desc">حذف الوجبة</string>
+    <string name="meal_edit_btn">تعديل الوجبة</string>
+    <string name="meal_not_found">الوجبة غير موجودة.</string>
+    <string name="meal_review_title">مراجعة الوجبة</string>
+    <string name="meal_units_friendly">وحدات مألوفة</string>
+    <string name="meal_units_detailed_imperial">تفصيلي (أونصة / أونصة سائلة)</string>
+    <string name="meal_units_detailed_metric">تفصيلي (غ / مل)</string>
+    <string name="meal_total_nutrition">إجمالي القيم الغذائية</string>
+    <string name="meal_food_items_count">عناصر الطعام (%d)</string>
+    <string name="meal_retry_context_title">إعادة المحاولة مع سياق إضافي</string>
+    <string name="meal_retry_context_body">أضف تفاصيل أو تصحيحات (مثال: \"لم آكل جلد الدجاج\"، \"أزل البطاطس المقلية\"، \"كان الأرز كوبًا واحدًا\"). سيتم الاحتفاظ بالأطعمة المضافة يدويًا والمحفوظة.</string>
+    <string name="meal_retry_context_label">سياق إضافي</string>
+    <string name="meal_retry_context_placeholder">مثال: \"لم آكل الجلد، أزل البطاطس\"</string>
+    <string name="meal_retry_btn">إعادة التحليل</string>
+    <string name="meal_reanalyzing">جاري إعادة التحليل مع السياق...</string>
+    <string name="meal_retry_with_context_btn">إعادة التحليل مع سياق إضافي</string>
+    <string name="meal_add_food_placeholder">+ أضف طعامًا (مثال: 3 بيضات)</string>
+    <string name="meal_add_food_desc">إضافة طعام</string>
+    <string name="meal_saved_foods_desc">الأطعمة المحفوظة</string>
+    <string name="meal_analyzing_ai">جاري تحليل الوجبة بالذكاء الاصطناعي...</string>
+    <string name="meal_analyzing_ai_sub">تقدير الوحدات المألوفة والنسب الدقيقة والسعرات والماكروز.</string>
+    <string name="meal_could_not_load">تعذر تحميل الوجبة</string>
+    <string name="meal_total_header">الإجمالي: %s سعرة</string>
+    <string name="meal_title_label">اسم الوجبة</string>
+    <string name="meal_total_card">إجمالي الوجبة</string>
+    <string name="meal_empty_items">لا توجد عناصر في هذه الوجبة بعد. أضف عنصرًا أدناه.</string>
+    <string name="meal_fetching_ratio">جاري جلب نسبة الحصة والماكروز...</string>
+    <string name="meal_ratio_format">النسبة: %1$s %2$s = %3$s %4$s</string>
+    <string name="meal_chart_badge">جدول</string>
+    <string name="meal_remove_item_desc">إزالة %s</string>
+    <string name="meal_error_missing_id">معرّف الوجبة مفقود.</string>
+    <string name="meal_error_not_found">تعذر العثور على الوجبة.</string>
+    <string name="meal_error_no_photo">لم يتم اختيار صورة للوجبة.</string>
+    <string name="meal_error_read_photo">تعذر قراءة الصورة: %s</string>
+    <string name="meal_error_unknown">خطأ غير معروف</string>
+    <string name="meal_error_no_ai_retry">لا يوجد حساب OMADometer نشط أو مفتاح API مهيأ. سجّل الدخول أو أضف مفتاحًا في الإعدادات، ثم اضغط إعادة المحاولة.</string>
+    <string name="meal_error_no_ai">لا يوجد حساب OMADometer نشط أو مفتاح API مهيأ. سجّل الدخول أو أضف مفتاحًا في الإعدادات.</string>
+    <string name="meal_error_no_ai_short">لا يوجد حساب OMADometer نشط أو مفتاح API. سجّل الدخول أو أضف مفتاحًا في الإعدادات.</string>
+    <string name="meal_error_analyze_photo">فشل تحليل الصورة.</string>
+    <string name="meal_error_no_foods_selected">لم يتم تحديد أو إدخال أي عناصر طعام.</string>
+    <string name="meal_error_analyze_foods">فشل تحليل الأطعمة.</string>
+    <string name="meal_error_fetch_ratio">فشل جلب نسبة الطعام.</string>
+    <string name="meal_error_photo_cache">لم تعد الصورة محفوظة مؤقتًا.</string>
+    <string name="meal_error_reanalyze">فشل إعادة تحليل الوجبة.</string>
+    <string name="meal_error_wait_loading">يرجى الانتظار حتى يكتمل تحميل عناصر الطعام، أو قم بإزالتها.</string>
+    <string name="meal_error_enter_qty">أدخل كمية أكبر من 0 لعنصر طعام واحد على الأقل.</string>
+    <string name="meal_error_future">لا يمكن تسجيل وجبة في المستقبل.</string>
+    <string name="meal_error_save">تعذر حفظ الوجبة.</string>
+    <string name="meal_error_delete">فشل حذف الوجبة.</string>
+
+    <!-- Activity Editor & Details -->
+    <string name="activity_details_title">تفاصيل النشاط</string>
+    <string name="activity_delete_title">حذف النشاط؟</string>
+    <string name="activity_delete_confirm_details">سيؤدي هذا إلى إزالة النشاط نهائيًا وتحديث السعرات المحروقة والصافية لذلك اليوم.</string>
+    <string name="activity_delete_confirm_editor">سيؤدي هذا إلى إزالة النشاط وإعادة حساب السعرات المحروقة والصافية لذلك اليوم.</string>
+    <string name="activity_edit_btn">تعديل النشاط</string>
+    <string name="activity_log_title">تسجيل نشاط</string>
+    <string name="activity_not_found">النشاط غير موجود.</string>
+    <string name="activity_error_not_found">تعذر العثور على النشاط.</string>
+    <string name="activity_calories_burned">السعرات المحروقة</string>
+    <string name="activity_notes_label">ملاحظات</string>
+    <string name="activity_time_title">وقت النشاط</string>
+    <string name="activity_save_changes">حفظ التغييرات</string>
+    <string name="activity_save_btn">حفظ النشاط</string>
+    <string name="activity_name_label">اسم النشاط</string>
+    <string name="activity_name_placeholder">مثال: جري، نادي رياضي، مشي</string>
+    <string name="activity_burned_field_label">السعرات المحروقة (سعرة)</string>
+    <string name="activity_burned_placeholder">مثال: 350</string>
+    <string name="activity_notes_field_label">ملاحظات (اختياري)</string>
+    <string name="activity_notes_placeholder">مثال: مشي 45 دقيقة على منحدر</string>
+    <string name="activity_error_calories">أدخل سعرات محروقة أكبر من 0.</string>
+    <string name="activity_error_future">لا يمكن تسجيل نشاط في المستقبل.</string>
+    <string name="activity_error_save">فشل حفظ النشاط.</string>
+    <string name="activity_error_delete">فشل حذف النشاط.</string>
+
+    <!-- Saved Chart Screen -->
+    <string name="saved_chart_title">جدول التحويل المحفوظ</string>
+    <string name="saved_chart_selected_count">%d محدد</string>
+    <string name="saved_chart_cancel_selection">إلغاء التحديد</string>
+    <string name="saved_chart_delete_selected">حذف المحدد</string>
+    <string name="saved_chart_search_placeholder">البحث في الأطعمة المحفوظة...</string>
+    <string name="saved_chart_empty">لا توجد تحويلات محفوظة بعد. تُحفظ الأطعمة الممسوحة وإدخالات \"+ أضف\" هنا تلقائيًا، موحدة على وحدة واحدة.</string>
+    <string name="saved_chart_no_match">لا توجد أطعمة محفوظة تطابق \"%s\".</string>
+    <string name="saved_chart_delete_single_title">حذف \"%s\"؟</string>
+    <plurals name="entries_selected_delete_title">
+        <item quantity="one">حذف السجل المحدد (%d)؟</item>
+        <item quantity="two">حذف السجلين المحددين (%d)؟</item>
+        <item quantity="few">حذف %d سجلات محددة؟</item>
+        <item quantity="many">حذف %d سجلًا محددًا؟</item>
+        <item quantity="other">حذف %d سجل محدد؟</item>
+    </plurals>
+    <string name="saved_chart_delete_single_body">ستحتفظ الوجبات المحفوظة بسجلاتها الغذائية، لكن \"+ أضف\" سيسأل الذكاء الاصطناعي مجددًا عن هذا الطعام.</string>
+    <string name="saved_chart_delete_mass_body">ستحتفظ الوجبات المحفوظة بسجلاتها الغذائية، لكن \"+ أضف\" سيسأل الذكاء الاصطناعي مجددًا عن هذه الأطعمة.</string>
+    <string name="saved_chart_delete_count_btn">حذف (%d)</string>
+    <string name="saved_chart_edit_desc">تعديل %s</string>
+    <string name="saved_chart_remove_desc">إزالة %s</string>
+    <string name="saved_chart_edit_dialog_title">تعديل نسبة الطعام المحفوظ</string>
+    <string name="saved_chart_ratio_per_unit">النسبة لكل 1 %s</string>
+    <string name="saved_chart_default_unit">وحدة</string>
+    <string name="saved_chart_exact_qty_label">الكمية الدقيقة (%s)</string>
+    <string name="saved_chart_calories_label">السعرات (سعرة)</string>
+    <string name="saved_chart_protein_label">البروتين (غ)</string>
+    <string name="saved_chart_carbs_label">الكربوهيدرات (غ)</string>
+    <string name="saved_chart_fat_label">الدهون (غ)</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_ai_section_title">الذكاء الاصطناعي ومفاتيح API</string>
+    <string name="settings_ai_mode_built_in">ذكاء مدمج</string>
+    <string name="settings_ai_mode_byok">BYOK</string>
+    <string name="settings_no_omad_account">لا يوجد حساب OMADometer</string>
+    <string name="settings_daily_fair_use_summary">الاستخدام العادل اليومي: %1$d / %2$d مستخدم اليوم</string>
+    <string name="settings_tap_manage_account">اضغط لإدارة الحساب</string>
+    <string name="settings_tap_enter_credentials">اضغط لإدخال اسم المستخدم وكلمة المرور</string>
+    <string name="settings_action_check">فحص</string>
+    <string name="settings_no_active_key">لا يوجد مفتاح API نشط</string>
+    <string name="settings_key_preview_count">%1$s (%2$d محفوظ)</string>
+    <string name="settings_tap_to_manage">اضغط للإدارة</string>
+    <string name="settings_tap_add_key">اضغط لإضافة مفتاح Gemini أو Claude أو ChatGPT</string>
+    <string name="settings_action_check_key">فحص المفتاح</string>
+    <string name="settings_body_profile_section">ملف الجسم وتذكير الوزن</string>
+    <string name="settings_latest_weighin">آخر تسجيل وزن: %s</string>
+    <string name="settings_no_weighin_yet">لم يتم تسجيل وزن بعد (سجّل في تبويب الرئيسية أو الوزن)</string>
+    <string name="settings_height_label">الطول</string>
+    <string name="settings_dob_label">تاريخ الميلاد</string>
+    <string name="settings_dob_age_format">%1$s (%2$d سنة)</string>
+    <string name="settings_desired_weight_label">الوزن المستهدف</string>
+    <string name="settings_edit_profile_goal">تعديل الملف والهدف</string>
+    <string name="settings_desired_weight_field">الوزن المستهدف (%s)</string>
+    <string name="settings_desired_weight_hint">وزن مستهدف اختياري</string>
+    <string name="settings_save_profile_goal">حفظ الملف والهدف</string>
+    <string name="settings_daily_weighin_reminder">تذكير الوزن اليومي</string>
+    <string name="settings_weighin_reminder_time">وقت تذكير الوزن</string>
+    <string name="settings_targets_section">أهداف التغذية اليومية</string>
+    <string name="settings_auto_targets_title">الأهداف التلقائية (AI)</string>
+    <string name="settings_auto_targets_desc">يسحب تلقائيًا آخر وزن لك وطولك وعمرك (من تاريخ الميلاد) وجنسك البيولوجي ووزنك المستهدف (إن وُجد) ليطلب من الذكاء الاصطناعي النشط توصيات المدخول الغذائي اليومي وأهداف الحرق النشط.</string>
+    <string name="settings_auto_targets_missing">ناقص للأهداف التلقائية: %s.</string>
+    <string name="settings_calculating_ai_targets">جاري حساب أهداف الذكاء الاصطناعي...</string>
+    <string name="settings_recalculate_now">إعادة الحساب الآن</string>
+    <string name="settings_calories_label">السعرات</string>
+    <string name="settings_daily_burn_target">هدف الحرق اليومي</string>
+    <string name="settings_edit_targets">تعديل الأهداف</string>
+    <string name="settings_targets_hint">اترك أي حقل فارغًا لإبقاء قسم هدفه باهتًا. تحديث الأهداف يحفظ أهداف الأيام السابقة.</string>
+    <string name="settings_daily_burn_target_kcal">هدف الحرق اليومي (سعرة)</string>
+    <string name="settings_save_targets">حفظ الأهداف</string>
+    <string name="settings_clear_targets">مسح</string>
+    <string name="settings_omad_section">OMAD وجدول الصيام</string>
+    <string name="settings_omad_off">متوقف</string>
+    <string name="settings_omad_single">OMAD</string>
+    <string name="settings_omad_window">نافذة</string>
+    <string name="settings_omad_off_desc">تم إيقاف مؤقت الصيام وتنبيهات الوجبة أو النافذة.</string>
+    <string name="settings_daily_omad_time">وقت وجبة OMAD اليومي</string>
+    <string name="settings_notify_before_meal">إشعار قبل الوجبة</string>
+    <string name="settings_window_starts">بداية النافذة</string>
+    <string name="settings_window_closes">إغلاق النافذة</string>
+    <string name="settings_notify_before_window_start">إشعار قبل فتح النافذة</string>
+    <string name="settings_notify_before_window_close">إشعار قبل إغلاق النافذة</string>
+    <string name="settings_omad_meal_picker">وقت وجبة OMAD</string>
+    <string name="settings_window_start_picker">بداية نافذة الأكل</string>
+    <string name="settings_window_close_picker">إغلاق نافذة الأكل</string>
+    <string name="settings_weighin_picker">تذكير الوزن اليومي</string>
+    <string name="settings_lead_minutes_chip">قبل %d د</string>
+    <string name="settings_unset">غير معين</string>
+    <string name="settings_exact_alarm_notice">إذن المنبهات الدقيقة متوقف (قد تختلف التنبيهات ببضع دقائق).</string>
+    <plurals name="saved_foods_ratio_count">
+        <item quantity="one">نسبة طعام واحدة (%d) مخزنة للإضافة الفورية</item>
+        <item quantity="two">نسبتا طعام (%d) مخزنتان للإضافة الفورية</item>
+        <item quantity="few">%d نسب طعام مخزنة للإضافة الفورية</item>
+        <item quantity="many">%d نسبة طعام مخزنة للإضافة الفورية</item>
+        <item quantity="other">%d نسبة طعام مخزنة للإضافة الفورية</item>
+    </plurals>
+    <string name="settings_appearance_section">المظهر والعرض</string>
+    <string name="settings_language_label">اللغة</string>
+    <string name="settings_language_dialog_title">لغة التطبيق</string>
+    <string name="settings_language_active_system">النشط: %s</string>
+    <string name="settings_theme_label">السمة</string>
+    <string name="settings_option_system">النظام</string>
+    <string name="settings_option_light">فاتح</string>
+    <string name="settings_option_dark">داكن</string>
+    <string name="settings_units_label">وحدات القياس</string>
+    <string name="settings_option_metric">متري</string>
+    <string name="settings_option_imperial">إمبراطوري</string>
+    <string name="settings_units_active_imperial">النشط: إمبراطوري (رطل، قدم/بوصة، أونصة، أونصة سائلة)</string>
+    <string name="settings_units_active_metric">النشط: متري (كغ، سم، غ، مل)</string>
+    <string name="settings_clock_format">تنسيق الساعة</string>
+    <string name="settings_clock_24h">24 ساعة</string>
+    <string name="settings_clock_12h">12 ساعة</string>
+    <string name="settings_date_format">تنسيق التاريخ</string>
+    <string name="settings_dashboard_visibility">عرض بطاقات الرئيسية واليوم</string>
+    <string name="settings_show_calories">إظهار السعرات المتناولة</string>
+    <string name="settings_show_protein">إظهار البروتين</string>
+    <string name="settings_show_carbs">إظهار الكربوهيدرات</string>
+    <string name="settings_show_fat">إظهار الدهون</string>
+    <string name="settings_show_burned_net">إظهار السعرات المحروقة والصافي</string>
+    <string name="settings_show_weight_goal">إظهار الوزن والهدف المتبقي</string>
+    <string name="settings_help">المساعدة</string>
+    <string name="settings_report_feedback">الإبلاغ عن خطأ / اقتراح ميزة</string>
+    <string name="settings_about">حول OMADometer</string>
+    <string name="settings_check_updates">التحقق من التحديثات</string>
+
+    <!-- Language Switch & Saved Food Translation Dialogs -->
+    <plurals name="saved_foods_count">
+        <item quantity="one">طعام محفوظ (%d)</item>
+        <item quantity="two">طعامان محفوظان (%d)</item>
+        <item quantity="few">%d أطعمة محفوظة</item>
+        <item quantity="many">%d طعامًا محفوظًا</item>
+        <item quantity="other">%d طعام محفوظ</item>
+    </plurals>
+    <plurals name="ai_requests_count">
+        <item quantity="one">طلب ذكاء اصطناعي (%d)</item>
+        <item quantity="two">طلبا ذكاء اصطناعي (%d)</item>
+        <item quantity="few">%d طلبات ذكاء اصطناعي</item>
+        <item quantity="many">%d طلب ذكاء اصطناعي</item>
+        <item quantity="other">%d طلب ذكاء اصطناعي</item>
+    </plurals>
+    <string name="lang_switch_confirm_title">التبديل إلى %s؟</string>
+    <string name="lang_switch_confirm_builtin">التبديل إلى %1$s يتطلب ترجمة %2$s أولًا. سيستخدم هذا %3$s من حد الاستخدام العادل اليومي.</string>
+    <string name="lang_switch_confirm_byok">التبديل إلى %1$s يتطلب ترجمة %2$s أولًا. سيستخدم هذا %3$s عبر مفتاح API النشط.</string>
+    <string name="lang_switch_confirm_btn">ترجمة وتبديل</string>
+    <string name="lang_switch_translating_title">جاري ترجمة الأطعمة المحفوظة...</string>
+    <string name="lang_switch_translating_single">جاري الترجمة إلى %s...</string>
+    <string name="lang_switch_translating_batch">جاري الترجمة إلى %1$s (الدفعة %2$d من %3$d)...</string>
+    <string name="lang_switch_blocked_title">مطلوب AI لتبديل اللغة</string>
+    <string name="lang_switch_blocked_body">لديك %1$s يجب ترجمتها قبل التبديل إلى %2$s. اتصل بالإنترنت وسجّل الدخول إلى الذكاء الاصطناعي المدمج أو أضف مفتاح API في الإعدادات أولًا.</string>
+    <string name="lang_switch_error_title">تعذرت ترجمة الأطعمة المحفوظة</string>
+    <string name="lang_switch_error_fallback">فشلت ترجمة الأطعمة المحفوظة.</string>
+
+    <!-- Settings ViewModel Status Messages -->
+    <string name="vm_empty_credentials">لا يمكن أن يكون اسم المستخدم وكلمة المرور فارغين.</string>
+    <string name="vm_signed_in_as">تم تسجيل الدخول باسم %s.</string>
+    <string name="vm_error_save_creds">تعذر حفظ بيانات الاعتماد المشفرة.</string>
+    <string name="vm_invalid_credentials">اسم المستخدم أو كلمة المرور غير صحيحة.</string>
+    <string name="vm_signed_out">تم تسجيل الخروج من الذكاء الاصطناعي المدمج.</string>
+    <string name="vm_verifying_account">جاري التحقق من حساب OMADometer...</string>
+    <string name="vm_error_decrypt_creds">تعذر فك تشفير بيانات الاعتماد المخزنة.</string>
+    <string name="vm_empty_api_key">لا يمكن أن يكون مفتاح API فارغًا.</string>
+    <string name="vm_saved_checking_key">تم حفظ \"%s\". جاري فحص المفتاح...</string>
+    <string name="vm_error_encrypt_key">تعذر تشفير مفتاح API.</string>
+    <string name="vm_checking_key">جاري فحص مفتاح API...</string>
+    <string name="vm_error_decrypt_key">تعذر فك تشفير المفتاح المخزن.</string>
+    <string name="vm_profile_saved">تم حفظ الملف الشخصي.</string>
+    <string name="vm_auto_targets_disabled">تم تعطيل الأهداف التلقائية. يمكنك تعديل الأهداف يدويًا.</string>
+    <string name="vm_add_missing_targets">أضف %s لحساب الأهداف التلقائية.</string>
+    <string name="vm_ai_targets_updated">تم تحديث أهداف الذكاء الاصطناعي اليومية.</string>
+    <string name="vm_daily_targets_saved">تم حفظ الأهداف اليومية.</string>
+    <string name="vm_saved_chart_cleared">تم مسح جدول التحويل المحفوظ.</string>
+    <string name="vm_account_verified">تم التحقق من الحساب.</string>
+    <string name="vm_daily_fair_use_reached">تم بلوغ حد الاستخدام العادل اليومي.</string>
+    <string name="vm_key_valid_working">المفتاح صالح ويعمل.</string>
+    <string name="vm_key_rejected">تم رفض مفتاح API.</string>
+    <string name="vm_rate_limit_reached">تم بلوغ حد المعدل.</string>
+
+    <!-- API Keys Dialog -->
+    <string name="api_keys_rename_title">إعادة تسمية مفتاح API</string>
+    <string name="api_keys_friendly_name">الاسم الودي</string>
+    <string name="api_keys_dialog_title">مفاتيح AI API</string>
+    <string name="api_keys_dialog_desc">تُشفَّر المفاتيح على الجهاز. اختيار أو إضافة مفتاح يتحقق تلقائيًا من صلاحيته.</string>
+    <string name="api_keys_empty">لم يتم حفظ أي مفاتيح API بعد. اختر مزودًا وأضف مفتاحًا أدناه.</string>
+    <string name="api_keys_check_desc">فحص المفتاح</string>
+    <string name="api_keys_rename_desc">إعادة تسمية</string>
+    <string name="api_keys_add_new_header">إضافة مفتاح جديد</string>
+    <string name="api_keys_select_provider">اختر مزود الذكاء الاصطناعي</string>
+    <string name="api_keys_friendly_name_optional">الاسم الودي (اختياري)</string>
+    <string name="api_keys_friendly_name_placeholder">مثال: %s شخصي</string>
+    <string name="api_keys_key_field_label">مفتاح API لـ %s</string>
+    <string name="api_keys_hide_key">إخفاء المفتاح</string>
+    <string name="api_keys_show_key">إظهار المفتاح</string>
+    <string name="api_keys_add_btn"> إضافة مفتاح %s</string>
+    <string name="key_status_unchecked">لم يُفحص بعد</string>
+    <string name="key_status_checking">جاري فحص مفتاح API...</string>
+    <string name="key_status_valid">صالح</string>
+    <string name="key_status_invalid">مفتاح API غير صالح</string>
+    <string name="key_status_rate_limited">تجاوز حد المعدل / الحصة</string>
+    <string name="key_status_network_error">خطأ في الشبكة أثناء فحص المفتاح</string>
+
+    <!-- Built-in AI Account Dialog -->
+    <string name="builtin_account_title">حساب OMADometer</string>
+    <string name="builtin_signed_in_as">تم تسجيل الدخول باسم %s</string>
+    <string name="builtin_daily_fair_use">الاستخدام العادل اليومي: %1$d / %2$d طلب مستخدم اليوم</string>
+    <string name="action_sign_out">تسجيل الخروج</string>
+    <string name="builtin_sign_in_prompt">سجّل الدخول بحساب OMADometer الخاص بك.</string>
+    <string name="builtin_username_label">اسم المستخدم</string>
+    <string name="builtin_password_label">كلمة المرور</string>
+    <string name="builtin_hide_password">إخفاء كلمة المرور</string>
+    <string name="builtin_show_password">إظهار كلمة المرور</string>
+    <string name="builtin_signing_in">جاري تسجيل الدخول...</string>
+    <string name="action_sign_in">تسجيل الدخول</string>
+
+    <!-- Feedback Dialog -->
+    <string name="feedback_title">الإبلاغ عن خطأ / اقتراح ميزة</string>
+    <string name="feedback_type_bug">بلاغ خطأ</string>
+    <string name="feedback_type_feature">طلب ميزة</string>
+    <string name="feedback_summary_label">الملخص</string>
+    <string name="feedback_bug_summary_hint">وصف مختصر للمشكلة</string>
+    <string name="feedback_feature_summary_hint">ملخص قصير لفكرتك</string>
+    <string name="feedback_details_label">التفاصيل</string>
+    <string name="feedback_bug_details_hint">ماذا حدث وكيفية إعادة إنتاج المشكلة...</string>
+    <string name="feedback_feature_details_hint">صف كيف ينبغي أن تعمل هذه الميزة...</string>
+    <string name="feedback_attach_screenshots">إرفاق لقطات شاشة (اختياري، حد أقصى 3)</string>
+    <string name="feedback_add_screenshots_count">إضافة لقطات شاشة (%d/3)</string>
+    <string name="feedback_screenshot_desc">لقطة شاشة</string>
+    <string name="feedback_remove_screenshot_desc">إزالة لقطة الشاشة</string>
+    <string name="feedback_contact_label">التواصل (اختياري)</string>
+    <string name="feedback_contact_hint">البريد الإلكتروني أو المعرّف إذا رغبت في رد</string>
+    <string name="feedback_include_tech_info">تضمين المعلومات التقنية</string>
+    <string name="feedback_error_empty">يرجى إدخال الملخص والتفاصيل معًا.</string>
+    <string name="feedback_error_read_images">تعذرت قراءة لقطات الشاشة المرفقة.</string>
+    <string name="feedback_sent_success">شكرًا لك! تم إرسال تقريرك.</string>
+
+    <!-- About & Updates Dialogs -->
+    <string name="about_version_label">الإصدار %s</string>
+    <string name="about_description">تطبيق أندرويد أصلي لتتبع النظام الغذائي ومؤقت الصيام ومرافق OMAD يعمل بالذكاء الاصطناعي (Gemini وClaude وChatGPT) وJetpack Compose ومحرك نسب دون اتصال.</string>
+    <string name="about_view_github">العرض على GitHub</string>
+    <string name="about_license_footer">صدر بموجب رخصة MIT \u00B7 \u00A9 2026 OMADometer</string>
+    <string name="update_checking_title">جاري التحقق من التحديثات...</string>
+    <string name="update_checking_desc">جاري الاتصال بـ GitHub للتحقق من أحدث إصدار.</string>
+    <string name="update_up_to_date_title">لديك أحدث إصدار!</string>
+    <string name="update_up_to_date_body">OMADometer %s هو أحدث إصدار مثبت حاليًا.</string>
+    <string name="update_view_past_releases">عرض الإصدارات السابقة (%d)</string>
+    <string name="update_available_title">يتوفر إصدار جديد!</string>
+    <string name="update_released_date">صدر في %s</string>
+    <string name="update_later">لاحقًا</string>
+    <string name="update_to_tag">التحديث إلى %s</string>
+    <string name="update_downloading_title">جاري تنزيل %s...</string>
+    <string name="update_downloading_progress">%1$d%% \u00B7 %2$s</string>
+    <string name="update_permission_title">الإذن مطلوب</string>
+    <string name="update_permission_body">اسمح لـ OMADometer بتثبيت التطبيقات غير المعروفة مرة واحدة في إعدادات Android حتى يتمكن من تثبيت %s.</string>
+    <string name="update_allow_install">السماح والتثبيت</string>
+    <string name="update_failed_title">فشل التحقق من التحديثات</string>
+    <string name="update_open_github">فتح الإصدار على GitHub</string>
+
+    <!-- Help Screen -->
+    <string name="help_screen_title">المساعدة ودليل المستخدم</string>
+    <string name="help_expand_all">توسيع الكل</string>
+    <string name="help_collapse_all">طي الكل</string>
+    <string name="help_intro">اضغط على أي قسم أدناه لتتعرف على كيفية عمل كل جزء في OMADometer.</string>
+
+    <string name="help_topic1_title">1. البدء والوصول إلى الذكاء الاصطناعي</string>
+    <string name="help_topic1_summary">استخدم الذكاء الاصطناعي المدمج مع حساب OMADometer، أو أضف مفتاح Gemini أو Claude أو ChatGPT الخاص بك.</string>
+    <string name="help_topic1_body">يدعم OMADometer كلًا من الذكاء الاصطناعي المدمج (عبر حساب OMADometer) واستخدام مفتاحك الخاص (BYOK) في الإعدادات \u2192 الذكاء الاصطناعي ومفاتيح API.\n\n\u2022 الذكاء الاصطناعي المدمج: اختر الذكاء المدمج وسجّل الدخول بحساب OMADometer لتحليل الوجبات والإدخالات النصية وترجمة الأطعمة المحفوظة باستخدام حصة الاستخدام العادل اليومية دون إعداد مفتاح API.\n\u2022 استخدام مفتاحك الخاص (BYOK): اختر BYOK لاستخدام مفتاح API الخاص بك من Google Gemini أو Anthropic Claude أو OpenAI (ChatGPT). اختر المزود أولًا، وأضف اسمًا وديًا اختياريًا (مثل: \"الفئة المجانية\")، ثم الصق مفتاحك. اضغط على أي مفتاح محفوظ لتفعيله؛ يتحقق التطبيق تلقائيًا مما إذا كان صالحًا أو مقيدًا أو غير صالح.\n\u2022 الأمان على الجهاز: يتم تشفير كل من مفاتيح API المحفوظة وكلمة مرور حساب OMADometer محليًا على هاتفك.</string>
+
+    <string name="help_topic2_title">2. تسجيل الوجبات (الصورة والمعرض والنص)</string>
+    <string name="help_topic2_summary">امسح طبقك، أو اختر صورة، أو أدخل الأطعمة دفعة واحدة مع العناصر المحفوظة بدون AI.</string>
+    <string name="help_topic2_body">يمكنك تسجيل الوجبات من تبويب الرئيسية أو عرض 24 ساعة لليوم أو أي تاريخ في التقويم:\n\n\u2022 التقاط صورة / الاختيار من المعرض: راجع صورتك وأضف ملاحظات سياق اختيارية للذكاء الاصطناعي (مثل الجلد المزال أو زيوت الطهي أو الحصص الجزئية) قبل التحليل. يتعرف الذكاء الاصطناعي على كل طعام ظاهر ويقدّر الحصص ويسجل السعرات والماكروز (البروتين والكربوهيدرات والدهون). تُحفظ صورتك كصورة مصغرة مدمجة في جدولك الزمني.\n\u2022 التسجيل بدون صورة:\n  - اضغط على تصفح المحفوظة لاختيار أطعمة موجودة بالفعل في جدول تحويل الأطعمة المحفوظة. إذا اخترت أطعمة محفوظة فقط وتركت مربع الأطعمة الجديدة فارغًا، يتجاوز التطبيق الذكاء الاصطناعي تمامًا (0 رموز، إدخال فوري).\n  - أدخل أي أطعمة جديدة مفصولة بفواصل أو أسطر جديدة. يمكنك تضمين الكميات كأرقام أو كلمات رقمية (مثال: \"أربع بيضات مسلوقة، 150 غ ستيك، نصف أفوكادو\") لملء الكميات تلقائيًا مسبقًا، أو تركها بدون كميات لملئها لاحقًا.</string>
+
+    <string name="help_topic3_title">3. تعديل الحصص والوحدات المألوفة مقابل التفصيلية</string>
+    <string name="help_topic3_summary">اضبط السعرات والماكروز فورًا دون استدعاءات AI إضافية.</string>
+    <string name="help_topic3_body">بمجرد فتح الوجبة في المحرر، يحتفظ كل عنصر بنسبة التحويل الخاصة به:\n\n\u2022 الوحدات المألوفة مقابل التفصيلية: بدّل المفتاح أعلى الوجبة للتنقل بين الوحدات المنزلية اليومية (بيض، شرائح، ملاعق، أكواب) والوزن/الحجم الدقيق (غ، ملغ، مل، أو أونصة وأونصة سائلة في الوضع الإمبراطوري).\n\u2022 حساب فوري: تغيير أي رقم يعيد حساب الوحدة المكافئة والسعرات والماكروز لهذا العنصر محليًا دون تأخير شبكة أو استهلاك API.\n\u2022 إضافة أطعمة ناقصة (+ أضف): اكتب طعامًا في الشريط السفلي (مثال: \"3 بيضات مسلوقة\" أو \"6 أونصة ستيك\"). إذا كان الطعام يطابق جدول التحويل المحفوظ بالفعل، يُحمَّل فورًا بدون ذكاء اصطناعي؛ وإلا يجلب بحث سريع واحد نسبته الأساسية.\n\u2022 إعادة التحليل مع سياق إضافي: قبل حفظ وجبة محللة حديثًا من صورة أو معرض أو إدخال نصي، اضغط على إعادة التحليل مع سياق إضافي لإضافة تصحيحات أو تفاصيل إضافية للذكاء الاصطناعي. تبقى أي أطعمة أضفتها يدويًا أو من تصفح المحفوظة كما هي.\n\u2022 العرض مقابل التعديل: الضغط على أي وجبة محفوظة يفتح عارضًا للقراءة فقط أولًا؛ اضغط على تعديل الوجبة عندما تريد ضبط الحصص أو التاريخ أو الوقت. يحافظ تعديل وجبة قديمة على نسب أطعمتها الأصلية بينما تستخدم إضافة عناصر جديدة أحدث جدول لديك.</string>
+
+    <string name="help_topic4_title">4. جدول تحويل الأطعمة المحفوظة</string>
+    <string name="help_topic4_summary">قيم مرجعية لوحدة واحدة محمية من الكتابة فوقها بواسطة AI.</string>
+    <string name="help_topic4_body">كلما حلل الذكاء الاصطناعي طعامًا جديدًا، تُحفظ نسبته الأساسية في جدول التحويل الشخصي الخاص بك موحدة على وحدة مألوفة واحدة (مثال: شريحة 1 = 10 غ = 70 سعرة).\n\n\u2022 محمي من الاستبدال: لن تقوم عمليات مسح الصور الأولية أو عمليات البحث النصي المجمعة أو طلبات + أضف باستبدال الأطعمة الموجودة بالفعل في جدولك. كلما اكتشف الذكاء الاصطناعي طعامًا خصصته بالفعل، تبقى أرقامك المحفوظة سليمة.\n\u2022 البحث والتخصيص والحذف: افتح الإعدادات \u2192 جدول التحويل المحفوظ للبحث في أطعمة، وتعديل الكمية الدقيقة أو السعرات أو الماكروز يدويًا (مع الحفاظ على تناسق أسماء الأطعمة والوحدات عبر اللغات)، أو حذف عناصر (مع التأكيد). اضغط على تحديد أو اضغط مطولًا على أي سجل للتحديد المتعدد والحذف الجماعي.</string>
+
+    <string name="help_topic5_title">5. الأنشطة والسعرات المحروقة وصافي السعرات</string>
+    <string name="help_topic5_summary">سجّل التمارين يدويًا وتابع السعرات المتناولة والمحروقة والصافية.</string>
+    <string name="help_topic5_body">إلى جانب الوجبات، يمكنك تسجيل السعرات المحروقة من التمارين أو النشاط اليومي في الرئيسية أو اليوم أو أي يوم في التقويم:\n\n\u2022 الإدخال اليدوي: اضغط على تسجيل نشاط (السعرات المحروقة)، وأدخل اسم النشاط والسعرات المحروقة والتاريخ والوقت وملاحظات اختيارية.\n\u2022 المتناول مقابل المحروق مقابل الصافي: يقارن شريط التقدم اليومي بالطعام المتناول ليبقى هدف مدخولك اليومي ثابتًا. وأسفل الماكروز مباشرة، تعرض لوحة المعلومات إجمالي السعرات المحروقة مقابل هدف الحرق الاختياري وصافي السعرات (المتناول مطروحًا منه المحروق، مثل +200 سعرة أو -200 سعرة).</string>
+
+    <string name="help_topic6_title">6. تسجيلات الوزن والملف الشخصي ومتتبع إنقاص الوزن</string>
+    <string name="help_topic6_summary">تتبّع منحنى الوزن والمتوسطات الشهرية والوزن المتبقي للهدف.</string>
+    <string name="help_topic6_body">تتبّع وزن الجسم والتقدم بمرور الوقت من لوحة الرئيسية أو تبويب الوزن:\n\n\u2022 تسجيل الوزن: اضغط على تسجيل الوزن في الرئيسية (أو في أي يوم بالجدول الزمني/تبويب الوزن). في المرة الأولى، يمكنك أيضًا إدخال الطول وتاريخ الميلاد والجنس البيولوجي (ذكر / أنثى)، وتحديثها في أي وقت لاحقًا.\n\u2022 العروض اليومية والشهرية: يعرض عرض 24 ساعة لكل يوم أحدث وزن تم تسجيله في ذلك التاريخ. عند تعيين طولك، يُحسب مؤشر كتلة الجسم تلقائيًا ويظهر بجانب وزنك في تبويبات الرئيسية واليوم والوزن. يعرض تبويب الوزن مخططًا خطيًا شهريًا لوزنك، والكيلوغرامات/الغرامات (أو الأرطال/الأونصات) المتبقية للوصول إلى وزنك المستهدف، والمتوسطات الشهرية للسعرات المتناولة والمحروقة والصافية.\n\u2022 الوحدات: في الإعدادات \u2192 المظهر والعرض، اختر النظام (يتبع تنسيق منطقة جهازك) أو متري (كغ، سم، غ، مل) أو إمبراطوري (رطل، قدم/بوصة، أونصة، أونصة سائلة). تتحول جميع الوجبات والأوزان والمخططات المحفوظة تلقائيًا عند التبديل.</string>
+
+    <string name="help_topic7_title">7. الأهداف اليومية وأهداف الذكاء الاصطناعي التلقائية</string>
+    <string name="help_topic7_summary">حدد أهدافًا يدوية أو دع الذكاء الاصطناعي يعيد حساب الأهداف من قياسات جسمك.</string>
+    <string name="help_topic7_body">في الإعدادات \u2192 أهداف التغذية اليومية، يمكنك تعيين أهداف للسعرات المتناولة والبروتين والكربوهيدرات والدهون والسعرات المحروقة. اترك أي حقل فارغًا إذا كنت تفضل عدم تتبع هدف لذلك المقياس.\n\n\u2022 الأهداف التلقائية (AI): فعّل الأهداف التلقائية للسماح لمزود الذكاء الاصطناعي النشط بحساب توصيات المدخول اليومي وأهداف حرق التمارين النشطة من وزنك وطولك وعمرك (تاريخ الميلاد) وجنسك ووزنك المستهدف.\n\u2022 التحديثات التلقائية: كلما سجلت وزنًا جديدًا أو عدّلت الطول أو تاريخ الميلاد أو الجنس أو الوزن المستهدف أثناء تفعيل الأهداف التلقائية، تتحدث الأهداف تلقائيًا في الخلفية.\n\u2022 السجل التاريخي: تحديث الأهداف اليوم لا يغير الأيام السابقة أبدًا: يحتفظ كل تاريخ ماضٍ بالأهداف وجدول الصيام التي كانت نشطة في ذلك اليوم.</string>
+
+    <string name="help_topic8_title">8. مؤقت OMAD ونوافذ الصيام والتذكيرات</string>
+    <string name="help_topic8_summary">اضبط وقت وجبة OMAD ونوافذ الأكل وتنبيهات الوزن.</string>
+    <string name="help_topic8_body">تحت الإعدادات \u2192 OMAD وجدول الصيام، اختر طريقة صيامك:\n\n\u2022 وجبة OMAD: حدد وقت وجبة يومية واحدة مع عد تنازلي مباشر في الرئيسية وتذكير اختياري (من 5 إلى 60 دقيقة قبلها).\n\u2022 نافذة الأكل: حدد وقت الفتح والإغلاق (بما في ذلك النوافذ الليلية التي تعبر منتصف الليل) مع تذكيرات مستقلة قبل الفتح وقبل الإغلاق.\n\u2022 تنبيه الوزن اليومي: فعّل تذكيرًا يوميًا في وقتك المفضل تحت ملف الجسم وتذكير الوزن.\n\u2022 إذن المنبه الدقيق: على أجهزة Android / Samsung الأحدث، إذا رأيت إشعارًا يطلب السماح بالمنبهات والتذكيرات، فاضغط على سماح حتى تنطلق التنبيهات في وقتها حتى عند قفل الهاتف.</string>
+
+    <string name="help_topic9_title">9. التقويم والجدول الزمني لـ 24 ساعة</string>
+    <string name="help_topic9_summary">تصفح الأيام الماضية والمستقبلية ساعة بساعة.</string>
+    <string name="help_topic9_body">\u2022 تبويب التقويم: اعرض شهرًا كاملًا بنظرة واحدة. تعرض الأيام الطعام المتناول (ملونًا نسبةً إلى هدف ذلك اليوم) مع السعرات المحروقة تحته عند تسجيل أنشطة.\n\u2022 الجدول الزمني لـ 24 ساعة (تبويب اليوم وعرض اليوم في التقويم): يعرض وجباتك وأنشطتك ووزنك وعلامة نافذة الأكل أو OMAD لذلك اليوم على شبكة زمنية من 24 ساعة. يمكنك تسجيل أو تأريخ الوجبات والأنشطة والأوزان للوقت الحالي أو لأي تاريخ/وقت سابق (التسجيل في المستقبل محظور).\n\u2022 التواريخ المستقبلية: يرث أي تاريخ من اليوم فصاعدًا أهدافك وجدول الصيام النشطة حاليًا.</string>
+
+    <string name="help_topic10_title">10. العرض واللغات والخصوصية والملاحظات والتحديثات</string>
+    <string name="help_topic10_summary">خصّص اللغات والسمات والتنسيقات وبطاقات اللوحة والملاحظات والتحديثات.</string>
+    <string name="help_topic10_body">\u2022 اللغة والأطعمة المحفوظة: تحت الإعدادات \u2192 المظهر والعرض \u2192 اللغة، اختر لغة النظام الافتراضية أو أيًا من اللغات الـ 12 المدعومة (بما في ذلك تخطيط RTL كامل للعربية والعبرية). يؤدي التبديل إلى لغة جديدة إلى ترجمة جدول تحويل الأطعمة المحفوظة تلقائيًا باستخدام مزود الذكاء الاصطناعي النشط لتتطابق عمليات البحث الجديدة بسلاسة، بينما تبقى الوجبات والأنشطة المسجلة سابقًا بلغتها الأصلية.\n\u2022 تخصيص العرض: اختر سمة النظام / فاتح / داكن، ووحدات متري / إمبراطوري / النظام، وساعة 12 أو 24 ساعة، وتنسيق التاريخ (يوم/شهر/سنة DD/MM/YYYY أو شهر/يوم/سنة MM/DD/YYYY)، وتحكم في بطاقات المقاييس التي تظهر في الرئيسية وعرض اليوم.\n\u2022 ودجات الشاشة الرئيسية: أضف أيًا من ودجات OMADometer الخمس إلى شاشة هاتفك الرئيسية: ملخص التغذية (3\u00D72\u20134\u00D72)، السعرات والصافي (2\u00D71\u20134\u00D71)، مؤقت الصيام (2\u00D71)، السعرات والصيام (4\u00D71)، أو الوزن والهدف (2\u00D71\u20134\u00D71). تتبع جميع الودجات تلقائيًا السمة الفاتحة/الداكنة لجهازك ولغة التطبيق النشطة.\n\u2022 الخصوصية المحلية: تبقى جميع سجلات الوجبات والصور والأوزان ونسب تحويل الأطعمة المحفوظة وبيانات الاعتماد المشفرة محليًا على جهازك. لا يتم استخدام أي قاعدة بيانات سحابية للتغذية أو الوزن.\n\u2022 بلاغات الأخطاء وطلبات الميزات: افتح الإعدادات \u2192 الإبلاغ عن خطأ / اقتراح ميزة (أسفل المساعدة) لإرسال ملاحظاتك مباشرة من التطبيق، مع ما يصل إلى 3 لقطات شاشة اختيارية ومعلومات تواصل اختيارية وتشخيصات الجهاز بموافقتك.\n\u2022 التحديثات: استخدم التحقق من التحديثات في الإعدادات (أو الفحص التلقائي عند فتح التطبيق) لعرض ملاحظات الإصدار داخل التطبيق، وتصفح عرض الإصدارات السابقة عندما يكون التطبيق محدثًا، وتنزيل/تثبيت الإصدارات الجديدة مباشرة من GitHub.</string>
+</resources>

@@ -7,13 +7,45 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.omadometer.app.R
 import com.omadometer.app.domain.logic.OmadTimerCalculator
 import com.omadometer.app.domain.model.OmadMode
 import com.omadometer.app.domain.model.OmadScheduleConfig
 import com.omadometer.app.domain.model.TimeFormatPreference
+import com.omadometer.app.util.AppLocaleHelper
 import com.omadometer.app.util.DateTimeFormatters
 import java.time.ZonedDateTime
 import java.util.Locale
+
+data class ReminderStrings(
+    val omadTitle: String = "OMAD Meal Reminder",
+    val omadNowPattern: String = "It's your OMAD meal time (%s).",
+    val omadSoonPattern: String = "Your OMAD meal (%1\$s) is in %2\$d min.",
+    val windowOpenTitle: String = "Eating Window Opening",
+    val windowOpenNowPattern: String = "Your eating window (%s) is now open.",
+    val windowOpenSoonPattern: String = "Your eating window opens in %1\$d min (at %2\$s).",
+    val windowCloseTitle: String = "Eating Window Closing",
+    val windowCloseNowPattern: String = "Your eating window (%s) has closed.",
+    val windowCloseSoonPattern: String = "Your eating window closes in %1\$d min (at %2\$s).",
+    val weighInTitle: String = "Daily Weigh-In Reminder",
+    val weighInBodyPattern: String = "Time to log your daily weight (%s)."
+) {
+    companion object {
+        fun fromContext(context: Context) = ReminderStrings(
+            omadTitle = context.getString(R.string.notif_omad_title),
+            omadNowPattern = context.getString(R.string.notif_omad_now),
+            omadSoonPattern = context.getString(R.string.notif_omad_soon),
+            windowOpenTitle = context.getString(R.string.notif_window_open_title),
+            windowOpenNowPattern = context.getString(R.string.notif_window_open_now),
+            windowOpenSoonPattern = context.getString(R.string.notif_window_open_soon),
+            windowCloseTitle = context.getString(R.string.notif_window_close_title),
+            windowCloseNowPattern = context.getString(R.string.notif_window_close_now),
+            windowCloseSoonPattern = context.getString(R.string.notif_window_close_soon),
+            weighInTitle = context.getString(R.string.notif_weighin_title),
+            weighInBodyPattern = context.getString(R.string.notif_weighin_body)
+        )
+    }
+}
 
 enum class ReminderKind(val baseRequestCode: Int) {
     OMAD_MEAL(10_000),
@@ -35,14 +67,13 @@ class OmadReminderScheduler(private val context: Context) {
 
     fun ensureNotificationChannel() {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        val existing = manager.getNotificationChannel(CHANNEL_ID)
-        if (existing != null) return
+        val localizedCtx = AppLocaleHelper.localizedContext(context, AppLocaleHelper.readSavedLanguage(context))
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "OMAD & Weigh-In Reminders",
+            localizedCtx.getString(R.string.notif_channel_name),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Alerts before your OMAD meal, eating window opens/closes, and daily weigh-ins"
+            description = localizedCtx.getString(R.string.notif_channel_desc)
         }
         manager.createNotificationChannel(channel)
     }
@@ -55,12 +86,15 @@ class OmadReminderScheduler(private val context: Context) {
         ensureNotificationChannel()
         cancelAllScheduled()
 
+        val localizedCtx = AppLocaleHelper.localizedContext(context, AppLocaleHelper.readSavedLanguage(context))
         val isSystem24Hour = DateTimeFormatters.is24Hour(context, timeFormat)
         val triggers = computeNextTriggers(
             config = config,
             now = now,
             timeFormat = timeFormat,
-            isSystem24Hour = isSystem24Hour
+            isSystem24Hour = isSystem24Hour,
+            locale = AppLocaleHelper.localeOf(localizedCtx),
+            strings = ReminderStrings.fromContext(localizedCtx)
         )
         if (triggers.isEmpty()) return
 
@@ -131,7 +165,8 @@ class OmadReminderScheduler(private val context: Context) {
             now: ZonedDateTime,
             timeFormat: TimeFormatPreference,
             isSystem24Hour: Boolean,
-            locale: Locale = Locale.getDefault()
+            locale: Locale = Locale.getDefault(),
+            strings: ReminderStrings = ReminderStrings()
         ): List<PlannedReminder> {
             val result = mutableListOf<PlannedReminder>()
             when (config.mode) {
@@ -148,16 +183,16 @@ class OmadReminderScheduler(private val context: Context) {
                             if (lead < 0) continue
                             val triggerAt = nextOccurrence(config.startMinutesOfDay, lead, now)
                             val body = if (lead == 0) {
-                                "It's your OMAD meal time ($targetLabel)."
+                                String.format(locale, strings.omadNowPattern, targetLabel)
                             } else {
-                                "Your OMAD meal ($targetLabel) is in $lead min."
+                                String.format(locale, strings.omadSoonPattern, targetLabel, lead)
                             }
                             result += PlannedReminder(
                                 requestCode = ReminderKind.OMAD_MEAL.baseRequestCode + lead,
                                 kind = ReminderKind.OMAD_MEAL,
                                 leadMinutes = lead,
                                 triggerAt = triggerAt,
-                                title = "OMAD Meal Reminder",
+                                title = strings.omadTitle,
                                 body = body
                             )
                         }
@@ -173,16 +208,16 @@ class OmadReminderScheduler(private val context: Context) {
                             if (lead < 0) continue
                             val triggerAt = nextOccurrence(startMin, lead, now)
                             val body = if (lead == 0) {
-                                "Your eating window ($startLabel) is now open."
+                                String.format(locale, strings.windowOpenNowPattern, startLabel)
                             } else {
-                                "Your eating window opens in $lead min (at $startLabel)."
+                                String.format(locale, strings.windowOpenSoonPattern, lead, startLabel)
                             }
                             result += PlannedReminder(
                                 requestCode = ReminderKind.WINDOW_START.baseRequestCode + lead,
                                 kind = ReminderKind.WINDOW_START,
                                 leadMinutes = lead,
                                 triggerAt = triggerAt,
-                                title = "Eating Window Opening",
+                                title = strings.windowOpenTitle,
                                 body = body
                             )
                         }
@@ -193,16 +228,16 @@ class OmadReminderScheduler(private val context: Context) {
                             if (lead < 0) continue
                             val triggerAt = nextOccurrence(endMin, lead, now)
                             val body = if (lead == 0) {
-                                "Your eating window ($endLabel) has closed."
+                                String.format(locale, strings.windowCloseNowPattern, endLabel)
                             } else {
-                                "Your eating window closes in $lead min (at $endLabel)."
+                                String.format(locale, strings.windowCloseSoonPattern, lead, endLabel)
                             }
                             result += PlannedReminder(
                                 requestCode = ReminderKind.WINDOW_CLOSE.baseRequestCode + lead,
                                 kind = ReminderKind.WINDOW_CLOSE,
                                 leadMinutes = lead,
                                 triggerAt = triggerAt,
-                                title = "Eating Window Closing",
+                                title = strings.windowCloseTitle,
                                 body = body
                             )
                         }
@@ -224,8 +259,8 @@ class OmadReminderScheduler(private val context: Context) {
                     kind = ReminderKind.WEIGH_IN,
                     leadMinutes = 0,
                     triggerAt = triggerAt,
-                    title = "Daily Weigh-In Reminder",
-                    body = "Time to log your daily weight ($weighInLabel)."
+                    title = strings.weighInTitle,
+                    body = String.format(locale, strings.weighInBodyPattern, weighInLabel)
                 )
             }
 

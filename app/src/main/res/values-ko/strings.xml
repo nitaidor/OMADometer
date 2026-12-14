@@ -1,0 +1,663 @@
+<resources>
+    <string name="app_name">OMADometer</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">홈</string>
+    <string name="nav_today">오늘</string>
+    <string name="nav_weight">체중</string>
+    <string name="nav_calendar">캘린더</string>
+    <string name="nav_settings">설정</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="action_back">뒤로</string>
+    <string name="action_cancel">취소</string>
+    <string name="action_close">닫기</string>
+    <string name="action_save">저장</string>
+    <string name="action_delete">삭제</string>
+    <string name="action_edit">편집</string>
+    <string name="action_remove">제거</string>
+    <string name="action_done">완료</string>
+    <string name="action_ok">확인</string>
+    <string name="action_retry">다시 시도</string>
+    <string name="action_settings">설정</string>
+    <string name="action_expand">펼치기</string>
+    <string name="action_collapse">접기</string>
+    <string name="action_select">선택</string>
+    <string name="action_select_all">모두 선택</string>
+    <string name="action_deselect_all">선택 모두 해제</string>
+    <string name="action_allow">허용</string>
+    <string name="action_send">보내기</string>
+    <string name="action_sending">보내는 중...</string>
+    <string name="label_not_set">설정 안 됨</string>
+    <string name="label_optional">선택 사항</string>
+    <string name="label_selected">선택됨</string>
+
+    <!-- Language & Units -->
+    <string name="lang_system_default">시스템 기본값</string>
+    <string name="unit_g">g</string>
+    <string name="unit_mg">mg</string>
+    <string name="unit_ml">ml</string>
+    <string name="unit_oz">oz</string>
+    <string name="unit_fl_oz">fl oz</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_lbs">lbs</string>
+    <string name="unit_cm">cm</string>
+    <string name="unit_ft">ft</string>
+    <string name="unit_in">in</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_hour_short">시간</string>
+    <string name="unit_minute_short">분</string>
+    <string name="unit_second_short">초</string>
+    <string name="unit_years_short">%d세</string>
+    <string name="unit_years_full">%d세</string>
+    <string name="label_bmi_value">BMI %s</string>
+    <string name="macro_short_p">단</string>
+    <string name="macro_short_c">탄</string>
+    <string name="macro_short_f">지</string>
+    <string name="macro_summary_line">단 %1$sg \u00B7 탄 %2$sg \u00B7 지 %3$sg</string>
+    <string name="kcal_macros_line">%1$s kcal \u00B7 단 %2$sg \u00B7 탄 %3$sg \u00B7 지 %4$sg</string>
+
+    <!-- Weight Remaining -->
+    <string name="weight_goal_reached">목표 달성!</string>
+    <string name="weight_to_lose">감량 목표까지 %1$s %2$s 남음</string>
+    <string name="weight_to_gain">증량 목표까지 %1$s %2$s 남음</string>
+
+    <!-- Fasting Timer -->
+    <string name="timer_off_headline">단식 일정 꺼짐</string>
+    <string name="timer_off_countdown">활성화된 시간 창 없음</string>
+    <string name="timer_off_subtitle">설정에서 OMAD 또는 식사 시간 창을 켜세요</string>
+    <string name="timer_meal_now_headline">OMAD 식사 시간</string>
+    <string name="timer_meal_now_countdown">현재 OMAD 진행 중</string>
+    <string name="timer_scheduled_at">%s 예정</string>
+    <string name="timer_meal_approaching_headline">식사 시간 임박</string>
+    <string name="timer_in_duration">%s 후</string>
+    <string name="timer_fasting_headline">단식 중</string>
+    <string name="timer_meal_in">식사까지 %s</string>
+    <string name="timer_daily_omad_at">매일 OMAD: %s</string>
+    <string name="timer_eating_window_range">식사 시간 창: %1$s \u2013 %2$s</string>
+    <string name="timer_window_open_headline">식사 시간 창 열림</string>
+    <string name="timer_closes_in">종료까지 %s</string>
+    <string name="timer_window_opens_in">시작까지 %s</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">OMAD 및 체중 측정 알림</string>
+    <string name="notif_channel_desc">OMAD 식사 전, 식사 시간 창 시작/종료, 매일 체중 측정 알림을 보냅니다</string>
+    <string name="notif_default_body">일정 알림</string>
+    <string name="notif_omad_title">OMAD 식사 알림</string>
+    <string name="notif_omad_now">OMAD 식사 시간(%s)입니다.</string>
+    <string name="notif_omad_soon">OMAD 식사(%1$s)까지 %2$d분 남았습니다.</string>
+    <string name="notif_window_open_title">식사 시간 창 시작</string>
+    <string name="notif_window_open_now">식사 시간 창(%s)이 열렸습니다.</string>
+    <string name="notif_window_open_soon">식사 시간 창이 %1$d분 후(%2$s)에 열립니다.</string>
+    <string name="notif_window_close_title">식사 시간 창 종료</string>
+    <string name="notif_window_close_now">식사 시간 창(%s)이 닫혔습니다.</string>
+    <string name="notif_window_close_soon">식사 시간 창이 %1$d분 후(%2$s)에 닫힙니다.</string>
+    <string name="notif_weighin_title">매일 체중 측정 알림</string>
+    <string name="notif_weighin_body">오늘의 체중을 기록할 시간입니다(%s).</string>
+
+    <!-- Dashboard & Widgets -->
+    <string name="metric_calories_eaten">섭취 칼로리</string>
+    <string name="metric_protein">단백질</string>
+    <string name="metric_carbs">탄수화물</string>
+    <string name="metric_fat">지방</string>
+    <string name="metric_calories_value">%s kcal</string>
+    <string name="metric_calories_burned_short">-%s kcal 소모</string>
+    <string name="metric_calories_negative">-%s kcal</string>
+    <string name="metric_grams_value">%sg</string>
+    <string name="metric_of_grams_target">목표 %dg</string>
+    <string name="metric_calories_left">%d kcal 남음</string>
+    <string name="metric_calories_over">%d kcal 초과</string>
+    <string name="metric_target_kcal">목표: %d kcal</string>
+    <string name="metric_no_target_set">목표 미설정</string>
+    <string name="metric_no_target_short">목표 없음</string>
+    <string name="metric_tap_to_configure">탭하여 설정</string>
+    <string name="metric_for_this_date">이 날짜 기준</string>
+    <string name="metric_all_hidden">대시보드의 모든 영양 지표가 설정에서 숨겨져 있습니다.</string>
+    <string name="metric_burned_value">소모: %s kcal</string>
+    <string name="metric_net_badge">순 칼로리: %s</string>
+    <string name="metric_kcal_left_to_burn">남은 소모 목표 %1$d kcal \u00B7 목표: %2$d kcal</string>
+    <string name="metric_left_to_burn_only">남은 소모 목표 %d kcal</string>
+    <string name="metric_burn_target_reached">소모 목표 달성! \u00B7 목표: %d kcal</string>
+    <string name="metric_burn_target_reached_only">소모 목표 달성!</string>
+    <string name="metric_no_burn_target_tap">소모 목표 없음 \u00B7 탭하여 설정</string>
+    <string name="metric_no_burn_target_date">소모 목표 없음 (%s)</string>
+    <string name="metric_no_burn_target">소모 목표 없음</string>
+    <string name="metric_net_signed_positive">+%d kcal</string>
+    <string name="metric_net_signed_negative">%d kcal</string>
+    <string name="metric_net_zero">0 kcal</string>
+    <string name="widget_current_weight">현재 체중</string>
+    <string name="widget_desired_weight">목표 체중</string>
+    <string name="widget_no_weighin_yet">체중 기록 없음</string>
+    <string name="widget_tap_to_set">탭하여 설정</string>
+
+    <!-- Widget Labels -->
+    <string name="widget_label_summary">영양 요약</string>
+    <string name="widget_label_calories">섭취 및 순 칼로리</string>
+    <string name="widget_label_timer">단식 타이머</string>
+    <string name="widget_label_compact">칼로리 및 단식</string>
+    <string name="widget_label_weight">체중 및 목표</string>
+
+    <!-- Shared Cards & Sheets -->
+    <string name="default_meal_title">식사</string>
+    <string name="default_scanned_meal_title">스캔한 식사</string>
+    <string name="default_logged_meal_title">기록한 식사</string>
+    <string name="default_activity_title">활동</string>
+    <plurals name="items_count">
+        <item quantity="other">%d개 항목</item>
+    </plurals>
+    <string name="sheet_log_meal_or_activity">식사 또는 활동 기록</string>
+    <string name="sheet_log_a_meal">식사 기록</string>
+    <string name="sheet_take_photo">사진 찍기</string>
+    <string name="sheet_take_photo_desc">카메라 + AI로 음식 스캔</string>
+    <string name="sheet_choose_gallery">갤러리에서 선택</string>
+    <string name="sheet_choose_gallery_desc">기존 식사 사진을 골라 스캔</string>
+    <string name="sheet_log_without_photo">사진 없이 기록</string>
+    <string name="sheet_log_without_photo_desc">음식을 입력하거나 저장된 음식을 골라 한 번에 조회</string>
+    <string name="sheet_log_activity">활동 기록 (소모 칼로리)</string>
+    <string name="sheet_log_activity_desc">운동 또는 활동 소모 칼로리 직접 기록</string>
+    <string name="error_future_time_select">미래 시간은 선택할 수 없습니다.</string>
+
+    <!-- Home / Today Screen -->
+    <string name="home_setup_ai_prompt">식사를 스캔하려면 설정에서 로그인하거나 AI API 키를 추가하세요.</string>
+    <string name="home_action_setup">설정하기</string>
+    <string name="home_builtin_issue_prefix">기본 제공 AI: %s</string>
+    <string name="home_check_account_settings">설정에서 계정을 확인하세요.</string>
+    <string name="home_action_fix">해결</string>
+    <string name="home_key_issue_format">%1$s: %2$s</string>
+    <string name="home_check_key_settings">설정에서 API 키를 확인하세요.</string>
+    <string name="home_action_fix_key">키 확인</string>
+    <string name="home_weight_bmi_format">체중: %1$s \u00B7 %2$s</string>
+    <string name="home_weight_only_format">체중: %s</string>
+    <string name="home_no_weighin_logged">아직 체중 기록이 없습니다</string>
+    <string name="home_goal_format">목표: %s</string>
+    <string name="home_set_desired_weight_settings">설정에서 목표 체중을 지정하세요</string>
+    <string name="home_updating_ai_targets">AI 목표 업데이트 중...</string>
+    <string name="action_weigh_in">체중 기록</string>
+    <string name="home_log_section_title">식사 또는 활동 기록</string>
+    <string name="action_camera">카메라</string>
+    <string name="action_gallery">갤러리</string>
+    <string name="home_log_without_photo_btn">사진 없이 기록 (음식 입력)</string>
+    <string name="home_todays_entries">오늘의 기록</string>
+    <string name="home_entries_logged_count">%d건 기록됨</string>
+    <string name="home_no_entries_today">오늘 기록된 식사나 활동이 아직 없습니다. 위에서 사진을 찍거나 음식을 입력하거나 소모 칼로리를 기록해 보세요.</string>
+
+    <!-- Weigh-In Dialog & Profile -->
+    <string name="weighin_time_title">체중 측정 시간</string>
+    <string name="weighin_dialog_edit">체중 기록 편집</string>
+    <string name="weighin_dialog_log">체중 기록</string>
+    <string name="weighin_delete_desc">체중 기록 삭제</string>
+    <string name="weighin_weight_label">체중 (%s)</string>
+    <string name="weighin_weight_placeholder_imperial">예: 165.0</string>
+    <string name="weighin_weight_placeholder_metric">예: 75.0</string>
+    <string name="weighin_body_profile">신체 프로필</string>
+    <string name="weighin_edit_profile_desc">프로필 편집</string>
+    <string name="weighin_profile_setup_title">프로필 정보 (자동 AI 목표 계산용)</string>
+    <string name="weighin_profile_edit_title">프로필 정보 편집</string>
+    <string name="profile_height_cm_label">키 (cm)</string>
+    <string name="profile_height_cm_placeholder">예: 175</string>
+    <string name="profile_height_ft_label">키 (ft)</string>
+    <string name="profile_height_inches_label">인치</string>
+    <string name="profile_select_dob">생년월일 선택</string>
+    <string name="profile_dob_button">생년월일: %s</string>
+    <string name="profile_biological_sex">생물학적 성별</string>
+    <string name="sex_male">남성</string>
+    <string name="sex_female">여성</string>
+    <string name="error_invalid_weight">0보다 큰 올바른 체중을 입력하세요.</string>
+    <string name="error_future_weighin">체중 측정 날짜와 시간은 미래일 수 없습니다.</string>
+    <string name="error_invalid_height_cm">올바른 키(cm)를 입력하세요.</string>
+    <string name="error_invalid_height_imperial">올바른 피트와 인치(0\u201311 in)를 입력하세요.</string>
+    <string name="error_future_dob">생년월일은 미래일 수 없습니다.</string>
+    <string name="weighin_saved">체중이 저장되었습니다.</string>
+    <string name="weighin_saved_missing_profile">체중이 저장되었습니다. 자동 목표 계산을 위해 %s 항목을 추가하세요.</string>
+    <string name="weighin_saved_targets_updated">체중이 저장되고 AI 일일 목표가 업데이트되었습니다.</string>
+    <string name="weighin_saved_with_note">체중이 저장되었습니다. %s</string>
+    <string name="weighin_removed">체중 기록이 삭제되었습니다.</string>
+    <string name="profile_field_weighin">체중 기록</string>
+    <string name="profile_field_height">키</string>
+    <string name="profile_field_dob">생년월일</string>
+    <string name="profile_field_sex">성별</string>
+    <string name="auto_targets_no_key">활성화된 OMADometer 계정 또는 API 키가 없습니다. 자동 목표를 계산하려면 설정에서 로그인하거나 키를 추가하세요.</string>
+    <string name="auto_targets_failed">자동 영양 목표를 계산하지 못했습니다.</string>
+
+    <!-- Weight Loss Screen -->
+    <string name="weight_loss_title">체중 감량 추적</string>
+    <string name="weight_return_current_month">이번 달로\n돌아가기</string>
+    <string name="weight_updating_ai_targets">자동 AI 목표 업데이트 중...</string>
+    <string name="weight_monthly_averages">월간 평균</string>
+    <plurals name="logged_days_count">
+        <item quantity="other">기록된 날짜 %d일</item>
+    </plurals>
+    <string name="weight_avg_eaten">평균 섭취</string>
+    <string name="weight_avg_burned">평균 소모</string>
+    <string name="weight_avg_net">평균 순 칼로리</string>
+    <string name="weight_weighins_month">체중 기록 (%s)</string>
+    <string name="weight_tap_to_edit">항목을 탭하여 편집</string>
+    <string name="weight_none_in_month">%s에 아직 체중 기록이 없습니다. 위의 + 체중 기록을 탭하여 추적을 시작하세요.</string>
+    <string name="weight_trend_title">체중 추이</string>
+    <string name="weight_no_entries_plot">이번 달 그래프에 표시할 체중 기록이 없습니다.</string>
+    <string name="weight_day_1">1일</string>
+    <string name="weight_day_n">%d일</string>
+    <string name="weight_dashed_desired">점선: 목표 체중 (%s)</string>
+
+    <!-- Calendar & Day Timeline -->
+    <string name="calendar_title">식사 캘린더</string>
+    <string name="calendar_this_month">이번 달</string>
+    <string name="calendar_prev_month">이전 달</string>
+    <string name="calendar_next_month">다음 달</string>
+    <string name="timeline_log_fab">기록</string>
+    <string name="timeline_weight_bmi_time">체중: %1$s \u00B7 %2$s (%3$s)</string>
+    <string name="timeline_weight_time">체중: %1$s (%2$s)</string>
+    <string name="timeline_weight_none">체중: 이 날 기록 없음</string>
+    <string name="timeline_weight_future">체중: 미래 날짜</string>
+    <string name="timeline_add_weigh_in">+ 체중 기록</string>
+    <string name="timeline_fasting_off">단식 일정: 꺼짐</string>
+    <string name="timeline_omad_meal_at">OMAD 식사 시간: %s</string>
+    <string name="timeline_eating_window_at">식사 시간 창: %1$s \u2013 %2$s</string>
+    <string name="timeline_band_eating_window">식사 시간 창</string>
+    <string name="timeline_band_omad">OMAD</string>
+
+    <!-- Camera & Photo Review -->
+    <string name="camera_title">식사 사진 스캔</string>
+    <string name="camera_permission_title">식사 사진을 찍으려면 카메라 권한이 필요합니다.</string>
+    <string name="camera_permission_subtitle">아래에서 권한을 허용하거나 갤러리에서 기존 사진을 선택할 수 있습니다.</string>
+    <string name="camera_grant_permission">카메라 권한 허용</string>
+    <string name="camera_choose_gallery_instead">갤러리에서 선택하기</string>
+    <string name="camera_error_preview">카메라 미리보기를 시작할 수 없습니다.</string>
+    <string name="camera_error_capture">사진 촬영에 실패했습니다.</string>
+    <string name="camera_take_photo_desc">사진 찍기</string>
+    <string name="photo_review_title">사진 확인</string>
+    <string name="photo_review_analyze">사진 분석</string>
+    <string name="photo_review_preview_desc">식사 사진 미리보기</string>
+    <string name="photo_review_context_title">AI를 위한 추가 설명 (선택 사항)</string>
+    <string name="photo_review_context_desc">제거한 껍질, 조리용 오일, 숨겨진 속재료, 일부만 먹은 경우 등 사진에서 잘 보이지 않는 정보를 알려주세요.</string>
+    <string name="photo_review_context_placeholder">예: \"닭 껍질은 먹지 않음\", \"올리브 오일 1큰술로 조리\"</string>
+
+    <!-- Text Batch & Saved Foods Picker -->
+    <string name="picker_saved_foods_title">저장된 음식에서 선택</string>
+    <string name="picker_search_placeholder">저장된 음식 검색...</string>
+    <string name="picker_empty_saved">변환 표에 저장된 음식이 아직 없습니다.</string>
+    <string name="picker_no_search_match">\"%s\"와 일치하는 음식이 없습니다.</string>
+    <string name="picker_done_count">완료 (%d개 선택됨)</string>
+    <string name="batch_title">사진 없이 기록</string>
+    <string name="batch_continue_saved">저장된 음식으로 계속 (AI 호출 없음)</string>
+    <string name="batch_get_foods_mixed">음식 불러오기 (새 음식 AI + 저장됨 %d개)</string>
+    <string name="batch_get_foods">음식 및 비율 가져오기</string>
+    <string name="batch_target_date">대상 날짜: %s</string>
+    <string name="batch_no_ai_warning">새 음식을 분석하기 전에 설정에서 로그인하거나 AI API 키를 추가하세요.</string>
+    <string name="batch_intro_title">저장된 음식 선택 또는 새 항목 입력</string>
+    <string name="batch_intro_body">\u2022 아래의 저장된 표에서 음식만 고르면 AI 호출이 전혀 발생하지 않습니다 (토큰 0, 즉시 반영).\n\u2022 텍스트 상자에 새 음식을 입력하면 활성화된 AI 제공업체가 한 번에 비율을 조회합니다.</string>
+    <string name="batch_new_foods_label">새 음식 (AI에 요청):</string>
+    <string name="batch_new_foods_field_label">저장되지 않은 새 음식 (저장된 음식만 사용할 경우 선택 사항)</string>
+    <string name="batch_new_foods_placeholder">예: \"스테이크, 삶은 백미 두 숟가락, 삶은 달걀 4개\"</string>
+    <string name="batch_saved_section_title">저장된 음식 변환 표</string>
+    <string name="batch_browse_saved">저장된 목록 보기</string>
+    <string name="batch_browse_count">목록 (%d)</string>
+    <string name="batch_selected_from_chart">저장된 표에서 선택됨 (%d):</string>
+
+    <!-- Meal Editor & Meal Details -->
+    <string name="meal_time_title">식사 시간</string>
+    <string name="meal_delete_title">식사를 삭제할까요?</string>
+    <string name="meal_delete_confirm_details">이 식사가 영구적으로 삭제되고 해당 날짜의 합계가 업데이트됩니다.</string>
+    <string name="meal_delete_confirm_editor">이 식사를 삭제하고 해당 날짜의 칼로리 및 영양소 합계를 다시 계산합니다.</string>
+    <string name="meal_details_title">식사 상세</string>
+    <string name="meal_delete_desc">식사 삭제</string>
+    <string name="meal_edit_btn">식사 편집</string>
+    <string name="meal_not_found">식사를 찾을 수 없습니다.</string>
+    <string name="meal_review_title">식사 검토</string>
+    <string name="meal_units_friendly">익숙한 단위</string>
+    <string name="meal_units_detailed_imperial">상세 단위 (oz / fl oz)</string>
+    <string name="meal_units_detailed_metric">상세 단위 (g / ml)</string>
+    <string name="meal_total_nutrition">총 영양 성분</string>
+    <string name="meal_food_items_count">음식 항목 (%d)</string>
+    <string name="meal_retry_context_title">추가 설명으로 다시 시도</string>
+    <string name="meal_retry_context_body">세부 정보나 수정 사항을 입력하세요 (예: \"닭 껍질 안 먹음\", \"감자튀김 제외\", \"밥은 1컵\"). 직접 추가하거나 저장 목록에서 고른 음식은 유지됩니다.</string>
+    <string name="meal_retry_context_label">추가 설명</string>
+    <string name="meal_retry_context_placeholder">예: \"껍질 안 먹음, 감자튀김 제외\"</string>
+    <string name="meal_retry_btn">다시 분석</string>
+    <string name="meal_reanalyzing">추가 설명과 함께 다시 분석 중...</string>
+    <string name="meal_retry_with_context_btn">추가 설명으로 분석 다시 시도</string>
+    <string name="meal_add_food_placeholder">+ 음식 추가 (예: 달걀 3개)</string>
+    <string name="meal_add_food_desc">음식 추가</string>
+    <string name="meal_saved_foods_desc">저장된 음식</string>
+    <string name="meal_analyzing_ai">AI로 식사 분석 중...</string>
+    <string name="meal_analyzing_ai_sub">익숙한 단위, 정확한 비율, 칼로리 및 탄단지를 추정하고 있습니다.</string>
+    <string name="meal_could_not_load">식사를 불러올 수 없습니다</string>
+    <string name="meal_total_header">총합: %s kcal</string>
+    <string name="meal_title_label">식사 이름</string>
+    <string name="meal_total_card">식사 합계</string>
+    <string name="meal_empty_items">이 식사에 아직 항목이 없습니다. 아래에서 추가하세요.</string>
+    <string name="meal_fetching_ratio">분량 비율 및 영양소 가져오는 중...</string>
+    <string name="meal_ratio_format">비율: %1$s %2$s = %3$s %4$s</string>
+    <string name="meal_chart_badge">변환 표</string>
+    <string name="meal_remove_item_desc">%s 제거</string>
+    <string name="meal_error_missing_id">식사 ID가 없습니다.</string>
+    <string name="meal_error_not_found">식사를 찾을 수 없습니다.</string>
+    <string name="meal_error_no_photo">선택된 식사 사진이 없습니다.</string>
+    <string name="meal_error_read_photo">사진을 읽을 수 없습니다: %s</string>
+    <string name="meal_error_unknown">알 수 없는 오류</string>
+    <string name="meal_error_no_ai_retry">활성화된 OMADometer 계정 또는 API 키가 없습니다. 설정에서 로그인하거나 키를 추가한 뒤 다시 시도를 탭하세요.</string>
+    <string name="meal_error_no_ai">활성화된 OMADometer 계정 또는 API 키가 없습니다. 설정에서 로그인하거나 키를 추가하세요.</string>
+    <string name="meal_error_no_ai_short">활성화된 OMADometer 계정 또는 API 키가 없습니다. 설정에서 로그인하거나 키를 추가하세요.</string>
+    <string name="meal_error_analyze_photo">사진을 분석하지 못했습니다.</string>
+    <string name="meal_error_no_foods_selected">선택하거나 입력한 음식이 없습니다.</string>
+    <string name="meal_error_analyze_foods">음식을 분석하지 못했습니다.</string>
+    <string name="meal_error_fetch_ratio">음식 비율을 가져오지 못했습니다.</string>
+    <string name="meal_error_photo_cache">사진이 더 이상 캐시에 없습니다.</string>
+    <string name="meal_error_reanalyze">식사를 다시 분석하지 못했습니다.</string>
+    <string name="meal_error_wait_loading">불러오는 중인 음식 항목이 끝날 때까지 기다리거나 제거하세요.</string>
+    <string name="meal_error_enter_qty">최소 한 가지 음식 항목에 0보다 큰 수량을 입력하세요.</string>
+    <string name="meal_error_future">미래 시간으로 식사를 기록할 수 없습니다.</string>
+    <string name="meal_error_save">식사를 저장할 수 없습니다.</string>
+    <string name="meal_error_delete">식사를 삭제하지 못했습니다.</string>
+
+    <!-- Activity Editor & Details -->
+    <string name="activity_details_title">활동 상세</string>
+    <string name="activity_delete_title">활동을 삭제할까요?</string>
+    <string name="activity_delete_confirm_details">이 활동이 영구적으로 삭제되고 해당 날짜의 소모 및 순 칼로리가 업데이트됩니다.</string>
+    <string name="activity_delete_confirm_editor">이 활동을 삭제하고 해당 날짜의 소모 및 순 칼로리를 다시 계산합니다.</string>
+    <string name="activity_edit_btn">활동 편집</string>
+    <string name="activity_log_title">활동 기록</string>
+    <string name="activity_not_found">활동을 찾을 수 없습니다.</string>
+    <string name="activity_error_not_found">활동을 찾을 수 없습니다.</string>
+    <string name="activity_calories_burned">소모 칼로리</string>
+    <string name="activity_notes_label">메모</string>
+    <string name="activity_time_title">활동 시간</string>
+    <string name="activity_save_changes">변경 사항 저장</string>
+    <string name="activity_save_btn">활동 저장</string>
+    <string name="activity_name_label">활동 이름</string>
+    <string name="activity_name_placeholder">예: 달리기, 헬스, 걷기</string>
+    <string name="activity_burned_field_label">소모 칼로리 (kcal)</string>
+    <string name="activity_burned_placeholder">예: 350</string>
+    <string name="activity_notes_field_label">메모 (선택 사항)</string>
+    <string name="activity_notes_placeholder">예: 경사 걷기 45분</string>
+    <string name="activity_error_calories">0보다 큰 소모 칼로리를 입력하세요.</string>
+    <string name="activity_error_future">미래 시간으로 활동을 기록할 수 없습니다.</string>
+    <string name="activity_error_save">활동을 저장하지 못했습니다.</string>
+    <string name="activity_error_delete">활동을 삭제하지 못했습니다.</string>
+
+    <!-- Saved Chart Screen -->
+    <string name="saved_chart_title">저장된 변환 표</string>
+    <string name="saved_chart_selected_count">%d개 선택됨</string>
+    <string name="saved_chart_cancel_selection">선택 취소</string>
+    <string name="saved_chart_delete_selected">선택 항목 삭제</string>
+    <string name="saved_chart_search_placeholder">저장된 음식 검색...</string>
+    <string name="saved_chart_empty">아직 저장된 변환 기록이 없습니다. 스캔한 음식과 + 추가 항목은 1단위 기준으로 자동 정규화되어 여기에 저장됩니다.</string>
+    <string name="saved_chart_no_match">\"%s\"와 일치하는 저장된 음식이 없습니다.</string>
+    <string name="saved_chart_delete_single_title">\"%s\" 항목을 삭제할까요?</string>
+    <plurals name="entries_selected_delete_title">
+        <item quantity="other">선택한 %d개 항목을 삭제할까요?</item>
+    </plurals>
+    <string name="saved_chart_delete_single_body">저장된 식사 기록의 영양 정보는 유지되지만, + 추가 사용 시 이 음식을 AI에 다시 조회하게 됩니다.</string>
+    <string name="saved_chart_delete_mass_body">저장된 식사 기록의 영양 정보는 유지되지만, + 추가 사용 시 이 음식들을 AI에 다시 조회하게 됩니다.</string>
+    <string name="saved_chart_delete_count_btn">삭제 (%d)</string>
+    <string name="saved_chart_edit_desc">%s 편집</string>
+    <string name="saved_chart_remove_desc">%s 제거</string>
+    <string name="saved_chart_edit_dialog_title">저장된 음식 비율 편집</string>
+    <string name="saved_chart_ratio_per_unit">1 %s당 비율</string>
+    <string name="saved_chart_default_unit">단위</string>
+    <string name="saved_chart_exact_qty_label">정확한 수량 (%s)</string>
+    <string name="saved_chart_calories_label">칼로리 (kcal)</string>
+    <string name="saved_chart_protein_label">단백질 (g)</string>
+    <string name="saved_chart_carbs_label">탄수화물 (g)</string>
+    <string name="saved_chart_fat_label">지방 (g)</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">설정</string>
+    <string name="settings_ai_section_title">AI 및 API 키</string>
+    <string name="settings_ai_mode_built_in">기본 제공 AI</string>
+    <string name="settings_ai_mode_byok">BYOK</string>
+    <string name="settings_no_omad_account">OMADometer 계정 없음</string>
+    <string name="settings_daily_fair_use_summary">일일 공정 사용량: 오늘 %1$d / %2$d 사용</string>
+    <string name="settings_tap_manage_account">탭하여 계정 관리</string>
+    <string name="settings_tap_enter_credentials">탭하여 사용자 이름 및 비밀번호 입력</string>
+    <string name="settings_action_check">확인</string>
+    <string name="settings_no_active_key">활성화된 API 키 없음</string>
+    <string name="settings_key_preview_count">%1$s (%2$d개 저장됨)</string>
+    <string name="settings_tap_to_manage">탭하여 관리</string>
+    <string name="settings_tap_add_key">탭하여 Gemini, Claude 또는 ChatGPT 키 추가</string>
+    <string name="settings_action_check_key">키 확인</string>
+    <string name="settings_body_profile_section">신체 프로필 및 체중 측정 알림</string>
+    <string name="settings_latest_weighin">최근 체중 측정: %s</string>
+    <string name="settings_no_weighin_yet">체중 기록 없음 (홈 또는 체중 탭에서 기록)</string>
+    <string name="settings_height_label">키</string>
+    <string name="settings_dob_label">생년월일</string>
+    <string name="settings_dob_age_format">%1$s (%2$d세)</string>
+    <string name="settings_desired_weight_label">목표 체중</string>
+    <string name="settings_edit_profile_goal">프로필 및 목표 편집</string>
+    <string name="settings_desired_weight_field">목표 체중 (%s)</string>
+    <string name="settings_desired_weight_hint">목표 체중 (선택 사항)</string>
+    <string name="settings_save_profile_goal">프로필 및 목표 저장</string>
+    <string name="settings_daily_weighin_reminder">매일 체중 측정 알림</string>
+    <string name="settings_weighin_reminder_time">체중 측정 알림 시간</string>
+    <string name="settings_targets_section">일일 영양 목표</string>
+    <string name="settings_auto_targets_title">자동 목표 (AI)</string>
+    <string name="settings_auto_targets_desc">최근 체중, 키, 나이(생년월일 기준), 생물학적 성별, 목표 체중(설정된 경우)을 자동으로 가져와 활성 AI에게 권장 일일 음식 섭취량 및 활동 소모 칼로리 목표를 요청합니다.</string>
+    <string name="settings_auto_targets_missing">자동 목표 계산에 부족한 항목: %s.</string>
+    <string name="settings_calculating_ai_targets">AI 목표 계산 중...</string>
+    <string name="settings_recalculate_now">지금 다시 계산</string>
+    <string name="settings_calories_label">칼로리</string>
+    <string name="settings_daily_burn_target">일일 소모 목표</string>
+    <string name="settings_edit_targets">목표 편집</string>
+    <string name="settings_targets_hint">항목 목표를 비활성화하려면 필드를 비워 두세요. 목표를 업데이트해도 지난 날짜의 목표는 그대로 유지됩니다.</string>
+    <string name="settings_daily_burn_target_kcal">일일 소모 목표 (kcal)</string>
+    <string name="settings_save_targets">목표 저장</string>
+    <string name="settings_clear_targets">지우기</string>
+    <string name="settings_omad_section">OMAD 및 단식 일정</string>
+    <string name="settings_omad_off">꺼짐</string>
+    <string name="settings_omad_single">OMAD</string>
+    <string name="settings_omad_window">시간 창</string>
+    <string name="settings_omad_off_desc">단식 타이머와 식사/시간 창 알림이 꺼져 있습니다.</string>
+    <string name="settings_daily_omad_time">매일 OMAD 식사 시간</string>
+    <string name="settings_notify_before_meal">식사 전 알림</string>
+    <string name="settings_window_starts">시간 창 시작</string>
+    <string name="settings_window_closes">시간 창 종료</string>
+    <string name="settings_notify_before_window_start">시간 창 시작 전 알림</string>
+    <string name="settings_notify_before_window_close">시간 창 종료 전 알림</string>
+    <string name="settings_omad_meal_picker">OMAD 식사 시간</string>
+    <string name="settings_window_start_picker">식사 시간 창 시작</string>
+    <string name="settings_window_close_picker">식사 시간 창 종료</string>
+    <string name="settings_weighin_picker">매일 체중 측정 알림</string>
+    <string name="settings_lead_minutes_chip">%d분 전</string>
+    <string name="settings_unset">미설정</string>
+    <string name="settings_exact_alarm_notice">정확한 알람 권한이 꺼져 있습니다 (알림 시간이 몇 분 정도 차이 날 수 있습니다).</string>
+    <plurals name="saved_foods_ratio_count">
+        <item quantity="other">즉시 + 추가용 음식 비율 %d개 캐시됨</item>
+    </plurals>
+    <string name="settings_appearance_section">화면 및 표시</string>
+    <string name="settings_language_label">언어</string>
+    <string name="settings_language_dialog_title">앱 언어</string>
+    <string name="settings_language_active_system">적용 중: %s</string>
+    <string name="settings_theme_label">테마</string>
+    <string name="settings_option_system">시스템</string>
+    <string name="settings_option_light">라이트</string>
+    <string name="settings_option_dark">다크</string>
+    <string name="settings_units_label">측정 단위</string>
+    <string name="settings_option_metric">미터법</string>
+    <string name="settings_option_imperial">야드파운드법</string>
+    <string name="settings_units_active_imperial">적용 중: 야드파운드법 (lbs, ft/in, oz, fl oz)</string>
+    <string name="settings_units_active_metric">적용 중: 미터법 (kg, cm, g, ml)</string>
+    <string name="settings_clock_format">시간 형식</string>
+    <string name="settings_clock_24h">24시간제</string>
+    <string name="settings_clock_12h">12시간제</string>
+    <string name="settings_date_format">날짜 형식</string>
+    <string name="settings_dashboard_visibility">홈 및 일별 대시보드 표시 항목</string>
+    <string name="settings_show_calories">섭취 칼로리 표시</string>
+    <string name="settings_show_protein">단백질 표시</string>
+    <string name="settings_show_carbs">탄수화물 표시</string>
+    <string name="settings_show_fat">지방 표시</string>
+    <string name="settings_show_burned_net">소모 및 순 칼로리 표시</string>
+    <string name="settings_show_weight_goal">체중 및 남은 목표 표시</string>
+    <string name="settings_help">도움말</string>
+    <string name="settings_report_feedback">버그 신고 / 기능 제안</string>
+    <string name="settings_about">OMADometer 정보</string>
+    <string name="settings_check_updates">업데이트 확인</string>
+
+    <!-- Language Switch & Saved Food Translation Dialogs -->
+    <plurals name="saved_foods_count">
+        <item quantity="other">저장된 음식 %d개</item>
+    </plurals>
+    <plurals name="ai_requests_count">
+        <item quantity="other">AI 요청 %d회</item>
+    </plurals>
+    <string name="lang_switch_confirm_title">%s(으)로 전환할까요?</string>
+    <string name="lang_switch_confirm_builtin">%1$s(으)로 전환하려면 먼저 %2$s 항목을 번역해야 합니다. 일일 공정 사용 한도에서 %3$s가 사용됩니다.</string>
+    <string name="lang_switch_confirm_byok">%1$s(으)로 전환하려면 먼저 %2$s 항목을 번역해야 합니다. 활성 API 키로 %3$s가 사용됩니다.</string>
+    <string name="lang_switch_confirm_btn">번역 및 전환</string>
+    <string name="lang_switch_translating_title">저장된 음식 번역 중...</string>
+    <string name="lang_switch_translating_single">%s(으)로 번역 중...</string>
+    <string name="lang_switch_translating_batch">%1$s(으)로 번역 중 (일괄 %2$d / %3$d)...</string>
+    <string name="lang_switch_blocked_title">언어 전환에 AI 필요</string>
+    <string name="lang_switch_blocked_body">%2$s(으)로 전환하기 전에 번역해야 하는 %1$s 항목이 있습니다. 인터넷에 연결하고 설정에서 기본 제공 AI에 로그인하거나 API 키를 추가하세요.</string>
+    <string name="lang_switch_error_title">저장된 음식을 번역하지 못했습니다</string>
+    <string name="lang_switch_error_fallback">저장된 음식 번역에 실패했습니다.</string>
+
+    <!-- Settings ViewModel Status Messages -->
+    <string name="vm_empty_credentials">사용자 이름과 비밀번호는 비워 둘 수 없습니다.</string>
+    <string name="vm_signed_in_as">%s(으)로 로그인되었습니다.</string>
+    <string name="vm_error_save_creds">암호화된 로그인 정보를 저장할 수 없습니다.</string>
+    <string name="vm_invalid_credentials">사용자 이름 또는 비밀번호가 올바르지 않습니다.</string>
+    <string name="vm_signed_out">기본 제공 AI에서 로그아웃했습니다.</string>
+    <string name="vm_verifying_account">OMADometer 계정 확인 중...</string>
+    <string name="vm_error_decrypt_creds">저장된 로그인 정보를 복호화할 수 없습니다.</string>
+    <string name="vm_empty_api_key">API 키는 비워 둘 수 없습니다.</string>
+    <string name="vm_saved_checking_key">\"%s\" 저장됨. 키 확인 중...</string>
+    <string name="vm_error_encrypt_key">API 키를 암호화할 수 없습니다.</string>
+    <string name="vm_checking_key">API 키 확인 중...</string>
+    <string name="vm_error_decrypt_key">저장된 키를 복호화할 수 없습니다.</string>
+    <string name="vm_profile_saved">프로필이 저장되었습니다.</string>
+    <string name="vm_auto_targets_disabled">자동 목표가 비활성화되었습니다. 목표를 직접 편집할 수 있습니다.</string>
+    <string name="vm_add_missing_targets">자동 목표를 계산하려면 %s 항목을 추가하세요.</string>
+    <string name="vm_ai_targets_updated">AI 일일 목표가 업데이트되었습니다.</string>
+    <string name="vm_daily_targets_saved">일일 목표가 저장되었습니다.</string>
+    <string name="vm_saved_chart_cleared">저장된 변환 표가 비워졌습니다.</string>
+    <string name="vm_account_verified">계정이 확인되었습니다.</string>
+    <string name="vm_daily_fair_use_reached">일일 공정 사용 한도에 도달했습니다.</string>
+    <string name="vm_key_valid_working">키가 유효하며 정상 작동합니다.</string>
+    <string name="vm_key_rejected">API 키가 거부되었습니다.</string>
+    <string name="vm_rate_limit_reached">요청 속도 제한에 도달했습니다.</string>
+
+    <!-- API Keys Dialog -->
+    <string name="api_keys_rename_title">API 키 이름 변경</string>
+    <string name="api_keys_friendly_name">표시 이름</string>
+    <string name="api_keys_dialog_title">AI API 키</string>
+    <string name="api_keys_dialog_desc">키는 기기에 암호화되어 저장됩니다. 키를 선택하거나 추가하면 유효한지 자동으로 확인합니다.</string>
+    <string name="api_keys_empty">저장된 API 키가 아직 없습니다. 아래에서 제공업체를 선택해 키를 추가하세요.</string>
+    <string name="api_keys_check_desc">키 확인</string>
+    <string name="api_keys_rename_desc">이름 변경</string>
+    <string name="api_keys_add_new_header">새 키 추가</string>
+    <string name="api_keys_select_provider">AI 제공업체 선택</string>
+    <string name="api_keys_friendly_name_optional">표시 이름 (선택 사항)</string>
+    <string name="api_keys_friendly_name_placeholder">예: 개인용 %s</string>
+    <string name="api_keys_key_field_label">%s API 키</string>
+    <string name="api_keys_hide_key">키 숨기기</string>
+    <string name="api_keys_show_key">키 표시</string>
+    <string name="api_keys_add_btn"> %s 키 추가</string>
+    <string name="key_status_unchecked">아직 확인 안 됨</string>
+    <string name="key_status_checking">API 키 확인 중...</string>
+    <string name="key_status_valid">유효함</string>
+    <string name="key_status_invalid">유효하지 않은 API 키</string>
+    <string name="key_status_rate_limited">요청 제한 / 할당량 도달</string>
+    <string name="key_status_network_error">키 확인 중 네트워크 오류</string>
+
+    <!-- Built-in AI Account Dialog -->
+    <string name="builtin_account_title">OMADometer 계정</string>
+    <string name="builtin_signed_in_as">%s(으)로 로그인됨</string>
+    <string name="builtin_daily_fair_use">일일 공정 사용량: 오늘 %1$d / %2$d회 요청 사용됨</string>
+    <string name="action_sign_out">로그아웃</string>
+    <string name="builtin_sign_in_prompt">OMADometer 계정으로 로그인하세요.</string>
+    <string name="builtin_username_label">사용자 이름</string>
+    <string name="builtin_password_label">비밀번호</string>
+    <string name="builtin_hide_password">비밀번호 숨기기</string>
+    <string name="builtin_show_password">비밀번호 표시</string>
+    <string name="builtin_signing_in">로그인 중...</string>
+    <string name="action_sign_in">로그인</string>
+
+    <!-- Feedback Dialog -->
+    <string name="feedback_title">버그 신고 / 기능 제안</string>
+    <string name="feedback_type_bug">버그 신고</string>
+    <string name="feedback_type_feature">기능 요청</string>
+    <string name="feedback_summary_label">요약</string>
+    <string name="feedback_bug_summary_hint">문제에 대한 간단한 설명</string>
+    <string name="feedback_feature_summary_hint">아이디어의 간단한 요약</string>
+    <string name="feedback_details_label">세부 내용</string>
+    <string name="feedback_bug_details_hint">무슨 일이 발생했는지와 재현 방법...</string>
+    <string name="feedback_feature_details_hint">이 기능이 어떻게 동작해야 하는지 설명...</string>
+    <string name="feedback_attach_screenshots">스크린샷 첨부 (선택 사항, 최대 3장)</string>
+    <string name="feedback_add_screenshots_count">스크린샷 추가 (%d/3)</string>
+    <string name="feedback_screenshot_desc">스크린샷</string>
+    <string name="feedback_remove_screenshot_desc">스크린샷 제거</string>
+    <string name="feedback_contact_label">연락처 (선택 사항)</string>
+    <string name="feedback_contact_hint">답변을 원할 경우 이메일 또는 아이디</string>
+    <string name="feedback_include_tech_info">기술 정보 포함</string>
+    <string name="feedback_error_empty">요약과 세부 내용을 모두 입력하세요.</string>
+    <string name="feedback_error_read_images">첨부된 스크린샷을 읽을 수 없습니다.</string>
+    <string name="feedback_sent_success">감사합니다! 의견이 전송되었습니다.</string>
+
+    <!-- About & Updates Dialogs -->
+    <string name="about_version_label">버전 %s</string>
+    <string name="about_description">AI(Gemini, Claude, ChatGPT), Jetpack Compose 및 오프라인 비율 변환 엔진을 기반으로 한 네이티브 Android 식단 관리, 단식 타이머 및 OMAD 동반자 앱입니다.</string>
+    <string name="about_view_github">GitHub에서 보기</string>
+    <string name="about_license_footer">MIT 라이선스로 배포됨 \u00B7 \u00A9 2026 OMADometer</string>
+    <string name="update_checking_title">업데이트 확인 중...</string>
+    <string name="update_checking_desc">최신 릴리스를 확인하기 위해 GitHub에 연결 중입니다.</string>
+    <string name="update_up_to_date_title">최신 버전입니다!</string>
+    <string name="update_up_to_date_body">현재 설치된 OMADometer %s 버전이 최신 버전입니다.</string>
+    <string name="update_view_past_releases">이전 릴리스 보기 (%d)</string>
+    <string name="update_available_title">새 버전이 있습니다!</string>
+    <string name="update_released_date">출시일: %s</string>
+    <string name="update_later">나중에</string>
+    <string name="update_to_tag">%s(으)로 업데이트</string>
+    <string name="update_downloading_title">%s 다운로드 중...</string>
+    <string name="update_downloading_progress">%1$d%% \u00B7 %2$s</string>
+    <string name="update_permission_title">권한 필요</string>
+    <string name="update_permission_body">%s을(를) 설치할 수 있도록 Android 설정에서 OMADometer의 알 수 없는 앱 설치를 한 번 허용해 주세요.</string>
+    <string name="update_allow_install">허용 및 설치</string>
+    <string name="update_failed_title">업데이트 확인 실패</string>
+    <string name="update_open_github">GitHub에서 릴리스 열기</string>
+
+    <!-- Help Screen -->
+    <string name="help_screen_title">도움말 및 사용 안내</string>
+    <string name="help_expand_all">모두 펼치기</string>
+    <string name="help_collapse_all">모두 접기</string>
+    <string name="help_intro">아래의 각 섹션을 탭하여 OMADometer의 모든 기능 작동 방식을 확인하세요.</string>
+
+    <string name="help_topic1_title">1. 시작하기 및 AI 연결</string>
+    <string name="help_topic1_summary">OMADometer 계정의 기본 제공 AI를 사용하거나 본인 소유의 Gemini, Claude, ChatGPT 키를 추가하세요.</string>
+    <string name="help_topic1_body">OMADometer는 설정 \u2192 AI 및 API 키에서 기본 제공 AI(OMADometer 계정 사용)와 Bring Your Own Key(BYOK)를 모두 지원합니다.\n\n\u2022 기본 제공 AI: 기본 제공 AI를 선택하고 OMADometer 계정으로 로그인하면 API 키 설정 없이 일일 공정 사용 한도 내에서 식사, 텍스트 항목 분석 및 저장된 음식 번역을 이용할 수 있습니다.\n\u2022 Bring Your Own Key (BYOK): 본인의 Google Gemini, Anthropic Claude 또는 OpenAI (ChatGPT) API 키를 사용하려면 BYOK를 선택하세요. 먼저 제공업체를 선택하고, 원하는 경우 별칭(예: \"Free Tier\")을 추가한 뒤 키를 붙여넣습니다. 저장된 키를 탭하면 활성화되며, 앱이 유효성, 속도 제한 또는 오류 여부를 자동으로 확인합니다.\n\u2022 기기 내 보안: 저장된 API 키와 OMADometer 계정 비밀번호는 모두 휴대폰 로컬에 암호화되어 저장됩니다.</string>
+
+    <string name="help_topic2_title">2. 식사 기록 (사진, 갤러리 및 텍스트)</string>
+    <string name="help_topic2_summary">접시를 스캔하거나 사진을 고르고, AI 호출 없이 저장된 음식과 함께 일괄 입력하세요.</string>
+    <string name="help_topic2_body">홈 탭, 오늘 24시간 보기 또는 캘린더의 임의 날짜에서 식사를 기록할 수 있습니다:\n\n\u2022 사진 찍기 / 갤러리에서 선택: 사진을 확인하고 분석 전에 선택적으로 AI를 위한 추가 메모(제거한 껍질, 조리 오일, 일부만 먹은 경우 등)를 입력하세요. AI가 보이는 음식을 감지해 분량을 추정하고 칼로리와 탄단지(단백질, 탄수화물, 지방)를 기록합니다. 사진은 타임라인에 작은 썸네일로 저장됩니다.\n\u2022 사진 없이 기록:\n  - 저장된 목록 보기를 탭하여 저장된 음식 변환 표에 이미 있는 음식을 선택하세요. 저장된 음식만 선택하고 새 음식 입력란을 비워 두면 AI 호출을 완전히 건너뜁니다(토큰 0, 즉시 기록).\n  - 쉼표나 줄 바꿈으로 구분하여 새 음식을 입력하세요. 숫자나 수사(예: \"삶은 달걀 네 개, 스테이크 150g, 아보카도 반 개\")를 포함하면 수량이 자동으로 채워지며, 수량 없이 입력해 나중에 채울 수도 있습니다.</string>
+
+    <string name="help_topic3_title">3. 분량 편집 및 익숙한 단위 vs. 상세 단위</string>
+    <string name="help_topic3_summary">추가 AI 호출 없이 칼로리와 영양소를 즉시 재계산하세요.</string>
+    <string name="help_topic3_body">편집기에서 식사를 열면 각 항목은 고유한 변환 비율을 유지합니다:\n\n\u2022 익숙한 단위 vs. 상세 단위: 식사 상단의 토글을 전환하여 일상적인 단위(개, 조각, 스푼, 컵)와 정확한 무게/부피(g, mg, ml 또는 야드파운드법의 oz, fl oz) 사이를 전환하세요.\n\u2022 즉시 계산: 숫자를 변경하면 네트워크 지연이나 API 사용 없이 로컬에서 해당 단위, 칼로리, 영양소가 즉시 다시 계산됩니다.\n\u2022 빠진 음식 추가 (+ 추가): 하단 입력란에 음식을 입력하세요 (예: \"삶은 달걀 3개\" 또는 \"스테이크 6 oz\"). 저장된 변환 표와 일치하면 AI 없이 즉시 불러오며, 그렇지 않으면 한 번의 빠른 조회로 기준 비율을 가져옵니다.\n\u2022 추가 설명으로 분석 다시 시도: 새로 분석한 사진, 갤러리 또는 텍스트 식사를 저장하기 전에 추가 설명으로 분석 다시 시도를 탭하여 AI에 수정 사항이나 세부 정보를 전달하세요. 직접 추가하거나 저장된 목록 보기에서 넣은 음식은 유지됩니다.\n\u2022 보기 vs. 편집: 저장된 식사를 탭하면 먼저 읽기 전용 화면이 열립니다. 분량, 날짜 또는 시간을 수정하려면 식사 편집을 탭하세요. 이전 식사를 편집할 때는 원래 음식 비율이 유지되며, 새로 추가하는 항목은 최신 변환 표를 사용합니다.</string>
+
+    <string name="help_topic4_title">4. 저장된 음식 변환 표</string>
+    <string name="help_topic4_summary">AI 덮어쓰기로부터 보호되는 1단위 기준 음식 데이터입니다.</string>
+    <string name="help_topic4_body">AI가 새로운 음식을 분석할 때마다 기준 비율이 1 익숙한 단위로 표준화되어 개인 변환 표에 저장됩니다 (예: 1조각 = 10 g = 70 kcal).\n\n\u2022 덮어쓰기 보호: 사진 스캔, 일괄 텍스트 조회 및 + 추가 요청은 이미 표에 있는 음식을 절대 덮어쓰지 않습니다. 사용자가 직접 수정한 음식을 AI가 감지하더라도 저장된 수치는 그대로 유지됩니다.\n\u2022 검색, 수정 및 삭제: 설정 \u2192 저장된 음식 변환 표를 열어 음식을 검색하고, 정확한 수량, 칼로리 또는 영양소를 수동으로 조정하거나(언어 전환 시에도 음식명과 단위가 일관되게 유지됨), 확인 후 항목을 삭제할 수 있습니다. 선택을 탭하거나 항목을 길게 눌러 여러 항목을 선택하고 한 번에 삭제하세요.</string>
+
+    <string name="help_topic5_title">5. 활동, 소모 칼로리 및 순 칼로리</string>
+    <string name="help_topic5_summary">운동을 직접 기록하고 섭취, 소모 및 순 칼로리를 추적하세요.</string>
+    <string name="help_topic5_body">식사와 함께 홈, 오늘 또는 캘린더의 어느 날짜에서나 운동이나 일상 활동으로 소모한 칼로리를 기록할 수 있습니다:\n\n\u2022 수동 입력: 활동 기록 (소모 칼로리)을 탭하고 활동 이름, 소모 칼로리, 날짜, 시간 및 선택적 메모를 입력하세요.\n\u2022 섭취 vs. 소모 vs. 순 칼로리: 일일 진행률 막대는 일일 섭취 목표가 일관되게 유지되도록 섭취 음식 기준으로 비교합니다. 영양소 바로 아래 대시보드에는 선택적 소모 목표 대비 총 소모 칼로리와 순 칼로리(섭취 빼기 소모, 예: +200 kcal 또는 -200 kcal)가 표시됩니다.</string>
+
+    <string name="help_topic6_title">6. 체중 기록, 프로필 및 체중 감량 추적</string>
+    <string name="help_topic6_summary">체중 그래프, 월간 평균 및 목표까지 남은 체중을 확인하세요.</string>
+    <string name="help_topic6_body">홈 대시보드 또는 체중 탭에서 체중과 진행 상황을 추적하세요:\n\n\u2022 체중 기록하기: 홈(또는 타임라인/체중 탭의 임의 날짜)에서 체중 기록을 탭하세요. 처음 기록할 때 키, 생년월일 및 생물학적 성별(남성 / 여성)도 입력할 수 있으며, 이후 언제든지 수정할 수 있습니다.\n\u2022 일별 및 월별 보기: 각 날짜의 24시간 보기에는 해당 날짜에 기록된 가장 최근 체중이 표시됩니다. 키가 설정되어 있으면 BMI가 자동으로 계산되어 홈, 오늘, 체중 탭의 체중 옆에 표시됩니다. 체중 탭은 월간 체중 꺾은선 그래프, 목표 체중까지 남은 킬로그램(또는 파운드) 및 섭취, 소모, 순 칼로리의 월간 평균을 보여줍니다.\n\u2022 단위: 설정 \u2192 화면 및 표시에서 시스템(기기 지역 형식 따름), 미터법(kg, cm, g, ml) 또는 야드파운드법(lbs, ft/in, oz, fl oz)을 선택하세요. 전환 시 저장된 모든 식사, 체중 및 그래프가 자동으로 변환됩니다.</string>
+
+    <string name="help_topic7_title">7. 일일 목표 및 자동 AI 목표</string>
+    <string name="help_topic7_summary">수동으로 목표를 설정하거나 신체 정보로 AI가 목표를 다시 계산하도록 하세요.</string>
+    <string name="help_topic7_body">설정 \u2192 일일 영양 목표에서 섭취 칼로리, 단백질, 탄수화물, 지방 및 소모 칼로리 목표를 설정할 수 있습니다. 추적하지 않을 항목은 비워 두세요.\n\n\u2022 자동 목표 (AI): 자동 목표를 선택하면 활성 AI 제공업체가 체중, 키, 나이(생년월일), 성별 및 목표 체중을 바탕으로 권장 일일 섭취량 및 활동 소모 목표를 계산합니다.\n\u2022 자동 업데이트: 자동 목표가 켜진 상태에서 새 체중을 기록하거나 키, 생년월일, 성별 또는 목표 체중을 수정하면 백그라운드에서 목표가 자동으로 업데이트됩니다.\n\u2022 과거 기록 보존: 오늘 목표를 업데이트해도 지난 날짜는 절대 변경되지 않으며, 과거의 모든 날짜는 당시 적용되었던 목표와 단식 일정을 그대로 유지합니다.</string>
+
+    <string name="help_topic8_title">8. OMAD 타이머, 식사 시간 창 및 알림</string>
+    <string name="help_topic8_summary">OMAD 식사 시간, 식사 시간 창 및 체중 측정 알림을 설정하세요.</string>
+    <string name="help_topic8_body">설정 \u2192 OMAD 및 단식 일정에서 단식 방식을 선택하세요:\n\n\u2022 OMAD 식사: 매일 식사 시간을 하나 지정하면 홈에 실시간 카운트다운이 표시되고 선택적으로 사전 알림(5~60분 전)을 받을 수 있습니다.\n\u2022 식사 시간 창: 시작 및 종료 시간(자정을 넘기는 야간 시간 창 포함)을 설정하고 시작 전과 종료 전에 각각 별도의 알림을 설정하세요.\n\u2022 매일 체중 측정 알림: 신체 프로필 및 체중 측정 알림에서 원하는 시간에 매일 알림을 받도록 설정할 수 있습니다.\n\u2022 정확한 알람 권한: 최신 Android / Samsung 기기에서 알람 및 리마인더 허용 안내가 표시되면 허용을 탭하여 화면이 잠겨 있을 때도 제시간에 알림이 울리도록 하세요.</string>
+
+    <string name="help_topic9_title">9. 캘린더 및 24시간 타임라인</string>
+    <string name="help_topic9_summary">과거와 미래의 날짜를 시간대별로 살펴보세요.</string>
+    <string name="help_topic9_body">\u2022 캘린더 탭: 한 달 전체를 한눈에 봅니다. 각 날짜에는 섭취 칼로리(해당 날짜의 목표 대비 색상 표시)와 활동이 기록된 경우 그 아래에 소모 칼로리가 표시됩니다.\n\u2022 24시간 타임라인 (오늘 탭 및 캘린더 일별 보기): 식사, 활동, 체중 및 해당 날짜의 식사 시간 창 또는 OMAD 표시를 시간순 24시간 격자에 보여줍니다. 현재 시간 또는 과거 날짜/시간에 식사, 활동 및 체중을 기록하거나 소급 입력할 수 있습니다(미래 시간 기록은 차단됨).\n\u2022 미래 날짜: 오늘 이후의 모든 날짜는 현재 활성 목표와 단식 일정을 이어받습니다.</string>
+
+    <string name="help_topic10_title">10. 화면 표시, 언어, 개인정보, 피드백 및 업데이트</string>
+    <string name="help_topic10_summary">언어, 테마, 형식, 대시보드 카드, 피드백 및 업데이트를 맞춤 설정하세요.</string>
+    <string name="help_topic10_body">\u2022 언어 및 저장된 음식: 설정 \u2192 화면 및 표시 \u2192 언어에서 시스템 기본값 또는 지원되는 12개 언어(히브리어 및 아랍어의 완전한 RTL 레이아웃 포함) 중 하나를 선택하세요. 새 언어로 전환하면 활성 AI 제공업체를 통해 저장된 음식 변환 표가 자동 번역되어 새 조회와 깔끔하게 일치하며, 이전에 기록된 식사와 활동은 원래 언어로 유지됩니다.\n\u2022 화면 맞춤 설정: 시스템 / 라이트 / 다크 테마, 미터법 / 야드파운드법 / 시스템 단위, 12시간제 또는 24시간제 시계, 날짜 형식(DD/MM/YYYY 또는 MM/DD/YYYY)을 선택하고 홈 및 일별 보기에 표시할 지표 카드를 켜고 끌 수 있습니다.\n\u2022 홈 화면 위젯: 휴대폰 홈 화면에 5가지 OMADometer 위젯 중 원하는 것을 추가하세요: 영양 요약 (3\u00D72\u20134\u00D72), 섭취 및 순 칼로리 (2\u00D71\u20134\u00D71), 단식 타이머 (2\u00D71), 칼로리 및 단식 (4\u00D71), 또는 체중 및 목표 (2\u00D71\u20134\u00D71). 모든 위젯은 기기의 라이트/다크 테마와 활성 앱 언어를 자동으로 따릅니다.\n\u2022 로컬 개인정보 보호: 모든 식사 기록, 사진, 체중, 저장된 음식 변환 비율 및 암호화된 자격 증명은 기기 내 로컬에만 저장됩니다. 클라우드 영양 또는 체중 데이터베이스는 사용하지 않습니다.\n\u2022 버그 신고 및 기능 제안: 설정 \u2192 버그 신고 / 기능 제안(도움말 아래)을 열어 앱에서 바로 피드백을 보내세요. 최대 3장의 선택적 스크린샷, 선택적 연락처 및 선택적 기기 진단 정보를 첨부할 수 있습니다.\n\u2022 업데이트: 설정의 업데이트 확인(또는 앱 실행 시 자동 확인)을 사용하여 앱 내 릴리스 노트를 확인하고, 최신 상태일 때 이전 릴리스 보기를 탐색하며, GitHub에서 새 릴리스를 직접 다운로드하고 설치할 수 있습니다.</string>
+</resources>

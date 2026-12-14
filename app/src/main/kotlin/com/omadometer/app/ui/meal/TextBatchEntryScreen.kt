@@ -65,16 +65,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omadometer.app.OmadApplication
+import com.omadometer.app.R
 import com.omadometer.app.data.local.SavedFoodConversionEntity
+import com.omadometer.app.data.repository.FoodTranslationRepository
 import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.data.preferences.AppSettings
+import com.omadometer.app.util.AppLocaleHelper
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -92,6 +96,9 @@ fun TextBatchEntryScreen(
         .collectAsStateWithLifecycle(emptyList())
     val settings by app.container.settingsRepository.settingsFlow
         .collectAsStateWithLifecycle(AppSettings())
+    val translations by app.container.foodTranslationRepository
+        .observeTranslationsMap(settings.languagePreference)
+        .collectAsStateWithLifecycle(emptyMap())
     val isImperial = UnitConverter.isImperial(settings.measurementUnit)
 
     // Using Foundation TextFieldState prevents Samsung Keyboard Enter duplication / IME glitches
@@ -108,9 +115,11 @@ fun TextBatchEntryScreen(
             onDismissRequest = { showSavedMenuSheet = false }
         ) {
             var search by remember { mutableStateOf("") }
-            val filtered = remember(savedFoods, search) {
+            val filtered = remember(savedFoods, search, translations) {
                 if (search.isBlank()) savedFoods else savedFoods.filter {
-                    it.displayName.contains(search, ignoreCase = true)
+                    val locName = FoodTranslationRepository.localize(it.displayName, translations)
+                    locName.contains(search, ignoreCase = true) ||
+                        it.displayName.contains(search, ignoreCase = true)
                 }
             }
 
@@ -122,14 +131,14 @@ fun TextBatchEntryScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "Pick From Saved Foods",
+                    text = stringResource(R.string.picker_saved_foods_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
                 OutlinedTextField(
                     value = search,
                     onValueChange = { search = it },
-                    placeholder = { Text("Search saved food...") },
+                    placeholder = { Text(stringResource(R.string.picker_search_placeholder)) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -144,7 +153,11 @@ fun TextBatchEntryScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = if (savedFoods.isEmpty()) "No saved foods in your conversion chart yet." else "No foods match \"$search\".",
+                            text = if (savedFoods.isEmpty()) {
+                                stringResource(R.string.picker_empty_saved)
+                            } else {
+                                stringResource(R.string.picker_no_search_match, search)
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -187,20 +200,26 @@ fun TextBatchEntryScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
+                                        val localizedFoodName = FoodTranslationRepository.localize(food.displayName, translations)
+                                        val localizedFriendlyUnit = FoodTranslationRepository.localize(food.friendlyUnit, translations)
+                                        val localizedDetailedUnit = AppLocaleHelper.localizeDetailedUnit(context, detUnit)
                                         Text(
-                                            text = food.displayName,
+                                            text = localizedFoodName,
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                         Text(
-                                            text = "1 ${food.friendlyUnit} = ${PortionRatioEngine.formatQuantity(detAmt)} $detUnit",
+                                            text = "1 $localizedFriendlyUnit = ${PortionRatioEngine.formatQuantity(detAmt)} $localizedDetailedUnit",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
-                                            text = "${PortionRatioEngine.formatCalories(food.baselineCalories)} kcal",
+                                            text = stringResource(
+                                                R.string.metric_calories_value,
+                                                PortionRatioEngine.formatCalories(food.baselineCalories)
+                                            ),
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.primary
@@ -209,7 +228,7 @@ fun TextBatchEntryScreen(
                                         if (isSelected) {
                                             Icon(
                                                 imageVector = Icons.Default.Check,
-                                                contentDescription = "Selected",
+                                                contentDescription = stringResource(R.string.label_selected),
                                                 tint = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.size(20.dp)
                                             )
@@ -228,7 +247,7 @@ fun TextBatchEntryScreen(
                         .heightIn(min = 48.dp),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("Done (${selectedSaved.size} selected)")
+                    Text(stringResource(R.string.picker_done_count, selectedSaved.size))
                 }
                 Spacer(modifier = Modifier.height(8.dp))
             }
@@ -241,12 +260,12 @@ fun TextBatchEntryScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Log Without Photo") },
+                title = { Text(stringResource(R.string.batch_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 }
@@ -282,7 +301,7 @@ fun TextBatchEntryScreen(
                             Icon(Icons.Default.Check, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Continue with Saved Foods (No AI call)",
+                                text = stringResource(R.string.batch_continue_saved),
                                 textAlign = TextAlign.Center
                             )
                         } else {
@@ -290,9 +309,9 @@ fun TextBatchEntryScreen(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = if (hasSaved) {
-                                    "Get Foods (AI for new + ${selectedSaved.size} saved)"
+                                    stringResource(R.string.batch_get_foods_mixed, selectedSaved.size)
                                 } else {
-                                    "Get Foods & Ratios"
+                                    stringResource(R.string.batch_get_foods)
                                 },
                                 textAlign = TextAlign.Center
                             )
@@ -326,7 +345,7 @@ fun TextBatchEntryScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
             Text(
-                text = "Target date: $targetDateLabel",
+                text = stringResource(R.string.batch_target_date, targetDateLabel),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -354,13 +373,13 @@ fun TextBatchEntryScreen(
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "Sign in or add an AI API key in Settings before analyzing new foods.",
+                                text = stringResource(R.string.batch_no_ai_warning),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
                         }
                         TextButton(onClick = onOpenSettings) {
-                            Text("Settings")
+                            Text(stringResource(R.string.action_settings))
                         }
                     }
                 }
@@ -375,13 +394,12 @@ fun TextBatchEntryScreen(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Pick saved foods or enter new items",
+                        text = stringResource(R.string.batch_intro_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = "\u2022 If you only pick foods from your saved chart below, NO AI call is made (0 tokens, instant!).\n" +
-                            "\u2022 If you enter new foods in the text box, your active AI provider will fetch their ratios in one batch.",
+                        text = stringResource(R.string.batch_intro_body),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -396,15 +414,15 @@ fun TextBatchEntryScreen(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    text = "New foods (will ask AI):",
+                    text = stringResource(R.string.batch_new_foods_label),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
                 OutlinedTextField(
                     state = foodsTextState,
-                    label = { Text("Unsaved new foods (optional if using saved foods)") },
+                    label = { Text(stringResource(R.string.batch_new_foods_field_label)) },
                     placeholder = {
-                        Text("e.g., \"steak, two spoons of cooked white rice, four boiled eggs\"")
+                        Text(stringResource(R.string.batch_new_foods_placeholder))
                     },
                     lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 1),
                     modifier = Modifier
@@ -424,7 +442,7 @@ fun TextBatchEntryScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Saved Foods Chart",
+                        text = stringResource(R.string.batch_saved_section_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f)
@@ -439,7 +457,11 @@ fun TextBatchEntryScreen(
                         Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (selectedSaved.isEmpty()) "Browse Saved" else "Browse (${selectedSaved.size})",
+                            text = if (selectedSaved.isEmpty()) {
+                                stringResource(R.string.batch_browse_saved)
+                            } else {
+                                stringResource(R.string.batch_browse_count, selectedSaved.size)
+                            },
                             maxLines = 1,
                             softWrap = false
                         )
@@ -448,7 +470,7 @@ fun TextBatchEntryScreen(
 
                 if (selectedSaved.isNotEmpty()) {
                     Text(
-                        text = "Selected from saved chart (${selectedSaved.size}):",
+                        text = stringResource(R.string.batch_selected_from_chart, selectedSaved.size),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -461,11 +483,13 @@ fun TextBatchEntryScreen(
                             InputChip(
                                 selected = true,
                                 onClick = {},
-                                label = { Text(food.displayName) },
+                                label = {
+                                    Text(FoodTranslationRepository.localize(food.displayName, translations))
+                                },
                                 trailingIcon = {
                                     Icon(
                                         imageVector = Icons.Default.Close,
-                                        contentDescription = "Remove",
+                                        contentDescription = stringResource(R.string.action_remove),
                                         modifier = Modifier
                                             .size(16.dp)
                                             .clickable { selectedSaved.remove(food) }

@@ -18,6 +18,7 @@ import com.omadometer.app.MainActivity
 import com.omadometer.app.OmadApplication
 import com.omadometer.app.R
 import com.omadometer.app.domain.logic.OmadTimerCalculator
+import com.omadometer.app.util.AppLocaleHelper
 import java.time.LocalDateTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -83,9 +84,11 @@ class OmadTimerWidgetProvider : AppWidgetProvider() {
         ) {
             val app = context.applicationContext as? OmadApplication ?: return
             val settings = app.container.settingsRepository.getCurrentSettings()
+            val localizedCtx = AppLocaleHelper.localizedContext(context, settings.languagePreference)
             val isSystem24Hour = DateFormat.is24HourFormat(context)
 
             val timerStatus = OmadTimerCalculator.computeStatus(
+                context = localizedCtx,
                 config = settings.omadSchedule,
                 now = LocalDateTime.now(),
                 timeFormat = settings.timeFormat,

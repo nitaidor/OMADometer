@@ -78,6 +78,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -86,11 +87,15 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.omadometer.app.OmadApplication
+import com.omadometer.app.R
+import com.omadometer.app.data.preferences.AppSettings
+import com.omadometer.app.data.repository.FoodTranslationRepository
 import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.EditableFoodItem
 import com.omadometer.app.domain.model.ItemLoadState
 import com.omadometer.app.domain.model.PortionViewMode
+import com.omadometer.app.util.AppLocaleHelper
 import com.omadometer.app.ui.components.OmadDatePickerDialog
 import com.omadometer.app.ui.components.OmadTimePickerDialog
 import com.omadometer.app.ui.theme.CarbsAccent
@@ -115,6 +120,11 @@ fun MealEditorScreen(
     val app = context.applicationContext as OmadApplication
     val savedFoods by app.container.foodConversionRepository.observeAll()
         .collectAsStateWithLifecycle(emptyList())
+    val settings by app.container.settingsRepository.settingsFlow
+        .collectAsStateWithLifecycle(AppSettings())
+    val translations by app.container.foodTranslationRepository
+        .observeTranslationsMap(settings.languagePreference)
+        .collectAsStateWithLifecycle(emptyMap())
 
     val isSystem24Hour = DateFormat.is24HourFormat(context)
     val density = LocalDensity.current
@@ -175,7 +185,7 @@ fun MealEditorScreen(
         OmadTimePickerDialog(
             initialMinutesOfDay = state.minutesOfDay,
             is24Hour = DateTimeFormatters.is24Hour(state.timeFormat, isSystem24Hour),
-            title = "Meal Time",
+            title = stringResource(R.string.meal_time_title),
             maxMinutesOfDay = if (state.mealDate == today) UnitConverter.currentMinutesOfDay() else null,
             onDismiss = { showTimePicker = false },
             onConfirm = { pickedMinutes ->
@@ -188,8 +198,8 @@ fun MealEditorScreen(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete Meal?") },
-            text = { Text("This will remove the meal and recalculate that day's calorie & macro totals.") },
+            title = { Text(stringResource(R.string.meal_delete_title)) },
+            text = { Text(stringResource(R.string.meal_delete_confirm_editor)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -197,12 +207,12 @@ fun MealEditorScreen(
                         viewModel.deleteMeal()
                     }
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -215,19 +225,19 @@ fun MealEditorScreen(
                     showRetryContextDialog = false
                 }
             },
-            title = { Text("Retry with Additional Context") },
+            title = { Text(stringResource(R.string.meal_retry_context_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Add details or corrections (e.g., \"didn't eat the chicken skin\", \"remove the fries\", \"rice was 1 cup\"). Manually added and saved foods will be kept.",
+                        text = stringResource(R.string.meal_retry_context_body),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     OutlinedTextField(
                         value = retryContextInput,
                         onValueChange = { retryContextInput = it },
-                        label = { Text("Additional context") },
-                        placeholder = { Text("e.g., \"Didn't eat the skin, remove fries\"") },
+                        label = { Text(stringResource(R.string.meal_retry_context_label)) },
+                        placeholder = { Text(stringResource(R.string.meal_retry_context_placeholder)) },
                         minLines = 2,
                         maxLines = 4,
                         modifier = Modifier.fillMaxWidth(),
@@ -264,9 +274,11 @@ fun MealEditorScreen(
             onDismissRequest = { showSavedFoodsSheet = false }
         ) {
             var search by remember { mutableStateOf("") }
-            val filtered = remember(savedFoods, search) {
+            val filtered = remember(savedFoods, search, translations) {
                 if (search.isBlank()) savedFoods else savedFoods.filter {
-                    it.displayName.contains(search, ignoreCase = true)
+                    val locName = FoodTranslationRepository.localize(it.displayName, translations)
+                    locName.contains(search, ignoreCase = true) ||
+                        it.displayName.contains(search, ignoreCase = true)
                 }
             }
 
@@ -278,14 +290,14 @@ fun MealEditorScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "Pick From Saved Foods",
+                    text = stringResource(R.string.picker_saved_foods_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
                 OutlinedTextField(
                     value = search,
                     onValueChange = { search = it },
-                    placeholder = { Text("Search saved food...") },
+                    placeholder = { Text(stringResource(R.string.picker_search_placeholder)) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -300,7 +312,11 @@ fun MealEditorScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = if (savedFoods.isEmpty()) "No saved foods in your conversion chart yet." else "No foods match \"$search\".",
+                            text = if (savedFoods.isEmpty()) {
+                                stringResource(R.string.picker_empty_saved)
+                            } else {
+                                stringResource(R.string.picker_no_search_match, search)
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -339,20 +355,26 @@ fun MealEditorScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
+                                        val localizedFoodName = FoodTranslationRepository.localize(food.displayName, translations)
+                                        val localizedFriendlyUnit = FoodTranslationRepository.localize(food.friendlyUnit, translations)
+                                        val localizedDetailedUnit = AppLocaleHelper.localizeDetailedUnit(context, detUnit)
                                         Text(
-                                            text = food.displayName,
+                                            text = localizedFoodName,
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                         Text(
-                                            text = "1 ${food.friendlyUnit} = ${PortionRatioEngine.formatQuantity(detAmt)} $detUnit",
+                                            text = "1 $localizedFriendlyUnit = ${PortionRatioEngine.formatQuantity(detAmt)} $localizedDetailedUnit",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = "${PortionRatioEngine.formatCalories(food.baselineCalories)} kcal",
+                                        text = stringResource(
+                                            R.string.metric_calories_value,
+                                            PortionRatioEngine.formatCalories(food.baselineCalories)
+                                        ),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.primary
@@ -370,7 +392,7 @@ fun MealEditorScreen(
                         .heightIn(min = 48.dp),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("Close")
+                    Text(stringResource(R.string.action_close))
                 }
                 Spacer(modifier = Modifier.height(8.dp))
             }
@@ -388,13 +410,19 @@ fun MealEditorScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(if (state.isExistingMeal) "Edit Meal" else "Review Meal")
+                    Text(
+                        if (state.isExistingMeal) {
+                            stringResource(R.string.meal_edit_btn)
+                        } else {
+                            stringResource(R.string.meal_review_title)
+                        }
+                    )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 },
@@ -406,7 +434,7 @@ fun MealEditorScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
-                                contentDescription = "Delete Meal"
+                                contentDescription = stringResource(R.string.meal_delete_desc)
                             )
                         }
                     }
@@ -421,7 +449,7 @@ fun MealEditorScreen(
                                     strokeWidth = 2.dp
                                 )
                             } else {
-                                Text("Save", fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.action_save), fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -443,7 +471,7 @@ fun MealEditorScreen(
                             onValueChange = viewModel::onAddFoodInputChanged,
                             placeholder = {
                                 Text(
-                                    text = "+ Add food (e.g. 3 eggs)",
+                                    text = stringResource(R.string.meal_add_food_placeholder),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -462,11 +490,11 @@ fun MealEditorScreen(
                             enabled = state.addFoodInput.isNotBlank(),
                             modifier = Modifier.testTag("add_food_submit")
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = "Add food")
+                            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.meal_add_food_desc))
                         }
                         if (savedFoods.isNotEmpty()) {
                             IconButton(onClick = { showSavedFoodsSheet = true }) {
-                                Icon(Icons.Default.MenuBook, contentDescription = "Saved Foods")
+                                Icon(Icons.Default.MenuBook, contentDescription = stringResource(R.string.meal_saved_foods_desc))
                             }
                         }
                     }
@@ -489,11 +517,11 @@ fun MealEditorScreen(
                     ) {
                         CircularProgressIndicator()
                         Text(
-                            text = "Analyzing meal with AI...",
+                            text = stringResource(R.string.meal_analyzing_ai),
                             style = MaterialTheme.typography.titleMedium
                         )
                         Text(
-                            text = "Estimating friendly units, exact ratios, calories, and macros.",
+                            text = stringResource(R.string.meal_analyzing_ai_sub),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -514,7 +542,7 @@ fun MealEditorScreen(
                         modifier = Modifier.padding(24.dp)
                     ) {
                         Text(
-                            text = "Could not load meal",
+                            text = stringResource(R.string.meal_could_not_load),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -527,11 +555,11 @@ fun MealEditorScreen(
                             Button(onClick = viewModel::retryInitialLoad) {
                                 Icon(Icons.Default.Refresh, contentDescription = null)
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Retry")
+                                Text(stringResource(R.string.action_retry))
                             }
                             if (loadState.canOpenSettings) {
                                 OutlinedButton(onClick = onOpenSettings) {
-                                    Text("Settings")
+                                    Text(stringResource(R.string.action_settings))
                                 }
                             }
                         }
@@ -540,17 +568,18 @@ fun MealEditorScreen(
             }
 
             InitialLoadState.Ready -> {
-                val dateLabel = DateTimeFormatters.formatDate(state.mealDate, state.dateFormat)
+                val dateLabel = DateTimeFormatters.formatDate(state.mealDate, state.dateFormat, context)
                 val timeLabel = DateTimeFormatters.formatTime(
                     minutesOfDay = state.minutesOfDay,
                     preference = state.timeFormat,
-                    isSystem24Hour = isSystem24Hour
+                    isSystem24Hour = isSystem24Hour,
+                    context = context
                 )
                 val thumbFile = state.thumbnailPath?.let { File(it) }?.takeIf { it.exists() }
                 val detailedToggleLabel = if (state.isImperial) {
-                    "Detailed (oz / fl oz)"
+                    stringResource(R.string.meal_units_detailed_imperial)
                 } else {
-                    "Detailed (g / ml)"
+                    stringResource(R.string.meal_units_detailed_metric)
                 }
 
                 BoxWithConstraints(
@@ -579,7 +608,10 @@ fun MealEditorScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "Total: ${PortionRatioEngine.formatCalories(state.totals.calories)} kcal",
+                                        text = stringResource(
+                                            R.string.meal_total_header,
+                                            PortionRatioEngine.formatCalories(state.totals.calories)
+                                        ),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -588,9 +620,12 @@ fun MealEditorScreen(
                                         modifier = Modifier.weight(1f)
                                     )
                                     Text(
-                                        text = "P ${PortionRatioEngine.formatMacro(state.totals.proteinGrams)}g \u00B7 " +
-                                            "C ${PortionRatioEngine.formatMacro(state.totals.carbsGrams)}g \u00B7 " +
-                                            "F ${PortionRatioEngine.formatMacro(state.totals.fatGrams)}g",
+                                        text = stringResource(
+                                            R.string.macro_summary_line,
+                                            PortionRatioEngine.formatMacro(state.totals.proteinGrams),
+                                            PortionRatioEngine.formatMacro(state.totals.carbsGrams),
+                                            PortionRatioEngine.formatMacro(state.totals.fatGrams)
+                                        ),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         maxLines = 1,
@@ -625,7 +660,7 @@ fun MealEditorScreen(
                                     OutlinedTextField(
                                         value = state.mealTitle,
                                         onValueChange = viewModel::onTitleChanged,
-                                        label = { Text("Meal Title") },
+                                        label = { Text(stringResource(R.string.meal_title_label)) },
                                         minLines = 1,
                                         maxLines = 4,
                                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
@@ -678,7 +713,7 @@ fun MealEditorScreen(
                                                 strokeWidth = 2.dp
                                             )
                                             Spacer(modifier = Modifier.width(8.dp))
-                                            Text("Re-analyzing with context...")
+                                            Text(stringResource(R.string.meal_reanalyzing))
                                         } else {
                                             Icon(
                                                 imageVector = Icons.Default.Refresh,
@@ -686,7 +721,7 @@ fun MealEditorScreen(
                                                 modifier = Modifier.size(16.dp)
                                             )
                                             Spacer(modifier = Modifier.width(6.dp))
-                                            Text("Retry Analysis with Additional Context")
+                                            Text(stringResource(R.string.meal_retry_with_context_btn))
                                         }
                                     }
                                 }
@@ -697,7 +732,7 @@ fun MealEditorScreen(
                                         .testTag("portion_mode_toggle")
                                 ) {
                                     val options = listOf(
-                                        PortionViewMode.FRIENDLY to "Friendly Units",
+                                        PortionViewMode.FRIENDLY to stringResource(R.string.meal_units_friendly),
                                         PortionViewMode.DETAILED to detailedToggleLabel
                                     )
                                     options.forEachIndexed { index, (mode, label) ->
@@ -734,12 +769,15 @@ fun MealEditorScreen(
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = "Meal Total",
+                                                text = stringResource(R.string.meal_total_card),
                                                 style = MaterialTheme.typography.labelMedium,
                                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                                             )
                                             Text(
-                                                text = "${PortionRatioEngine.formatCalories(state.totals.calories)} kcal",
+                                                text = stringResource(
+                                                    R.string.metric_calories_value,
+                                                    PortionRatioEngine.formatCalories(state.totals.calories)
+                                                ),
                                                 style = MaterialTheme.typography.titleMedium,
                                                 fontWeight = FontWeight.Bold,
                                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -752,9 +790,9 @@ fun MealEditorScreen(
                                             modifier = Modifier.weight(1f),
                                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
-                                            MacroBadge("P", state.totals.proteinGrams, ProteinAccent, Modifier.weight(1f))
-                                            MacroBadge("C", state.totals.carbsGrams, CarbsAccent, Modifier.weight(1f))
-                                            MacroBadge("F", state.totals.fatGrams, FatAccent, Modifier.weight(1f))
+                                            MacroBadge(stringResource(R.string.macro_short_p), state.totals.proteinGrams, ProteinAccent, Modifier.weight(1f))
+                                            MacroBadge(stringResource(R.string.macro_short_c), state.totals.carbsGrams, CarbsAccent, Modifier.weight(1f))
+                                            MacroBadge(stringResource(R.string.macro_short_f), state.totals.fatGrams, FatAccent, Modifier.weight(1f))
                                         }
                                     }
                                 }
@@ -776,7 +814,7 @@ fun MealEditorScreen(
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
-                                        text = "No items in this meal yet. Add one below.",
+                                        text = stringResource(R.string.meal_empty_items),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(16.dp)
@@ -833,7 +871,7 @@ private fun MacroBadge(
             maxLines = 1
         )
         Text(
-            text = "${PortionRatioEngine.formatMacro(grams)}g",
+            text = stringResource(R.string.metric_grams_value, PortionRatioEngine.formatMacro(grams)),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
@@ -854,6 +892,7 @@ private fun EditableFoodItemRow(
     onRetry: () -> Unit,
     onRemove: () -> Unit
 ) {
+    val context = LocalContext.current
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
     val scope = rememberCoroutineScope()
 
@@ -892,14 +931,14 @@ private fun EditableFoodItemRow(
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = "Fetching portion ratio & macros...",
+                                text = stringResource(R.string.meal_fetching_ratio),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
                     IconButton(onClick = onRemove) {
-                        Icon(Icons.Default.Close, contentDescription = "Cancel")
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_cancel))
                     }
                 }
             }
@@ -925,22 +964,32 @@ private fun EditableFoodItemRow(
                         )
                     }
                     IconButton(onClick = onRetry) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Retry")
+                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.action_retry))
                     }
                     IconButton(onClick = onRemove) {
-                        Icon(Icons.Default.Close, contentDescription = "Remove")
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_remove))
                     }
                 }
             }
 
             ItemLoadState.Ready -> {
                 val baseline = item.baseline ?: return@Surface
-                val activeUnit = PortionRatioEngine.displayUnit(portionViewMode, baseline, isImperial)
+                val rawActiveUnit = PortionRatioEngine.displayUnit(portionViewMode, baseline, isImperial)
+                val activeUnit = if (portionViewMode == PortionViewMode.DETAILED) {
+                    AppLocaleHelper.localizeDetailedUnit(context, rawActiveUnit)
+                } else {
+                    rawActiveUnit
+                }
                 val otherMode = when (portionViewMode) {
                     PortionViewMode.FRIENDLY -> PortionViewMode.DETAILED
                     PortionViewMode.DETAILED -> PortionViewMode.FRIENDLY
                 }
-                val otherUnit = PortionRatioEngine.displayUnit(otherMode, baseline, isImperial)
+                val rawOtherUnit = PortionRatioEngine.displayUnit(otherMode, baseline, isImperial)
+                val otherUnit = if (otherMode == PortionViewMode.DETAILED) {
+                    AppLocaleHelper.localizeDetailedUnit(context, rawOtherUnit)
+                } else {
+                    rawOtherUnit
+                }
                 val otherAmount = PortionRatioEngine.displayAmount(
                     scaleFactor = item.scaleFactor,
                     mode = otherMode,
@@ -952,7 +1001,13 @@ private fun EditableFoodItemRow(
                 } else {
                     val basePrimaryAmt = PortionRatioEngine.displayAmount(1.0, portionViewMode, baseline, isImperial)
                     val baseOtherAmt = PortionRatioEngine.displayAmount(1.0, otherMode, baseline, isImperial)
-                    "Ratio: ${PortionRatioEngine.formatQuantity(basePrimaryAmt)} $activeUnit = ${PortionRatioEngine.formatQuantity(baseOtherAmt)} $otherUnit"
+                    stringResource(
+                        R.string.meal_ratio_format,
+                        PortionRatioEngine.formatQuantity(basePrimaryAmt),
+                        activeUnit,
+                        PortionRatioEngine.formatQuantity(baseOtherAmt),
+                        otherUnit
+                    )
                 }
                 val nutrition = PortionRatioEngine.scaledNutrition(item.scaleFactor, baseline)
 
@@ -982,7 +1037,7 @@ private fun EditableFoodItemRow(
                                     color = MaterialTheme.colorScheme.secondaryContainer
                                 ) {
                                     Text(
-                                        text = "Chart",
+                                        text = stringResource(R.string.meal_chart_badge),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -996,7 +1051,7 @@ private fun EditableFoodItemRow(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "Remove ${item.name}",
+                                contentDescription = stringResource(R.string.meal_remove_item_desc, item.name),
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -1034,7 +1089,10 @@ private fun EditableFoodItemRow(
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(
-                                text = "${PortionRatioEngine.formatCalories(nutrition.calories)} kcal",
+                                text = stringResource(
+                                    R.string.metric_calories_value,
+                                    PortionRatioEngine.formatCalories(nutrition.calories)
+                                ),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
@@ -1050,9 +1108,12 @@ private fun EditableFoodItemRow(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = "P ${PortionRatioEngine.formatMacro(nutrition.proteinGrams)}g \u00B7 " +
-                                    "C ${PortionRatioEngine.formatMacro(nutrition.carbsGrams)}g \u00B7 " +
-                                    "F ${PortionRatioEngine.formatMacro(nutrition.fatGrams)}g",
+                                text = stringResource(
+                                    R.string.macro_summary_line,
+                                    PortionRatioEngine.formatMacro(nutrition.proteinGrams),
+                                    PortionRatioEngine.formatMacro(nutrition.carbsGrams),
+                                    PortionRatioEngine.formatMacro(nutrition.fatGrams)
+                                ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,

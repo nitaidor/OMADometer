@@ -4,10 +4,13 @@ import android.content.Context
 import android.text.format.DateFormat
 import com.omadometer.app.domain.model.DateFormatPreference
 import com.omadometer.app.domain.model.TimeFormatPreference
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.time.format.TextStyle
 import java.util.Locale
 
 object DateTimeFormatters {
@@ -56,6 +59,18 @@ object DateTimeFormatters {
         return formatTime(time, preference, isSystem24Hour, locale)
     }
 
+    fun formatTime(
+        minutesOfDay: Int,
+        preference: TimeFormatPreference,
+        isSystem24Hour: Boolean,
+        context: Context
+    ): String = formatTime(
+        minutesOfDay = minutesOfDay,
+        preference = preference,
+        isSystem24Hour = isSystem24Hour,
+        locale = AppLocaleHelper.localeOf(context)
+    )
+
     fun formatHourLabel(
         hour: Int,
         preference: TimeFormatPreference,
@@ -101,5 +116,52 @@ object DateTimeFormatters {
         val dateStr = formatDate(dateIso, datePreference, locale)
         val timeStr = formatTime(minutesOfDay, timePreference, isSystem24Hour, locale)
         return "$dateStr \u00B7 $timeStr"
+    }
+
+    fun formatDate(
+        date: LocalDate,
+        preference: DateFormatPreference,
+        context: Context
+    ): String = formatDate(date, preference, AppLocaleHelper.localeOf(context))
+
+    fun formatDate(
+        dateIso: String,
+        preference: DateFormatPreference,
+        context: Context
+    ): String = formatDate(dateIso, preference, AppLocaleHelper.localeOf(context))
+
+    fun formatDateTime(
+        dateIso: String,
+        minutesOfDay: Int,
+        datePreference: DateFormatPreference,
+        timePreference: TimeFormatPreference,
+        isSystem24Hour: Boolean,
+        context: Context
+    ): String = formatDateTime(
+        dateIso = dateIso,
+        minutesOfDay = minutesOfDay,
+        datePreference = datePreference,
+        timePreference = timePreference,
+        isSystem24Hour = isSystem24Hour,
+        locale = AppLocaleHelper.localeOf(context)
+    )
+
+    fun formatMonthYear(yearMonth: YearMonth, context: Context): String {
+        val locale = AppLocaleHelper.localeOf(context)
+        return yearMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy", locale))
+    }
+
+    fun sundayFirstWeekdayShortLabels(context: Context): List<String> {
+        val locale = AppLocaleHelper.localeOf(context)
+        val days = listOf(
+            DayOfWeek.SUNDAY,
+            DayOfWeek.MONDAY,
+            DayOfWeek.TUESDAY,
+            DayOfWeek.WEDNESDAY,
+            DayOfWeek.THURSDAY,
+            DayOfWeek.FRIDAY,
+            DayOfWeek.SATURDAY
+        )
+        return days.map { it.getDisplayName(TextStyle.SHORT, locale) }
     }
 }

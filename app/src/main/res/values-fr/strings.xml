@@ -1,0 +1,669 @@
+<resources>
+    <string name="app_name">OMADometer</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_today">Aujourd\'hui</string>
+    <string name="nav_weight">Poids</string>
+    <string name="nav_calendar">Calendrier</string>
+    <string name="nav_settings">Paramètres</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="action_back">Retour</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_close">Fermer</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_edit">Modifier</string>
+    <string name="action_remove">Retirer</string>
+    <string name="action_done">Terminé</string>
+    <string name="action_ok">OK</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_settings">Paramètres</string>
+    <string name="action_expand">Développer</string>
+    <string name="action_collapse">Réduire</string>
+    <string name="action_select">Sélectionner</string>
+    <string name="action_select_all">Tout sélectionner</string>
+    <string name="action_deselect_all">Tout désélectionner</string>
+    <string name="action_allow">Autoriser</string>
+    <string name="action_send">Envoyer</string>
+    <string name="action_sending">Envoi...</string>
+    <string name="label_not_set">Non défini</string>
+    <string name="label_optional">Facultatif</string>
+    <string name="label_selected">Sélectionné</string>
+
+    <!-- Language & Units -->
+    <string name="lang_system_default">Par défaut du système</string>
+    <string name="unit_g">g</string>
+    <string name="unit_mg">mg</string>
+    <string name="unit_ml">ml</string>
+    <string name="unit_oz">oz</string>
+    <string name="unit_fl_oz">fl oz</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_lbs">lbs</string>
+    <string name="unit_cm">cm</string>
+    <string name="unit_ft">ft</string>
+    <string name="unit_in">in</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_hour_short">h</string>
+    <string name="unit_minute_short">m</string>
+    <string name="unit_second_short">s</string>
+    <string name="unit_years_short">%da</string>
+    <string name="unit_years_full">%d ans</string>
+    <string name="label_bmi_value">IMC %s</string>
+    <string name="macro_short_p">P</string>
+    <string name="macro_short_c">G</string>
+    <string name="macro_short_f">L</string>
+    <string name="macro_summary_line">P %1$sg \u00B7 G %2$sg \u00B7 L %3$sg</string>
+    <string name="kcal_macros_line">%1$s kcal \u00B7 P %2$sg \u00B7 G %3$sg \u00B7 L %4$sg</string>
+
+    <!-- Weight Remaining -->
+    <string name="weight_goal_reached">Objectif atteint !</string>
+    <string name="weight_to_lose">%1$s %2$s à perdre</string>
+    <string name="weight_to_gain">%1$s %2$s à prendre</string>
+
+    <!-- Fasting Timer -->
+    <string name="timer_off_headline">Programme de jeûne désactivé</string>
+    <string name="timer_off_countdown">Aucune fenêtre active</string>
+    <string name="timer_off_subtitle">Activez OMAD ou Fenêtre alimentaire dans les Paramètres</string>
+    <string name="timer_meal_now_headline">Heure du repas OMAD</string>
+    <string name="timer_meal_now_countdown">OMAD actif maintenant</string>
+    <string name="timer_scheduled_at">Prévu à %s</string>
+    <string name="timer_meal_approaching_headline">Repas imminent</string>
+    <string name="timer_in_duration">Dans %s</string>
+    <string name="timer_fasting_headline">À jeun</string>
+    <string name="timer_meal_in">Repas dans %s</string>
+    <string name="timer_daily_omad_at">OMAD quotidien à %s</string>
+    <string name="timer_eating_window_range">Fenêtre alimentaire : %1$s \u2013 %2$s</string>
+    <string name="timer_window_open_headline">Fenêtre alimentaire ouverte</string>
+    <string name="timer_closes_in">Ferme dans %s</string>
+    <string name="timer_window_opens_in">La fenêtre ouvre dans %s</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">Rappels OMAD et pesée</string>
+    <string name="notif_channel_desc">Alertes avant votre repas OMAD, à l\'ouverture/fermeture de la fenêtre alimentaire et pour les pesées quotidiennes</string>
+    <string name="notif_default_body">Rappel d\'horaire</string>
+    <string name="notif_omad_title">Rappel du repas OMAD</string>
+    <string name="notif_omad_now">C\'est l\'heure de votre repas OMAD (%s).</string>
+    <string name="notif_omad_soon">Votre repas OMAD (%1$s) est dans %2$d min.</string>
+    <string name="notif_window_open_title">Ouverture de la fenêtre alimentaire</string>
+    <string name="notif_window_open_now">Votre fenêtre alimentaire (%s) est maintenant ouverte.</string>
+    <string name="notif_window_open_soon">Votre fenêtre alimentaire ouvre dans %1$d min (à %2$s).</string>
+    <string name="notif_window_close_title">Fermeture de la fenêtre alimentaire</string>
+    <string name="notif_window_close_now">Votre fenêtre alimentaire (%s) est fermée.</string>
+    <string name="notif_window_close_soon">Votre fenêtre alimentaire ferme dans %1$d min (à %2$s).</string>
+    <string name="notif_weighin_title">Rappel de pesée quotidienne</string>
+    <string name="notif_weighin_body">Il est temps d\'enregistrer votre poids du jour (%s).</string>
+
+    <!-- Dashboard & Widgets -->
+    <string name="metric_calories_eaten">Calories consommées</string>
+    <string name="metric_protein">Protéines</string>
+    <string name="metric_carbs">Glucides</string>
+    <string name="metric_fat">Lipides</string>
+    <string name="metric_calories_value">%s kcal</string>
+    <string name="metric_calories_burned_short">-%s kcal brûlées</string>
+    <string name="metric_calories_negative">-%s kcal</string>
+    <string name="metric_grams_value">%sg</string>
+    <string name="metric_of_grams_target">sur %dg</string>
+    <string name="metric_calories_left">%d kcal restantes</string>
+    <string name="metric_calories_over">%d kcal en trop</string>
+    <string name="metric_target_kcal">Objectif : %d kcal</string>
+    <string name="metric_no_target_set">Aucun objectif défini</string>
+    <string name="metric_no_target_short">Aucun objectif</string>
+    <string name="metric_tap_to_configure">Appuyez pour configurer</string>
+    <string name="metric_for_this_date">Pour cette date</string>
+    <string name="metric_all_hidden">Toutes les métriques nutritionnelles du tableau de bord sont masquées dans les Paramètres.</string>
+    <string name="metric_burned_value">Brûlées : %s kcal</string>
+    <string name="metric_net_badge">Net : %s</string>
+    <string name="metric_kcal_left_to_burn">%1$d kcal restantes à brûler \u00B7 Objectif : %2$d kcal</string>
+    <string name="metric_left_to_burn_only">%d kcal restantes à brûler</string>
+    <string name="metric_burn_target_reached">Objectif de dépense atteint ! \u00B7 Objectif : %d kcal</string>
+    <string name="metric_burn_target_reached_only">Objectif de dépense atteint !</string>
+    <string name="metric_no_burn_target_tap">Aucun objectif de dépense \u00B7 Appuyez pour configurer</string>
+    <string name="metric_no_burn_target_date">Aucun objectif de dépense (%s)</string>
+    <string name="metric_no_burn_target">Aucun objectif de dépense</string>
+    <string name="metric_net_signed_positive">+%d kcal</string>
+    <string name="metric_net_signed_negative">%d kcal</string>
+    <string name="metric_net_zero">0 kcal</string>
+    <string name="widget_current_weight">Poids actuel</string>
+    <string name="widget_desired_weight">Poids souhaité</string>
+    <string name="widget_no_weighin_yet">Aucune pesée</string>
+    <string name="widget_tap_to_set">Appuyez pour définir</string>
+
+    <!-- Widget Labels -->
+    <string name="widget_label_summary">Résumé nutritionnel</string>
+    <string name="widget_label_calories">Calories et net</string>
+    <string name="widget_label_timer">Minuteur de jeûne</string>
+    <string name="widget_label_compact">Calories et jeûne</string>
+    <string name="widget_label_weight">Poids et objectif</string>
+
+    <!-- Shared Cards & Sheets -->
+    <string name="default_meal_title">Repas</string>
+    <string name="default_scanned_meal_title">Repas scanné</string>
+    <string name="default_logged_meal_title">Repas enregistré</string>
+    <string name="default_activity_title">Activité</string>
+    <plurals name="items_count">
+        <item quantity="one">%d aliment</item>
+        <item quantity="other">%d aliments</item>
+    </plurals>
+    <string name="sheet_log_meal_or_activity">Enregistrer un repas ou une activité</string>
+    <string name="sheet_log_a_meal">Enregistrer un repas</string>
+    <string name="sheet_take_photo">Prendre une photo</string>
+    <string name="sheet_take_photo_desc">Scannez votre assiette avec Appareil photo + IA</string>
+    <string name="sheet_choose_gallery">Choisir dans la galerie</string>
+    <string name="sheet_choose_gallery_desc">Choisissez une photo de repas existante à analyser</string>
+    <string name="sheet_log_without_photo">Enregistrer sans photo</string>
+    <string name="sheet_log_without_photo_desc">Saisissez des aliments ou choisissez des aliments enregistrés en lot</string>
+    <string name="sheet_log_activity">Enregistrer une activité (calories brûlées)</string>
+    <string name="sheet_log_activity_desc">Enregistrez manuellement un exercice ou des calories actives brûlées</string>
+    <string name="error_future_time_select">Impossible de sélectionner une heure dans le futur.</string>
+
+    <!-- Home / Today Screen -->
+    <string name="home_setup_ai_prompt">Connectez-vous ou ajoutez une clé API d\'IA dans les Paramètres pour scanner des repas.</string>
+    <string name="home_action_setup">Configurer</string>
+    <string name="home_builtin_issue_prefix">IA intégrée : %s</string>
+    <string name="home_check_account_settings">Vérifiez votre compte dans les Paramètres.</string>
+    <string name="home_action_fix">Corriger</string>
+    <string name="home_key_issue_format">%1$s : %2$s</string>
+    <string name="home_check_key_settings">Vérifiez la clé API dans les Paramètres.</string>
+    <string name="home_action_fix_key">Corriger la clé</string>
+    <string name="home_weight_bmi_format">Poids : %1$s \u00B7 %2$s</string>
+    <string name="home_weight_only_format">Poids : %s</string>
+    <string name="home_no_weighin_logged">Aucune pesée enregistrée</string>
+    <string name="home_goal_format">Objectif : %s</string>
+    <string name="home_set_desired_weight_settings">Définissez le poids souhaité dans les Paramètres</string>
+    <string name="home_updating_ai_targets">Mise à jour des objectifs IA...</string>
+    <string name="action_weigh_in">Se peser</string>
+    <string name="home_log_section_title">Enregistrer un repas ou une activité</string>
+    <string name="action_camera">Appareil photo</string>
+    <string name="action_gallery">Galerie</string>
+    <string name="home_log_without_photo_btn">Enregistrer sans photo (saisir des aliments)</string>
+    <string name="home_todays_entries">Entrées d\'aujourd\'hui</string>
+    <string name="home_entries_logged_count">%d enregistrées</string>
+    <string name="home_no_entries_today">Aucun repas ni activité enregistré aujourd\'hui. Prenez une photo, saisissez des aliments ou enregistrez des calories brûlées ci-dessus.</string>
+
+    <!-- Weigh-In Dialog & Profile -->
+    <string name="weighin_time_title">Heure de la pesée</string>
+    <string name="weighin_dialog_edit">Modifier la pesée</string>
+    <string name="weighin_dialog_log">Enregistrer la pesée</string>
+    <string name="weighin_delete_desc">Supprimer la pesée</string>
+    <string name="weighin_weight_label">Poids (%s)</string>
+    <string name="weighin_weight_placeholder_imperial">ex. 165.0</string>
+    <string name="weighin_weight_placeholder_metric">ex. 75.0</string>
+    <string name="weighin_body_profile">Profil corporel</string>
+    <string name="weighin_edit_profile_desc">Modifier le profil</string>
+    <string name="weighin_profile_setup_title">Infos du profil (pour les objectifs automatiques par IA)</string>
+    <string name="weighin_profile_edit_title">Modifier les infos du profil</string>
+    <string name="profile_height_cm_label">Taille (cm)</string>
+    <string name="profile_height_cm_placeholder">ex. 175</string>
+    <string name="profile_height_ft_label">Taille (ft)</string>
+    <string name="profile_height_inches_label">Pouces</string>
+    <string name="profile_select_dob">Sélectionner la date de naissance</string>
+    <string name="profile_dob_button">Date de naissance : %s</string>
+    <string name="profile_biological_sex">Sexe biologique</string>
+    <string name="sex_male">Homme</string>
+    <string name="sex_female">Femme</string>
+    <string name="error_invalid_weight">Veuillez saisir un poids valide supérieur à 0.</string>
+    <string name="error_future_weighin">La date et l\'heure de pesée ne peuvent pas être dans le futur.</string>
+    <string name="error_invalid_height_cm">Veuillez saisir une taille valide en cm.</string>
+    <string name="error_invalid_height_imperial">Veuillez saisir des pieds et pouces valides (0\u201311 in).</string>
+    <string name="error_future_dob">La date de naissance ne peut pas être dans le futur.</string>
+    <string name="weighin_saved">Pesée enregistrée.</string>
+    <string name="weighin_saved_missing_profile">Pesée enregistrée. Ajoutez %s pour calculer automatiquement vos objectifs.</string>
+    <string name="weighin_saved_targets_updated">Pesée enregistrée et objectifs quotidiens IA mis à jour.</string>
+    <string name="weighin_saved_with_note">Pesée enregistrée. %s</string>
+    <string name="weighin_removed">Pesée supprimée.</string>
+    <string name="profile_field_weighin">Pesée</string>
+    <string name="profile_field_height">Taille</string>
+    <string name="profile_field_dob">Date de naissance</string>
+    <string name="profile_field_sex">Sexe</string>
+    <string name="auto_targets_no_key">Aucun compte OMADometer ni clé API active configuré. Connectez-vous ou ajoutez une clé dans les Paramètres pour calculer des objectifs automatiques.</string>
+    <string name="auto_targets_failed">Échec du calcul des objectifs nutritionnels automatiques.</string>
+
+    <!-- Weight Loss Screen -->
+    <string name="weight_loss_title">Perte de poids</string>
+    <string name="weight_return_current_month">Revenir au\nmois en cours</string>
+    <string name="weight_updating_ai_targets">Mise à jour des objectifs automatiques IA...</string>
+    <string name="weight_monthly_averages">Moyennes mensuelles</string>
+    <plurals name="logged_days_count">
+        <item quantity="one">%d jour enregistré</item>
+        <item quantity="other">%d jours enregistrés</item>
+    </plurals>
+    <string name="weight_avg_eaten">Moy. consommée</string>
+    <string name="weight_avg_burned">Moy. brûlée</string>
+    <string name="weight_avg_net">Moy. nette</string>
+    <string name="weight_weighins_month">Pesées (%s)</string>
+    <string name="weight_tap_to_edit">Appuyez sur une entrée pour modifier</string>
+    <string name="weight_none_in_month">Aucune pesée enregistrée en %s pour l\'instant. Appuyez sur + Se peser ci-dessus pour commencer le suivi.</string>
+    <string name="weight_trend_title">Évolution du poids</string>
+    <string name="weight_no_entries_plot">Aucune pesée à tracer ce mois-ci.</string>
+    <string name="weight_day_1">Jour 1</string>
+    <string name="weight_day_n">Jour %d</string>
+    <string name="weight_dashed_desired">Ligne pointillée : Poids souhaité (%s)</string>
+
+    <!-- Calendar & Day Timeline -->
+    <string name="calendar_title">Calendrier des repas</string>
+    <string name="calendar_this_month">Ce mois-ci</string>
+    <string name="calendar_prev_month">Mois précédent</string>
+    <string name="calendar_next_month">Mois suivant</string>
+    <string name="timeline_log_fab">Ajouter</string>
+    <string name="timeline_weight_bmi_time">Poids : %1$s \u00B7 %2$s (%3$s)</string>
+    <string name="timeline_weight_time">Poids : %1$s (à %2$s)</string>
+    <string name="timeline_weight_none">Poids : Non enregistré ce jour</string>
+    <string name="timeline_weight_future">Poids : Date future</string>
+    <string name="timeline_add_weigh_in">+ Se peser</string>
+    <string name="timeline_fasting_off">Programme de jeûne : Désactivé</string>
+    <string name="timeline_omad_meal_at">Heure du repas OMAD : %s</string>
+    <string name="timeline_eating_window_at">Fenêtre alimentaire : %1$s \u2013 %2$s</string>
+    <string name="timeline_band_eating_window">Fenêtre alimentaire</string>
+    <string name="timeline_band_omad">OMAD</string>
+
+    <!-- Camera & Photo Review -->
+    <string name="camera_title">Scanner la photo du repas</string>
+    <string name="camera_permission_title">L\'autorisation d\'accès à l\'appareil photo est requise pour photographier vos repas.</string>
+    <string name="camera_permission_subtitle">Vous pouvez accorder l\'accès ci-dessous ou choisir une photo existante dans votre galerie.</string>
+    <string name="camera_grant_permission">Autoriser l\'appareil photo</string>
+    <string name="camera_choose_gallery_instead">Choisir dans la galerie</string>
+    <string name="camera_error_preview">Impossible de démarrer l\'aperçu de l\'appareil photo.</string>
+    <string name="camera_error_capture">Échec de la capture.</string>
+    <string name="camera_take_photo_desc">Prendre une photo</string>
+    <string name="photo_review_title">Vérifier la photo</string>
+    <string name="photo_review_analyze">Analyser la photo</string>
+    <string name="photo_review_preview_desc">Aperçu de la photo du repas</string>
+    <string name="photo_review_context_title">Ajouter du contexte pour l\'IA (Facultatif)</string>
+    <string name="photo_review_context_desc">Indiquez les détails peu visibles sur la photo, comme la peau retirée, les huiles de cuisson, les garnitures cachées ou si vous n\'avez mangé qu\'une partie de l\'assiette.</string>
+    <string name="photo_review_context_placeholder">ex., \"Je n\'ai pas mangé la peau du poulet\", \"Cuit dans 1 c. à s. d\'huile d\'olive\"</string>
+
+    <!-- Text Batch & Saved Foods Picker -->
+    <string name="picker_saved_foods_title">Choisir parmi les aliments enregistrés</string>
+    <string name="picker_search_placeholder">Rechercher un aliment enregistré...</string>
+    <string name="picker_empty_saved">Aucun aliment enregistré dans votre tableau de conversion pour l\'instant.</string>
+    <string name="picker_no_search_match">Aucun aliment ne correspond à \"%s\".</string>
+    <string name="picker_done_count">Terminé (%d sélectionnés)</string>
+    <string name="batch_title">Enregistrer sans photo</string>
+    <string name="batch_continue_saved">Continuer avec les aliments enregistrés (sans appel IA)</string>
+    <string name="batch_get_foods_mixed">Obtenir les aliments (IA pour les nouveaux + %d enregistrés)</string>
+    <string name="batch_get_foods">Obtenir les aliments et ratios</string>
+    <string name="batch_target_date">Date cible : %s</string>
+    <string name="batch_no_ai_warning">Connectez-vous ou ajoutez une clé API d\'IA dans les Paramètres avant d\'analyser de nouveaux aliments.</string>
+    <string name="batch_intro_title">Choisissez des aliments enregistrés ou saisissez-en de nouveaux</string>
+    <string name="batch_intro_body">\u2022 Si vous choisissez uniquement des aliments de votre tableau enregistré ci-dessous, AUCUN appel IA n\'est effectué (0 jeton, instantané !).\n\u2022 Si vous saisissez de nouveaux aliments dans le champ texte, votre fournisseur d\'IA actif récupérera leurs ratios en un seul lot.</string>
+    <string name="batch_new_foods_label">Nouveaux aliments (interrogera l\'IA) :</string>
+    <string name="batch_new_foods_field_label">Nouveaux aliments non enregistrés (facultatif si vous utilisez les enregistrés)</string>
+    <string name="batch_new_foods_placeholder">ex., \"steak, deux cuillères de riz blanc cuit, quatre œufs durs\"</string>
+    <string name="batch_saved_section_title">Tableau des aliments enregistrés</string>
+    <string name="batch_browse_saved">Parcourir les enregistrés</string>
+    <string name="batch_browse_count">Parcourir (%d)</string>
+    <string name="batch_selected_from_chart">Sélectionnés depuis le tableau enregistré (%d) :</string>
+
+    <!-- Meal Editor & Meal Details -->
+    <string name="meal_time_title">Heure du repas</string>
+    <string name="meal_delete_title">Supprimer le repas ?</string>
+    <string name="meal_delete_confirm_details">Cela supprimera définitivement ce repas et mettra à jour les totaux de ce jour.</string>
+    <string name="meal_delete_confirm_editor">Cela supprimera le repas et recalculera les totaux de calories et de macros de ce jour.</string>
+    <string name="meal_details_title">Détails du repas</string>
+    <string name="meal_delete_desc">Supprimer le repas</string>
+    <string name="meal_edit_btn">Modifier le repas</string>
+    <string name="meal_not_found">Repas introuvable.</string>
+    <string name="meal_review_title">Vérifier le repas</string>
+    <string name="meal_units_friendly">Unités pratiques</string>
+    <string name="meal_units_detailed_imperial">Détaillé (oz / fl oz)</string>
+    <string name="meal_units_detailed_metric">Détaillé (g / ml)</string>
+    <string name="meal_total_nutrition">Apport nutritionnel total</string>
+    <string name="meal_food_items_count">Aliments (%d)</string>
+    <string name="meal_retry_context_title">Réessayer avec un contexte supplémentaire</string>
+    <string name="meal_retry_context_body">Ajoutez des précisions ou corrections (ex., \"je n\'ai pas mangé la peau du poulet\", \"retire les frites\", \"il y avait 1 tasse de riz\"). Les aliments ajoutés manuellement et enregistrés seront conservés.</string>
+    <string name="meal_retry_context_label">Contexte supplémentaire</string>
+    <string name="meal_retry_context_placeholder">ex., \"Pas mangé la peau, retire les frites\"</string>
+    <string name="meal_retry_btn">Réanalyser</string>
+    <string name="meal_reanalyzing">Réanalyse avec le contexte...</string>
+    <string name="meal_retry_with_context_btn">Relancer l\'analyse avec contexte supplémentaire</string>
+    <string name="meal_add_food_placeholder">+ Ajouter un aliment (ex. 3 œufs)</string>
+    <string name="meal_add_food_desc">Ajouter un aliment</string>
+    <string name="meal_saved_foods_desc">Aliments enregistrés</string>
+    <string name="meal_analyzing_ai">Analyse du repas par l\'IA...</string>
+    <string name="meal_analyzing_ai_sub">Estimation des unités pratiques, ratios exacts, calories et macros.</string>
+    <string name="meal_could_not_load">Impossible de charger le repas</string>
+    <string name="meal_total_header">Total : %s kcal</string>
+    <string name="meal_title_label">Nom du repas</string>
+    <string name="meal_total_card">Total du repas</string>
+    <string name="meal_empty_items">Aucun aliment dans ce repas pour l\'instant. Ajoutez-en un ci-dessous.</string>
+    <string name="meal_fetching_ratio">Récupération du ratio de portion et des macros...</string>
+    <string name="meal_ratio_format">Ratio : %1$s %2$s = %3$s %4$s</string>
+    <string name="meal_chart_badge">Tableau</string>
+    <string name="meal_remove_item_desc">Retirer %s</string>
+    <string name="meal_error_missing_id">Identifiant du repas manquant.</string>
+    <string name="meal_error_not_found">Le repas est introuvable.</string>
+    <string name="meal_error_no_photo">Aucune photo de repas n\'a été sélectionnée.</string>
+    <string name="meal_error_read_photo">Impossible de lire la photo : %s</string>
+    <string name="meal_error_unknown">erreur inconnue</string>
+    <string name="meal_error_no_ai_retry">Aucun compte OMADometer ni clé API active configuré. Connectez-vous ou ajoutez une clé dans les Paramètres, puis appuyez sur Réessayer.</string>
+    <string name="meal_error_no_ai">Aucun compte OMADometer ni clé API active configuré. Connectez-vous ou ajoutez une clé dans les Paramètres.</string>
+    <string name="meal_error_no_ai_short">Aucun compte OMADometer ni clé API active. Connectez-vous ou ajoutez une clé dans les Paramètres.</string>
+    <string name="meal_error_analyze_photo">Échec de l\'analyse de la photo.</string>
+    <string name="meal_error_no_foods_selected">Aucun aliment sélectionné ou saisi.</string>
+    <string name="meal_error_analyze_foods">Échec de l\'analyse des aliments.</string>
+    <string name="meal_error_fetch_ratio">Échec de la récupération du ratio de l\'aliment.</string>
+    <string name="meal_error_photo_cache">La photo n\'est plus en cache.</string>
+    <string name="meal_error_reanalyze">Échec de la réanalyse du repas.</string>
+    <string name="meal_error_wait_loading">Veuillez attendre la fin du chargement des aliments ou retirez-les.</string>
+    <string name="meal_error_enter_qty">Saisissez une quantité supérieure à 0 pour au moins un aliment.</string>
+    <string name="meal_error_future">Impossible d\'enregistrer un repas dans le futur.</string>
+    <string name="meal_error_save">Impossible d\'enregistrer le repas.</string>
+    <string name="meal_error_delete">Échec de la suppression du repas.</string>
+
+    <!-- Activity Editor & Details -->
+    <string name="activity_details_title">Détails de l\'activité</string>
+    <string name="activity_delete_title">Supprimer l\'activité ?</string>
+    <string name="activity_delete_confirm_details">Cela supprimera définitivement cette activité et mettra à jour les calories brûlées et nettes de ce jour.</string>
+    <string name="activity_delete_confirm_editor">Cela supprimera l\'activité et recalculera les calories brûlées et nettes de ce jour.</string>
+    <string name="activity_edit_btn">Modifier l\'activité</string>
+    <string name="activity_log_title">Enregistrer une activité</string>
+    <string name="activity_not_found">Activité introuvable.</string>
+    <string name="activity_error_not_found">L\'activité est introuvable.</string>
+    <string name="activity_calories_burned">Calories brûlées</string>
+    <string name="activity_notes_label">Notes</string>
+    <string name="activity_time_title">Heure de l\'activité</string>
+    <string name="activity_save_changes">Enregistrer les modifications</string>
+    <string name="activity_save_btn">Enregistrer l\'activité</string>
+    <string name="activity_name_label">Nom de l\'activité</string>
+    <string name="activity_name_placeholder">ex. Course, Salle de sport, Marche</string>
+    <string name="activity_burned_field_label">Calories brûlées (kcal)</string>
+    <string name="activity_burned_placeholder">ex. 350</string>
+    <string name="activity_notes_field_label">Notes (facultatif)</string>
+    <string name="activity_notes_placeholder">ex. 45 min de marche en pente</string>
+    <string name="activity_error_calories">Saisissez un nombre de calories brûlées supérieur à 0.</string>
+    <string name="activity_error_future">Impossible d\'enregistrer une activité dans le futur.</string>
+    <string name="activity_error_save">Échec de l\'enregistrement de l\'activité.</string>
+    <string name="activity_error_delete">Échec de la suppression de l\'activité.</string>
+
+    <!-- Saved Chart Screen -->
+    <string name="saved_chart_title">Tableau de conversion enregistré</string>
+    <string name="saved_chart_selected_count">%d sélectionnés</string>
+    <string name="saved_chart_cancel_selection">Annuler la sélection</string>
+    <string name="saved_chart_delete_selected">Supprimer la sélection</string>
+    <string name="saved_chart_search_placeholder">Rechercher des aliments enregistrés...</string>
+    <string name="saved_chart_empty">Aucune conversion enregistrée pour l\'instant. Les aliments scannés et les ajouts via + Ajouter sont enregistrés ici automatiquement, normalisés à 1 unité.</string>
+    <string name="saved_chart_no_match">Aucun aliment enregistré ne correspond à \"%s\".</string>
+    <string name="saved_chart_delete_single_title">Supprimer \"%s\" ?</string>
+    <plurals name="entries_selected_delete_title">
+        <item quantity="one">Supprimer %d entrée sélectionnée ?</item>
+        <item quantity="other">Supprimer %d entrées sélectionnées ?</item>
+    </plurals>
+    <string name="saved_chart_delete_single_body">Les repas enregistrés conserveront leurs propres données nutritionnelles, mais + Ajouter interrogera de nouveau l\'IA pour cet aliment.</string>
+    <string name="saved_chart_delete_mass_body">Les repas enregistrés conserveront leurs propres données nutritionnelles, mais + Ajouter interrogera de nouveau l\'IA pour ces aliments.</string>
+    <string name="saved_chart_delete_count_btn">Supprimer (%d)</string>
+    <string name="saved_chart_edit_desc">Modifier %s</string>
+    <string name="saved_chart_remove_desc">Retirer %s</string>
+    <string name="saved_chart_edit_dialog_title">Modifier le ratio de l\'aliment enregistré</string>
+    <string name="saved_chart_ratio_per_unit">Ratio pour 1 %s</string>
+    <string name="saved_chart_default_unit">unité</string>
+    <string name="saved_chart_exact_qty_label">Qté exacte (%s)</string>
+    <string name="saved_chart_calories_label">Calories (kcal)</string>
+    <string name="saved_chart_protein_label">Protéines (g)</string>
+    <string name="saved_chart_carbs_label">Glucides (g)</string>
+    <string name="saved_chart_fat_label">Lipides (g)</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_ai_section_title">IA et clés API</string>
+    <string name="settings_ai_mode_built_in">IA intégrée</string>
+    <string name="settings_ai_mode_byok">BYOK</string>
+    <string name="settings_no_omad_account">Aucun compte OMADometer</string>
+    <string name="settings_daily_fair_use_summary">Usage équitable quotidien : %1$d / %2$d utilisés aujourd\'hui</string>
+    <string name="settings_tap_manage_account">Appuyez pour gérer le compte</string>
+    <string name="settings_tap_enter_credentials">Appuyez pour saisir identifiant et mot de passe</string>
+    <string name="settings_action_check">Vérifier</string>
+    <string name="settings_no_active_key">Aucune clé API active</string>
+    <string name="settings_key_preview_count">%1$s (%2$d enregistrées)</string>
+    <string name="settings_tap_to_manage">Appuyez pour gérer</string>
+    <string name="settings_tap_add_key">Appuyez pour ajouter une clé Gemini, Claude ou ChatGPT</string>
+    <string name="settings_action_check_key">Vérifier la clé</string>
+    <string name="settings_body_profile_section">Profil corporel et rappel de pesée</string>
+    <string name="settings_latest_weighin">Dernière pesée : %s</string>
+    <string name="settings_no_weighin_yet">Aucune pesée enregistrée (ajoutez-en une dans Accueil ou Poids)</string>
+    <string name="settings_height_label">Taille</string>
+    <string name="settings_dob_label">Date de naissance</string>
+    <string name="settings_dob_age_format">%1$s (%2$d ans)</string>
+    <string name="settings_desired_weight_label">Poids souhaité</string>
+    <string name="settings_edit_profile_goal">Modifier profil et objectif</string>
+    <string name="settings_desired_weight_field">Poids souhaité (%s)</string>
+    <string name="settings_desired_weight_hint">Poids cible facultatif</string>
+    <string name="settings_save_profile_goal">Enregistrer profil et objectif</string>
+    <string name="settings_daily_weighin_reminder">Rappel quotidien de pesée</string>
+    <string name="settings_weighin_reminder_time">Heure du rappel de pesée</string>
+    <string name="settings_targets_section">Objectifs nutritionnels quotidiens</string>
+    <string name="settings_auto_targets_title">Objectifs automatiques (IA)</string>
+    <string name="settings_auto_targets_desc">Récupère automatiquement votre dernière pesée, taille, âge (d\'après la date de naissance), sexe biologique et poids souhaité (s\'il est défini) pour demander à votre IA active des objectifs quotidiens d\'apport alimentaire et de dépense active.</string>
+    <string name="settings_auto_targets_missing">Manquant pour les objectifs automatiques : %s.</string>
+    <string name="settings_calculating_ai_targets">Calcul des objectifs IA...</string>
+    <string name="settings_recalculate_now">Recalculer maintenant</string>
+    <string name="settings_calories_label">Calories</string>
+    <string name="settings_daily_burn_target">Objectif quotidien de dépense</string>
+    <string name="settings_edit_targets">Modifier les objectifs</string>
+    <string name="settings_targets_hint">Laissez un champ vide pour garder sa section désactivée. La mise à jour des objectifs conserve ceux des jours passés.</string>
+    <string name="settings_daily_burn_target_kcal">Objectif quotidien de dépense (kcal)</string>
+    <string name="settings_save_targets">Enregistrer les objectifs</string>
+    <string name="settings_clear_targets">Effacer</string>
+    <string name="settings_omad_section">OMAD et programme de jeûne</string>
+    <string name="settings_omad_off">Désactivé</string>
+    <string name="settings_omad_single">OMAD</string>
+    <string name="settings_omad_window">Fenêtre</string>
+    <string name="settings_omad_off_desc">Le minuteur de jeûne et les rappels de repas/fenêtre sont désactivés.</string>
+    <string name="settings_daily_omad_time">Heure quotidienne du repas OMAD</string>
+    <string name="settings_notify_before_meal">Notifier avant le repas</string>
+    <string name="settings_window_starts">La fenêtre ouvre</string>
+    <string name="settings_window_closes">La fenêtre ferme</string>
+    <string name="settings_notify_before_window_start">Notifier avant l\'ouverture</string>
+    <string name="settings_notify_before_window_close">Notifier avant la fermeture</string>
+    <string name="settings_omad_meal_picker">Heure du repas OMAD</string>
+    <string name="settings_window_start_picker">Ouverture de la fenêtre alimentaire</string>
+    <string name="settings_window_close_picker">Fermeture de la fenêtre alimentaire</string>
+    <string name="settings_weighin_picker">Rappel quotidien de pesée</string>
+    <string name="settings_lead_minutes_chip">%dm avant</string>
+    <string name="settings_unset">Non défini</string>
+    <string name="settings_exact_alarm_notice">L\'autorisation des alarmes exactes est désactivée (les alertes peuvent varier de quelques minutes).</string>
+    <plurals name="saved_foods_ratio_count">
+        <item quantity="one">%d ratio d\'aliment en cache pour + Ajouter instantané</item>
+        <item quantity="other">%d ratios d\'aliments en cache pour + Ajouter instantané</item>
+    </plurals>
+    <string name="settings_appearance_section">Apparence et affichage</string>
+    <string name="settings_language_label">Langue</string>
+    <string name="settings_language_dialog_title">Langue de l\'application</string>
+    <string name="settings_language_active_system">Active : %s</string>
+    <string name="settings_theme_label">Thème</string>
+    <string name="settings_option_system">Système</string>
+    <string name="settings_option_light">Clair</string>
+    <string name="settings_option_dark">Sombre</string>
+    <string name="settings_units_label">Unités de mesure</string>
+    <string name="settings_option_metric">Métrique</string>
+    <string name="settings_option_imperial">Impérial</string>
+    <string name="settings_units_active_imperial">Actif : Impérial (lbs, ft/in, oz, fl oz)</string>
+    <string name="settings_units_active_metric">Actif : Métrique (kg, cm, g, ml)</string>
+    <string name="settings_clock_format">Format de l\'heure</string>
+    <string name="settings_clock_24h">24 heures</string>
+    <string name="settings_clock_12h">12 heures</string>
+    <string name="settings_date_format">Format de date</string>
+    <string name="settings_dashboard_visibility">Visibilité du tableau de bord Accueil et Jour</string>
+    <string name="settings_show_calories">Afficher les calories consommées</string>
+    <string name="settings_show_protein">Afficher les protéines</string>
+    <string name="settings_show_carbs">Afficher les glucides</string>
+    <string name="settings_show_fat">Afficher les lipides</string>
+    <string name="settings_show_burned_net">Afficher les calories brûlées et le net</string>
+    <string name="settings_show_weight_goal">Afficher le poids et l\'objectif restant</string>
+    <string name="settings_help">Aide</string>
+    <string name="settings_report_feedback">Signaler un bug / Suggérer une fonctionnalité</string>
+    <string name="settings_about">À propos d\'OMADometer</string>
+    <string name="settings_check_updates">Rechercher des mises à jour</string>
+
+    <!-- Language Switch & Saved Food Translation Dialogs -->
+    <plurals name="saved_foods_count">
+        <item quantity="one">%d aliment enregistré</item>
+        <item quantity="other">%d aliments enregistrés</item>
+    </plurals>
+    <plurals name="ai_requests_count">
+        <item quantity="one">%d requête IA</item>
+        <item quantity="other">%d requêtes IA</item>
+    </plurals>
+    <string name="lang_switch_confirm_title">Passer en %s ?</string>
+    <string name="lang_switch_confirm_builtin">Le passage en %1$s nécessite d\'abord de traduire %2$s. Cela utilisera %3$s de votre limite quotidienne d\'usage équitable.</string>
+    <string name="lang_switch_confirm_byok">Le passage en %1$s nécessite d\'abord de traduire %2$s. Cela utilisera %3$s avec votre clé API active.</string>
+    <string name="lang_switch_confirm_btn">Traduire et changer</string>
+    <string name="lang_switch_translating_title">Traduction des aliments enregistrés...</string>
+    <string name="lang_switch_translating_single">Traduction en %s...</string>
+    <string name="lang_switch_translating_batch">Traduction en %1$s (lot %2$d sur %3$d)...</string>
+    <string name="lang_switch_blocked_title">IA requise pour changer de langue</string>
+    <string name="lang_switch_blocked_body">Vous avez %1$s qui doivent être traduits avant de passer en %2$s. Connectez-vous à Internet et connectez-vous à l\'IA intégrée ou ajoutez d\'abord une clé API dans les Paramètres.</string>
+    <string name="lang_switch_error_title">Impossible de traduire les aliments enregistrés</string>
+    <string name="lang_switch_error_fallback">Échec de la traduction des aliments enregistrés.</string>
+
+    <!-- Settings ViewModel Status Messages -->
+    <string name="vm_empty_credentials">L\'identifiant et le mot de passe ne peuvent pas être vides.</string>
+    <string name="vm_signed_in_as">Connecté en tant que %s.</string>
+    <string name="vm_error_save_creds">Impossible d\'enregistrer les identifiants chiffrés.</string>
+    <string name="vm_invalid_credentials">Identifiant ou mot de passe invalide.</string>
+    <string name="vm_signed_out">Déconnecté de l\'IA intégrée.</string>
+    <string name="vm_verifying_account">Vérification du compte OMADometer...</string>
+    <string name="vm_error_decrypt_creds">Impossible de déchiffrer les identifiants enregistrés.</string>
+    <string name="vm_empty_api_key">La clé API ne peut pas être vide.</string>
+    <string name="vm_saved_checking_key">\"%s\" enregistrée. Vérification de la clé...</string>
+    <string name="vm_error_encrypt_key">Impossible de chiffrer la clé API.</string>
+    <string name="vm_checking_key">Vérification de la clé API...</string>
+    <string name="vm_error_decrypt_key">Impossible de déchiffrer la clé enregistrée.</string>
+    <string name="vm_profile_saved">Profil enregistré.</string>
+    <string name="vm_auto_targets_disabled">Objectifs automatiques désactivés. Vous pouvez les modifier manuellement.</string>
+    <string name="vm_add_missing_targets">Ajoutez %s pour calculer des objectifs automatiques.</string>
+    <string name="vm_ai_targets_updated">Objectifs quotidiens IA mis à jour.</string>
+    <string name="vm_daily_targets_saved">Objectifs quotidiens enregistrés.</string>
+    <string name="vm_saved_chart_cleared">Tableau de conversion enregistré effacé.</string>
+    <string name="vm_account_verified">Compte vérifié.</string>
+    <string name="vm_daily_fair_use_reached">Limite quotidienne d\'usage équitable atteinte.</string>
+    <string name="vm_key_valid_working">La clé est valide et fonctionnelle.</string>
+    <string name="vm_key_rejected">Clé API rejetée.</string>
+    <string name="vm_rate_limit_reached">Limite de fréquence atteinte.</string>
+
+    <!-- API Keys Dialog -->
+    <string name="api_keys_rename_title">Renommer la clé API</string>
+    <string name="api_keys_friendly_name">Nom convivial</string>
+    <string name="api_keys_dialog_title">Clés API d\'IA</string>
+    <string name="api_keys_dialog_desc">Les clés sont chiffrées sur l\'appareil. Choisir ou ajouter une clé vérifie automatiquement sa validité.</string>
+    <string name="api_keys_empty">Aucune clé API enregistrée pour l\'instant. Choisissez un fournisseur et ajoutez une clé ci-dessous.</string>
+    <string name="api_keys_check_desc">Vérifier la clé</string>
+    <string name="api_keys_rename_desc">Renommer</string>
+    <string name="api_keys_add_new_header">Ajouter une nouvelle clé</string>
+    <string name="api_keys_select_provider">Sélectionner un fournisseur d\'IA</string>
+    <string name="api_keys_friendly_name_optional">Nom convivial (facultatif)</string>
+    <string name="api_keys_friendly_name_placeholder">ex. %s personnel</string>
+    <string name="api_keys_key_field_label">Clé API %s</string>
+    <string name="api_keys_hide_key">Masquer la clé</string>
+    <string name="api_keys_show_key">Afficher la clé</string>
+    <string name="api_keys_add_btn"> Ajouter une clé %s</string>
+    <string name="key_status_unchecked">Pas encore vérifiée</string>
+    <string name="key_status_checking">Vérification de la clé API...</string>
+    <string name="key_status_valid">Valide</string>
+    <string name="key_status_invalid">Clé API invalide</string>
+    <string name="key_status_rate_limited">Limite atteinte / quota épuisé</string>
+    <string name="key_status_network_error">Erreur réseau lors de la vérification</string>
+
+    <!-- Built-in AI Account Dialog -->
+    <string name="builtin_account_title">Compte OMADometer</string>
+    <string name="builtin_signed_in_as">Connecté en tant que %s</string>
+    <string name="builtin_daily_fair_use">Usage équitable quotidien : %1$d / %2$d requêtes utilisées aujourd\'hui</string>
+    <string name="action_sign_out">Se déconnecter</string>
+    <string name="builtin_sign_in_prompt">Connectez-vous avec votre compte OMADometer.</string>
+    <string name="builtin_username_label">Identifiant</string>
+    <string name="builtin_password_label">Mot de passe</string>
+    <string name="builtin_hide_password">Masquer le mot de passe</string>
+    <string name="builtin_show_password">Afficher le mot de passe</string>
+    <string name="builtin_signing_in">Connexion...</string>
+    <string name="action_sign_in">Se connecter</string>
+
+    <!-- Feedback Dialog -->
+    <string name="feedback_title">Signaler un bug / Suggérer une fonctionnalité</string>
+    <string name="feedback_type_bug">Rapport de bug</string>
+    <string name="feedback_type_feature">Demande de fonctionnalité</string>
+    <string name="feedback_summary_label">Résumé</string>
+    <string name="feedback_bug_summary_hint">Brève description du problème</string>
+    <string name="feedback_feature_summary_hint">Bref résumé de votre idée</string>
+    <string name="feedback_details_label">Détails</string>
+    <string name="feedback_bug_details_hint">Que s\'est-il passé et comment le reproduire...</string>
+    <string name="feedback_feature_details_hint">Décrivez comment cette fonctionnalité devrait fonctionner...</string>
+    <string name="feedback_attach_screenshots">Joindre des captures d\'écran (Facultatif, max 3)</string>
+    <string name="feedback_add_screenshots_count">Ajouter des captures (%d/3)</string>
+    <string name="feedback_screenshot_desc">Capture d\'écran</string>
+    <string name="feedback_remove_screenshot_desc">Retirer la capture d\'écran</string>
+    <string name="feedback_contact_label">Contact (Facultatif)</string>
+    <string name="feedback_contact_hint">E-mail ou identifiant si vous souhaitez une réponse</string>
+    <string name="feedback_include_tech_info">Inclure les informations techniques</string>
+    <string name="feedback_error_empty">Veuillez saisir un résumé et des détails.</string>
+    <string name="feedback_error_read_images">Impossible de lire les captures d\'écran jointes.</string>
+    <string name="feedback_sent_success">Merci ! Votre rapport a été envoyé.</string>
+
+    <!-- About & Updates Dialogs -->
+    <string name="about_version_label">Version %s</string>
+    <string name="about_description">Un suivi alimentaire natif pour Android, minuteur de jeûne et compagnon OMAD propulsé par l\'IA (Gemini, Claude, ChatGPT), Jetpack Compose et un moteur de ratios hors ligne.</string>
+    <string name="about_view_github">Voir sur GitHub</string>
+    <string name="about_license_footer">Publié sous licence MIT \u00B7 \u00A9 2026 OMADometer</string>
+    <string name="update_checking_title">Recherche de mises à jour...</string>
+    <string name="update_checking_desc">Connexion à GitHub pour vérifier la dernière version.</string>
+    <string name="update_up_to_date_title">Vous êtes à jour !</string>
+    <string name="update_up_to_date_body">OMADometer %s est actuellement la version la plus récente installée.</string>
+    <string name="update_view_past_releases">Voir les versions précédentes (%d)</string>
+    <string name="update_available_title">Nouvelle version disponible !</string>
+    <string name="update_released_date">Publiée le %s</string>
+    <string name="update_later">Plus tard</string>
+    <string name="update_to_tag">Mettre à jour vers %s</string>
+    <string name="update_downloading_title">Téléchargement de %s...</string>
+    <string name="update_downloading_progress">%1$d%% \u00B7 %2$s</string>
+    <string name="update_permission_title">Autorisation requise</string>
+    <string name="update_permission_body">Autorisez OMADometer à installer des applications inconnues une fois dans les paramètres Android afin qu\'il puisse installer %s.</string>
+    <string name="update_allow_install">Autoriser et installer</string>
+    <string name="update_failed_title">Échec de la vérification des mises à jour</string>
+    <string name="update_open_github">Ouvrir la version sur GitHub</string>
+
+    <!-- Help Screen -->
+    <string name="help_screen_title">Aide et guide d\'utilisation</string>
+    <string name="help_expand_all">Tout développer</string>
+    <string name="help_collapse_all">Tout réduire</string>
+    <string name="help_intro">Appuyez sur une section ci-dessous pour découvrir le fonctionnement de chaque partie d\'OMADometer.</string>
+
+    <string name="help_topic1_title">1. Premiers pas et accès à l\'IA</string>
+    <string name="help_topic1_summary">Utilisez l\'IA intégrée avec un compte OMADometer, ou ajoutez votre propre clé Gemini, Claude ou ChatGPT.</string>
+    <string name="help_topic1_body">OMADometer prend en charge l\'IA intégrée (via un compte OMADometer) et l\'option Apporter votre propre clé (BYOK) dans Paramètres \u2192 IA et clés API.\n\n\u2022 IA intégrée : Choisissez IA intégrée et connectez-vous avec votre compte OMADometer pour analyser les repas, les saisies texte et traduire les aliments enregistrés avec votre quota quotidien d\'usage équitable sans configurer de clé API.\n\u2022 Apporter votre propre clé (BYOK) : Choisissez BYOK pour utiliser votre propre clé API Google Gemini, Anthropic Claude ou OpenAI (ChatGPT). Sélectionnez d\'abord votre fournisseur, ajoutez éventuellement un surnom (ex. \"Niveau gratuit\") et collez votre clé. Appuyez sur une clé enregistrée pour l\'activer ; l\'application vérifie automatiquement si elle est valide, limitée ou invalide.\n\u2022 Sécurité sur l\'appareil : Vos clés API enregistrées comme le mot de passe de votre compte OMADometer sont chiffrés localement sur votre téléphone.</string>
+
+    <string name="help_topic2_title">2. Enregistrer des repas (photo, galerie et texte)</string>
+    <string name="help_topic2_summary">Scannez votre assiette, choisissez une photo ou saisissez plusieurs aliments avec des éléments enregistrés sans IA.</string>
+    <string name="help_topic2_body">Vous pouvez enregistrer des repas depuis l\'onglet Accueil, la vue 24 h d\'Aujourd\'hui ou n\'importe quelle date du Calendrier :\n\n\u2022 Prendre une photo / Choisir dans la galerie : Vérifiez votre photo et ajoutez éventuellement des notes de contexte pour l\'IA (comme la peau retirée, les huiles de cuisson ou une portion partielle) avant l\'analyse. L\'IA détecte chaque aliment visible, estime les portions et enregistre les calories et macros (Protéines, Glucides, Lipides). Votre photo est enregistrée sous forme de vignette compacte sur votre chronologie.\n\u2022 Enregistrer sans photo :\n  - Appuyez sur Parcourir les enregistrés pour choisir des aliments déjà présents dans votre Tableau de conversion des aliments enregistrés. Si vous ne sélectionnez que des aliments enregistrés et laissez la zone des nouveaux aliments vide, l\'application n\'appelle pas du tout l\'IA (0 jeton, saisie instantanée !).\n  - Saisissez les nouveaux aliments séparés par des virgules ou des sauts de ligne. Vous pouvez inclure les quantités en chiffres ou en lettres (ex. \"quatre œufs durs, 150g de steak, un demi-avocat\") pour préremplir les quantités automatiquement, ou les omettre pour les compléter ensuite.</string>
+
+    <string name="help_topic3_title">3. Modifier les portions et unités pratiques vs détaillées</string>
+    <string name="help_topic3_summary">Ajustez instantanément les calories et macros sans aucun appel IA supplémentaire.</string>
+    <string name="help_topic3_body">Une fois qu\'un repas s\'ouvre dans l\'éditeur, chaque élément conserve son propre ratio de conversion :\n\n\u2022 Unités pratiques vs Unités détaillées : Basculez l\'interrupteur en haut d\'un repas pour passer des unités courantes du quotidien (œufs, tranches, cuillères, tasses) au poids/volume exact (g, mg, ml, ou oz, fl oz en mode Impérial).\n\u2022 Calcul instantané : La modification de n\'importe quel nombre recalcule localement l\'unité équivalente, les calories et les macros de cet aliment, sans latence réseau ni consommation d\'API.\n\u2022 Ajouter des aliments manquants (+ Ajouter) : Tapez un aliment dans la barre du bas (ex. \"3 œufs durs\" ou \"6 oz de steak\"). Si l\'aliment correspond déjà à votre Tableau de conversion enregistré, il se charge instantanément sans IA ; sinon, une recherche rapide récupère son ratio de base.\n\u2022 Relancer l\'analyse avec contexte supplémentaire : Avant d\'enregistrer un repas nouvellement analysé par photo, galerie ou lot de texte, appuyez sur Relancer l\'analyse avec contexte supplémentaire pour ajouter des corrections ou précisions à l\'IA. Les aliments ajoutés manuellement ou depuis Parcourir les enregistrés restent intacts.\n\u2022 Consulter vs Modifier : Appuyer sur un repas enregistré ouvre d\'abord une vue en lecture seule ; appuyez sur Modifier le repas lorsque vous souhaitez ajuster les portions, la date ou l\'heure. Modifier un ancien repas préserve ses ratios d\'origine tandis que l\'ajout de nouveaux aliments utilise votre tableau le plus récent.</string>
+
+    <string name="help_topic4_title">4. Tableau de conversion des aliments enregistrés</string>
+    <string name="help_topic4_summary">Références pour 1 unité protégées contre les écrasements par l\'IA.</string>
+    <string name="help_topic4_body">Chaque fois que l\'IA analyse un nouvel aliment, son ratio de base est enregistré dans votre tableau de conversion personnel normalisé à 1 unité pratique (par exemple, 1 tranche = 10 g = 70 kcal).\n\n\u2022 Protégé contre l\'écrasement : Les scans photo initiaux, les recherches texte en lot et les requêtes + Ajouter n\'écraseront jamais les aliments déjà présents dans votre tableau. Lorsque l\'IA détecte un aliment que vous avez déjà personnalisé, vos valeurs enregistrées restent intactes.\n\u2022 Rechercher, personnaliser et supprimer : Ouvrez Paramètres \u2192 Tableau de conversion enregistré pour rechercher vos aliments, ajuster manuellement la quantité exacte, les calories ou les macros (tout en gardant noms et unités cohérents d\'une langue à l\'autre), ou supprimer des éléments (avec confirmation). Appuyez sur Sélectionner ou maintenez le doigt sur une entrée pour en sélectionner plusieurs et les supprimer en lot.</string>
+
+    <string name="help_topic5_title">5. Activités, calories brûlées et calories nettes</string>
+    <string name="help_topic5_summary">Enregistrez vos entraînements manuellement et suivez les calories consommées, brûlées et nettes.</string>
+    <string name="help_topic5_body">En plus des repas, vous pouvez enregistrer les calories brûlées lors d\'exercices ou d\'activités quotidiennes sur Accueil, Aujourd\'hui ou n\'importe quel jour du Calendrier :\n\n\u2022 Saisie manuelle : Appuyez sur Enregistrer une activité (calories brûlées), saisissez un nom d\'activité, les calories brûlées, la date, l\'heure et des notes facultatives.\n\u2022 Consommées vs Brûlées vs Nettes : Votre barre de progression quotidienne se compare aux Aliments consommés afin que votre budget d\'apport quotidien reste cohérent. Juste sous vos macros, le tableau de bord affiche le total des Calories brûlées par rapport à votre Objectif de dépense facultatif et vos Calories nettes (Consommées moins Brûlées, ex. +200 kcal ou -200 kcal).</string>
+
+    <string name="help_topic6_title">6. Pesées, profil et suivi de perte de poids</string>
+    <string name="help_topic6_summary">Suivez votre courbe de poids, vos moyennes mensuelles et le poids restant jusqu\'à l\'objectif.</string>
+    <string name="help_topic6_body">Suivez votre poids corporel et votre progression au fil du temps depuis le tableau de bord Accueil ou l\'onglet Poids :\n\n\u2022 Enregistrer une pesée : Appuyez sur Se peser sur Accueil (ou sur n\'importe quel jour de la chronologie / de l\'onglet Poids). La première fois, vous pouvez aussi saisir votre Taille, votre Date de naissance et votre Sexe biologique (Homme / Femme), puis les modifier à tout moment.\n\u2022 Vues quotidienne et mensuelle : La vue 24 h de chaque jour affiche la pesée la plus récente enregistrée à cette date. Lorsque votre taille est renseignée, votre IMC est calculé automatiquement et affiché à côté de votre poids dans les onglets Accueil, Aujourd\'hui et Poids. L\'onglet Poids présente un graphique linéaire mensuel de votre poids, les kilos/grammes (ou lbs/oz) restants pour atteindre votre Poids souhaité, ainsi que les moyennes mensuelles des calories consommées, brûlées et nettes.\n\u2022 Unités : Dans Paramètres \u2192 Apparence et affichage, choisissez Système (suit le format régional de votre appareil), Métrique (kg, cm, g, ml) ou Impérial (lbs, ft/in, oz, fl oz). Tous les repas enregistrés, poids et graphiques sont convertis automatiquement lorsque vous changez.</string>
+
+    <string name="help_topic7_title">7. Objectifs quotidiens et objectifs automatiques IA</string>
+    <string name="help_topic7_summary">Définissez des objectifs manuels ou laissez l\'IA recalculer vos objectifs selon vos données corporelles.</string>
+    <string name="help_topic7_body">Dans Paramètres \u2192 Objectifs nutritionnels quotidiens, vous pouvez définir des cibles pour les Calories consommées, les Protéines, les Glucides, les Lipides et les Calories brûlées. Laissez un champ vide si vous préférez ne pas suivre d\'objectif pour cette métrique.\n\n\u2022 Objectifs automatiques (IA) : Cochez Objectifs automatiques pour laisser votre fournisseur d\'IA actif calculer l\'apport alimentaire quotidien recommandé et l\'objectif de dépense active par l\'exercice à partir de votre Poids, Taille, Âge (Date de naissance), Sexe et Poids souhaité.\n\u2022 Mises à jour automatiques : Chaque fois que vous enregistrez une nouvelle pesée ou modifiez votre taille, date de naissance, sexe ou poids souhaité alors que les Objectifs automatiques sont activés, les objectifs se mettent à jour automatiquement en arrière-plan.\n\u2022 Historique préservé : Mettre à jour les objectifs aujourd\'hui ne modifie jamais les jours passés : chaque date passée conserve les objectifs et le programme de jeûne qui étaient actifs ce jour-là.</string>
+
+    <string name="help_topic8_title">8. Minuteur OMAD, fenêtres de jeûne et rappels</string>
+    <string name="help_topic8_summary">Configurez l\'heure du repas OMAD, les fenêtres alimentaires et les alertes de pesée.</string>
+    <string name="help_topic8_body">Sous Paramètres \u2192 OMAD et programme de jeûne, choisissez votre mode de jeûne :\n\n\u2022 Repas OMAD : Définissez une heure de repas quotidienne avec compte à rebours en direct sur Accueil et un rappel facultatif (de 5 à 60 minutes avant).\n\u2022 Fenêtre alimentaire : Définissez une heure d\'ouverture et de fermeture (y compris des fenêtres nocturnes passant minuit) avec des rappels indépendants avant l\'ouverture et la fermeture.\n\u2022 Alerte de pesée quotidienne : Activez un rappel quotidien à l\'heure de votre choix sous Profil corporel et rappel de pesée.\n\u2022 Autorisation d\'alarme exacte : Sur les appareils Android / Samsung récents, si vous voyez un avis demandant d\'autoriser Alarmes et rappels, appuyez sur Autoriser afin que les notifications se déclenchent à l\'heure même lorsque le téléphone est verrouillé.</string>
+
+    <string name="help_topic9_title">9. Calendrier et chronologie sur 24 heures</string>
+    <string name="help_topic9_summary">Parcourez les jours passés et futurs heure par heure.</string>
+    <string name="help_topic9_body">\u2022 Onglet Calendrier : Visualisez un mois entier d\'un coup d\'œil. Les jours affichent les Aliments consommés (colorés selon votre objectif de ce jour) avec les Calories brûlées en dessous lorsque des activités ont été enregistrées.\n\u2022 Chronologie sur 24 heures (onglet Aujourd\'hui et vue jour du Calendrier) : Affiche vos repas, activités, poids et la fenêtre alimentaire ou le repère OMAD de ce jour sur une grille chronologique de 24 heures. Vous pouvez enregistrer ou antidater des repas, activités et pesées pour l\'heure actuelle ou toute date/heure passée (l\'enregistrement dans le futur est bloqué).\n\u2022 Dates futures : Toute date à partir d\'aujourd\'hui hérite de vos objectifs actuels et de votre programme de jeûne actifs.</string>
+
+    <string name="help_topic10_title">10. Affichage, langues, confidentialité, retours et mises à jour</string>
+    <string name="help_topic10_summary">Personnalisez les langues, thèmes, formats, cartes du tableau de bord, retours et mises à jour.</string>
+    <string name="help_topic10_body">\u2022 Langue et aliments enregistrés : Sous Paramètres \u2192 Apparence et affichage \u2192 Langue, choisissez Par défaut du système ou l\'une des 12 langues prises en charge (y compris une mise en page RTL complète pour l\'hébreu et l\'arabe). Passer à une nouvelle langue traduit automatiquement votre Tableau de conversion des aliments enregistrés via votre fournisseur d\'IA actif afin que les nouvelles recherches correspondent parfaitement, tandis que les repas et activités déjà enregistrés restent dans leur langue d\'origine.\n\u2022 Personnaliser l\'affichage : Choisissez le thème Système / Clair / Sombre, les unités Métrique / Impérial / Système, l\'horloge 12 ou 24 heures, le format de date (JJ/MM/AAAA ou MM/JJ/AAAA) et activez ou désactivez les cartes de métriques affichées sur Accueil et Vue du jour.\n\u2022 Widgets de l\'écran d\'accueil : Ajoutez l\'un des 5 widgets OMADometer à l\'écran d\'accueil de votre téléphone : Résumé nutritionnel (3\u00D72\u20134\u00D72), Calories et net (2\u00D71\u20134\u00D71), Minuteur de jeûne (2\u00D71), Calories et jeûne (4\u00D71) ou Poids et objectif (2\u00D71\u20134\u00D71). Tous les widgets suivent automatiquement le thème Clair/Sombre et la langue active de l\'application.\n\u2022 Confidentialité locale : Tous les journaux de repas, photos, poids, ratios d\'aliments enregistrés et identifiants chiffrés restent localement sur votre appareil. Aucune base de données cloud de nutrition ou de poids n\'est utilisée.\n\u2022 Rapports de bugs et suggestions : Ouvrez Paramètres \u2192 Signaler un bug / Suggérer une fonctionnalité (sous Aide) pour envoyer des retours directement depuis l\'application, avec jusqu\'à 3 captures d\'écran facultatives, un contact facultatif et des diagnostics de l\'appareil avec votre accord.\n\u2022 Mises à jour : Utilisez Rechercher des mises à jour dans les Paramètres (ou la vérification automatique au démarrage de l\'application) pour consulter les notes de version intégrées, parcourir Voir les versions précédentes lorsque vous êtes à jour et télécharger/installer de nouvelles versions directement depuis GitHub.</string>
+</resources>

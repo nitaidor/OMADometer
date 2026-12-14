@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.omadometer.app.EditorLaunchMode
 import com.omadometer.app.MealEditorRoute
+import com.omadometer.app.R
 import com.omadometer.app.data.local.MealEntity
 import com.omadometer.app.data.local.MealItemEntity
 import com.omadometer.app.data.local.SavedFoodConversionEntity
@@ -14,6 +15,7 @@ import com.omadometer.app.data.remote.FoodAiClient
 import com.omadometer.app.data.remote.GeminiApiException
 import com.omadometer.app.data.remote.GeminiErrorKind
 import com.omadometer.app.data.repository.FoodConversionStore
+import com.omadometer.app.data.repository.FoodTranslationRepository
 import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.data.repository.toBaseline
 import com.omadometer.app.domain.logic.FoodNameNormalizer
@@ -22,6 +24,7 @@ import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.domain.model.DateFormatPreference
 import com.omadometer.app.domain.model.EditableFoodItem
 import com.omadometer.app.domain.model.FoodBaseline
@@ -29,6 +32,7 @@ import com.omadometer.app.domain.model.ItemLoadState
 import com.omadometer.app.domain.model.NutritionTotals
 import com.omadometer.app.domain.model.PortionViewMode
 import com.omadometer.app.domain.model.TimeFormatPreference
+import com.omadometer.app.util.AppLocaleHelper
 import com.omadometer.app.util.ImageStorageHelper
 import com.omadometer.app.util.ProcessedMealImage
 import java.time.LocalDate
@@ -78,6 +82,7 @@ class MealEditorViewModel(
     private val route: MealEditorRoute,
     private val mealRepository: MealRepository,
     private val foodConversionRepository: FoodConversionStore,
+    private val foodTranslationRepository: FoodTranslationRepository,
     private val settingsRepository: SettingsRepository,
     private val foodAiClient: FoodAiClient,
     private val imageStorageHelper: ImageStorageHelper
@@ -169,10 +174,71 @@ class MealEditorViewModel(
         }
     }
 
-    private fun buildSavedFoodsContext(saved: List<SavedFoodConversionEntity>): String {
+    private suspend fun activeEffectiveLanguage(): AppLanguage =
+        settingsRepository.getCurrentSettings().languagePreference.resolveEffective(AppLocaleHelper.systemLocale())
+
+    private fun buildSavedFoodsContext(
+        saved: List<SavedFoodConversionEntity>,
+        translations: Map<String, String>,
+        effectiveLanguage: AppLanguage
+    ): String {
         return saved.joinToString("\n") {
-            "${it.displayName}: ${PortionRatioEngine.formatQuantity(it.baselineFriendlyAmount)} ${it.friendlyUnit} = ${PortionRatioEngine.formatQuantity(it.baselineDetailedAmount)} ${it.detailedUnit}, ${PortionRatioEngine.formatCalories(it.baselineCalories)} kcal (P:${PortionRatioEngine.formatMacro(it.baselineProteinGrams)}g, C:${PortionRatioEngine.formatMacro(it.baselineCarbsGrams)}g, F:${PortionRatioEngine.formatMacro(it.baselineFatGrams)}g)"
+            val localizedPart = if (effectiveLanguage != AppLanguage.EN) {
+                val locName = FoodTranslationRepository.localize(it.displayName, translations)
+                val locUnit = FoodTranslationRepository.localize(it.friendlyUnit, translations)
+                val nameHint = if (locName != it.displayName) " [${effectiveLanguage.englishName}: $locName]" else ""
+                val unitHint = if (locUnit != it.friendlyUnit) " [$locUnit]" else ""
+                "${it.displayName}$nameHint: ${PortionRatioEngine.formatQuantity(it.baselineFriendlyAmount)} ${it.friendlyUnit}$unitHint"
+            } else {
+                "${it.displayName}: ${PortionRatioEngine.formatQuantity(it.baselineFriendlyAmount)} ${it.friendlyUnit}"
+            }
+            "$localizedPart = ${PortionRatioEngine.formatQuantity(it.baselineDetailedAmount)} ${it.detailedUnit}, ${PortionRatioEngine.formatCalories(it.baselineCalories)} kcal (P:${PortionRatioEngine.formatMacro(it.baselineProteinGrams)}g, C:${PortionRatioEngine.formatMacro(it.baselineCarbsGrams)}g, F:${PortionRatioEngine.formatMacro(it.baselineFatGrams)}g)"
         }
+    }
+
+    private suspend fun persistLocalizedPairs(
+        effectiveLanguage: AppLanguage,
+        pairs: List<Pair<String, String?>>
+    ) {
+        if (effectiveLanguage == AppLanguage.EN || pairs.isEmpty()) return
+        val map = LinkedHashMap<String, String>()
+        for ((eng, loc) in pairs) {
+            val k = FoodTranslationRepository.canonicalKey(eng)
+            val v = loc?.let { FoodTranslationRepository.canonicalKey(it) }.orEmpty()
+            if (k.isNotEmpty() && v.isNotEmpty()) {
+                map[k] = v
+            }
+        }
+        if (map.isNotEmpty()) {
+            foodTranslationRepository.saveTranslations(effectiveLanguage, map)
+        }
+    }
+
+    private fun localizeItemFields(
+        canonicalEnglishName: String,
+        canonicalBaseline: FoodBaseline,
+        nameLocalized: String?,
+        friendlyUnitLocalized: String?,
+        translations: Map<String, String>,
+        effectiveLanguage: AppLanguage
+    ): Pair<String, FoodBaseline> {
+        if (effectiveLanguage == AppLanguage.EN) {
+            return canonicalEnglishName to canonicalBaseline
+        }
+        val dispName = FoodTranslationRepository.localize(canonicalEnglishName, translations)
+            .takeIf { it != FoodTranslationRepository.canonicalKey(canonicalEnglishName) }
+            ?: nameLocalized?.trim()?.takeIf { it.isNotEmpty() }
+            ?: canonicalEnglishName
+        val dispFriendlyUnit = FoodTranslationRepository.localize(canonicalBaseline.friendlyUnit, translations)
+            .takeIf { it != FoodTranslationRepository.canonicalKey(canonicalBaseline.friendlyUnit) }
+            ?: friendlyUnitLocalized?.trim()?.takeIf { it.isNotEmpty() }
+            ?: canonicalBaseline.friendlyUnit
+        return dispName to canonicalBaseline.copy(friendlyUnit = dispFriendlyUnit)
+    }
+
+    private fun str(resId: Int, vararg formatArgs: Any): String {
+        val ctx = settingsRepository.currentLocalizedContext()
+        return if (formatArgs.isEmpty()) ctx.getString(resId) else ctx.getString(resId, *formatArgs)
     }
 
     private suspend fun syncActiveKeyStatusFromAiResult(kind: GeminiErrorKind?, message: String?) {
@@ -181,15 +247,15 @@ class MealEditorViewModel(
             when (kind) {
                 null -> settingsRepository.updateBuiltInAiStatus(
                     status = ApiKeyValidationStatus.VALID,
-                    message = "Account verified."
+                    message = str(R.string.vm_account_verified)
                 )
                 GeminiErrorKind.UNAUTHORIZED -> settingsRepository.updateBuiltInAiStatus(
                     status = ApiKeyValidationStatus.INVALID,
-                    message = message ?: "Invalid Built-in AI username or password."
+                    message = message ?: str(R.string.vm_invalid_credentials)
                 )
                 GeminiErrorKind.RATE_LIMITED -> settingsRepository.updateBuiltInAiStatus(
                     status = ApiKeyValidationStatus.RATE_LIMITED,
-                    message = message ?: "Daily fair-use limit reached."
+                    message = message ?: str(R.string.vm_daily_fair_use_reached)
                 )
                 else -> Unit
             }
@@ -200,17 +266,17 @@ class MealEditorViewModel(
             null -> settingsRepository.updateApiKeyStatus(
                 id = activeId,
                 status = ApiKeyValidationStatus.VALID,
-                message = "Key is valid and working."
+                message = str(R.string.vm_key_valid_working)
             )
             GeminiErrorKind.UNAUTHORIZED -> settingsRepository.updateApiKeyStatus(
                 id = activeId,
                 status = ApiKeyValidationStatus.INVALID,
-                message = message ?: "API key rejected."
+                message = message ?: str(R.string.vm_key_rejected)
             )
             GeminiErrorKind.RATE_LIMITED -> settingsRepository.updateApiKeyStatus(
                 id = activeId,
                 status = ApiKeyValidationStatus.RATE_LIMITED,
-                message = message ?: "Rate limit reached."
+                message = message ?: str(R.string.vm_rate_limit_reached)
             )
             else -> Unit
         }
@@ -222,7 +288,7 @@ class MealEditorViewModel(
             _uiState.update {
                 it.copy(
                     initialLoadState = InitialLoadState.Error(
-                        message = "Missing meal identifier.",
+                        message = str(R.string.meal_error_missing_id),
                         canOpenSettings = false
                     )
                 )
@@ -234,7 +300,7 @@ class MealEditorViewModel(
             _uiState.update {
                 it.copy(
                     initialLoadState = InitialLoadState.Error(
-                        message = "Meal could not be found.",
+                        message = str(R.string.meal_error_not_found),
                         canOpenSettings = false
                     )
                 )
@@ -286,7 +352,7 @@ class MealEditorViewModel(
             _uiState.update {
                 it.copy(
                     initialLoadState = InitialLoadState.Error(
-                        message = "No meal photo was selected.",
+                        message = str(R.string.meal_error_no_photo),
                         canOpenSettings = false
                     )
                 )
@@ -302,7 +368,7 @@ class MealEditorViewModel(
             _uiState.update {
                 it.copy(
                     initialLoadState = InitialLoadState.Error(
-                        message = "Could not read photo: ${e.localizedMessage ?: "unknown error"}",
+                        message = str(R.string.meal_error_read_photo, e.localizedMessage ?: str(R.string.meal_error_unknown)),
                         canOpenSettings = false
                     )
                 )
@@ -322,7 +388,7 @@ class MealEditorViewModel(
             _uiState.update {
                 it.copy(
                     initialLoadState = InitialLoadState.Error(
-                        message = "No active OMADometer account or API key configured. Sign in or add a key in Settings, then tap Retry.",
+                        message = str(R.string.meal_error_no_ai_retry),
                         canOpenSettings = true
                     )
                 )
@@ -332,33 +398,57 @@ class MealEditorViewModel(
         val (provider, apiKey) = keyPair
 
         try {
+            val effectiveLang = activeEffectiveLanguage()
             val savedList = foodConversionRepository.getAllList()
-            val savedContext = buildSavedFoodsContext(savedList)
+            val existingTranslations = foodTranslationRepository.getTranslationsMap(effectiveLang)
+            val savedContext = buildSavedFoodsContext(savedList, existingTranslations, effectiveLang)
 
             val scanResult = foodAiClient.scanMealPhoto(
                 apiKey = apiKey,
                 jpegBase64 = processed.jpegBase64ForAi,
                 savedFoodsContext = savedContext.ifEmpty { null },
                 userNote = route.photoNote,
-                provider = provider
+                provider = provider,
+                targetLanguage = effectiveLang
             )
             syncActiveKeyStatusFromAiResult(null, null)
+
+            if (effectiveLang != AppLanguage.EN) {
+                val newPairs = buildList {
+                    scanResult.items.forEach { dto ->
+                        val base = dto.toBaseline()
+                        add(dto.name to dto.nameLocalized)
+                        add(base.friendlyUnit to dto.friendlyUnitLocalized)
+                    }
+                }
+                persistLocalizedPairs(effectiveLang, newPairs)
+            }
+            val updatedTranslations = foodTranslationRepository.getTranslationsMap(effectiveLang)
 
             val editableItems = scanResult.items.map { dto ->
                 val cached = foodConversionRepository.findConversion(dto.name)
                 val cachedBaseline = cached?.toBaseline()
-                val baseline = cachedBaseline ?: dto.toBaseline()
+                val rawBaseline = cachedBaseline ?: dto.toBaseline()
                 val scaleFactor = resolvePhotoItemScaleFactor(dto, cachedBaseline)
+                val canonicalName = cached?.displayName ?: dto.name.trim()
+                val (localizedName, localizedBaseline) = localizeItemFields(
+                    canonicalEnglishName = canonicalName,
+                    canonicalBaseline = rawBaseline,
+                    nameLocalized = dto.nameLocalized,
+                    friendlyUnitLocalized = dto.friendlyUnitLocalized,
+                    translations = updatedTranslations,
+                    effectiveLanguage = effectiveLang
+                )
                 val displayAmount = PortionRatioEngine.displayAmount(
                     scaleFactor = scaleFactor,
                     mode = viewMode,
-                    baseline = baseline,
+                    baseline = localizedBaseline,
                     isImperial = isImperial
                 )
                 EditableFoodItem(
                     id = UUID.randomUUID().toString(),
-                    name = cached?.displayName ?: dto.name.trim(),
-                    baseline = baseline,
+                    name = localizedName,
+                    baseline = localizedBaseline,
                     scaleFactor = scaleFactor,
                     rawInputText = PortionRatioEngine.formatQuantity(displayAmount),
                     loadState = ItemLoadState.Ready,
@@ -372,7 +462,7 @@ class MealEditorViewModel(
                 .map { it.name to it.toBaseline() }
             foodConversionRepository.saveNewFromInitialAi(newBaselinePairs)
 
-            val aiTitle = scanResult.mealTitle.ifBlank { "Scanned Meal" }
+            val aiTitle = scanResult.mealTitle.ifBlank { str(R.string.default_scanned_meal_title) }
             lastAiMealTitle = aiTitle
 
             _uiState.update { state ->
@@ -400,7 +490,7 @@ class MealEditorViewModel(
             _uiState.update {
                 it.copy(
                     initialLoadState = InitialLoadState.Error(
-                        message = e.localizedMessage ?: "Failed to analyze photo.",
+                        message = e.localizedMessage ?: str(R.string.meal_error_analyze_photo),
                         canOpenSettings = false
                     )
                 )
@@ -414,13 +504,22 @@ class MealEditorViewModel(
         _uiState.update { it.copy(sourceType = "TEXT_BATCH") }
 
         if (rawFoodsText.isEmpty() && preSelected.isNotEmpty()) {
+            val effectiveLang = activeEffectiveLanguage()
+            val translations = foodTranslationRepository.getTranslationsMap(effectiveLang)
             val preSelectedItems = preSelected.mapNotNull { foodName ->
                 val cached = foodConversionRepository.findConversion(foodName) ?: return@mapNotNull null
-                val baseline = cached.toBaseline()
+                val (localizedName, localizedBaseline) = localizeItemFields(
+                    canonicalEnglishName = cached.displayName,
+                    canonicalBaseline = cached.toBaseline(),
+                    nameLocalized = null,
+                    friendlyUnitLocalized = null,
+                    translations = translations,
+                    effectiveLanguage = effectiveLang
+                )
                 EditableFoodItem(
                     id = UUID.randomUUID().toString(),
-                    name = cached.displayName,
-                    baseline = baseline,
+                    name = localizedName,
+                    baseline = localizedBaseline,
                     scaleFactor = null,
                     rawInputText = "",
                     loadState = ItemLoadState.Ready,
@@ -431,7 +530,7 @@ class MealEditorViewModel(
             _uiState.update { state ->
                 state.copy(
                     initialLoadState = InitialLoadState.Ready,
-                    mealTitle = "Logged Meal",
+                    mealTitle = str(R.string.default_logged_meal_title),
                     items = preSelectedItems,
                     totals = PortionRatioEngine.sumMealTotals(preSelectedItems)
                 )
@@ -443,7 +542,7 @@ class MealEditorViewModel(
             _uiState.update {
                 it.copy(
                     initialLoadState = InitialLoadState.Error(
-                        message = "No food items selected or entered.",
+                        message = str(R.string.meal_error_no_foods_selected),
                         canOpenSettings = false
                     )
                 )
@@ -456,7 +555,7 @@ class MealEditorViewModel(
             _uiState.update {
                 it.copy(
                     initialLoadState = InitialLoadState.Error(
-                        message = "No active OMADometer account or API key configured. Sign in or add a key in Settings, then tap Retry.",
+                        message = str(R.string.meal_error_no_ai_retry),
                         canOpenSettings = true
                     )
                 )
@@ -466,20 +565,37 @@ class MealEditorViewModel(
         val (provider, apiKey) = keyPair
 
         try {
+            val effectiveLang = activeEffectiveLanguage()
             val savedList = foodConversionRepository.getAllList()
-            val savedContext = buildSavedFoodsContext(savedList)
+            val existingTranslations = foodTranslationRepository.getTranslationsMap(effectiveLang)
+            val savedContext = buildSavedFoodsContext(savedList, existingTranslations, effectiveLang)
 
             val batchResult = foodAiClient.analyzeTextMealList(
                 apiKey = apiKey,
                 rawFoodsText = rawFoodsText,
                 savedFoodsContext = savedContext.ifEmpty { null },
-                provider = provider
+                provider = provider,
+                targetLanguage = effectiveLang
             )
             syncActiveKeyStatusFromAiResult(null, null)
 
+            if (effectiveLang != AppLanguage.EN) {
+                val newPairs = buildList {
+                    batchResult.items.forEach { dto ->
+                        val base = dto.toBaseline()
+                        add(dto.name to dto.nameLocalized)
+                        add(base.friendlyUnit to dto.friendlyUnitLocalized)
+                    }
+                }
+                persistLocalizedPairs(effectiveLang, newPairs)
+            }
+            val updatedTranslations = foodTranslationRepository.getTranslationsMap(effectiveLang)
+
+            val matchedCanonicalNames = mutableSetOf<String>()
             val aiEditableItems = batchResult.items.map { dto ->
                 val cached = foodConversionRepository.findConversion(dto.name)
-                val baseline = cached?.toBaseline() ?: dto.toBaseline()
+                cached?.displayName?.let { matchedCanonicalNames += it.lowercase() }
+                val rawBaseline = cached?.toBaseline() ?: dto.toBaseline()
                 val explicit = dto.explicitAmount?.takeIf { it.isFinite() && it >= 0.0 }
                 val scaleFactor = if (explicit != null) {
                     val isDetailedInput = dto.explicitUnitKind.equals("detailed", ignoreCase = true)
@@ -489,25 +605,34 @@ class MealEditorViewModel(
                         PortionRatioEngine.scaleFactorFromInput(
                             inputAmount = canonicalExplicit,
                             mode = PortionViewMode.DETAILED,
-                            baseline = baseline,
+                            baseline = rawBaseline,
                             isImperial = false
                         )
                     } else {
                         PortionRatioEngine.scaleFactorFromInput(
                             inputAmount = explicit,
                             mode = PortionViewMode.FRIENDLY,
-                            baseline = baseline,
+                            baseline = rawBaseline,
                             isImperial = false
                         )
                     }
                 } else {
                     null
                 }
+                val canonicalName = cached?.displayName ?: dto.name.trim()
+                val (localizedName, localizedBaseline) = localizeItemFields(
+                    canonicalEnglishName = canonicalName,
+                    canonicalBaseline = rawBaseline,
+                    nameLocalized = dto.nameLocalized,
+                    friendlyUnitLocalized = dto.friendlyUnitLocalized,
+                    translations = updatedTranslations,
+                    effectiveLanguage = effectiveLang
+                )
                 val rawInput = if (scaleFactor != null) {
                     val shown = PortionRatioEngine.displayAmount(
                         scaleFactor = scaleFactor,
                         mode = viewMode,
-                        baseline = baseline,
+                        baseline = localizedBaseline,
                         isImperial = isImperial
                     )
                     PortionRatioEngine.formatQuantity(shown)
@@ -517,8 +642,8 @@ class MealEditorViewModel(
 
                 EditableFoodItem(
                     id = UUID.randomUUID().toString(),
-                    name = cached?.displayName ?: dto.name.trim(),
-                    baseline = baseline,
+                    name = localizedName,
+                    baseline = localizedBaseline,
                     scaleFactor = scaleFactor,
                     rawInputText = rawInput,
                     loadState = ItemLoadState.Ready,
@@ -528,13 +653,31 @@ class MealEditorViewModel(
             }
 
             val preSelectedItems = preSelected
-                .filter { foodName -> aiEditableItems.none { it.name.equals(foodName, ignoreCase = true) } }
+                .filter { foodName ->
+                    val cached = foodConversionRepository.findConversion(foodName)
+                    val localizedMatchName = cached?.let {
+                        FoodTranslationRepository.localize(it.displayName, updatedTranslations)
+                    }
+                    foodName.lowercase() !in matchedCanonicalNames &&
+                        aiEditableItems.none {
+                            it.name.equals(foodName, ignoreCase = true) ||
+                                (localizedMatchName != null && it.name.equals(localizedMatchName, ignoreCase = true))
+                        }
+                }
                 .mapNotNull { foodName ->
                     val cached = foodConversionRepository.findConversion(foodName) ?: return@mapNotNull null
+                    val (localizedName, localizedBaseline) = localizeItemFields(
+                        canonicalEnglishName = cached.displayName,
+                        canonicalBaseline = cached.toBaseline(),
+                        nameLocalized = null,
+                        friendlyUnitLocalized = null,
+                        translations = updatedTranslations,
+                        effectiveLanguage = effectiveLang
+                    )
                     EditableFoodItem(
                         id = UUID.randomUUID().toString(),
-                        name = cached.displayName,
-                        baseline = cached.toBaseline(),
+                        name = localizedName,
+                        baseline = localizedBaseline,
                         scaleFactor = null,
                         rawInputText = "",
                         loadState = ItemLoadState.Ready,
@@ -548,7 +691,7 @@ class MealEditorViewModel(
             foodConversionRepository.saveNewFromInitialAi(newBaselinePairs)
 
             val combinedItems = preSelectedItems + aiEditableItems
-            val aiTitle = batchResult.mealTitle.ifBlank { "Logged Meal" }
+            val aiTitle = batchResult.mealTitle.ifBlank { str(R.string.default_logged_meal_title) }
             lastAiMealTitle = aiTitle
 
             _uiState.update { state ->
@@ -576,7 +719,7 @@ class MealEditorViewModel(
             _uiState.update {
                 it.copy(
                     initialLoadState = InitialLoadState.Error(
-                        message = e.localizedMessage ?: "Failed to analyze foods.",
+                        message = e.localizedMessage ?: str(R.string.meal_error_analyze_foods),
                         canOpenSettings = false
                     )
                 )
@@ -692,21 +835,32 @@ class MealEditorViewModel(
         _uiState.update { it.copy(addFoodInput = "") }
 
         viewModelScope.launch {
+            val effectiveLang = activeEffectiveLanguage()
+            val translations = foodTranslationRepository.getTranslationsMap(effectiveLang)
+            val savedList = foodConversionRepository.getAllList()
             val cached = foodConversionRepository.findConversion(foodQuery)
+                ?: FoodTranslationRepository.findLocalizedMatch(foodQuery, savedList, translations)
             if (cached != null) {
-                val baseline = cached.toBaseline()
+                val (localizedName, localizedBaseline) = localizeItemFields(
+                    canonicalEnglishName = cached.displayName,
+                    canonicalBaseline = cached.toBaseline(),
+                    nameLocalized = null,
+                    friendlyUnitLocalized = null,
+                    translations = translations,
+                    effectiveLanguage = effectiveLang
+                )
                 val current = _uiState.value
                 val (scaleFactor, rawText) = resolveInitialQuantity(
                     parsed = parsed,
-                    baseline = baseline,
+                    baseline = localizedBaseline,
                     activeMode = current.portionViewMode,
                     isImperial = current.isImperial
                 )
                 val newId = UUID.randomUUID().toString()
                 val newItem = EditableFoodItem(
                     id = newId,
-                    name = cached.displayName,
-                    baseline = baseline,
+                    name = localizedName,
+                    baseline = localizedBaseline,
                     scaleFactor = scaleFactor,
                     rawInputText = rawText,
                     loadState = ItemLoadState.Ready,
@@ -765,34 +919,58 @@ class MealEditorViewModel(
     private suspend fun fetchAndPopulateAddRow(rowId: String, parsed: ParsedAddFoodInput) {
         val keyPair = settingsRepository.getActiveApiKeyWithProvider()
         if (keyPair == null) {
-            markAddRowError(rowId, "No active OMADometer account or API key. Sign in or add a key in Settings.")
+            markAddRowError(rowId, str(R.string.meal_error_no_ai_short))
             return
         }
         val (provider, apiKey) = keyPair
 
         val queryFood = parsed.foodQuery.ifEmpty { parsed.originalInput }
         try {
+            val effectiveLang = activeEffectiveLanguage()
             val dto = foodAiClient.fetchSingleFoodRatio(
                 apiKey = apiKey,
                 foodName = queryFood,
-                provider = provider
+                provider = provider,
+                targetLanguage = effectiveLang
             )
             syncActiveKeyStatusFromAiResult(null, null)
 
             val rawDisplayName = dto.name.trim().ifEmpty { queryFood }
+            val dtoBaseline = dto.toBaseline()
+            if (effectiveLang != AppLanguage.EN) {
+                persistLocalizedPairs(
+                    effectiveLang,
+                    listOf(
+                        rawDisplayName to dto.nameLocalized,
+                        dtoBaseline.friendlyUnit to dto.friendlyUnitLocalized
+                    )
+                )
+            }
+            val updatedTranslations = foodTranslationRepository.getTranslationsMap(effectiveLang)
+            val savedList = foodConversionRepository.getAllList()
             val matchedExisting = foodConversionRepository.findConversion(rawDisplayName)
-            val baseline = matchedExisting?.toBaseline() ?: dto.toBaseline()
-            val displayName = matchedExisting?.displayName ?: rawDisplayName
+                ?: FoodTranslationRepository.findLocalizedMatch(queryFood, savedList, updatedTranslations)
+            val rawBaseline = matchedExisting?.toBaseline() ?: dtoBaseline
+            val canonicalName = matchedExisting?.displayName ?: rawDisplayName
 
             if (matchedExisting == null) {
-                foodConversionRepository.saveNewFromInitialAi(listOf(displayName to baseline))
+                foodConversionRepository.saveNewFromInitialAi(listOf(canonicalName to rawBaseline))
             }
+
+            val (displayName, localizedBaseline) = localizeItemFields(
+                canonicalEnglishName = canonicalName,
+                canonicalBaseline = rawBaseline,
+                nameLocalized = dto.nameLocalized,
+                friendlyUnitLocalized = dto.friendlyUnitLocalized,
+                translations = updatedTranslations,
+                effectiveLanguage = effectiveLang
+            )
 
             pendingParsedInputs.remove(rowId)
             _uiState.update { state ->
                 val (scaleFactor, rawText) = resolveInitialQuantity(
                     parsed = parsed,
-                    baseline = baseline,
+                    baseline = localizedBaseline,
                     activeMode = state.portionViewMode,
                     isImperial = state.isImperial
                 )
@@ -800,7 +978,7 @@ class MealEditorViewModel(
                     if (item.id != rowId) return@map item
                     item.copy(
                         name = displayName,
-                        baseline = baseline,
+                        baseline = localizedBaseline,
                         scaleFactor = scaleFactor,
                         rawInputText = rawText,
                         loadState = ItemLoadState.Ready,
@@ -816,7 +994,7 @@ class MealEditorViewModel(
             syncActiveKeyStatusFromAiResult(e.kind, e.message)
             markAddRowError(rowId, e.message)
         } catch (e: Exception) {
-            markAddRowError(rowId, e.localizedMessage ?: "Failed to fetch food ratio.")
+            markAddRowError(rowId, e.localizedMessage ?: str(R.string.meal_error_fetch_ratio))
         }
     }
 
@@ -869,7 +1047,7 @@ class MealEditorViewModel(
             val keyPair = settingsRepository.getActiveApiKeyWithProvider()
             if (keyPair == null) {
                 _uiState.update {
-                    it.copy(bannerMessage = "No active OMADometer account or API key configured. Sign in or add a key in Settings.")
+                    it.copy(bannerMessage = str(R.string.meal_error_no_ai))
                 }
                 return@launch
             }
@@ -893,8 +1071,10 @@ class MealEditorViewModel(
                 "Update, fix, or remove detected foods accordingly."
 
             try {
+                val effectiveLang = activeEffectiveLanguage()
                 val savedList = foodConversionRepository.getAllList()
-                val savedContext = buildSavedFoodsContext(savedList)
+                val existingTranslations = foodTranslationRepository.getTranslationsMap(effectiveLang)
+                val savedContext = buildSavedFoodsContext(savedList, existingTranslations, effectiveLang)
                 val viewMode = _uiState.value.portionViewMode
                 val isImperial = _uiState.value.isImperial
 
@@ -902,31 +1082,53 @@ class MealEditorViewModel(
                 val newAiTitle: String
 
                 if (route.mode == EditorLaunchMode.PHOTO_SCAN) {
-                    val processed = cachedProcessedPhoto ?: throw IllegalStateException("Photo is no longer cached.")
+                    val processed = cachedProcessedPhoto ?: throw IllegalStateException(str(R.string.meal_error_photo_cache))
                     val scanResult = foodAiClient.scanMealPhoto(
                         apiKey = apiKey,
                         jpegBase64 = processed.jpegBase64ForAi,
                         savedFoodsContext = savedContext.ifEmpty { null },
                         userNote = retryNote,
-                        provider = provider
+                        provider = provider,
+                        targetLanguage = effectiveLang
                     )
                     syncActiveKeyStatusFromAiResult(null, null)
+
+                    if (effectiveLang != AppLanguage.EN) {
+                        val pairs = buildList {
+                            scanResult.items.forEach { dto ->
+                                val base = dto.toBaseline()
+                                add(dto.name to dto.nameLocalized)
+                                add(base.friendlyUnit to dto.friendlyUnitLocalized)
+                            }
+                        }
+                        persistLocalizedPairs(effectiveLang, pairs)
+                    }
+                    val updatedTranslations = foodTranslationRepository.getTranslationsMap(effectiveLang)
 
                     newAiItems = scanResult.items.map { dto ->
                         val cached = foodConversionRepository.findConversion(dto.name)
                         val cachedBaseline = cached?.toBaseline()
-                        val baseline = cachedBaseline ?: dto.toBaseline()
+                        val rawBaseline = cachedBaseline ?: dto.toBaseline()
                         val scaleFactor = resolvePhotoItemScaleFactor(dto, cachedBaseline)
+                        val canonicalName = cached?.displayName ?: dto.name.trim()
+                        val (localizedName, localizedBaseline) = localizeItemFields(
+                            canonicalEnglishName = canonicalName,
+                            canonicalBaseline = rawBaseline,
+                            nameLocalized = dto.nameLocalized,
+                            friendlyUnitLocalized = dto.friendlyUnitLocalized,
+                            translations = updatedTranslations,
+                            effectiveLanguage = effectiveLang
+                        )
                         val displayAmount = PortionRatioEngine.displayAmount(
                             scaleFactor = scaleFactor,
                             mode = viewMode,
-                            baseline = baseline,
+                            baseline = localizedBaseline,
                             isImperial = isImperial
                         )
                         EditableFoodItem(
                             id = UUID.randomUUID().toString(),
-                            name = cached?.displayName ?: dto.name.trim(),
-                            baseline = baseline,
+                            name = localizedName,
+                            baseline = localizedBaseline,
                             scaleFactor = scaleFactor,
                             rawInputText = PortionRatioEngine.formatQuantity(displayAmount),
                             loadState = ItemLoadState.Ready,
@@ -938,7 +1140,7 @@ class MealEditorViewModel(
                         .filter { foodConversionRepository.findConversion(it.name) == null }
                         .map { it.name to it.toBaseline() }
                     foodConversionRepository.saveNewFromInitialAi(newBaselinePairs)
-                    newAiTitle = scanResult.mealTitle.ifBlank { "Scanned Meal" }
+                    newAiTitle = scanResult.mealTitle.ifBlank { str(R.string.default_scanned_meal_title) }
                 } else {
                     val originalText = route.initialFoodsText?.trim().orEmpty()
                     val retryPromptText = buildString {
@@ -952,13 +1154,26 @@ class MealEditorViewModel(
                         apiKey = apiKey,
                         rawFoodsText = retryPromptText,
                         savedFoodsContext = savedContext.ifEmpty { null },
-                        provider = provider
+                        provider = provider,
+                        targetLanguage = effectiveLang
                     )
                     syncActiveKeyStatusFromAiResult(null, null)
 
+                    if (effectiveLang != AppLanguage.EN) {
+                        val pairs = buildList {
+                            batchResult.items.forEach { dto ->
+                                val base = dto.toBaseline()
+                                add(dto.name to dto.nameLocalized)
+                                add(base.friendlyUnit to dto.friendlyUnitLocalized)
+                            }
+                        }
+                        persistLocalizedPairs(effectiveLang, pairs)
+                    }
+                    val updatedTranslations = foodTranslationRepository.getTranslationsMap(effectiveLang)
+
                     newAiItems = batchResult.items.map { dto ->
                         val cached = foodConversionRepository.findConversion(dto.name)
-                        val baseline = cached?.toBaseline() ?: dto.toBaseline()
+                        val rawBaseline = cached?.toBaseline() ?: dto.toBaseline()
                         val explicit = dto.explicitAmount?.takeIf { it.isFinite() && it >= 0.0 }
                         val scaleFactor = if (explicit != null) {
                             val isDetailedInput = dto.explicitUnitKind.equals("detailed", ignoreCase = true)
@@ -968,25 +1183,34 @@ class MealEditorViewModel(
                                 PortionRatioEngine.scaleFactorFromInput(
                                     inputAmount = canonicalExplicit,
                                     mode = PortionViewMode.DETAILED,
-                                    baseline = baseline,
+                                    baseline = rawBaseline,
                                     isImperial = false
                                 )
                             } else {
                                 PortionRatioEngine.scaleFactorFromInput(
                                     inputAmount = explicit,
                                     mode = PortionViewMode.FRIENDLY,
-                                    baseline = baseline,
+                                    baseline = rawBaseline,
                                     isImperial = false
                                 )
                             }
                         } else {
                             null
                         }
+                        val canonicalName = cached?.displayName ?: dto.name.trim()
+                        val (localizedName, localizedBaseline) = localizeItemFields(
+                            canonicalEnglishName = canonicalName,
+                            canonicalBaseline = rawBaseline,
+                            nameLocalized = dto.nameLocalized,
+                            friendlyUnitLocalized = dto.friendlyUnitLocalized,
+                            translations = updatedTranslations,
+                            effectiveLanguage = effectiveLang
+                        )
                         val rawInput = if (scaleFactor != null) {
                             val shown = PortionRatioEngine.displayAmount(
                                 scaleFactor = scaleFactor,
                                 mode = viewMode,
-                                baseline = baseline,
+                                baseline = localizedBaseline,
                                 isImperial = isImperial
                             )
                             PortionRatioEngine.formatQuantity(shown)
@@ -995,8 +1219,8 @@ class MealEditorViewModel(
                         }
                         EditableFoodItem(
                             id = UUID.randomUUID().toString(),
-                            name = cached?.displayName ?: dto.name.trim(),
-                            baseline = baseline,
+                            name = localizedName,
+                            baseline = localizedBaseline,
                             scaleFactor = scaleFactor,
                             rawInputText = rawInput,
                             loadState = ItemLoadState.Ready,
@@ -1008,7 +1232,7 @@ class MealEditorViewModel(
                         .filter { foodConversionRepository.findConversion(it.name) == null }
                         .map { it.name to it.toBaseline() }
                     foodConversionRepository.saveNewFromInitialAi(newBaselinePairs)
-                    newAiTitle = batchResult.mealTitle.ifBlank { "Logged Meal" }
+                    newAiTitle = batchResult.mealTitle.ifBlank { str(R.string.default_logged_meal_title) }
                 }
 
                 accumulatedContextNotes.add(trimmedContext)
@@ -1038,7 +1262,7 @@ class MealEditorViewModel(
                 _uiState.update {
                     it.copy(
                         isRetryingAnalysis = false,
-                        bannerMessage = e.localizedMessage ?: "Failed to re-analyze meal."
+                        bannerMessage = e.localizedMessage ?: str(R.string.meal_error_reanalyze)
                     )
                 }
             }
@@ -1051,7 +1275,7 @@ class MealEditorViewModel(
 
         if (state.items.any { it.loadState is ItemLoadState.Loading }) {
             _uiState.update {
-                it.copy(bannerMessage = "Please wait for loading food items to finish, or remove them.")
+                it.copy(bannerMessage = str(R.string.meal_error_wait_loading))
             }
             return
         }
@@ -1064,14 +1288,14 @@ class MealEditorViewModel(
 
         if (readyItems.isEmpty()) {
             _uiState.update {
-                it.copy(bannerMessage = "Enter a quantity greater than 0 for at least one food item.")
+                it.copy(bannerMessage = str(R.string.meal_error_enter_qty))
             }
             return
         }
 
         if (UnitConverter.isFutureLogDateTime(state.mealDate, state.minutesOfDay)) {
             _uiState.update {
-                it.copy(bannerMessage = "Cannot log a meal in the future.")
+                it.copy(bannerMessage = str(R.string.meal_error_future))
             }
             return
         }
@@ -1084,7 +1308,7 @@ class MealEditorViewModel(
                 val epochMs = existingTimestampEpochMs ?: System.currentTimeMillis()
 
                 val resolvedTitle = state.mealTitle.trim().ifEmpty {
-                    readyItems.take(3).joinToString(", ") { it.name }.ifEmpty { "Meal" }
+                    readyItems.take(3).joinToString(", ") { it.name }.ifEmpty { str(R.string.default_meal_title) }
                 }
 
                 val mealEntity = MealEntity(
@@ -1130,7 +1354,7 @@ class MealEditorViewModel(
                 _uiState.update {
                     it.copy(
                         isSaving = false,
-                        bannerMessage = e.localizedMessage ?: "Could not save meal."
+                        bannerMessage = e.localizedMessage ?: str(R.string.meal_error_save)
                     )
                 }
             }
@@ -1149,7 +1373,7 @@ class MealEditorViewModel(
                 _uiState.update {
                     it.copy(
                         isDeleting = false,
-                        bannerMessage = e.localizedMessage ?: "Failed to delete meal."
+                        bannerMessage = e.localizedMessage ?: str(R.string.meal_error_delete)
                     )
                 }
             }
@@ -1194,6 +1418,7 @@ class MealEditorViewModel(
         private val route: MealEditorRoute,
         private val mealRepository: MealRepository,
         private val foodConversionRepository: FoodConversionStore,
+        private val foodTranslationRepository: FoodTranslationRepository,
         private val settingsRepository: SettingsRepository,
         private val foodAiClient: FoodAiClient,
         private val imageStorageHelper: ImageStorageHelper
@@ -1204,6 +1429,7 @@ class MealEditorViewModel(
                 route = route,
                 mealRepository = mealRepository,
                 foodConversionRepository = foodConversionRepository,
+                foodTranslationRepository = foodTranslationRepository,
                 settingsRepository = settingsRepository,
                 foodAiClient = foodAiClient,
                 imageStorageHelper = imageStorageHelper

@@ -1,5 +1,6 @@
 package com.omadometer.app.ui.components
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -47,11 +48,14 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.omadometer.app.R
 import com.omadometer.app.data.local.ActivityEntity
 import com.omadometer.app.data.local.MealWithItems
 import com.omadometer.app.data.repository.MealRepository
@@ -81,6 +85,15 @@ fun formatSignedNetCalories(eaten: Double, burned: Double): String {
     }
 }
 
+fun formatSignedNetCalories(context: Context, eaten: Double, burned: Double): String {
+    val netRounded = (eaten - burned).roundToInt()
+    return when {
+        netRounded > 0 -> context.getString(R.string.metric_net_signed_positive, netRounded)
+        netRounded < 0 -> context.getString(R.string.metric_net_signed_negative, netRounded)
+        else -> context.getString(R.string.metric_net_zero)
+    }
+}
+
 @Composable
 fun DailyNutritionSummaryCard(
     consumed: NutritionTotals,
@@ -88,7 +101,7 @@ fun DailyNutritionSummaryCard(
     visibility: DashboardVisibilityConfig,
     modifier: Modifier = Modifier,
     caloriesBurned: Double = 0.0,
-    unsetTargetSubtitle: String = "For this date",
+    unsetTargetSubtitle: String = stringResource(R.string.metric_for_this_date),
     onMissingTargetClick: (() -> Unit)? = null
 ) {
     val anyVisible = visibility.showCalories || visibility.showProtein ||
@@ -105,7 +118,7 @@ fun DailyNutritionSummaryCard(
         ) {
             if (!anyVisible) {
                 Text(
-                    text = "All dashboard nutrition metrics are hidden in Settings.",
+                    text = stringResource(R.string.metric_all_hidden),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -121,10 +134,23 @@ fun DailyNutritionSummaryCard(
                 )
             }
 
+            data class MacroDisplaySpec(
+                val tagSuffix: String,
+                val label: String,
+                val consumedGrams: Double,
+                val targetGrams: Int?,
+                val accent: Color
+            )
             val visibleMacros = buildList {
-                if (visibility.showProtein) add(Triple("Protein", consumed.proteinGrams to targets.proteinGrams, ProteinAccent))
-                if (visibility.showCarbs) add(Triple("Carbs", consumed.carbsGrams to targets.carbsGrams, CarbsAccent))
-                if (visibility.showFat) add(Triple("Fat", consumed.fatGrams to targets.fatGrams, FatAccent))
+                if (visibility.showProtein) {
+                    add(MacroDisplaySpec("protein", stringResource(R.string.metric_protein), consumed.proteinGrams, targets.proteinGrams, ProteinAccent))
+                }
+                if (visibility.showCarbs) {
+                    add(MacroDisplaySpec("carbs", stringResource(R.string.metric_carbs), consumed.carbsGrams, targets.carbsGrams, CarbsAccent))
+                }
+                if (visibility.showFat) {
+                    add(MacroDisplaySpec("fat", stringResource(R.string.metric_fat), consumed.fatGrams, targets.fatGrams, FatAccent))
+                }
             }
 
             if (visibleMacros.isNotEmpty()) {
@@ -132,12 +158,13 @@ fun DailyNutritionSummaryCard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    visibleMacros.forEach { (label, pair, accent) ->
+                    visibleMacros.forEach { spec ->
                         MacroTargetCard(
-                            label = label,
-                            consumedGrams = pair.first,
-                            targetGrams = pair.second,
-                            accent = accent,
+                            tagSuffix = spec.tagSuffix,
+                            label = spec.label,
+                            consumedGrams = spec.consumedGrams,
+                            targetGrams = spec.targetGrams,
+                            accent = spec.accent,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -178,12 +205,12 @@ private fun CaloriesHeadlineSection(
         ) {
             Column {
                 Text(
-                    text = "Calories Eaten",
+                    text = stringResource(R.string.metric_calories_eaten),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "${PortionRatioEngine.formatCalories(consumedKcal)} kcal",
+                    text = stringResource(R.string.metric_calories_value, PortionRatioEngine.formatCalories(consumedKcal)),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -191,7 +218,11 @@ private fun CaloriesHeadlineSection(
 
             if (targetKcal != null && targetKcal > 0) {
                 val remaining = targetKcal - consumedRounded
-                val remainingLabel = if (remaining >= 0) "$remaining kcal left" else "${-remaining} kcal over"
+                val remainingLabel = if (remaining >= 0) {
+                    stringResource(R.string.metric_calories_left, remaining)
+                } else {
+                    stringResource(R.string.metric_calories_over, -remaining)
+                }
                 val remainingColor = if (remaining >= 0) {
                     MaterialTheme.colorScheme.primary
                 } else {
@@ -205,13 +236,17 @@ private fun CaloriesHeadlineSection(
                         color = remainingColor
                     )
                     Text(
-                        text = "Target: $targetKcal kcal",
+                        text = stringResource(R.string.metric_target_kcal, targetKcal),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             } else {
-                val subtitle = if (onMissingTargetClick != null) "Tap to configure" else unsetTargetSubtitle
+                val subtitle = if (onMissingTargetClick != null) {
+                    stringResource(R.string.metric_tap_to_configure)
+                } else {
+                    unsetTargetSubtitle
+                }
                 Column(
                     horizontalAlignment = Alignment.End,
                     modifier = Modifier
@@ -226,7 +261,7 @@ private fun CaloriesHeadlineSection(
                         )
                 ) {
                     Text(
-                        text = "No target set",
+                        text = stringResource(R.string.metric_no_target_set),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -279,6 +314,7 @@ private fun CaloriesBurnedAndNetSection(
     unsetTargetSubtitle: String,
     onMissingTargetClick: (() -> Unit)?
 ) {
+    val context = LocalContext.current
     val burnedRounded = burnedKcal.roundToInt()
     Surface(
         shape = RoundedCornerShape(12.dp),
@@ -307,7 +343,7 @@ private fun CaloriesBurnedAndNetSection(
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = "Burned: ${PortionRatioEngine.formatCalories(burnedKcal)} kcal",
+                        text = stringResource(R.string.metric_burned_value, PortionRatioEngine.formatCalories(burnedKcal)),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -320,7 +356,7 @@ private fun CaloriesBurnedAndNetSection(
                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
                 ) {
                     Text(
-                        text = "Net: ${formatSignedNetCalories(eatenKcal, burnedKcal)}",
+                        text = stringResource(R.string.metric_net_badge, formatSignedNetCalories(context, eatenKcal, burnedKcal)),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -335,9 +371,9 @@ private fun CaloriesBurnedAndNetSection(
                 val progress = (burnedKcal / burnedTargetKcal.toDouble()).toFloat().coerceIn(0f, 1f)
                 val remaining = burnedTargetKcal - burnedRounded
                 val statusLabel = if (remaining > 0) {
-                    "$remaining kcal left to burn"
+                    stringResource(R.string.metric_left_to_burn_only, remaining)
                 } else {
-                    "Burn target reached!"
+                    stringResource(R.string.metric_burn_target_reached_only)
                 }
                 LinearProgressIndicator(
                     progress = { progress },
@@ -360,7 +396,7 @@ private fun CaloriesBurnedAndNetSection(
                         fontWeight = if (remaining <= 0) FontWeight.SemiBold else FontWeight.Normal
                     )
                     Text(
-                        text = "Target: $burnedTargetKcal kcal",
+                        text = stringResource(R.string.metric_target_kcal, burnedTargetKcal),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -378,9 +414,9 @@ private fun CaloriesBurnedAndNetSection(
                     gapSize = 0.dp
                 )
                 val subtitle = if (onMissingTargetClick != null) {
-                    "No burn target \u00B7 Tap to configure"
+                    stringResource(R.string.metric_no_burn_target_tap)
                 } else {
-                    "No burn target ($unsetTargetSubtitle)"
+                    stringResource(R.string.metric_no_burn_target_date, unsetTargetSubtitle)
                 }
                 Text(
                     text = subtitle,
@@ -403,6 +439,7 @@ private fun CaloriesBurnedAndNetSection(
 
 @Composable
 private fun MacroTargetCard(
+    tagSuffix: String,
     label: String,
     consumedGrams: Double,
     targetGrams: Int?,
@@ -410,7 +447,7 @@ private fun MacroTargetCard(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier.testTag("macro_card_${label.lowercase()}"),
+        modifier = modifier.testTag("macro_card_$tagSuffix"),
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
     ) {
@@ -427,7 +464,7 @@ private fun MacroTargetCard(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = "${PortionRatioEngine.formatMacro(consumedGrams)}g",
+                text = stringResource(R.string.metric_grams_value, PortionRatioEngine.formatMacro(consumedGrams)),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -446,7 +483,7 @@ private fun MacroTargetCard(
                     gapSize = 0.dp
                 )
                 Text(
-                    text = "of ${targetGrams}g",
+                    text = stringResource(R.string.metric_of_grams_target, targetGrams),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -465,14 +502,14 @@ private fun MacroTargetCard(
                     gapSize = 0.dp
                 )
                 Text(
-                    text = "No target",
+                    text = stringResource(R.string.metric_no_target_short),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .alpha(0.45f)
-                        .testTag("macro_target_unset_${label.lowercase()}")
+                        .testTag("macro_target_unset_$tagSuffix")
                 )
             }
         }
@@ -487,11 +524,13 @@ fun MealSummaryCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val totals = MealRepository.computeTotals(listOf(mealWithItems))
     val timeLabel = DateTimeFormatters.formatTime(
         minutesOfDay = mealWithItems.meal.minutesOfDay,
         preference = timeFormat,
-        isSystem24Hour = isSystem24Hour
+        isSystem24Hour = isSystem24Hour,
+        context = context
     )
     val thumbFile = mealWithItems.meal.thumbnailPath?.let { File(it) }?.takeIf { it.exists() }
 
@@ -539,7 +578,7 @@ fun MealSummaryCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = mealWithItems.meal.title.ifBlank { "Meal" },
+                        text = mealWithItems.meal.title.ifBlank { stringResource(R.string.default_meal_title) },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 2,
@@ -555,17 +594,24 @@ fun MealSummaryCard(
                 }
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "${PortionRatioEngine.formatCalories(totals.calories)} kcal \u00B7 " +
-                        "P ${PortionRatioEngine.formatMacro(totals.proteinGrams)}g \u00B7 " +
-                        "C ${PortionRatioEngine.formatMacro(totals.carbsGrams)}g \u00B7 " +
-                        "F ${PortionRatioEngine.formatMacro(totals.fatGrams)}g",
+                    text = stringResource(
+                        R.string.kcal_macros_line,
+                        PortionRatioEngine.formatCalories(totals.calories),
+                        PortionRatioEngine.formatMacro(totals.proteinGrams),
+                        PortionRatioEngine.formatMacro(totals.carbsGrams),
+                        PortionRatioEngine.formatMacro(totals.fatGrams)
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "${mealWithItems.items.size} item${if (mealWithItems.items.size == 1) "" else "s"}",
+                    text = context.resources.getQuantityString(
+                        R.plurals.items_count,
+                        mealWithItems.items.size,
+                        mealWithItems.items.size
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -582,10 +628,12 @@ fun ActivitySummaryCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val timeLabel = DateTimeFormatters.formatTime(
         minutesOfDay = activity.minutesOfDay,
         preference = timeFormat,
-        isSystem24Hour = isSystem24Hour
+        isSystem24Hour = isSystem24Hour,
+        context = context
     )
 
     Surface(
@@ -621,7 +669,7 @@ fun ActivitySummaryCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = activity.title.ifBlank { "Activity" },
+                        text = activity.title.ifBlank { stringResource(R.string.default_activity_title) },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 2,
@@ -637,7 +685,10 @@ fun ActivitySummaryCard(
                 }
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "-${PortionRatioEngine.formatCalories(activity.caloriesBurned)} kcal burned",
+                    text = stringResource(
+                        R.string.metric_calories_burned_short,
+                        PortionRatioEngine.formatCalories(activity.caloriesBurned)
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = BurnAccent,
                     fontWeight = FontWeight.SemiBold,
@@ -670,14 +721,18 @@ fun LogMealSourceSheet(
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(modifier = Modifier.padding(bottom = 24.dp)) {
             Text(
-                text = if (onActivityClick != null) "Log Meal or Activity" else "Log a Meal",
+                text = if (onActivityClick != null) {
+                    stringResource(R.string.sheet_log_meal_or_activity)
+                } else {
+                    stringResource(R.string.sheet_log_a_meal)
+                },
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
             )
             ListItem(
-                headlineContent = { Text("Take Photo") },
-                supportingContent = { Text("Scan your plate with Camera + AI") },
+                headlineContent = { Text(stringResource(R.string.sheet_take_photo)) },
+                supportingContent = { Text(stringResource(R.string.sheet_take_photo_desc)) },
                 leadingContent = { Icon(Icons.Default.CameraAlt, contentDescription = null) },
                 modifier = Modifier.clickable {
                     onDismiss()
@@ -685,8 +740,8 @@ fun LogMealSourceSheet(
                 }
             )
             ListItem(
-                headlineContent = { Text("Choose from Gallery") },
-                supportingContent = { Text("Pick an existing meal photo to scan") },
+                headlineContent = { Text(stringResource(R.string.sheet_choose_gallery)) },
+                supportingContent = { Text(stringResource(R.string.sheet_choose_gallery_desc)) },
                 leadingContent = { Icon(Icons.Default.PhotoLibrary, contentDescription = null) },
                 modifier = Modifier.clickable {
                     onDismiss()
@@ -694,8 +749,8 @@ fun LogMealSourceSheet(
                 }
             )
             ListItem(
-                headlineContent = { Text("Log Without Photo") },
-                supportingContent = { Text("Enter foods or pick saved foods for a batch lookup") },
+                headlineContent = { Text(stringResource(R.string.sheet_log_without_photo)) },
+                supportingContent = { Text(stringResource(R.string.sheet_log_without_photo_desc)) },
                 leadingContent = { Icon(Icons.Default.EditNote, contentDescription = null) },
                 modifier = Modifier.clickable {
                     onDismiss()
@@ -704,8 +759,8 @@ fun LogMealSourceSheet(
             )
             if (onActivityClick != null) {
                 ListItem(
-                    headlineContent = { Text("Log Activity (Calories Burned)") },
-                    supportingContent = { Text("Manually record exercise or active calories burned") },
+                    headlineContent = { Text(stringResource(R.string.sheet_log_activity)) },
+                    supportingContent = { Text(stringResource(R.string.sheet_log_activity_desc)) },
                     leadingContent = {
                         Icon(
                             imageVector = Icons.Default.LocalFireDepartment,
@@ -733,6 +788,7 @@ fun OmadTimePickerDialog(
     onConfirm: (Int) -> Unit,
     maxMinutesOfDay: Int? = null
 ) {
+    val context = LocalContext.current
     val clamped = ((initialMinutesOfDay % 1440) + 1440) % 1440
     val state = rememberTimePickerState(
         initialHour = clamped / 60,
@@ -760,18 +816,18 @@ fun OmadTimePickerDialog(
             TextButton(onClick = {
                 val picked = state.hour * 60 + state.minute
                 if (maxMinutesOfDay != null && picked > maxMinutesOfDay) {
-                    errorMessage = "Cannot select a time in the future."
+                    errorMessage = context.getString(R.string.error_future_time_select)
                 } else {
                     errorMessage = null
                     onConfirm(picked)
                 }
             }) {
-                Text("OK")
+                Text(stringResource(R.string.action_ok))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )
@@ -816,12 +872,12 @@ fun OmadDatePickerDialog(
                 val finalDate = if (maxDate != null && selected.isAfter(maxDate)) maxDate else selected
                 onConfirm(finalDate)
             }) {
-                Text("OK")
+                Text(stringResource(R.string.action_ok))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     ) {

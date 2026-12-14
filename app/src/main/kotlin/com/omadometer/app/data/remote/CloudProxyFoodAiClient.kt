@@ -2,6 +2,7 @@ package com.omadometer.app.data.remote
 
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.domain.model.BiologicalSex
 import java.io.IOException
 import java.nio.charset.StandardCharsets
@@ -12,6 +13,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.put
@@ -135,13 +138,16 @@ class CloudProxyFoodAiClient(
         mimeType: String,
         savedFoodsContext: String?,
         userNote: String?,
-        provider: AiProvider
+        provider: AiProvider,
+        targetLanguage: AppLanguage
     ): PhotoMealScanDto {
+        val effectiveLang = targetLanguage.resolveEffective()
         val payload = buildJsonObject {
             put("jpeg_base64", jpegBase64)
             put("mime_type", mimeType)
             if (!savedFoodsContext.isNullOrBlank()) put("saved_foods_context", savedFoodsContext)
             if (!userNote.isNullOrBlank()) put("user_note", userNote.trim())
+            if (effectiveLang != AppLanguage.EN) put("language", effectiveLang.code)
         }
         return executeTask("/ai/scan-photo", apiKey, payload)
     }
@@ -150,11 +156,14 @@ class CloudProxyFoodAiClient(
         apiKey: String,
         rawFoodsText: String,
         savedFoodsContext: String?,
-        provider: AiProvider
+        provider: AiProvider,
+        targetLanguage: AppLanguage
     ): TextBatchMealDto {
+        val effectiveLang = targetLanguage.resolveEffective()
         val payload = buildJsonObject {
             put("raw_foods_text", rawFoodsText)
             if (!savedFoodsContext.isNullOrBlank()) put("saved_foods_context", savedFoodsContext)
+            if (effectiveLang != AppLanguage.EN) put("language", effectiveLang.code)
         }
         return executeTask("/ai/text-batch", apiKey, payload)
     }
@@ -163,13 +172,41 @@ class CloudProxyFoodAiClient(
         apiKey: String,
         foodName: String,
         savedFoodsContext: String?,
-        provider: AiProvider
+        provider: AiProvider,
+        targetLanguage: AppLanguage
     ): AiFoodRatioDto {
+        val effectiveLang = targetLanguage.resolveEffective()
         val payload = buildJsonObject {
             put("food_name", foodName)
             if (!savedFoodsContext.isNullOrBlank()) put("saved_foods_context", savedFoodsContext)
+            if (effectiveLang != AppLanguage.EN) put("language", effectiveLang.code)
         }
         return executeTask("/ai/single-food", apiKey, payload)
+    }
+
+    override suspend fun translateFoodTerms(
+        apiKey: String,
+        englishTerms: List<String>,
+        targetLanguage: AppLanguage,
+        provider: AiProvider
+    ): Map<String, String> {
+        val cleaned = englishTerms.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        val effectiveLang = targetLanguage.resolveEffective()
+        if (cleaned.isEmpty() || effectiveLang == AppLanguage.EN) {
+            return emptyMap()
+        }
+        val payload = buildJsonObject {
+            put("language", effectiveLang.code)
+            put("terms", buildJsonArray { cleaned.forEach { add(JsonPrimitive(it)) } })
+        }
+        val dto: FoodTermsTranslationDto = executeTask("/ai/translate", apiKey, payload)
+        return dto.translations
+            .mapNotNull { entry ->
+                val src = entry.source.trim()
+                val dst = entry.translated.trim()
+                if (src.isNotEmpty() && dst.isNotEmpty()) src to dst else null
+            }
+            .toMap()
     }
 
     override suspend fun calculateNutritionTargets(

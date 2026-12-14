@@ -47,16 +47,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omadometer.app.OmadApplication
+import com.omadometer.app.R
 import com.omadometer.app.data.local.SavedFoodConversionEntity
-import com.omadometer.app.domain.logic.FoodNameNormalizer
+import com.omadometer.app.data.repository.FoodTranslationRepository
 import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.FoodBaseline
+import com.omadometer.app.util.AppLocaleHelper
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,6 +75,9 @@ fun SavedChartScreen(
     val app = context.applicationContext as OmadApplication
     val scope = rememberCoroutineScope()
     val isImperial = UnitConverter.isImperial(state.settings.measurementUnit)
+    val translations by app.container.foodTranslationRepository
+        .observeTranslationsMap(state.settings.languagePreference)
+        .collectAsStateWithLifecycle(emptyMap())
 
     var searchQuery by remember { mutableStateOf("") }
     var itemToEdit by remember { mutableStateOf<SavedFoodConversionEntity?>(null) }
@@ -84,13 +91,17 @@ fun SavedChartScreen(
         selectedNormalizedNames.clear()
     }
 
-    val filteredItems = remember(state.savedChartItems, searchQuery) {
+    val filteredItems = remember(state.savedChartItems, searchQuery, translations) {
         val q = searchQuery.trim().lowercase()
         if (q.isEmpty()) {
             state.savedChartItems
         } else {
             state.savedChartItems.filter { item ->
-                item.displayName.lowercase().contains(q) ||
+                val locName = FoodTranslationRepository.localize(item.displayName, translations)
+                val locUnit = FoodTranslationRepository.localize(item.friendlyUnit, translations)
+                locName.lowercase().contains(q) ||
+                    item.displayName.lowercase().contains(q) ||
+                    locUnit.lowercase().contains(q) ||
                     item.friendlyUnit.lowercase().contains(q) ||
                     item.detailedUnit.lowercase().contains(q)
             }
@@ -98,10 +109,11 @@ fun SavedChartScreen(
     }
 
     itemToDelete?.let { target ->
+        val displayTargetName = FoodTranslationRepository.localize(target.displayName, translations)
         AlertDialog(
             onDismissRequest = { itemToDelete = null },
-            title = { Text("Delete \"${target.displayName}\"?") },
-            text = { Text("Saved meals will keep their own nutrition records, but + Add will query AI again for this food.") },
+            title = { Text(stringResource(R.string.saved_chart_delete_single_title, displayTargetName)) },
+            text = { Text(stringResource(R.string.saved_chart_delete_single_body)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -109,12 +121,12 @@ fun SavedChartScreen(
                         itemToDelete = null
                     }
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { itemToDelete = null }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -124,8 +136,10 @@ fun SavedChartScreen(
         val count = selectedNormalizedNames.size
         AlertDialog(
             onDismissRequest = { showMassDeleteConfirm = false },
-            title = { Text("Delete $count Selected ${if (count == 1) "Entry" else "Entries"}?") },
-            text = { Text("Saved meals will keep their own nutrition records, but + Add will query AI again for these foods.") },
+            title = {
+                Text(pluralStringResource(R.plurals.entries_selected_delete_title, count, count))
+            },
+            text = { Text(stringResource(R.string.saved_chart_delete_mass_body)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -135,12 +149,15 @@ fun SavedChartScreen(
                         selectedNormalizedNames.clear()
                     }
                 ) {
-                    Text("Delete ($count)", color = MaterialTheme.colorScheme.error)
+                    Text(
+                        stringResource(R.string.saved_chart_delete_count_btn, count),
+                        color = MaterialTheme.colorScheme.error
+                    )
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showMassDeleteConfirm = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -149,16 +166,12 @@ fun SavedChartScreen(
     itemToEdit?.let { entity ->
         EditSavedFoodDialog(
             entity = entity,
+            translations = translations,
             isImperial = isImperial,
             onDismiss = { itemToEdit = null },
-            onSave = { updatedName, updatedBaseline ->
+            onSave = { updatedBaseline ->
                 scope.launch {
-                    val oldNorm = entity.normalizedName
-                    val newNorm = FoodNameNormalizer.normalize(updatedName)
-                    if (newNorm != oldNorm) {
-                        app.container.foodConversionRepository.deleteEntry(oldNorm)
-                    }
-                    app.container.foodConversionRepository.saveFromAddLookup(updatedName, updatedBaseline)
+                    app.container.foodConversionRepository.saveFromAddLookup(entity.displayName, updatedBaseline)
                 }
                 itemToEdit = null
             }
@@ -172,9 +185,9 @@ fun SavedChartScreen(
                 title = {
                     Text(
                         if (isSelectionMode) {
-                            "${selectedNormalizedNames.size} selected"
+                            stringResource(R.string.saved_chart_selected_count, selectedNormalizedNames.size)
                         } else {
-                            "Saved Conversion Chart"
+                            stringResource(R.string.saved_chart_title)
                         }
                     )
                 },
@@ -195,7 +208,9 @@ fun SavedChartScreen(
                             } else {
                                 Icons.AutoMirrored.Filled.ArrowBack
                             },
-                            contentDescription = if (isSelectionMode) "Cancel selection" else "Back"
+                            contentDescription = stringResource(
+                                if (isSelectionMode) R.string.saved_chart_cancel_selection else R.string.action_back
+                            )
                         )
                     }
                 },
@@ -218,7 +233,11 @@ fun SavedChartScreen(
                                     }
                                 }
                             ) {
-                                Text(if (allFilteredSelected) "Deselect All" else "Select All")
+                                Text(
+                                    stringResource(
+                                        if (allFilteredSelected) R.string.action_deselect_all else R.string.action_select_all
+                                    )
+                                )
                             }
                         }
                         IconButton(
@@ -227,7 +246,7 @@ fun SavedChartScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
-                                contentDescription = "Delete selected",
+                                contentDescription = stringResource(R.string.saved_chart_delete_selected),
                                 tint = if (selectedNormalizedNames.isNotEmpty()) {
                                     MaterialTheme.colorScheme.error
                                 } else {
@@ -242,7 +261,7 @@ fun SavedChartScreen(
                                 selectedNormalizedNames.clear()
                             }
                         ) {
-                            Text("Select")
+                            Text(stringResource(R.string.action_select))
                         }
                     }
                 }
@@ -257,7 +276,7 @@ fun SavedChartScreen(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text("Search saved foods...") },
+                placeholder = { Text(stringResource(R.string.saved_chart_search_placeholder)) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 singleLine = true,
                 modifier = Modifier
@@ -276,9 +295,9 @@ fun SavedChartScreen(
                 ) {
                     Text(
                         text = if (state.savedChartItems.isEmpty()) {
-                            "No saved conversions yet. Scanned foods and + Add entries automatically save here, normalized to 1 unit."
+                            stringResource(R.string.saved_chart_empty)
                         } else {
-                            "No saved foods match \"$searchQuery\"."
+                            stringResource(R.string.saved_chart_no_match, searchQuery)
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -294,6 +313,7 @@ fun SavedChartScreen(
                         val isSelected = item.normalizedName in selectedNormalizedNames
                         SavedConversionRow(
                             item = item,
+                            translations = translations,
                             isImperial = isImperial,
                             isSelectionMode = isSelectionMode,
                             isSelected = isSelected,
@@ -324,6 +344,7 @@ fun SavedChartScreen(
 @Composable
 private fun SavedConversionRow(
     item: SavedFoodConversionEntity,
+    translations: Map<String, String>,
     isImperial: Boolean,
     isSelectionMode: Boolean,
     isSelected: Boolean,
@@ -332,6 +353,7 @@ private fun SavedConversionRow(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val context = LocalContext.current
     val factor = if (item.baselineFriendlyAmount > 0.0) item.baselineFriendlyAmount else 1.0
     val (dispDetailedAmt, dispDetailedUnit) = UnitConverter.displayFoodDetailed(
         canonicalAmount = item.baselineDetailedAmount / factor,
@@ -343,8 +365,12 @@ private fun SavedConversionRow(
     val normalizedC = item.baselineCarbsGrams / factor
     val normalizedF = item.baselineFatGrams / factor
 
-    val friendlyPart = "1 ${item.friendlyUnit}"
-    val detailedPart = "${PortionRatioEngine.formatQuantity(dispDetailedAmt)} $dispDetailedUnit"
+    val displayTitle = FoodTranslationRepository.localize(item.displayName, translations)
+    val displayFriendlyUnit = FoodTranslationRepository.localize(item.friendlyUnit, translations)
+    val localizedDetailedUnit = AppLocaleHelper.localizeDetailedUnit(context, dispDetailedUnit)
+
+    val friendlyPart = "1 $displayFriendlyUnit"
+    val detailedPart = "${PortionRatioEngine.formatQuantity(dispDetailedAmt)} $localizedDetailedUnit"
 
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -381,7 +407,7 @@ private fun SavedConversionRow(
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
                 Text(
-                    text = item.displayName,
+                    text = displayTitle,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -392,10 +418,13 @@ private fun SavedConversionRow(
                     fontWeight = FontWeight.Medium
                 )
                 Text(
-                    text = "${PortionRatioEngine.formatCalories(normalizedCal)} kcal \u00B7 " +
-                        "P ${PortionRatioEngine.formatMacro(normalizedP)}g \u00B7 " +
-                        "C ${PortionRatioEngine.formatMacro(normalizedC)}g \u00B7 " +
-                        "F ${PortionRatioEngine.formatMacro(normalizedF)}g",
+                    text = stringResource(
+                        R.string.kcal_macros_line,
+                        PortionRatioEngine.formatCalories(normalizedCal),
+                        PortionRatioEngine.formatMacro(normalizedP),
+                        PortionRatioEngine.formatMacro(normalizedC),
+                        PortionRatioEngine.formatMacro(normalizedF)
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -410,14 +439,14 @@ private fun SavedConversionRow(
                     IconButton(onClick = onEdit) {
                         Icon(
                             imageVector = Icons.Default.Edit,
-                            contentDescription = "Edit ${item.displayName}",
+                            contentDescription = stringResource(R.string.saved_chart_edit_desc, item.displayName),
                             modifier = Modifier.size(20.dp)
                         )
                     }
                     IconButton(onClick = onDelete) {
                         Icon(
                             imageVector = Icons.Default.Delete,
-                            contentDescription = "Remove ${item.displayName}",
+                            contentDescription = stringResource(R.string.saved_chart_remove_desc, item.displayName),
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -430,10 +459,12 @@ private fun SavedConversionRow(
 @Composable
 fun EditSavedFoodDialog(
     entity: SavedFoodConversionEntity,
+    translations: Map<String, String>,
     isImperial: Boolean,
     onDismiss: () -> Unit,
-    onSave: (displayName: String, baseline: FoodBaseline) -> Unit
+    onSave: (baseline: FoodBaseline) -> Unit
 ) {
+    val context = LocalContext.current
     val factor = if (entity.baselineFriendlyAmount > 0.0) entity.baselineFriendlyAmount else 1.0
     val (dispDetailedAmt, dispDetailedUnit) = remember(entity.normalizedName, isImperial) {
         UnitConverter.displayFoodDetailed(
@@ -443,13 +474,13 @@ fun EditSavedFoodDialog(
         )
     }
 
-    var name by remember { mutableStateOf(entity.displayName) }
-    var friendlyAmount by remember { mutableStateOf("1") }
-    var friendlyUnit by remember { mutableStateOf(entity.friendlyUnit) }
+    val localizedTitle = FoodTranslationRepository.localize(entity.displayName, translations)
+    val localizedFriendlyUnit = FoodTranslationRepository.localize(entity.friendlyUnit, translations)
+    val localizedDetailedUnit = AppLocaleHelper.localizeDetailedUnit(context, dispDetailedUnit)
+
     var detailedAmount by remember {
         mutableStateOf(PortionRatioEngine.formatPreciseNumber(dispDetailedAmt, maxDecimals = 3))
     }
-    var detailedUnit by remember { mutableStateOf(dispDetailedUnit) }
     var calories by remember {
         mutableStateOf(PortionRatioEngine.formatPreciseNumber(entity.baselineCalories / factor, maxDecimals = 3))
     }
@@ -468,7 +499,7 @@ fun EditSavedFoodDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Edit Saved Food Ratio") },
+        title = { Text(stringResource(R.string.saved_chart_edit_dialog_title)) },
         text = {
             Column(
                 modifier = Modifier
@@ -477,60 +508,45 @@ fun EditSavedFoodDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(
-                    text = "Ratio is saved per 1 ${friendlyUnit.ifBlank { "unit" }} for uniform display.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = localizedTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.saved_chart_ratio_per_unit,
+                                localizedFriendlyUnit.ifBlank { stringResource(R.string.saved_chart_default_unit) }
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
 
                 OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text("Food Name") },
+                    value = detailedAmount,
+                    onValueChange = { detailedAmount = it },
+                    label = { Text(stringResource(R.string.saved_chart_exact_qty_label, localizedDetailedUnit)) },
+                    suffix = { Text(localizedDetailedUnit) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = friendlyAmount,
-                        onValueChange = { friendlyAmount = it },
-                        label = { Text("Friendly Qty") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        singleLine = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                    OutlinedTextField(
-                        value = friendlyUnit,
-                        onValueChange = { friendlyUnit = it },
-                        label = { Text("Friendly Unit") },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = detailedAmount,
-                        onValueChange = { detailedAmount = it },
-                        label = { Text("Exact Qty") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        singleLine = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                    OutlinedTextField(
-                        value = detailedUnit,
-                        onValueChange = { detailedUnit = it },
-                        label = { Text("Exact Unit") },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
                 OutlinedTextField(
                     value = calories,
                     onValueChange = { calories = it },
-                    label = { Text("Calories (kcal)") },
+                    label = { Text(stringResource(R.string.saved_chart_calories_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -540,7 +556,7 @@ fun EditSavedFoodDialog(
                     OutlinedTextField(
                         value = protein,
                         onValueChange = { protein = it },
-                        label = { Text("Protein (g)") },
+                        label = { Text(stringResource(R.string.saved_chart_protein_label)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -548,7 +564,7 @@ fun EditSavedFoodDialog(
                     OutlinedTextField(
                         value = carbs,
                         onValueChange = { carbs = it },
-                        label = { Text("Carbs (g)") },
+                        label = { Text(stringResource(R.string.saved_chart_carbs_label)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -556,7 +572,7 @@ fun EditSavedFoodDialog(
                     OutlinedTextField(
                         value = fat,
                         onValueChange = { fat = it },
-                        label = { Text("Fat (g)") },
+                        label = { Text(stringResource(R.string.saved_chart_fat_label)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -567,37 +583,34 @@ fun EditSavedFoodDialog(
         confirmButton = {
             TextButton(
                 onClick = {
-                    val fAmt = friendlyAmount.replace(',', '.').toDoubleOrNull() ?: 1.0
-                    val dAmt = detailedAmount.replace(',', '.').toDoubleOrNull() ?: 100.0
+                    val dAmt = detailedAmount.replace(',', '.').toDoubleOrNull() ?: dispDetailedAmt
                     val cal = calories.replace(',', '.').toDoubleOrNull() ?: 0.0
                     val p = protein.replace(',', '.').toDoubleOrNull() ?: 0.0
                     val c = carbs.replace(',', '.').toDoubleOrNull() ?: 0.0
                     val f = fat.replace(',', '.').toDoubleOrNull() ?: 0.0
 
-                    val normFactor = if (fAmt > 0.0) fAmt else 1.0
-
                     val baseline = UnitConverter.canonicalizeFoodBaseline(
                         FoodBaseline(
                             friendlyAmount = 1.0,
-                            friendlyUnit = friendlyUnit.trim().ifEmpty { "serving" },
-                            detailedAmount = dAmt / normFactor,
-                            detailedUnit = detailedUnit.trim().ifEmpty { "g" },
-                            calories = cal / normFactor,
-                            proteinGrams = p / normFactor,
-                            carbsGrams = c / normFactor,
-                            fatGrams = f / normFactor
+                            friendlyUnit = entity.friendlyUnit.ifBlank { "serving" },
+                            detailedAmount = dAmt,
+                            detailedUnit = dispDetailedUnit,
+                            calories = cal,
+                            proteinGrams = p,
+                            carbsGrams = c,
+                            fatGrams = f
                         )
                     )
 
-                    onSave(name.trim().ifEmpty { entity.displayName }, baseline)
+                    onSave(baseline)
                 }
             ) {
-                Text("Save")
+                Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )

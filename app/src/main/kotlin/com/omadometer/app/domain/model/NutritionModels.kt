@@ -1,5 +1,71 @@
 package com.omadometer.app.domain.model
 
+import java.util.Locale
+
+enum class AppLanguage(
+    val code: String,
+    val englishName: String,
+    val nativeName: String,
+    val isRtl: Boolean
+) {
+    SYSTEM("", "System Default", "System Default", false),
+    EN("en", "English", "English", false),
+    HE("he", "Hebrew", "עברית", true),
+    AR("ar", "Arabic", "العربية", true),
+    ES("es", "Spanish", "Español", false),
+    PT_BR("pt-BR", "Portuguese (Brazil)", "Português (Brasil)", false),
+    DE("de", "German", "Deutsch", false),
+    FR("fr", "French", "Français", false),
+    RU("ru", "Russian", "Русский", false),
+    IT("it", "Italian", "Italiano", false),
+    JA("ja", "Japanese", "日本語", false),
+    KO("ko", "Korean", "한국어", false),
+    ZH_CN("zh-CN", "Chinese (Simplified)", "简体中文", false);
+
+    fun resolveEffective(systemLocale: Locale = Locale.getDefault()): AppLanguage {
+        if (this != SYSTEM) return this
+        val lang = systemLocale.language.lowercase(Locale.US)
+        return when (lang) {
+            "en" -> EN
+            "he", "iw" -> HE
+            "ar" -> AR
+            "es" -> ES
+            "pt" -> PT_BR
+            "de" -> DE
+            "fr" -> FR
+            "ru" -> RU
+            "it" -> IT
+            "ja" -> JA
+            "ko" -> KO
+            "zh" -> ZH_CN
+            else -> EN
+        }
+    }
+
+    fun toJavaLocale(systemLocale: Locale = Locale.getDefault()): Locale {
+        return when (val effective = resolveEffective(systemLocale)) {
+            EN -> Locale.ENGLISH
+            PT_BR -> Locale("pt", "BR")
+            ZH_CN -> Locale("zh", "CN")
+            HE -> Locale("iw")
+            else -> Locale(effective.code)
+        }
+    }
+
+    companion object {
+        val selectableLanguages: List<AppLanguage> = entries.toList()
+
+        fun fromCode(code: String?): AppLanguage {
+            if (code.isNullOrBlank()) return SYSTEM
+            val cleaned = code.trim().replace('_', '-')
+            if (cleaned.equals("iw", ignoreCase = true)) return HE
+            return entries.firstOrNull { it.code.equals(cleaned, ignoreCase = true) }
+                ?: runCatching { valueOf(code.trim().uppercase(Locale.US)) }.getOrNull()
+                ?: SYSTEM
+        }
+    }
+}
+
 enum class PortionViewMode {
     FRIENDLY,
     DETAILED

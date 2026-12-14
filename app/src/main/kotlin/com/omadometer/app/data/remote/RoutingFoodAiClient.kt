@@ -1,6 +1,7 @@
 package com.omadometer.app.data.remote
 
 import com.omadometer.app.domain.model.AiProvider
+import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.domain.model.BiologicalSex
 
 class RoutingFoodAiClient(
@@ -28,38 +29,44 @@ class RoutingFoodAiClient(
         mimeType: String,
         savedFoodsContext: String?,
         userNote: String?,
-        provider: AiProvider
+        provider: AiProvider,
+        targetLanguage: AppLanguage
     ): PhotoMealScanDto = delegateFor(provider).scanMealPhoto(
         apiKey = apiKey,
         jpegBase64 = jpegBase64,
         mimeType = mimeType,
         savedFoodsContext = savedFoodsContext,
         userNote = userNote,
-        provider = provider
+        provider = provider,
+        targetLanguage = targetLanguage
     )
 
     override suspend fun analyzeTextMealList(
         apiKey: String,
         rawFoodsText: String,
         savedFoodsContext: String?,
-        provider: AiProvider
+        provider: AiProvider,
+        targetLanguage: AppLanguage
     ): TextBatchMealDto = delegateFor(provider).analyzeTextMealList(
         apiKey = apiKey,
         rawFoodsText = rawFoodsText,
         savedFoodsContext = savedFoodsContext,
-        provider = provider
+        provider = provider,
+        targetLanguage = targetLanguage
     )
 
     override suspend fun fetchSingleFoodRatio(
         apiKey: String,
         foodName: String,
         savedFoodsContext: String?,
-        provider: AiProvider
+        provider: AiProvider,
+        targetLanguage: AppLanguage
     ): AiFoodRatioDto = delegateFor(provider).fetchSingleFoodRatio(
         apiKey = apiKey,
         foodName = foodName,
         savedFoodsContext = savedFoodsContext,
-        provider = provider
+        provider = provider,
+        targetLanguage = targetLanguage
     )
 
     override suspend fun calculateNutritionTargets(
@@ -77,6 +84,18 @@ class RoutingFoodAiClient(
         heightCm = heightCm,
         currentWeightKg = currentWeightKg,
         desiredWeightKg = desiredWeightKg,
+        provider = provider
+    )
+
+    override suspend fun translateFoodTerms(
+        apiKey: String,
+        englishTerms: List<String>,
+        targetLanguage: AppLanguage,
+        provider: AiProvider
+    ): Map<String, String> = delegateFor(provider).translateFoodTerms(
+        apiKey = apiKey,
+        englishTerms = englishTerms,
+        targetLanguage = targetLanguage,
         provider = provider
     )
 }

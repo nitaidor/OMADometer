@@ -51,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -58,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omadometer.app.data.local.ActivityEntity
 import com.omadometer.app.data.local.MealWithItems
+import com.omadometer.app.R
 import com.omadometer.app.domain.logic.OmadTimerCalculator
 import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.AiAccessMode
@@ -202,8 +204,10 @@ fun TodayContent(
         }
     }
 
-    val timerStatus = remember(state.settings.omadSchedule, now, state.settings.timeFormat, isSystem24Hour) {
+    val context = LocalContext.current
+    val timerStatus = remember(state.settings.omadSchedule, now, state.settings.timeFormat, isSystem24Hour, context) {
         OmadTimerCalculator.computeStatus(
+            context = context,
             config = state.settings.omadSchedule,
             now = now,
             timeFormat = state.settings.timeFormat,
@@ -226,7 +230,7 @@ fun TodayContent(
     ) {
         item {
             Text(
-                text = "OMADometer",
+                text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
@@ -256,13 +260,13 @@ fun TodayContent(
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "Sign in or add an AI API key in Settings to scan meals.",
+                                text = stringResource(R.string.home_setup_ai_prompt),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
                         }
                         TextButton(onClick = onOpenSettings) {
-                            Text("Set Up")
+                            Text(stringResource(R.string.home_action_setup))
                         }
                     }
                 }
@@ -306,13 +310,16 @@ fun TodayContent(
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
-                                    text = "Built-in AI: ${builtIn.validationMessage ?: "Check your account in Settings."}",
+                                    text = stringResource(
+                                        R.string.home_builtin_issue_prefix,
+                                        builtIn.validationMessage ?: stringResource(R.string.home_check_account_settings)
+                                    ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = contentTint
                                 )
                             }
                             TextButton(onClick = onOpenSettings) {
-                                Text("Fix")
+                                Text(stringResource(R.string.home_action_fix))
                             }
                         }
                     }
@@ -356,13 +363,17 @@ fun TodayContent(
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "${activeKey.friendlyName}: ${activeKey.validationMessage ?: "Check API key in Settings."}",
+                                text = stringResource(
+                                    R.string.home_key_issue_format,
+                                    activeKey.friendlyName,
+                                    activeKey.validationMessage ?: stringResource(R.string.home_check_key_settings)
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = contentTint
                             )
                         }
                         TextButton(onClick = onOpenSettings) {
-                            Text("Fix Key")
+                            Text(stringResource(R.string.home_action_fix_key))
                         }
                     }
                 }
@@ -469,10 +480,14 @@ fun TodayContent(
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
                                 val weightBmiDisplay = latestWeight?.let {
-                                    val weightText = UnitConverter.formatWeight(it.weightKg, isImperial)
-                                    val bmiText = UnitConverter.formatBmi(it.weightKg, heightCm)
-                                    if (bmiText != null) "Weight: $weightText \u00B7 $bmiText" else "Weight: $weightText"
-                                } ?: "No weigh-in logged yet"
+                                    val weightText = UnitConverter.formatWeight(context, it.weightKg, isImperial)
+                                    val bmiText = UnitConverter.formatBmi(context, it.weightKg, heightCm)
+                                    if (bmiText != null) {
+                                        stringResource(R.string.home_weight_bmi_format, weightText, bmiText)
+                                    } else {
+                                        stringResource(R.string.home_weight_only_format, weightText)
+                                    }
+                                } ?: stringResource(R.string.home_no_weighin_logged)
                                 var weightBmiScale by remember(weightBmiDisplay) {
                                     mutableFloatStateOf(1f)
                                 }
@@ -493,6 +508,7 @@ fun TodayContent(
                                     latestWeight != null && desiredKg != null -> {
                                         Text(
                                             text = UnitConverter.formatRemainingWeight(
+                                                context = context,
                                                 currentKg = latestWeight.weightKg,
                                                 desiredKg = desiredKg,
                                                 isImperial = isImperial
@@ -504,14 +520,17 @@ fun TodayContent(
                                     }
                                     desiredKg != null -> {
                                         Text(
-                                            text = "Goal: ${UnitConverter.formatWeight(desiredKg, isImperial)}",
+                                            text = stringResource(
+                                                R.string.home_goal_format,
+                                                UnitConverter.formatWeight(context, desiredKg, isImperial)
+                                            ),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                     else -> {
                                         Text(
-                                            text = "Set desired weight in Settings",
+                                            text = stringResource(R.string.home_set_desired_weight_settings),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -524,7 +543,8 @@ fun TodayContent(
                                             minutesOfDay = latestWeight.minutesOfDay,
                                             datePreference = state.settings.dateFormat,
                                             timePreference = state.settings.timeFormat,
-                                            isSystem24Hour = isSystem24Hour
+                                            isSystem24Hour = isSystem24Hour,
+                                            context = context
                                         ),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -542,7 +562,7 @@ fun TodayContent(
                                             strokeWidth = 2.dp
                                         )
                                         Text(
-                                            text = "Updating AI targets...",
+                                            text = stringResource(R.string.home_updating_ai_targets),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.primary
                                         )
@@ -558,7 +578,7 @@ fun TodayContent(
                             modifier = Modifier.heightIn(min = 40.dp),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("Weigh In", maxLines = 1, softWrap = false)
+                            Text(stringResource(R.string.action_weigh_in), maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -568,7 +588,7 @@ fun TodayContent(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Log a Meal or Activity",
+                    text = stringResource(R.string.home_log_section_title),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -586,7 +606,7 @@ fun TodayContent(
                     ) {
                         Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Camera", maxLines = 1, softWrap = false)
+                        Text(stringResource(R.string.action_camera), maxLines = 1, softWrap = false)
                     }
                     FilledTonalButton(
                         onClick = onPickGalleryClick,
@@ -598,7 +618,7 @@ fun TodayContent(
                     ) {
                         Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Gallery", maxLines = 1, softWrap = false)
+                        Text(stringResource(R.string.action_gallery), maxLines = 1, softWrap = false)
                     }
                 }
                 OutlinedButton(
@@ -611,7 +631,7 @@ fun TodayContent(
                 ) {
                     Icon(Icons.Default.EditNote, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Log Without Photo (Enter Foods)")
+                    Text(stringResource(R.string.home_log_without_photo_btn))
                 }
                 OutlinedButton(
                     onClick = onLogActivityClick,
@@ -628,7 +648,7 @@ fun TodayContent(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Log Activity (Calories Burned)")
+                    Text(stringResource(R.string.sheet_log_activity))
                 }
             }
         }
@@ -640,13 +660,13 @@ fun TodayContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Today's Entries",
+                    text = stringResource(R.string.home_todays_entries),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
                 if (entries.isNotEmpty()) {
                     Text(
-                        text = "${entries.size} logged",
+                        text = stringResource(R.string.home_entries_logged_count, entries.size),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -662,7 +682,7 @@ fun TodayContent(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "No meals or activities logged today yet. Snap a photo, enter foods, or log burned calories above.",
+                        text = stringResource(R.string.home_no_entries_today),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(16.dp)

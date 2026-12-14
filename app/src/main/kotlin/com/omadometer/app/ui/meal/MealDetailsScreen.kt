@@ -56,6 +56,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -64,6 +65,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import coil3.compose.AsyncImage
+import com.omadometer.app.R
 import com.omadometer.app.data.local.MealItemEntity
 import com.omadometer.app.data.local.MealWithItems
 import com.omadometer.app.data.preferences.SettingsRepository
@@ -77,6 +79,7 @@ import com.omadometer.app.domain.model.TimeFormatPreference
 import com.omadometer.app.ui.theme.CarbsAccent
 import com.omadometer.app.ui.theme.FatAccent
 import com.omadometer.app.ui.theme.ProteinAccent
+import com.omadometer.app.util.AppLocaleHelper
 import com.omadometer.app.util.DateTimeFormatters
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -171,8 +174,8 @@ fun MealDetailsScreen(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete Meal?") },
-            text = { Text("This will permanently remove this meal and update that day's totals.") },
+            title = { Text(stringResource(R.string.meal_delete_title)) },
+            text = { Text(stringResource(R.string.meal_delete_confirm_details)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -180,12 +183,12 @@ fun MealDetailsScreen(
                         viewModel.deleteMeal()
                     }
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -195,19 +198,19 @@ fun MealDetailsScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Meal Details") },
+                title = { Text(stringResource(R.string.meal_details_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 },
                 actions = {
                     if (state.mealWithItems != null) {
                         IconButton(onClick = { showDeleteConfirm = true }) {
-                            Icon(Icons.Default.Delete, contentDescription = "Delete meal")
+                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.meal_delete_desc))
                         }
                     }
                 }
@@ -233,7 +236,7 @@ fun MealDetailsScreen(
                         ) {
                             Icon(Icons.Default.Edit, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Edit Meal", fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.meal_edit_btn), fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -260,17 +263,21 @@ fun MealDetailsScreen(
                     .padding(innerPadding),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Meal not found.", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.meal_not_found), style = MaterialTheme.typography.bodyLarge)
             }
             return@Scaffold
         }
 
         val meal = mealWithItems.meal
         val totals = MealRepository.computeTotals(listOf(mealWithItems))
-        val dateLabel = DateTimeFormatters.formatDate(meal.dateIso, state.dateFormat)
-        val timeLabel = DateTimeFormatters.formatTime(meal.minutesOfDay, state.timeFormat, isSystem24Hour)
+        val dateLabel = DateTimeFormatters.formatDate(meal.dateIso, state.dateFormat, context)
+        val timeLabel = DateTimeFormatters.formatTime(meal.minutesOfDay, state.timeFormat, isSystem24Hour, context)
         val thumbFile = meal.thumbnailPath?.let { File(it) }?.takeIf { it.exists() }
-        val detailedToggleLabel = if (state.isImperial) "Detailed (oz / fl oz)" else "Detailed (g / ml)"
+        val detailedToggleLabel = if (state.isImperial) {
+            stringResource(R.string.meal_units_detailed_imperial)
+        } else {
+            stringResource(R.string.meal_units_detailed_metric)
+        }
 
         BoxWithConstraints(
             modifier = Modifier
@@ -322,7 +329,7 @@ fun MealDetailsScreen(
 
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = meal.title.ifBlank { "Meal" },
+                                text = meal.title.ifBlank { stringResource(R.string.default_meal_title) },
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold
                             )
@@ -342,7 +349,7 @@ fun MealDetailsScreen(
 
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         val options = listOf(
-                            PortionViewMode.FRIENDLY to "Friendly Units",
+                            PortionViewMode.FRIENDLY to stringResource(R.string.meal_units_friendly),
                             PortionViewMode.DETAILED to detailedToggleLabel
                         )
                         options.forEachIndexed { index, (mode, label) ->
@@ -376,12 +383,15 @@ fun MealDetailsScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Total Nutrition",
+                                    text = stringResource(R.string.meal_total_nutrition),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                                 Text(
-                                    text = "${PortionRatioEngine.formatCalories(totals.calories)} kcal",
+                                    text = stringResource(
+                                        R.string.metric_calories_value,
+                                        PortionRatioEngine.formatCalories(totals.calories)
+                                    ),
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -394,15 +404,15 @@ fun MealDetailsScreen(
                                 modifier = Modifier.weight(1f),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                MacroColumn("P", totals.proteinGrams, ProteinAccent, Modifier.weight(1f))
-                                MacroColumn("C", totals.carbsGrams, CarbsAccent, Modifier.weight(1f))
-                                MacroColumn("F", totals.fatGrams, FatAccent, Modifier.weight(1f))
+                                MacroColumn(stringResource(R.string.macro_short_p), totals.proteinGrams, ProteinAccent, Modifier.weight(1f))
+                                MacroColumn(stringResource(R.string.macro_short_c), totals.carbsGrams, CarbsAccent, Modifier.weight(1f))
+                                MacroColumn(stringResource(R.string.macro_short_f), totals.fatGrams, FatAccent, Modifier.weight(1f))
                             }
                         }
                     }
 
                     Text(
-                        text = "Food Items (${mealWithItems.items.size})",
+                        text = stringResource(R.string.meal_food_items_count, mealWithItems.items.size),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -479,7 +489,7 @@ private fun MacroColumn(
             maxLines = 1
         )
         Text(
-            text = "${PortionRatioEngine.formatMacro(grams)}g",
+            text = stringResource(R.string.metric_grams_value, PortionRatioEngine.formatMacro(grams)),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
@@ -495,13 +505,24 @@ private fun ReadOnlyFoodItemCard(
     viewMode: PortionViewMode,
     isImperial: Boolean
 ) {
+    val context = LocalContext.current
     val baseline = item.toBaseline()
-    val primaryUnit = PortionRatioEngine.displayUnit(viewMode, baseline, isImperial)
+    val rawPrimaryUnit = PortionRatioEngine.displayUnit(viewMode, baseline, isImperial)
+    val primaryUnit = if (viewMode == PortionViewMode.DETAILED) {
+        AppLocaleHelper.localizeDetailedUnit(context, rawPrimaryUnit)
+    } else {
+        rawPrimaryUnit
+    }
     val otherMode = when (viewMode) {
         PortionViewMode.FRIENDLY -> PortionViewMode.DETAILED
         PortionViewMode.DETAILED -> PortionViewMode.FRIENDLY
     }
-    val otherUnit = PortionRatioEngine.displayUnit(otherMode, baseline, isImperial)
+    val rawOtherUnit = PortionRatioEngine.displayUnit(otherMode, baseline, isImperial)
+    val otherUnit = if (otherMode == PortionViewMode.DETAILED) {
+        AppLocaleHelper.localizeDetailedUnit(context, rawOtherUnit)
+    } else {
+        rawOtherUnit
+    }
 
     val primaryAmount = PortionRatioEngine.displayAmount(item.scaleFactor, viewMode, baseline, isImperial)
     val otherAmount = PortionRatioEngine.displayAmount(item.scaleFactor, otherMode, baseline, isImperial)
@@ -545,7 +566,10 @@ private fun ReadOnlyFoodItemCard(
                 modifier = Modifier.widthIn(max = 170.dp)
             ) {
                 Text(
-                    text = "${PortionRatioEngine.formatCalories(nutrition.calories)} kcal",
+                    text = stringResource(
+                        R.string.metric_calories_value,
+                        PortionRatioEngine.formatCalories(nutrition.calories)
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
@@ -553,9 +577,12 @@ private fun ReadOnlyFoodItemCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "P ${PortionRatioEngine.formatMacro(nutrition.proteinGrams)}g \u00B7 " +
-                        "C ${PortionRatioEngine.formatMacro(nutrition.carbsGrams)}g \u00B7 " +
-                        "F ${PortionRatioEngine.formatMacro(nutrition.fatGrams)}g",
+                    text = stringResource(
+                        R.string.macro_summary_line,
+                        PortionRatioEngine.formatMacro(nutrition.proteinGrams),
+                        PortionRatioEngine.formatMacro(nutrition.carbsGrams),
+                        PortionRatioEngine.formatMacro(nutrition.fatGrams)
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

@@ -56,12 +56,15 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.omadometer.app.R
 import com.omadometer.app.data.local.WeighInEntity
 import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.domain.logic.UnitConverter
@@ -137,8 +140,7 @@ fun WeightLossScreen(
         )
     }
 
-    val monthFormatter = remember { DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault()) }
-    val monthLabel = state.displayedMonth.format(monthFormatter)
+    val monthLabel = DateTimeFormatters.formatMonthYear(state.displayedMonth, context)
     val isCurrentMonth = state.displayedMonth == YearMonth.from(state.today)
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -154,7 +156,7 @@ fun WeightLossScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Weight Loss",
+                        text = stringResource(R.string.weight_loss_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f)
@@ -175,7 +177,7 @@ fun WeightLossScreen(
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                             ) {
                                 Text(
-                                    text = "Return to\nCurrent Month",
+                                    text = stringResource(R.string.weight_return_current_month),
                                     style = MaterialTheme.typography.labelMedium,
                                     lineHeight = 13.sp,
                                     textAlign = TextAlign.Center,
@@ -195,7 +197,7 @@ fun WeightLossScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Weigh In", maxLines = 1, softWrap = false)
+                            Text(stringResource(R.string.action_weigh_in), maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -235,15 +237,15 @@ fun WeightLossScreen(
                                 )
                                 Column {
                                     Text(
-                                        text = "Current Weight",
+                                        text = stringResource(R.string.widget_current_weight),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     val currentWeightDisplay = latestWeight?.let {
-                                        val weightText = UnitConverter.formatWeight(it.weightKg, isImperial)
-                                        val bmiText = UnitConverter.formatBmi(it.weightKg, heightCm)
+                                        val weightText = UnitConverter.formatWeight(context, it.weightKg, isImperial)
+                                        val bmiText = UnitConverter.formatBmi(context, it.weightKg, heightCm)
                                         if (bmiText != null) "$weightText \u00B7 $bmiText" else weightText
-                                    } ?: "No weigh-in yet"
+                                    } ?: stringResource(R.string.widget_no_weighin_yet)
                                     var currentWeightScale by remember(currentWeightDisplay) {
                                         mutableFloatStateOf(1f)
                                     }
@@ -267,7 +269,8 @@ fun WeightLossScreen(
                                                 minutesOfDay = latestWeight.minutesOfDay,
                                                 datePreference = state.settings.dateFormat,
                                                 timePreference = state.settings.timeFormat,
-                                                isSystem24Hour = isSystem24Hour
+                                                isSystem24Hour = isSystem24Hour,
+                                                context = context
                                             ),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -280,14 +283,14 @@ fun WeightLossScreen(
 
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(
-                                    text = "Desired Weight",
+                                    text = stringResource(R.string.widget_desired_weight),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
                                     text = desiredKg?.let {
-                                        UnitConverter.formatWeight(it, isImperial)
-                                    } ?: "Tap to set",
+                                        UnitConverter.formatWeight(context, it, isImperial)
+                                    } ?: stringResource(R.string.widget_tap_to_set),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = if (desiredKg != null) {
@@ -307,6 +310,7 @@ fun WeightLossScreen(
                             ) {
                                 Text(
                                     text = UnitConverter.formatRemainingWeight(
+                                        context = context,
                                         currentKg = latestWeight.weightKg,
                                         desiredKg = desiredKg,
                                         isImperial = isImperial
@@ -329,7 +333,7 @@ fun WeightLossScreen(
                                     strokeWidth = 2.dp
                                 )
                                 Text(
-                                    text = "Updating automatic AI targets...",
+                                    text = stringResource(R.string.weight_updating_ai_targets),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -356,7 +360,7 @@ fun WeightLossScreen(
                         IconButton(onClick = viewModel::previousMonth) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                                contentDescription = "Previous month"
+                                contentDescription = stringResource(R.string.calendar_prev_month)
                             )
                         }
                         Text(
@@ -367,7 +371,7 @@ fun WeightLossScreen(
                         IconButton(onClick = viewModel::nextMonth) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = "Next month"
+                                contentDescription = stringResource(R.string.calendar_next_month)
                             )
                         }
                     }
@@ -404,12 +408,16 @@ fun WeightLossScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Monthly Averages",
+                                text = stringResource(R.string.weight_monthly_averages),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = "${state.loggedDaysCount} logged day${if (state.loggedDaysCount == 1) "" else "s"}",
+                                text = pluralStringResource(
+                                    R.plurals.logged_days_count,
+                                    state.loggedDaysCount,
+                                    state.loggedDaysCount
+                                ),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -420,23 +428,29 @@ fun WeightLossScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             MonthStatChip(
-                                label = "Avg Eaten",
-                                value = "${PortionRatioEngine.formatCalories(state.avgCaloriesEaten)} kcal",
+                                label = stringResource(R.string.weight_avg_eaten),
+                                value = stringResource(
+                                    R.string.metric_calories_value,
+                                    PortionRatioEngine.formatCalories(state.avgCaloriesEaten)
+                                ),
                                 valueColor = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.weight(1f)
                             )
                             MonthStatChip(
-                                label = "Avg Burned",
-                                value = "-${PortionRatioEngine.formatCalories(state.avgCaloriesBurned)} kcal",
+                                label = stringResource(R.string.weight_avg_burned),
+                                value = stringResource(
+                                    R.string.metric_calories_negative,
+                                    PortionRatioEngine.formatCalories(state.avgCaloriesBurned)
+                                ),
                                 valueColor = BurnAccent,
                                 modifier = Modifier.weight(1f)
                             )
                             MonthStatChip(
-                                label = "Avg Net",
+                                label = stringResource(R.string.weight_avg_net),
                                 value = if (state.loggedDaysCount > 0) {
-                                    formatSignedNetCalories(state.avgCaloriesEaten, state.avgCaloriesBurned)
+                                    formatSignedNetCalories(context, state.avgCaloriesEaten, state.avgCaloriesBurned)
                                 } else {
-                                    "0 kcal"
+                                    stringResource(R.string.metric_net_zero)
                                 },
                                 valueColor = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.weight(1f)
@@ -453,13 +467,13 @@ fun WeightLossScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Weigh-Ins ($monthLabel)",
+                        text = stringResource(R.string.weight_weighins_month, monthLabel),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
                     if (state.monthWeighInsDesc.isNotEmpty()) {
                         Text(
-                            text = "Tap any entry to edit",
+                            text = stringResource(R.string.weight_tap_to_edit),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -475,7 +489,7 @@ fun WeightLossScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "No weigh-ins logged in $monthLabel yet. Tap + Weigh In above to start tracking.",
+                            text = stringResource(R.string.weight_none_in_month, monthLabel),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(16.dp)
@@ -484,11 +498,12 @@ fun WeightLossScreen(
                 }
             } else {
                 items(state.monthWeighInsDesc, key = { it.id }) { item ->
-                    val dateStr = DateTimeFormatters.formatDate(item.dateIso, state.settings.dateFormat)
+                    val dateStr = DateTimeFormatters.formatDate(item.dateIso, state.settings.dateFormat, context)
                     val timeStr = DateTimeFormatters.formatTime(
                         item.minutesOfDay,
                         state.settings.timeFormat,
-                        isSystem24Hour
+                        isSystem24Hour,
+                        context
                     )
                     Surface(
                         shape = RoundedCornerShape(14.dp),
@@ -516,10 +531,10 @@ fun WeightLossScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            val rowBmi = UnitConverter.formatBmi(item.weightKg, state.settings.userProfile.heightCm)
+                            val rowBmi = UnitConverter.formatBmi(context, item.weightKg, state.settings.userProfile.heightCm)
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(
-                                    text = UnitConverter.formatWeight(item.weightKg, isImperial),
+                                    text = UnitConverter.formatWeight(context, item.weightKg, isImperial),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary
@@ -594,6 +609,7 @@ private fun MonthlyWeightGraphCard(
     isImperial: Boolean,
     dateFormat: com.omadometer.app.domain.model.DateFormatPreference
 ) {
+    val context = LocalContext.current
     var selectedPoint by remember(month, points) { mutableStateOf(points.lastOrNull()) }
     val primaryColor = MaterialTheme.colorScheme.primary
     val goalColor = MaterialTheme.colorScheme.tertiary
@@ -615,13 +631,13 @@ private fun MonthlyWeightGraphCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Weight Trend",
+                    text = stringResource(R.string.weight_trend_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
                 selectedPoint?.let { sel ->
-                    val dStr = DateTimeFormatters.formatDate(sel.date, dateFormat)
-                    val wStr = UnitConverter.formatWeight(sel.weighIn.weightKg, isImperial)
+                    val dStr = DateTimeFormatters.formatDate(sel.date, dateFormat, context)
+                    val wStr = UnitConverter.formatWeight(context, sel.weighIn.weightKg, isImperial)
                     Text(
                         text = "$dStr: $wStr",
                         style = MaterialTheme.typography.labelMedium,
@@ -640,7 +656,7 @@ private fun MonthlyWeightGraphCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "No weight entries to plot this month.",
+                        text = stringResource(R.string.weight_no_entries_plot),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -835,17 +851,17 @@ private fun MonthlyWeightGraphCard(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Day 1",
+                        text = stringResource(R.string.weight_day_1),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "Day ${daysInMonth / 2}",
+                        text = stringResource(R.string.weight_day_n, daysInMonth / 2),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "Day $daysInMonth",
+                        text = stringResource(R.string.weight_day_n, daysInMonth),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -853,7 +869,10 @@ private fun MonthlyWeightGraphCard(
 
                 if (desiredWeightKg != null) {
                     Text(
-                        text = "Dashed line: Desired weight (${UnitConverter.formatWeight(desiredWeightKg, isImperial)})",
+                        text = stringResource(
+                            R.string.weight_dashed_desired,
+                            UnitConverter.formatWeight(context, desiredWeightKg, isImperial)
+                        ),
                         style = MaterialTheme.typography.labelSmall,
                         color = goalColor
                     )

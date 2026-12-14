@@ -47,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -54,6 +55,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.omadometer.app.R
 import com.omadometer.app.data.local.ActivityEntity
 import com.omadometer.app.data.preferences.SettingsRepository
 import com.omadometer.app.data.repository.ActivityRepository
@@ -146,8 +148,8 @@ fun ActivityDetailsScreen(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete Activity?") },
-            text = { Text("This will permanently remove this activity and update that day's burned & net calories.") },
+            title = { Text(stringResource(R.string.activity_delete_title)) },
+            text = { Text(stringResource(R.string.activity_delete_confirm_details)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -155,12 +157,12 @@ fun ActivityDetailsScreen(
                         viewModel.deleteActivity()
                     }
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -170,19 +172,19 @@ fun ActivityDetailsScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Activity Details") },
+                title = { Text(stringResource(R.string.activity_details_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 },
                 actions = {
                     if (state.activity != null) {
                         IconButton(onClick = { showDeleteConfirm = true }) {
-                            Icon(Icons.Default.Delete, contentDescription = "Delete activity")
+                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.activity_delete_title))
                         }
                     }
                 }
@@ -208,7 +210,7 @@ fun ActivityDetailsScreen(
                         ) {
                             Icon(Icons.Default.Edit, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Edit Activity", fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.activity_edit_btn), fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -235,13 +237,13 @@ fun ActivityDetailsScreen(
                     .padding(innerPadding),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Activity not found.", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.activity_not_found), style = MaterialTheme.typography.bodyLarge)
             }
             return@Scaffold
         }
 
-        val dateLabel = DateTimeFormatters.formatDate(activity.dateIso, state.dateFormat)
-        val timeLabel = DateTimeFormatters.formatTime(activity.minutesOfDay, state.timeFormat, isSystem24Hour)
+        val dateLabel = DateTimeFormatters.formatDate(activity.dateIso, state.dateFormat, context)
+        val timeLabel = DateTimeFormatters.formatTime(activity.minutesOfDay, state.timeFormat, isSystem24Hour, context)
 
         Column(
             modifier = Modifier
@@ -272,7 +274,7 @@ fun ActivityDetailsScreen(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = activity.title.ifBlank { "Activity" },
+                        text = activity.title.ifBlank { stringResource(R.string.default_activity_title) },
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -305,13 +307,16 @@ fun ActivityDetailsScreen(
                 ) {
                     Column {
                         Text(
-                            text = "Calories Burned",
+                            text = stringResource(R.string.activity_calories_burned),
                             style = MaterialTheme.typography.labelLarge,
                             color = BurnAccent,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "-${PortionRatioEngine.formatCalories(activity.caloriesBurned)} kcal",
+                            text = stringResource(
+                                R.string.metric_calories_value,
+                                "-${PortionRatioEngine.formatCalories(activity.caloriesBurned)}"
+                            ),
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             color = BurnAccent
@@ -341,7 +346,7 @@ fun ActivityDetailsScreen(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            text = "Notes",
+                            text = stringResource(R.string.activity_notes_label),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

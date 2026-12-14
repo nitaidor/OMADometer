@@ -1,17 +1,81 @@
 package com.omadometer.app.domain.logic
 
+import android.content.Context
+import com.omadometer.app.R
 import com.omadometer.app.domain.model.OmadMode
 import com.omadometer.app.domain.model.OmadPhase
 import com.omadometer.app.domain.model.OmadScheduleConfig
 import com.omadometer.app.domain.model.OmadTimerStatus
 import com.omadometer.app.domain.model.TimeFormatPreference
+import com.omadometer.app.util.AppLocaleHelper
 import com.omadometer.app.util.DateTimeFormatters
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.util.Locale
 
+data class TimerStrings(
+    val offHeadline: String = "Fasting Schedule Off",
+    val offCountdown: String = "No active window",
+    val offSubtitle: String = "Enable OMAD or Eating Window in Settings",
+    val mealNowHeadline: String = "OMAD Meal Time",
+    val mealNowCountdown: String = "OMAD active now",
+    val scheduledAtPattern: String = "Scheduled at %s",
+    val mealApproachingHeadline: String = "Meal Approaching",
+    val inDurationPattern: String = "In %s",
+    val fastingHeadline: String = "Fasting",
+    val mealInPattern: String = "Meal in %s",
+    val dailyOmadAtPattern: String = "Daily OMAD at %s",
+    val eatingWindowPattern: String = "Eating window: %1\$s \u2013 %2\$s",
+    val windowOpenHeadline: String = "Eating Window Open",
+    val closesInPattern: String = "Closes in %s",
+    val windowOpensInPattern: String = "Window opens in %s",
+    val unitHourShort: String = "h",
+    val unitMinuteShort: String = "m",
+    val unitSecondShort: String = "s"
+) {
+    companion object {
+        fun fromContext(context: Context) = TimerStrings(
+            offHeadline = context.getString(R.string.timer_off_headline),
+            offCountdown = context.getString(R.string.timer_off_countdown),
+            offSubtitle = context.getString(R.string.timer_off_subtitle),
+            mealNowHeadline = context.getString(R.string.timer_meal_now_headline),
+            mealNowCountdown = context.getString(R.string.timer_meal_now_countdown),
+            scheduledAtPattern = context.getString(R.string.timer_scheduled_at),
+            mealApproachingHeadline = context.getString(R.string.timer_meal_approaching_headline),
+            inDurationPattern = context.getString(R.string.timer_in_duration),
+            fastingHeadline = context.getString(R.string.timer_fasting_headline),
+            mealInPattern = context.getString(R.string.timer_meal_in),
+            dailyOmadAtPattern = context.getString(R.string.timer_daily_omad_at),
+            eatingWindowPattern = context.getString(R.string.timer_eating_window_range),
+            windowOpenHeadline = context.getString(R.string.timer_window_open_headline),
+            closesInPattern = context.getString(R.string.timer_closes_in),
+            windowOpensInPattern = context.getString(R.string.timer_window_opens_in),
+            unitHourShort = context.getString(R.string.unit_hour_short),
+            unitMinuteShort = context.getString(R.string.unit_minute_short),
+            unitSecondShort = context.getString(R.string.unit_second_short)
+        )
+    }
+}
+
 object OmadTimerCalculator {
+
+    fun computeStatus(
+        context: Context,
+        config: OmadScheduleConfig,
+        now: LocalDateTime,
+        timeFormat: TimeFormatPreference,
+        isSystem24Hour: Boolean,
+        includeSeconds: Boolean = true
+    ): OmadTimerStatus = computeStatus(
+        config = config,
+        now = now,
+        timeFormat = timeFormat,
+        isSystem24Hour = isSystem24Hour,
+        locale = AppLocaleHelper.localeOf(context),
+        includeSeconds = includeSeconds,
+        strings = TimerStrings.fromContext(context)
+    )
 
     fun computeStatus(
         config: OmadScheduleConfig,
@@ -19,15 +83,16 @@ object OmadTimerCalculator {
         timeFormat: TimeFormatPreference,
         isSystem24Hour: Boolean,
         locale: Locale = Locale.getDefault(),
-        includeSeconds: Boolean = true
+        includeSeconds: Boolean = true,
+        strings: TimerStrings = TimerStrings()
     ): OmadTimerStatus {
         val currentMinutes = now.hour * 60 + now.minute
         return when (config.mode) {
             OmadMode.OFF -> OmadTimerStatus(
                 phase = OmadPhase.OFF,
-                headline = "Fasting Schedule Off",
-                countdownText = "No active window",
-                scheduleSubtitle = "Enable OMAD or Eating Window in Settings"
+                headline = strings.offHeadline,
+                countdownText = strings.offCountdown,
+                scheduleSubtitle = strings.offSubtitle
             )
 
             OmadMode.SINGLE_MEAL_TIME -> {
@@ -40,24 +105,32 @@ object OmadTimerCalculator {
                 when {
                     diffMinutes in -15..0 -> OmadTimerStatus(
                         phase = OmadPhase.MEAL_TIME_NOW,
-                        headline = "OMAD Meal Time",
-                        countdownText = "OMAD active now",
-                        scheduleSubtitle = "Scheduled at $formattedMealTime"
+                        headline = strings.mealNowHeadline,
+                        countdownText = strings.mealNowCountdown,
+                        scheduleSubtitle = String.format(locale, strings.scheduledAtPattern, formattedMealTime)
                     )
                     diffMinutes in 1..60 -> OmadTimerStatus(
                         phase = OmadPhase.MEAL_TIME_APPROACHING,
-                        headline = "Meal Approaching",
-                        countdownText = "In ${formatDuration(diffToday, includeSeconds)}",
-                        scheduleSubtitle = "Scheduled at $formattedMealTime"
+                        headline = strings.mealApproachingHeadline,
+                        countdownText = String.format(
+                            locale,
+                            strings.inDurationPattern,
+                            formatDuration(diffToday, includeSeconds, strings)
+                        ),
+                        scheduleSubtitle = String.format(locale, strings.scheduledAtPattern, formattedMealTime)
                     )
                     else -> {
                         val nextMeal = if (now.isBefore(todayMeal)) todayMeal else todayMeal.plusDays(1)
                         val remaining = Duration.between(now, nextMeal)
                         OmadTimerStatus(
                             phase = OmadPhase.FASTING,
-                            headline = "Fasting",
-                            countdownText = "Meal in ${formatDuration(remaining, includeSeconds)}",
-                            scheduleSubtitle = "Daily OMAD at $formattedMealTime"
+                            headline = strings.fastingHeadline,
+                            countdownText = String.format(
+                                locale,
+                                strings.mealInPattern,
+                                formatDuration(remaining, includeSeconds, strings)
+                            ),
+                            scheduleSubtitle = String.format(locale, strings.dailyOmadAtPattern, formattedMealTime)
                         )
                     }
                 }
@@ -70,7 +143,7 @@ object OmadTimerCalculator {
                 val endTime = minutesToLocalTime(endMin)
                 val startLabel = DateTimeFormatters.formatTime(startTime, timeFormat, isSystem24Hour, locale)
                 val endLabel = DateTimeFormatters.formatTime(endTime, timeFormat, isSystem24Hour, locale)
-                val subtitle = "Eating window: $startLabel \u2013 $endLabel"
+                val subtitle = String.format(locale, strings.eatingWindowPattern, startLabel, endLabel)
 
                 val overnight = endMin < startMin
                 val isOpen = if (!overnight) {
@@ -88,8 +161,12 @@ object OmadTimerCalculator {
                     val remaining = Duration.between(now, closeTarget).coerceAtLeast(Duration.ZERO)
                     OmadTimerStatus(
                         phase = OmadPhase.EATING_WINDOW_OPEN,
-                        headline = "Eating Window Open",
-                        countdownText = "Closes in ${formatDuration(remaining, includeSeconds)}",
+                        headline = strings.windowOpenHeadline,
+                        countdownText = String.format(
+                            locale,
+                            strings.closesInPattern,
+                            formatDuration(remaining, includeSeconds, strings)
+                        ),
                         scheduleSubtitle = subtitle
                     )
                 } else {
@@ -98,8 +175,12 @@ object OmadTimerCalculator {
                     val remaining = Duration.between(now, nextOpen).coerceAtLeast(Duration.ZERO)
                     OmadTimerStatus(
                         phase = OmadPhase.FASTING,
-                        headline = "Fasting",
-                        countdownText = "Window opens in ${formatDuration(remaining, includeSeconds)}",
+                        headline = strings.fastingHeadline,
+                        countdownText = String.format(
+                            locale,
+                            strings.windowOpensInPattern,
+                            formatDuration(remaining, includeSeconds, strings)
+                        ),
                         scheduleSubtitle = subtitle
                     )
                 }
@@ -112,16 +193,20 @@ object OmadTimerCalculator {
         return LocalTime.of(clamped / 60, clamped % 60)
     }
 
-    fun formatDuration(duration: Duration, includeSeconds: Boolean = true): String {
+    fun formatDuration(
+        duration: Duration,
+        includeSeconds: Boolean = true,
+        strings: TimerStrings = TimerStrings()
+    ): String {
         val totalSeconds = duration.seconds.coerceAtLeast(0)
         val hours = totalSeconds / 3600
         val minutes = (totalSeconds % 3600) / 60
         val seconds = totalSeconds % 60
         return when {
-            hours > 0 -> "${hours}h\u00A0${minutes}m"
-            !includeSeconds -> "${((totalSeconds + 59) / 60)}m"
-            minutes > 0 -> "${minutes}m\u00A0${seconds}s"
-            else -> "${seconds}s"
+            hours > 0 -> "${hours}${strings.unitHourShort}\u00A0${minutes}${strings.unitMinuteShort}"
+            !includeSeconds -> "${((totalSeconds + 59) / 60)}${strings.unitMinuteShort}"
+            minutes > 0 -> "${minutes}${strings.unitMinuteShort}\u00A0${seconds}${strings.unitSecondShort}"
+            else -> "${seconds}${strings.unitSecondShort}"
         }
     }
 }

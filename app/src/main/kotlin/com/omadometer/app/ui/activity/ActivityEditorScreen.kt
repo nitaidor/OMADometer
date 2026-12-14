@@ -51,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -59,6 +60,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.omadometer.app.R
 import com.omadometer.app.data.local.ActivityEntity
 import com.omadometer.app.data.preferences.SettingsRepository
 import com.omadometer.app.data.repository.ActivityRepository
@@ -139,7 +141,7 @@ class ActivityEditorViewModel(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        bannerMessage = "Activity could not be found."
+                        bannerMessage = settingsRepository.currentLocalizedContext().getString(R.string.activity_error_not_found)
                     )
                 }
                 return@launch
@@ -199,17 +201,18 @@ class ActivityEditorViewModel(
         val state = _uiState.value
         if (state.isSaving || state.isDeleting) return
 
+        val ctx = settingsRepository.currentLocalizedContext()
         val parsedBurned = state.caloriesBurnedText.replace(',', '.').trim().toDoubleOrNull()
         if (parsedBurned == null || !parsedBurned.isFinite() || parsedBurned <= 0.0) {
             _uiState.update {
-                it.copy(bannerMessage = "Enter calories burned greater than 0.")
+                it.copy(bannerMessage = ctx.getString(R.string.activity_error_calories))
             }
             return
         }
 
         if (UnitConverter.isFutureLogDateTime(state.date, state.minutesOfDay)) {
             _uiState.update {
-                it.copy(bannerMessage = "Cannot log an activity in the future.")
+                it.copy(bannerMessage = ctx.getString(R.string.activity_error_future))
             }
             return
         }
@@ -223,7 +226,7 @@ class ActivityEditorViewModel(
                     dateIso = state.date.toString(),
                     timestampEpochMs = existingTimestampEpochMs ?: System.currentTimeMillis(),
                     minutesOfDay = state.minutesOfDay,
-                    title = state.title.trim().ifEmpty { "Activity" },
+                    title = state.title.trim().ifEmpty { ctx.getString(R.string.default_activity_title) },
                     caloriesBurned = parsedBurned,
                     notes = state.notes.trim().ifEmpty { null }
                 )
@@ -237,7 +240,7 @@ class ActivityEditorViewModel(
                 _uiState.update {
                     it.copy(
                         isSaving = false,
-                        bannerMessage = e.localizedMessage ?: "Failed to save activity."
+                        bannerMessage = e.localizedMessage ?: ctx.getString(R.string.activity_error_save)
                     )
                 }
             }
@@ -256,7 +259,7 @@ class ActivityEditorViewModel(
                 _uiState.update {
                     it.copy(
                         isDeleting = false,
-                        bannerMessage = e.localizedMessage ?: "Failed to delete activity."
+                        bannerMessage = e.localizedMessage ?: settingsRepository.currentLocalizedContext().getString(R.string.activity_error_delete)
                     )
                 }
             }
@@ -328,7 +331,7 @@ fun ActivityEditorScreen(
         OmadTimePickerDialog(
             initialMinutesOfDay = state.minutesOfDay,
             is24Hour = DateTimeFormatters.is24Hour(state.timeFormat, isSystem24Hour),
-            title = "Activity Time",
+            title = stringResource(R.string.activity_time_title),
             maxMinutesOfDay = if (state.date == today) UnitConverter.currentMinutesOfDay() else null,
             onDismiss = { showTimePicker = false },
             onConfirm = { pickedMinutes ->
@@ -341,8 +344,8 @@ fun ActivityEditorScreen(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete Activity?") },
-            text = { Text("This will remove the activity and recalculate that day's burned & net calories.") },
+            title = { Text(stringResource(R.string.activity_delete_title)) },
+            text = { Text(stringResource(R.string.activity_delete_confirm_editor)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -350,12 +353,12 @@ fun ActivityEditorScreen(
                         viewModel.deleteActivity()
                     }
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -366,12 +369,18 @@ fun ActivityEditorScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(if (state.isExisting) "Edit Activity" else "Log Activity") },
+                title = {
+                    Text(
+                        stringResource(
+                            if (state.isExisting) R.string.activity_edit_btn else R.string.activity_log_title
+                        )
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 },
@@ -381,7 +390,7 @@ fun ActivityEditorScreen(
                             onClick = { showDeleteConfirm = true },
                             enabled = !state.isSaving && !state.isDeleting
                         ) {
-                            Icon(Icons.Default.Delete, contentDescription = "Delete Activity")
+                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.activity_delete_title))
                         }
                     }
                     if (!state.isLoading) {
@@ -395,7 +404,7 @@ fun ActivityEditorScreen(
                                     strokeWidth = 2.dp
                                 )
                             } else {
-                                Text("Save", fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.action_save), fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -421,7 +430,9 @@ fun ActivityEditorScreen(
                             shape = RoundedCornerShape(14.dp)
                         ) {
                             Text(
-                                if (state.isExisting) "Save Changes" else "Save Activity",
+                                stringResource(
+                                    if (state.isExisting) R.string.activity_save_changes else R.string.activity_save_btn
+                                ),
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -442,11 +453,12 @@ fun ActivityEditorScreen(
             return@Scaffold
         }
 
-        val dateLabel = DateTimeFormatters.formatDate(state.date, state.dateFormat)
+        val dateLabel = DateTimeFormatters.formatDate(state.date, state.dateFormat, context)
         val timeLabel = DateTimeFormatters.formatTime(
             minutesOfDay = state.minutesOfDay,
             preference = state.timeFormat,
-            isSystem24Hour = isSystem24Hour
+            isSystem24Hour = isSystem24Hour,
+            context = context
         )
 
         BoxWithConstraints(
@@ -474,8 +486,8 @@ fun ActivityEditorScreen(
                 OutlinedTextField(
                     value = state.title,
                     onValueChange = viewModel::onTitleChanged,
-                    label = { Text("Activity Name") },
-                    placeholder = { Text("e.g. Running, Gym, Walking") },
+                    label = { Text(stringResource(R.string.activity_name_label)) },
+                    placeholder = { Text(stringResource(R.string.activity_name_placeholder)) },
                     minLines = 1,
                     maxLines = 4,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
@@ -514,8 +526,8 @@ fun ActivityEditorScreen(
                 OutlinedTextField(
                     value = state.caloriesBurnedText,
                     onValueChange = viewModel::onCaloriesChanged,
-                    label = { Text("Calories Burned (kcal)") },
-                    placeholder = { Text("e.g. 350") },
+                    label = { Text(stringResource(R.string.activity_burned_field_label)) },
+                    placeholder = { Text(stringResource(R.string.activity_burned_placeholder)) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.LocalFireDepartment,
@@ -523,7 +535,7 @@ fun ActivityEditorScreen(
                             tint = BurnAccent
                         )
                     },
-                    suffix = { Text("kcal") },
+                    suffix = { Text(stringResource(R.string.unit_kcal)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
@@ -533,8 +545,8 @@ fun ActivityEditorScreen(
                 OutlinedTextField(
                     value = state.notes,
                     onValueChange = viewModel::onNotesChanged,
-                    label = { Text("Notes (optional)") },
-                    placeholder = { Text("e.g. 45 min incline walk") },
+                    label = { Text(stringResource(R.string.activity_notes_field_label)) },
+                    placeholder = { Text(stringResource(R.string.activity_notes_placeholder)) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .then(

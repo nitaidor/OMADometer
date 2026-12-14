@@ -14,9 +14,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         DailyDaySnapshotEntity::class,
         SavedFoodConversionEntity::class,
         ActivityEntity::class,
-        WeighInEntity::class
+        WeighInEntity::class,
+        TextTranslationEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class OmadDatabase : RoomDatabase() {
@@ -25,6 +26,7 @@ abstract class OmadDatabase : RoomDatabase() {
     abstract fun weighInDao(): WeighInDao
     abstract fun dailyDaySnapshotDao(): DailyDaySnapshotDao
     abstract fun foodConversionDao(): FoodConversionDao
+    abstract fun textTranslationDao(): TextTranslationDao
 
     companion object {
         val MIGRATION_1_2: Migration = object : Migration(1, 2) {
@@ -67,13 +69,32 @@ abstract class OmadDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3: Migration = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `text_translations` (
+                        `sourceText` TEXT NOT NULL,
+                        `langCode` TEXT NOT NULL,
+                        `translatedText` TEXT NOT NULL,
+                        `updatedAtEpochMs` INTEGER NOT NULL,
+                        PRIMARY KEY(`sourceText`, `langCode`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_text_translations_langCode` ON `text_translations` (`langCode`)"
+                )
+            }
+        }
+
         fun create(context: Context): OmadDatabase {
             return Room.databaseBuilder(
                 context.applicationContext,
                 OmadDatabase::class.java,
                 "omadometer.db"
             )
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
         }
     }
