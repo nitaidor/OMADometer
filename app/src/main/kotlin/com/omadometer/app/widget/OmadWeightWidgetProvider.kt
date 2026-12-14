@@ -7,8 +7,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.os.Bundle
 import android.text.format.DateFormat
+import android.util.DisplayMetrics
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
@@ -109,7 +112,7 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
             val bmiText = latestWeight?.let {
                 UnitConverter.formatBmi(it.weightKg, heightCm)
             }
-            val wideCurrentText = if (latestWeight != null && bmiText != null) {
+            val combinedCurrentText = if (latestWeight != null && bmiText != null) {
                 "$weightOnlyText \u00B7 $bmiText"
             } else {
                 weightOnlyText
@@ -140,19 +143,62 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                 )
             }
 
+            val dm = context.resources.displayMetrics
+
             for (widgetId in appWidgetIds) {
                 val options = appWidgetManager.getAppWidgetOptions(widgetId)
-                val minWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
-                val isWide = minWidthDp >= 210
+                val effectiveWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+                    .takeIf { it > 0 } ?: 130
+                val isWide = effectiveWidthDp >= 210
 
-                val labelSizeSp = if (isWide) 11f else 9f
-                val currentSizeSp = if (isWide) 16f else 13f
-                val desiredSizeSp = if (isWide) 14.5f else 12.5f
-                val bmiSizeSp = 9.5f
-                val timestampSizeSp = if (isWide) 10f else 8.5f
-                val chipSizeSp = if (isWide) 11.5f else 9.5f
+                val availRowPx = (effectiveWidthDp - 24f).coerceAtLeast(80f) * dm.density
+                val gapPx = 8f * dm.density
 
-                val currentDisplayText = if (isWide) wideCurrentText else weightOnlyText
+                val labelSizeSp = fitRowFontSizeSp(
+                    leftText = "Current Weight",
+                    rightText = "Desired Weight",
+                    maxSp = if (isWide) 11f else 9.5f,
+                    minSp = 7f,
+                    isBold = false,
+                    dm = dm,
+                    availWidthPx = availRowPx,
+                    gapPx = gapPx
+                )
+                val valueSizeSp = fitRowFontSizeSp(
+                    leftText = combinedCurrentText,
+                    rightText = desiredText,
+                    maxSp = if (isWide) 16f else 13f,
+                    minSp = 8f,
+                    isBold = true,
+                    dm = dm,
+                    availWidthPx = availRowPx,
+                    gapPx = gapPx
+                )
+                val timestampSizeSp = if (timestampText != null) {
+                    fitSingleLineSp(
+                        text = timestampText,
+                        maxSp = if (isWide) 10.5f else 9.5f,
+                        minSp = 7.5f,
+                        isBold = false,
+                        dm = dm,
+                        availWidthPx = availRowPx
+                    )
+                } else {
+                    9.5f
+                }
+                val chipSizeSp = if (remainingText != null) {
+                    fitSingleLineSp(
+                        text = remainingText,
+                        maxSp = if (isWide) 12f else 10.5f,
+                        minSp = 8f,
+                        isBold = true,
+                        dm = dm,
+                        availWidthPx = (availRowPx - 16f * dm.density).coerceAtLeast(60f)
+                    )
+                } else {
+                    10.5f
+                }
+
                 val chipDisplayText = remainingText
 
                 val views = RemoteViews(context.packageName, R.layout.widget_weight_goal)
@@ -162,10 +208,9 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                 views.setInt(R.id.widget_weight_remaining_chip, "setBackgroundResource", chipBg)
 
                 views.setTextViewTextSize(R.id.widget_weight_current_label, TypedValue.COMPLEX_UNIT_SP, labelSizeSp)
-                views.setTextViewTextSize(R.id.widget_weight_current_value, TypedValue.COMPLEX_UNIT_SP, currentSizeSp)
+                views.setTextViewTextSize(R.id.widget_weight_current_value, TypedValue.COMPLEX_UNIT_SP, valueSizeSp)
                 views.setTextViewTextSize(R.id.widget_weight_desired_label, TypedValue.COMPLEX_UNIT_SP, labelSizeSp)
-                views.setTextViewTextSize(R.id.widget_weight_desired_value, TypedValue.COMPLEX_UNIT_SP, desiredSizeSp)
-                views.setTextViewTextSize(R.id.widget_weight_bmi_line, TypedValue.COMPLEX_UNIT_SP, bmiSizeSp)
+                views.setTextViewTextSize(R.id.widget_weight_desired_value, TypedValue.COMPLEX_UNIT_SP, valueSizeSp)
                 views.setTextViewTextSize(R.id.widget_weight_timestamp, TypedValue.COMPLEX_UNIT_SP, timestampSizeSp)
                 views.setTextViewTextSize(R.id.widget_weight_remaining_chip, TypedValue.COMPLEX_UNIT_SP, chipSizeSp)
 
@@ -176,19 +221,11 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                     R.id.widget_weight_desired_value,
                     if (desiredKg != null) primaryText else accentText
                 )
-                views.setTextColor(R.id.widget_weight_bmi_line, secondaryText)
                 views.setTextColor(R.id.widget_weight_timestamp, secondaryText)
                 views.setTextColor(R.id.widget_weight_remaining_chip, chipText)
 
-                views.setTextViewText(R.id.widget_weight_current_value, currentDisplayText)
+                views.setTextViewText(R.id.widget_weight_current_value, combinedCurrentText)
                 views.setTextViewText(R.id.widget_weight_desired_value, desiredText)
-
-                if (!isWide && bmiText != null) {
-                    views.setViewVisibility(R.id.widget_weight_bmi_line, View.VISIBLE)
-                    views.setTextViewText(R.id.widget_weight_bmi_line, bmiText)
-                } else {
-                    views.setViewVisibility(R.id.widget_weight_bmi_line, View.GONE)
-                }
 
                 if (timestampText != null) {
                     views.setViewVisibility(R.id.widget_weight_timestamp, View.VISIBLE)
@@ -206,6 +243,52 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
 
                 appWidgetManager.updateAppWidget(widgetId, views)
             }
+        }
+
+        private fun fitRowFontSizeSp(
+            leftText: String,
+            rightText: String,
+            maxSp: Float,
+            minSp: Float,
+            isBold: Boolean,
+            dm: DisplayMetrics,
+            availWidthPx: Float,
+            gapPx: Float
+        ): Float {
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                typeface = if (isBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            }
+            var sp = maxSp
+            while (sp > minSp) {
+                paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, dm)
+                if (paint.measureText(leftText) + paint.measureText(rightText) + gapPx <= availWidthPx) {
+                    return sp
+                }
+                sp -= 0.5f
+            }
+            return minSp
+        }
+
+        private fun fitSingleLineSp(
+            text: String,
+            maxSp: Float,
+            minSp: Float,
+            isBold: Boolean,
+            dm: DisplayMetrics,
+            availWidthPx: Float
+        ): Float {
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                typeface = if (isBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            }
+            var sp = maxSp
+            while (sp > minSp) {
+                paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, dm)
+                if (paint.measureText(text) <= availWidthPx) {
+                    return sp
+                }
+                sp -= 0.5f
+            }
+            return minSp
         }
     }
 }
