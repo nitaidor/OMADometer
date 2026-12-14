@@ -141,6 +141,7 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
             }
 
             val dm = context.resources.displayMetrics
+            val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
 
             for (widgetId in appWidgetIds) {
                 val options = appWidgetManager.getAppWidgetOptions(widgetId)
@@ -151,12 +152,12 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                     defaultHeightDp = 76
                 )
                 val isWide = bounds.widthDp >= 210
-                val heightScale = (bounds.heightDp / 76f).coerceIn(0.95f, 1.35f)
+                val heightScale = ((bounds.heightDp / 76f) / fontScale).coerceIn(0.8f, 1.35f)
 
                 val availRowPx = (bounds.widthDp - (if (isWide) 22f else 18f)).coerceAtLeast(80f) * dm.density
                 val gapPx = (if (isWide) 8f else 4f) * dm.density
 
-                val labelSizeSp = WidgetLayoutSizing.fitRowFontSizeSp(
+                var labelSizeSp = WidgetLayoutSizing.fitRowFontSizeSp(
                     leftText = "Current Weight",
                     rightText = "Desired Weight",
                     maxSp = (11.5f * heightScale).coerceAtMost(14f),
@@ -166,7 +167,7 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                     availWidthPx = availRowPx,
                     gapPx = gapPx
                 )
-                val valueSizeSp = WidgetLayoutSizing.fitRowFontSizeSp(
+                var valueSizeSp = WidgetLayoutSizing.fitRowFontSizeSp(
                     leftText = combinedCurrentText,
                     rightText = desiredText,
                     maxSp = (16.5f * heightScale).coerceAtMost(21f),
@@ -176,7 +177,7 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                     availWidthPx = availRowPx,
                     gapPx = gapPx
                 )
-                val timestampSizeSp = if (timestampText != null) {
+                var timestampSizeSp = if (timestampText != null) {
                     WidgetLayoutSizing.fitSingleLineSp(
                         text = timestampText,
                         maxSp = ((if (isWide) 11f else 10f) * heightScale).coerceAtMost(13.5f),
@@ -188,7 +189,7 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                 } else {
                     10f
                 }
-                val chipSizeSp = if (remainingText != null) {
+                var chipSizeSp = if (remainingText != null) {
                     WidgetLayoutSizing.fitSingleLineSp(
                         text = remainingText,
                         maxSp = ((if (isWide) 12f else 11f) * heightScale).coerceAtMost(15f),
@@ -199,6 +200,21 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                     )
                 } else {
                     11f
+                }
+
+                // Prevent vertical clipping on 480dpi / 540dpi single-row (3x1, 4x1) widgets
+                val availTextHeightDp = (bounds.heightDp - 24f).coerceAtLeast(36f)
+                val sumSp = labelSizeSp +
+                    valueSizeSp +
+                    (if (timestampText != null) timestampSizeSp else 0f) +
+                    (if (remainingText != null) chipSizeSp else 0f)
+                val estHeightDp = sumSp * 1.28f * fontScale
+                if (estHeightDp > availTextHeightDp) {
+                    val vScale = (availTextHeightDp / estHeightDp).coerceIn(0.65f, 1f)
+                    labelSizeSp = (labelSizeSp * vScale).coerceAtLeast(7f)
+                    valueSizeSp = (valueSizeSp * vScale).coerceAtLeast(8.5f)
+                    timestampSizeSp = (timestampSizeSp * vScale).coerceAtLeast(7f)
+                    chipSizeSp = (chipSizeSp * vScale).coerceAtLeast(7.5f)
                 }
 
                 val chipDisplayText = remainingText

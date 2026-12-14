@@ -119,14 +119,14 @@ class OmadCaloriesWidgetProvider : AppWidgetProvider() {
 
             val calText = "${PortionRatioEngine.formatCalories(consumed.calories)} kcal"
             val netText = "Net: ${formatSignedNetCalories(consumed.calories, burned)}"
-            val hasTarget = targetCal != null && targetCal > 0
-            val remaining = if (hasTarget) targetCal!! - consumed.calories.roundToInt() else 0
+            val validTarget = targetCal?.takeIf { it > 0 }
+            val remaining = if (validTarget != null) validTarget - consumed.calories.roundToInt() else 0
             val remainingLabel = when {
-                !hasTarget -> "No target set"
+                validTarget == null -> "No target set"
                 remaining >= 0 -> "$remaining kcal left"
                 else -> "${-remaining} kcal over"
             }
-            val targetLabel = if (hasTarget) "Target: $targetCal kcal" else "Tap to configure"
+            val targetLabel = if (validTarget != null) "Target: $validTarget kcal" else "Tap to configure"
             val dm = context.resources.displayMetrics
 
             for (widgetId in appWidgetIds) {
@@ -184,15 +184,14 @@ class OmadCaloriesWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(R.id.widget_cal_value, calText)
                 views.setTextViewText(R.id.widget_cal_net_badge, netText)
 
-                if (hasTarget) {
-                    val safeTarget = targetCal!!
+                if (validTarget != null) {
                     views.setTextViewText(R.id.widget_cal_remaining, remainingLabel)
                     views.setTextColor(
                         R.id.widget_cal_remaining,
                         if (remaining >= 0) accentText else errorText
                     )
                     views.setTextViewText(R.id.widget_cal_target, targetLabel)
-                    val progress = ((consumed.calories / safeTarget.toDouble()) * 100.0)
+                    val progress = ((consumed.calories / validTarget.toDouble()) * 100.0)
                         .roundToInt()
                         .coerceIn(0, 100)
                     views.setProgressBar(R.id.widget_cal_progress, 100, progress, false)
@@ -200,7 +199,7 @@ class OmadCaloriesWidgetProvider : AppWidgetProvider() {
                         views.setColorStateList(
                             R.id.widget_cal_progress,
                             "setProgressTintList",
-                            ColorStateList.valueOf(if (consumed.calories > safeTarget) errorText else accentText)
+                            ColorStateList.valueOf(if (consumed.calories > validTarget) errorText else accentText)
                         )
                         views.setColorStateList(
                             R.id.widget_cal_progress,

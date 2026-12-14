@@ -124,7 +124,7 @@
                 android:gravity="center_vertical"
                 android:orientation="vertical"
                 android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp">
+                android:paddingVertical="3dp">
 
                 <TextView
                     android:id="@+id/widget_protein_label"
@@ -155,7 +155,7 @@
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
                     android:layout_height="4dp"
-                    android:layout_marginVertical="3dp"
+                    android:layout_marginVertical="2dp"
                     android:max="100"
                     android:progress="75"
                     android:progressDrawable="@drawable/widget_progress_protein" />
@@ -165,7 +165,6 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
-                    android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="/ 150g"
                     android:textColor="@color/widget_text_secondary"
@@ -182,7 +181,7 @@
                 android:gravity="center_vertical"
                 android:orientation="vertical"
                 android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp">
+                android:paddingVertical="3dp">
 
                 <TextView
                     android:id="@+id/widget_carbs_label"
@@ -213,7 +212,7 @@
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
                     android:layout_height="4dp"
-                    android:layout_marginVertical="3dp"
+                    android:layout_marginVertical="2dp"
                     android:max="100"
                     android:progress="60"
                     android:progressDrawable="@drawable/widget_progress_carbs" />
@@ -223,7 +222,6 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
-                    android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="/ 200g"
                     android:textColor="@color/widget_text_secondary"
@@ -240,7 +238,7 @@
                 android:gravity="center_vertical"
                 android:orientation="vertical"
                 android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp">
+                android:paddingVertical="3dp">
 
                 <TextView
                     android:id="@+id/widget_fat_label"
@@ -271,7 +269,7 @@
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
                     android:layout_height="4dp"
-                    android:layout_marginVertical="3dp"
+                    android:layout_marginVertical="2dp"
                     android:max="100"
                     android:progress="70"
                     android:progressDrawable="@drawable/widget_progress_fat" />
@@ -281,7 +279,6 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
-                    android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="/ 65g"
                     android:textColor="@color/widget_text_secondary"
@@ -353,7 +350,6 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="Target: 500 kcal (150 left)"
                 android:textColor="@color/widget_text_secondary"

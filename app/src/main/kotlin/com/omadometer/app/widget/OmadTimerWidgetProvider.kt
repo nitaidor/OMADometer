@@ -120,12 +120,12 @@ class OmadTimerWidgetProvider : AppWidgetProvider() {
                     defaultHeightDp = 76
                 )
                 val heightScale = (bounds.heightDp / 76f).coerceIn(0.95f, 1.38f)
-                val availWidthPx = (bounds.widthDp - 24f).coerceAtLeast(80f) * dm.density
+                val availWidthPx = (bounds.widthDp - 20f).coerceAtLeast(80f) * dm.density
 
                 val headlineSizeSp = WidgetLayoutSizing.fitSingleLineSp(
                     text = timerStatus.headline,
                     maxSp = (11f * heightScale).coerceAtMost(14f),
-                    minSp = 8.5f,
+                    minSp = 7.5f,
                     isBold = false,
                     dm = dm,
                     availWidthPx = availWidthPx
@@ -133,7 +133,7 @@ class OmadTimerWidgetProvider : AppWidgetProvider() {
                 val countdownSizeSp = WidgetLayoutSizing.fitSingleLineSp(
                     text = timerStatus.countdownText,
                     maxSp = (14.5f * heightScale).coerceAtMost(20f),
-                    minSp = 10.5f,
+                    minSp = 7.5f,
                     isBold = true,
                     dm = dm,
                     availWidthPx = availWidthPx
@@ -141,7 +141,7 @@ class OmadTimerWidgetProvider : AppWidgetProvider() {
                 val subtitleSizeSp = WidgetLayoutSizing.fitSingleLineSp(
                     text = timerStatus.scheduleSubtitle,
                     maxSp = (10f * heightScale).coerceAtMost(13f),
-                    minSp = 8f,
+                    minSp = 7f,
                     isBold = false,
                     dm = dm,
                     availWidthPx = availWidthPx

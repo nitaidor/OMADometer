@@ -44,7 +44,7 @@
                     android:maxLines="1"
                     android:text="1,350 kcal"
                     android:textColor="@color/widget_text_primary"
-                    android:textSize="15sp"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -59,7 +59,7 @@
                     android:paddingVertical="2dp"
                     android:text="Net: 1,000 kcal"
                     android:textColor="@color/widget_accent_chip"
-                    android:textSize="10sp"
+                    android:textSize="9sp"
                     android:textStyle="bold" />
             </LinearLayout>
 

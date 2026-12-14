@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:initialLayout="@layout/widget_calories_only"
-    android:minResizeWidth="120dp"
-    android:minWidth="250dp"
-    android:minHeight="56dp"
+    android:minResizeWidth="110dp"
+    android:minWidth="220dp"
+    android:minHeight="40dp"
     android:previewLayout="@layout/widget_calories_only"
     android:resizeMode="horizontal"
     android:targetCellWidth="4"

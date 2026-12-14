@@ -43,7 +43,7 @@
                     android:maxLines="1"
                     android:text="Current Weight"
                     android:textColor="@color/widget_text_secondary"
-                    android:textSize="9sp" />
+                    android:textSize="8sp" />
 
                 <TextView
                     android:id="@+id/widget_weight_desired_label"
@@ -54,7 +54,7 @@
                     android:maxLines="1"
                     android:text="Desired Weight"
                     android:textColor="@color/widget_text_secondary"
-                    android:textSize="9sp" />
+                    android:textSize="8sp" />
             </LinearLayout>
 
             <LinearLayout

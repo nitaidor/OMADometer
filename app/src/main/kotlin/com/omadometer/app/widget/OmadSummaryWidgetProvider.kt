@@ -122,16 +122,16 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
             val burnColor = Color.parseColor("#FF7043")
 
             val dm = context.resources.displayMetrics
+            val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
             val calValueText = "${PortionRatioEngine.formatCalories(consumed.calories)} kcal"
-            val targetCal = targets.calories
-            val hasCalTarget = targetCal != null && targetCal > 0
-            val calRemaining = if (hasCalTarget) targetCal!! - consumed.calories.roundToInt() else 0
+            val validCalTarget = targets.calories?.takeIf { it > 0 }
+            val calRemaining = if (validCalTarget != null) validCalTarget - consumed.calories.roundToInt() else 0
             val calRemainingLabel = when {
-                !hasCalTarget -> "No target set"
+                validCalTarget == null -> "No target set"
                 calRemaining >= 0 -> "$calRemaining kcal left"
                 else -> "${-calRemaining} kcal over"
             }
-            val calTargetLabel = if (hasCalTarget) "Target: $targetCal kcal" else "Tap to configure"
+            val calTargetLabel = if (validCalTarget != null) "Target: $validCalTarget kcal" else "Tap to configure"
 
             val burnedValueText = "Burned: ${PortionRatioEngine.formatCalories(burned)} kcal"
             val netBadgeText = "Net: ${formatSignedNetCalories(consumed.calories, burned)}"
@@ -152,17 +152,17 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                     defaultWidthDp = 300,
                     defaultHeightDp = 172
                 )
-                val heightScale = (bounds.heightDp / 172f).coerceIn(0.86f, 1.24f)
+                val heightScale = ((bounds.heightDp / 176f) / fontScale).coerceIn(0.76f, 1.24f)
                 val innerPx = (bounds.widthDp - 24f).coerceAtLeast(160f) * dm.density
                 val gapPx = 8f * dm.density
 
-                val calLabelSp = (11f * heightScale).coerceIn(9.5f, 13f)
+                val calLabelSp = (11f * heightScale).coerceIn(8.5f, 13f)
                 val calRemainingSp = WidgetLayoutSizing.fitAsymmetricRowLeftSp(
                     leftText = "Calories Eaten",
                     rightText = calRemainingLabel,
-                    leftMaxSp = (12f * heightScale).coerceIn(10f, 14f),
+                    leftMaxSp = (12f * heightScale).coerceIn(9f, 14f),
                     rightSp = calLabelSp,
-                    leftMinSp = 9f,
+                    leftMinSp = 8.5f,
                     leftBold = true,
                     rightBold = false,
                     dm = dm,
@@ -172,20 +172,20 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                 val calValueSp = WidgetLayoutSizing.fitAsymmetricRowLeftSp(
                     leftText = calValueText,
                     rightText = calTargetLabel,
-                    leftMaxSp = (18f * heightScale).coerceIn(15f, 22f),
-                    rightSp = (10f * heightScale).coerceIn(8.5f, 12f),
-                    leftMinSp = 12f,
+                    leftMaxSp = (18f * heightScale).coerceIn(13.5f, 22f),
+                    rightSp = (10f * heightScale).coerceIn(8f, 12f),
+                    leftMinSp = 11.5f,
                     leftBold = true,
                     rightBold = false,
                     dm = dm,
                     availWidthPx = innerPx,
                     gapPx = gapPx
                 )
-                val calTargetSp = (10f * heightScale).coerceIn(8.5f, 12f)
+                val calTargetSp = (10f * heightScale).coerceIn(8f, 12f)
 
-                val macroLabelSp = (10f * heightScale).coerceIn(8.5f, 12f)
-                val macroValueSp = (12.5f * heightScale).coerceIn(10.5f, 15.5f)
-                val macroTargetSp = (10f * heightScale).coerceIn(8.5f, 12f)
+                val macroLabelSp = (10f * heightScale).coerceIn(8f, 12f)
+                val macroValueSp = (12.5f * heightScale).coerceIn(9.5f, 15.5f)
+                val macroTargetSp = (10f * heightScale).coerceIn(8f, 12f)
 
                 val burnedInnerPx = (innerPx - 20f * dm.density).coerceAtLeast(120f)
                 val netBadgeSp = (10.5f * heightScale).coerceIn(9f, 13f)
@@ -258,22 +258,21 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                 )
                 if (visibility.showCalories) {
                     views.setTextViewText(R.id.widget_calories_value, calValueText)
-                    if (hasCalTarget) {
-                        val safeTarget = targetCal!!
+                    if (validCalTarget != null) {
                         views.setTextViewText(R.id.widget_calories_remaining, calRemainingLabel)
                         views.setTextColor(
                             R.id.widget_calories_remaining,
                             if (calRemaining >= 0) accentText else errorText
                         )
                         views.setTextViewText(R.id.widget_calories_target, calTargetLabel)
-                        val progress = ((consumed.calories / safeTarget.toDouble()) * 100.0)
+                        val progress = ((consumed.calories / validCalTarget.toDouble()) * 100.0)
                             .roundToInt()
                             .coerceIn(0, 100)
                         views.setProgressBar(R.id.widget_calories_progress, 100, progress, false)
                         tintProgressBar(
                             views,
                             R.id.widget_calories_progress,
-                            if (consumed.calories > safeTarget) errorText else accentText,
+                            if (consumed.calories > validCalTarget) errorText else accentText,
                             trackColor
                         )
                     } else {
