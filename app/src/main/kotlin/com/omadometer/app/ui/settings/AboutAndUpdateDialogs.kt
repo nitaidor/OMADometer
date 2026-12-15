@@ -110,6 +110,7 @@ fun AboutOmadometerDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val parentLayoutDirection = LocalLayoutDirection.current
     val englishContext = remember(context) { AppLocaleHelper.localizedContext(context, AppLanguage.EN) }
     val versionLabel = remember(englishContext, BuildConfig.VERSION_NAME) {
         englishContext.getString(R.string.about_version_label, BuildConfig.VERSION_NAME)
@@ -130,7 +131,13 @@ fun AboutOmadometerDialog(
                     IconButton(
                         onClick = onDismiss,
                         modifier = Modifier
-                            .align(Alignment.TopEnd)
+                            .align(
+                                if (parentLayoutDirection == LayoutDirection.Rtl) {
+                                    Alignment.TopStart
+                                } else {
+                                    Alignment.TopEnd
+                                }
+                            )
                             .size(32.dp)
                     ) {
                         Icon(
