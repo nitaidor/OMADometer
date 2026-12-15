@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -42,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -406,19 +408,21 @@ fun WeighInDialog(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         val sexOptions = listOf(BiologicalSex.MALE, BiologicalSex.FEMALE)
-                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                            sexOptions.forEachIndexed { idx, sex ->
-                                SegmentedButton(
-                                    selected = selectedSex == sex,
-                                    onClick = { selectedSex = sex },
-                                    icon = {},
-                                    shape = SegmentedButtonDefaults.itemShape(idx, sexOptions.size)
-                                ) {
-                                    Text(
-                                        text = stringResource(if (sex == BiologicalSex.MALE) R.string.sex_male else R.string.sex_female),
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
+                        key(LocalLayoutDirection.current) {
+                            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                                sexOptions.forEachIndexed { idx, sex ->
+                                    SegmentedButton(
+                                        selected = selectedSex == sex,
+                                        onClick = { selectedSex = sex },
+                                        icon = {},
+                                        shape = SegmentedButtonDefaults.itemShape(idx, sexOptions.size)
+                                    ) {
+                                        Text(
+                                            text = stringResource(if (sex == BiologicalSex.MALE) R.string.sex_male else R.string.sex_female),
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
                                 }
                             }
                         }
