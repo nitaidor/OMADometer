@@ -42,10 +42,11 @@ object AppLocaleHelper {
     fun localizedContext(
         base: Context,
         language: AppLanguage = readSavedLanguage(base),
-        sysLocale: Locale = systemLocale()
+        sysLocale: Locale = systemLocale(),
+        baseConfig: Configuration = base.resources.configuration
     ): Context {
         val locale = language.toJavaLocale(sysLocale)
-        val config = Configuration(base.resources.configuration)
+        val config = Configuration(baseConfig)
         config.setLocale(locale)
         config.setLayoutDirection(locale)
         return base.createConfigurationContext(config)
@@ -62,9 +63,10 @@ object AppLocaleHelper {
     fun wrapActivityContext(
         activity: Context,
         language: AppLanguage = readSavedLanguage(activity),
-        sysLocale: Locale = systemLocale()
+        sysLocale: Locale = systemLocale(),
+        baseConfig: Configuration = activity.resources.configuration
     ): Context {
-        val localized = localizedContext(activity, language, sysLocale)
+        val localized = localizedContext(activity, language, sysLocale, baseConfig)
         return LocalizedActivityContextWrapper(activity, localized.resources)
     }
 
@@ -75,6 +77,15 @@ object AppLocaleHelper {
                 LocaleList.getEmptyLocaleList()
             } else {
                 LocaleList.forLanguageTags(language.code)
+            }
+        }
+    }
+
+    fun clearSystemPerAppLocaleIfSet(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val localeManager = context.getSystemService(LocaleManager::class.java) ?: return
+            if (!localeManager.applicationLocales.isEmpty) {
+                localeManager.applicationLocales = LocaleList.getEmptyLocaleList()
             }
         }
     }

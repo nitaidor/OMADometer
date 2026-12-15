@@ -445,7 +445,6 @@ class SettingsRepository(
 
     suspend fun updateLanguagePreference(language: AppLanguage) {
         AppLocaleHelper.saveLanguage(appContext, language)
-        AppLocaleHelper.syncSystemPerAppLocale(appContext, language)
         dataStore.edit { prefs -> prefs[Keys.LANGUAGE_PREFERENCE] = language.code }
         OmadWidgetRefresher.refreshAll(appContext)
     }

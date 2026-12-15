@@ -26,6 +26,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DatePickerFormatter
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -40,7 +41,9 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -50,7 +53,10 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -69,11 +75,13 @@ import com.omadometer.app.domain.model.TimeFormatPreference
 import com.omadometer.app.ui.theme.CarbsAccent
 import com.omadometer.app.ui.theme.FatAccent
 import com.omadometer.app.ui.theme.ProteinAccent
+import com.omadometer.app.util.AppLocaleHelper
 import com.omadometer.app.util.DateTimeFormatters
 import java.io.File
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.util.Locale
 import kotlin.math.roundToInt
 
 val BurnAccent = Color(0xFFFF7043)
@@ -844,6 +852,27 @@ fun OmadDatePickerDialog(
     maxDate: LocalDate? = null,
     title: String? = null
 ) {
+    val activeContext = LocalContext.current
+    val activeResources = LocalResources.current
+    val activeConfig = LocalConfiguration.current
+    val activeLayoutDir = LocalLayoutDirection.current
+    val activeLocale = remember(activeConfig, activeContext) {
+        AppLocaleHelper.localeOf(activeContext)
+    }
+    val baseFormatter = remember { DatePickerDefaults.dateFormatter() }
+    val lockedFormatter = remember(baseFormatter, activeLocale) {
+        object : DatePickerFormatter {
+            override fun formatMonthYear(monthMillis: Long?, locale: Locale): String? =
+                baseFormatter.formatMonthYear(monthMillis, activeLocale)
+
+            override fun formatDate(
+                dateMillis: Long?,
+                locale: Locale,
+                forContentDescription: Boolean
+            ): String? = baseFormatter.formatDate(dateMillis, activeLocale, forContentDescription)
+        }
+    }
+
     val clampedInitial = if (maxDate != null && initialDate.isAfter(maxDate)) maxDate else initialDate
     val initialMillis = clampedInitial.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     val selectableDates = remember(maxDate) {
@@ -861,46 +890,58 @@ fun OmadDatePickerDialog(
             }
         }
     }
-    val state = rememberDatePickerState(
-        initialSelectedDateMillis = initialMillis,
-        selectableDates = selectableDates
-    )
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(onClick = {
-                val selected = state.selectedDateMillis?.let {
-                    Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
-                } ?: clampedInitial
-                val finalDate = if (maxDate != null && selected.isAfter(maxDate)) maxDate else selected
-                onConfirm(finalDate)
-            }) {
-                Text(stringResource(R.string.action_ok))
+    key(activeLocale.toLanguageTag(), maxDate) {
+        val state = rememberDatePickerState(
+            initialSelectedDateMillis = initialMillis,
+            selectableDates = selectableDates
+        )
+        DatePickerDialog(
+            onDismissRequest = onDismiss,
+            confirmButton = {
+                TextButton(onClick = {
+                    val selected = state.selectedDateMillis?.let {
+                        Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
+                    } ?: clampedInitial
+                    val finalDate = if (maxDate != null && selected.isAfter(maxDate)) maxDate else selected
+                    onConfirm(finalDate)
+                }) {
+                    Text(stringResource(R.string.action_ok))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_cancel))
+        ) {
+            CompositionLocalProvider(
+                LocalContext provides activeContext,
+                LocalResources provides activeResources,
+                LocalConfiguration provides activeConfig,
+                LocalLayoutDirection provides activeLayoutDir
+            ) {
+                DatePicker(
+                    state = state,
+                    dateFormatter = lockedFormatter,
+                    title = if (title != null) {
+                        {
+                            Text(
+                                text = title,
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(PaddingValues(start = 24.dp, end = 12.dp, top = 16.dp))
+                            )
+                        }
+                    } else {
+                        {
+                            DatePickerDefaults.DatePickerTitle(
+                                displayMode = state.displayMode,
+                                modifier = Modifier.padding(PaddingValues(start = 24.dp, end = 12.dp, top = 16.dp))
+                            )
+                        }
+                    }
+                )
             }
         }
-    ) {
-        DatePicker(
-            state = state,
-            title = if (title != null) {
-                {
-                    Text(
-                        text = title,
-                        modifier = Modifier.padding(PaddingValues(start = 24.dp, end = 12.dp, top = 16.dp))
-                    )
-                }
-            } else {
-                {
-                    DatePickerDefaults.DatePickerTitle(
-                        displayMode = state.displayMode,
-                        modifier = Modifier.padding(PaddingValues(start = 24.dp, end = 12.dp, top = 16.dp))
-                    )
-                }
-            }
-        )
     }
 }

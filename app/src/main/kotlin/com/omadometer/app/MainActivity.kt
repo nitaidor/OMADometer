@@ -1,8 +1,11 @@
 package com.omadometer.app
 
 import android.content.Context
+import android.content.res.AssetManager
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Bundle
+import android.os.LocaleList
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
@@ -32,11 +35,21 @@ import com.omadometer.app.ui.theme.OMADometerTheme
 import com.omadometer.app.util.AppLocaleHelper
 import com.omadometer.app.widget.OmadWidgetRefresher
 import java.time.LocalDate
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private var configChangeTick by mutableIntStateOf(0)
+    private var overrideResources: Resources? = null
+
+    override fun getResources(): Resources {
+        return overrideResources ?: super.getResources()
+    }
+
+    override fun getAssets(): AssetManager {
+        return overrideResources?.assets ?: super.getAssets()
+    }
 
     override fun attachBaseContext(newBase: Context) {
         val savedLanguage = AppLocaleHelper.readSavedLanguage(newBase)
@@ -51,6 +64,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        AppLocaleHelper.clearSystemPerAppLocaleIfSet(this)
 
         val app = application as OmadApplication
         val settingsRepo = app.container.settingsRepository
@@ -62,8 +76,23 @@ class MainActivity : ComponentActivity() {
             )
             val systemLocale = remember(settings.languagePreference, configChangeTick) { AppLocaleHelper.systemLocale() }
             val effectiveLang = settings.languagePreference.resolveEffective(systemLocale)
-            val localizedContext = remember(effectiveLang, systemLocale, this) {
-                AppLocaleHelper.wrapActivityContext(this, settings.languagePreference, systemLocale)
+            val targetLocale = settings.languagePreference.toJavaLocale(systemLocale)
+            remember(targetLocale) {
+                if (Locale.getDefault() != targetLocale) {
+                    Locale.setDefault(targetLocale)
+                }
+                LocaleList.setDefault(LocaleList(targetLocale))
+                targetLocale
+            }
+            val localizedContext = remember(effectiveLang, systemLocale, configChangeTick, this) {
+                AppLocaleHelper.wrapActivityContext(
+                    activity = this,
+                    language = settings.languagePreference,
+                    sysLocale = systemLocale,
+                    baseConfig = super.getResources().configuration
+                ).also { wrapped ->
+                    overrideResources = wrapped.resources
+                }
             }
             val layoutDirection = if (effectiveLang.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
             val view = LocalView.current
@@ -73,6 +102,10 @@ class MainActivity : ComponentActivity() {
                 View.LAYOUT_DIRECTION_LTR
             }
             SideEffect {
+                if (Locale.getDefault() != targetLocale) {
+                    Locale.setDefault(targetLocale)
+                }
+                LocaleList.setDefault(LocaleList(targetLocale))
                 if (window.decorView.layoutDirection != androidLayoutDirection) {
                     window.decorView.layoutDirection = androidLayoutDirection
                 }
