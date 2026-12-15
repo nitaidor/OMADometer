@@ -185,6 +185,7 @@
     <string name="home_no_entries_today">Сегодня пока нет записей о приёмах пищи или активностях. Сделайте фото, введите продукты или добавьте сожжённые калории выше.</string>
 
     <!-- Weigh-In Dialog & Profile -->
+    <string name="weighin_date_title">Дата взвешивания</string>
     <string name="weighin_time_title">Время взвешивания</string>
     <string name="weighin_dialog_edit">Изменить взвешивание</string>
     <string name="weighin_dialog_log">Записать взвешивание</string>
@@ -301,6 +302,7 @@
     <string name="batch_selected_from_chart">Выбрано из таблицы (%d):</string>
 
     <!-- Meal Editor & Meal Details -->
+    <string name="meal_date_title">Дата приёма пищи</string>
     <string name="meal_time_title">Время приёма пищи</string>
     <string name="meal_delete_title">Удалить приём пищи?</string>
     <string name="meal_delete_confirm_details">Приём пищи будет удалён безвозвратно, а итоги за день обновятся.</string>
@@ -367,6 +369,7 @@
     <string name="activity_error_not_found">Активность не найдена.</string>
     <string name="activity_calories_burned">Сожжено калорий</string>
     <string name="activity_notes_label">Заметки</string>
+    <string name="activity_date_title">Дата активности</string>
     <string name="activity_time_title">Время активности</string>
     <string name="activity_save_changes">Сохранить изменения</string>
     <string name="activity_save_btn">Сохранить активность</string>

@@ -183,6 +183,7 @@
     <string name="home_no_entries_today">לא תועדו ארוחות או פעילויות היום עדיין. צלם תמונה, הזן מזונות או תעד קלוריות שנשרפו למעלה.</string>
 
     <!-- Weigh-In Dialog & Profile -->
+    <string name="weighin_date_title">תאריך השקילה</string>
     <string name="weighin_time_title">שעת השקילה</string>
     <string name="weighin_dialog_edit">עריכת שקילה</string>
     <string name="weighin_dialog_log">תיעוד שקילה</string>
@@ -297,6 +298,7 @@
     <string name="batch_selected_from_chart">נבחרו מהטבלה השמורה (%d):</string>
 
     <!-- Meal Editor & Meal Details -->
+    <string name="meal_date_title">תאריך הארוחה</string>
     <string name="meal_time_title">שעת הארוחה</string>
     <string name="meal_delete_title">למחוק את הארוחה?</string>
     <string name="meal_delete_confirm_details">פעולה זו תסיר את הארוחה לצמיתות ותעדכן את הסיכומים של אותו יום.</string>
@@ -363,6 +365,7 @@
     <string name="activity_error_not_found">הפעילות לא נמצאה.</string>
     <string name="activity_calories_burned">קלוריות שנשרפו</string>
     <string name="activity_notes_label">הערות</string>
+    <string name="activity_date_title">תאריך הפעילות</string>
     <string name="activity_time_title">שעת הפעילות</string>
     <string name="activity_save_changes">שמירת שינויים</string>
     <string name="activity_save_btn">שמירת פעילות</string>

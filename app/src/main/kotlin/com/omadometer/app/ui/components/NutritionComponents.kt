@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -839,7 +841,8 @@ fun OmadDatePickerDialog(
     initialDate: LocalDate,
     onDismiss: () -> Unit,
     onConfirm: (LocalDate) -> Unit,
-    maxDate: LocalDate? = null
+    maxDate: LocalDate? = null,
+    title: String? = null
 ) {
     val clampedInitial = if (maxDate != null && initialDate.isAfter(maxDate)) maxDate else initialDate
     val initialMillis = clampedInitial.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
@@ -881,6 +884,23 @@ fun OmadDatePickerDialog(
             }
         }
     ) {
-        DatePicker(state = state)
+        DatePicker(
+            state = state,
+            title = if (title != null) {
+                {
+                    Text(
+                        text = title,
+                        modifier = Modifier.padding(PaddingValues(start = 24.dp, end = 12.dp, top = 16.dp))
+                    )
+                }
+            } else {
+                {
+                    DatePickerDefaults.DatePickerTitle(
+                        displayMode = state.displayMode,
+                        modifier = Modifier.padding(PaddingValues(start = 24.dp, end = 12.dp, top = 16.dp))
+                    )
+                }
+            }
+        )
     }
 }

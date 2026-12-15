@@ -183,6 +183,7 @@
     <string name="home_no_entries_today">Heute noch keine Mahlzeiten oder Aktivitäten erfasst. Mache ein Foto, gib Lebensmittel ein oder trage oben verbrannte Kalorien ein.</string>
 
     <!-- Weigh-In Dialog & Profile -->
+    <string name="weighin_date_title">Wiegedatum</string>
     <string name="weighin_time_title">Zeitpunkt des Wiegens</string>
     <string name="weighin_dialog_edit">Wiegeeintrag bearbeiten</string>
     <string name="weighin_dialog_log">Gewicht erfassen</string>
@@ -297,6 +298,7 @@
     <string name="batch_selected_from_chart">Aus Tabelle ausgewählt (%d):</string>
 
     <!-- Meal Editor & Meal Details -->
+    <string name="meal_date_title">Mahlzeit-Datum</string>
     <string name="meal_time_title">Mahlzeit-Uhrzeit</string>
     <string name="meal_delete_title">Mahlzeit löschen?</string>
     <string name="meal_delete_confirm_details">Dadurch wird diese Mahlzeit dauerhaft entfernt und die Tageswerte werden aktualisiert.</string>
@@ -363,6 +365,7 @@
     <string name="activity_error_not_found">Aktivität wurde nicht gefunden.</string>
     <string name="activity_calories_burned">Verbrannte Kalorien</string>
     <string name="activity_notes_label">Notizen</string>
+    <string name="activity_date_title">Aktivitäts-Datum</string>
     <string name="activity_time_title">Aktivitäts-Uhrzeit</string>
     <string name="activity_save_changes">Änderungen speichern</string>
     <string name="activity_save_btn">Aktivität speichern</string>

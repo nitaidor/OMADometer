@@ -318,6 +318,7 @@ fun ActivityEditorScreen(
         OmadDatePickerDialog(
             initialDate = state.date,
             maxDate = LocalDate.now(),
+            title = stringResource(R.string.activity_date_title),
             onDismiss = { showDatePicker = false },
             onConfirm = { picked ->
                 showDatePicker = false

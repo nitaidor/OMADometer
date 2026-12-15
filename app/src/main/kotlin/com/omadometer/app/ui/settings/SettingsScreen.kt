@@ -510,6 +510,7 @@ fun SettingsScreen(
         OmadDatePickerDialog(
             initialDate = defaultDob,
             maxDate = LocalDate.now(),
+            title = stringResource(R.string.settings_dob_label),
             onDismiss = { showBirthDatePicker = false },
             onConfirm = { picked ->
                 birthDateIso = picked.toString()

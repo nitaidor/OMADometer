@@ -141,6 +141,7 @@ fun WeighInDialog(
         OmadDatePickerDialog(
             initialDate = selectedDate,
             maxDate = LocalDate.now(),
+            title = stringResource(R.string.weighin_date_title),
             onDismiss = { showWeighInDatePicker = false },
             onConfirm = { picked ->
                 selectedDate = picked
@@ -173,6 +174,7 @@ fun WeighInDialog(
         OmadDatePickerDialog(
             initialDate = defaultDob,
             maxDate = LocalDate.now(),
+            title = stringResource(R.string.settings_dob_label),
             onDismiss = { showBirthDatePicker = false },
             onConfirm = { picked ->
                 birthDateIso = picked.toString()

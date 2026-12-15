@@ -182,6 +182,7 @@
     <string name="home_no_entries_today">오늘 기록된 식사나 활동이 아직 없습니다. 위에서 사진을 찍거나 음식을 입력하거나 소모 칼로리를 기록해 보세요.</string>
 
     <!-- Weigh-In Dialog & Profile -->
+    <string name="weighin_date_title">체중 측정 날짜</string>
     <string name="weighin_time_title">체중 측정 시간</string>
     <string name="weighin_dialog_edit">체중 기록 편집</string>
     <string name="weighin_dialog_log">체중 기록</string>
@@ -295,6 +296,7 @@
     <string name="batch_selected_from_chart">저장된 표에서 선택됨 (%d):</string>
 
     <!-- Meal Editor & Meal Details -->
+    <string name="meal_date_title">식사 날짜</string>
     <string name="meal_time_title">식사 시간</string>
     <string name="meal_delete_title">식사를 삭제할까요?</string>
     <string name="meal_delete_confirm_details">이 식사가 영구적으로 삭제되고 해당 날짜의 합계가 업데이트됩니다.</string>
@@ -361,6 +363,7 @@
     <string name="activity_error_not_found">활동을 찾을 수 없습니다.</string>
     <string name="activity_calories_burned">소모 칼로리</string>
     <string name="activity_notes_label">메모</string>
+    <string name="activity_date_title">활동 날짜</string>
     <string name="activity_time_title">활동 시간</string>
     <string name="activity_save_changes">변경 사항 저장</string>
     <string name="activity_save_btn">활동 저장</string>

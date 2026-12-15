@@ -182,6 +182,7 @@
     <string name="home_no_entries_today">今天尚未记录餐食或活动。您可以在上方拍照、输入食物或记录消耗热量。</string>
 
     <!-- Weigh-In Dialog & Profile -->
+    <string name="weighin_date_title">称重日期</string>
     <string name="weighin_time_title">称重时间</string>
     <string name="weighin_dialog_edit">编辑称重</string>
     <string name="weighin_dialog_log">记录体重</string>
@@ -295,6 +296,7 @@
     <string name="batch_selected_from_chart">已从换算表选择 (%d)：</string>
 
     <!-- Meal Editor & Meal Details -->
+    <string name="meal_date_title">用餐日期</string>
     <string name="meal_time_title">用餐时间</string>
     <string name="meal_delete_title">删除这顿餐食？</string>
     <string name="meal_delete_confirm_details">此操作将永久移除该餐食并更新当天的总计数据。</string>
@@ -361,6 +363,7 @@
     <string name="activity_error_not_found">未能找到该活动。</string>
     <string name="activity_calories_burned">消耗热量</string>
     <string name="activity_notes_label">备注</string>
+    <string name="activity_date_title">活动日期</string>
     <string name="activity_time_title">活动时间</string>
     <string name="activity_save_changes">保存更改</string>
     <string name="activity_save_btn">保存活动</string>

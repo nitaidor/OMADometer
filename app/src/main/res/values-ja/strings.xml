@@ -182,6 +182,7 @@
     <string name="home_no_entries_today">今日の食事や運動はまだ記録されていません。上のボタンから写真を撮影、食品を入力、または消費カロリーを記録してください。</string>
 
     <!-- Weigh-In Dialog & Profile -->
+    <string name="weighin_date_title">測定日</string>
     <string name="weighin_time_title">測定時刻</string>
     <string name="weighin_dialog_edit">体重記録を編集</string>
     <string name="weighin_dialog_log">体重を記録</string>
@@ -295,6 +296,7 @@
     <string name="batch_selected_from_chart">保存済み表から選択 (%d):</string>
 
     <!-- Meal Editor & Meal Details -->
+    <string name="meal_date_title">食事日</string>
     <string name="meal_time_title">食事時刻</string>
     <string name="meal_delete_title">食事を削除しますか？</string>
     <string name="meal_delete_confirm_details">この食事を完全に削除し、その日の合計値を更新します。</string>
@@ -361,6 +363,7 @@
     <string name="activity_error_not_found">アクティビティが見つかりませんでした。</string>
     <string name="activity_calories_burned">消費カロリー</string>
     <string name="activity_notes_label">メモ</string>
+    <string name="activity_date_title">実施日</string>
     <string name="activity_time_title">実施時刻</string>
     <string name="activity_save_changes">変更を保存</string>
     <string name="activity_save_btn">アクティビティを保存</string>

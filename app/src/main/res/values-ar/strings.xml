@@ -186,6 +186,7 @@
     <string name="home_no_entries_today">لم يتم تسجيل وجبات أو أنشطة اليوم بعد. التقط صورة أو أدخل أطعمة أو سجّل السعرات المحروقة أعلاه.</string>
 
     <!-- Weigh-In Dialog & Profile -->
+    <string name="weighin_date_title">تاريخ تسجيل الوزن</string>
     <string name="weighin_time_title">وقت تسجيل الوزن</string>
     <string name="weighin_dialog_edit">تعديل تسجيل الوزن</string>
     <string name="weighin_dialog_log">تسجيل الوزن</string>
@@ -303,6 +304,7 @@
     <string name="batch_selected_from_chart">المحدد من الجدول المحفوظ (%d):</string>
 
     <!-- Meal Editor & Meal Details -->
+    <string name="meal_date_title">تاريخ الوجبة</string>
     <string name="meal_time_title">وقت الوجبة</string>
     <string name="meal_delete_title">حذف الوجبة؟</string>
     <string name="meal_delete_confirm_details">سيؤدي هذا إلى إزالة الوجبة نهائيًا وتحديث إجماليات ذلك اليوم.</string>
@@ -369,6 +371,7 @@
     <string name="activity_error_not_found">تعذر العثور على النشاط.</string>
     <string name="activity_calories_burned">السعرات المحروقة</string>
     <string name="activity_notes_label">ملاحظات</string>
+    <string name="activity_date_title">تاريخ النشاط</string>
     <string name="activity_time_title">وقت النشاط</string>
     <string name="activity_save_changes">حفظ التغييرات</string>
     <string name="activity_save_btn">حفظ النشاط</string>

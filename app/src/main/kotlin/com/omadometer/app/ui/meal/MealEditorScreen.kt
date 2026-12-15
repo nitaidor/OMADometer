@@ -175,6 +175,7 @@ fun MealEditorScreen(
         OmadDatePickerDialog(
             initialDate = state.mealDate,
             maxDate = LocalDate.now(),
+            title = stringResource(R.string.meal_date_title),
             onDismiss = { showDatePicker = false },
             onConfirm = { picked ->
                 showDatePicker = false
