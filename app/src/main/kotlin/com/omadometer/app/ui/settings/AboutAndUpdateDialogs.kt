@@ -44,6 +44,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -66,6 +68,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -78,6 +81,8 @@ import com.omadometer.app.data.remote.AvailableUpdateInfo
 import com.omadometer.app.data.remote.GitHubUpdateManager
 import com.omadometer.app.data.remote.ReleaseNotesItem
 import com.omadometer.app.data.remote.UpdateDialogState
+import com.omadometer.app.domain.model.AppLanguage
+import com.omadometer.app.util.AppLocaleHelper
 
 private val BrandBlue = Color(0xFF3577F6)
 private val UpToDateGreen = Color(0xFF34D399)
@@ -105,106 +110,110 @@ fun AboutOmadometerDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    val versionLabel = stringResource(R.string.about_version_label, BuildConfig.VERSION_NAME)
+    val englishContext = remember(context) { AppLocaleHelper.localizedContext(context, AppLanguage.EN) }
+    val versionLabel = remember(englishContext, BuildConfig.VERSION_NAME) {
+        englishContext.getString(R.string.about_version_label, BuildConfig.VERSION_NAME)
+    }
 
     val maxDialogHeight = (LocalConfiguration.current.screenHeightDp * 0.85f).dp
-    val maxNotesListHeight = (LocalConfiguration.current.screenHeightDp * 0.34f).dp.coerceIn(180.dp, 300.dp)
 
     Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = RoundedCornerShape(24.dp),
-            tonalElevation = 6.dp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = maxDialogHeight)
-        ) {
-            Box(modifier = Modifier.padding(horizontal = 18.dp, vertical = 20.dp)) {
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .size(32.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = stringResource(R.string.action_close),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    OmadBadgeIcon()
-
-                    Spacer(modifier = Modifier.height(2.dp))
-
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Text(
-                        text = versionLabel,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    Text(
-                        text = stringResource(R.string.about_description),
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    OutlinedButton(
-                        onClick = {
-                            val intent = Intent(
-                                Intent.ACTION_VIEW,
-                                Uri.parse(GitHubUpdateManager.REPO_HTML_URL)
-                            )
-                            runCatching { context.startActivity(intent) }
-                        },
-                        modifier = Modifier.heightIn(min = 44.dp),
-                        shape = RoundedCornerShape(12.dp)
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                tonalElevation = 6.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = maxDialogHeight)
+            ) {
+                Box(modifier = Modifier.padding(horizontal = 18.dp, vertical = 20.dp)) {
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .size(32.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Code,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.about_view_github))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                            contentDescription = null,
-                            modifier = Modifier.size(15.dp)
+                            imageVector = Icons.Default.Close,
+                            contentDescription = englishContext.getString(R.string.action_close),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        OmadBadgeIcon()
 
-                    Text(
-                        text = stringResource(R.string.about_license_footer),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = 10.sp,
-                            letterSpacing = 0.sp
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                        Spacer(modifier = Modifier.height(2.dp))
+
+                        Text(
+                            text = englishContext.getString(R.string.app_name),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Text(
+                            text = versionLabel,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        Text(
+                            text = englishContext.getString(R.string.about_description),
+                            style = MaterialTheme.typography.bodyMedium,
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        OutlinedButton(
+                            onClick = {
+                                val intent = Intent(
+                                    Intent.ACTION_VIEW,
+                                    Uri.parse(GitHubUpdateManager.REPO_HTML_URL)
+                                )
+                                runCatching { context.startActivity(intent) }
+                            },
+                            modifier = Modifier.heightIn(min = 44.dp),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Code,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(englishContext.getString(R.string.about_view_github))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                                contentDescription = null,
+                                modifier = Modifier.size(15.dp)
+                            )
+                        }
+
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+                        Text(
+                            text = englishContext.getString(R.string.about_license_footer),
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontSize = 10.sp,
+                                letterSpacing = 0.sp
+                            ),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                 }
             }
         }
@@ -399,16 +408,18 @@ fun UpdateStatusDialog(
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
                             ) {
-                                Text(
-                                    text = buildAnnotatedString {
-                                        append("${info.currentVersionTag}  \u2192  ")
-                                        withStyle(SpanStyle(color = BrandBlue, fontWeight = FontWeight.Bold)) {
-                                            append(info.latestTag)
-                                        }
-                                    },
-                                    style = MaterialTheme.typography.labelLarge,
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                                )
+                                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                                    Text(
+                                        text = buildAnnotatedString {
+                                            append("${info.currentVersionTag}  \u2192  ")
+                                            withStyle(SpanStyle(color = BrandBlue, fontWeight = FontWeight.Bold)) {
+                                                append(info.latestTag)
+                                            }
+                                        },
+                                        style = MaterialTheme.typography.labelLarge,
+                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                                    )
+                                }
                             }
                             Text(
                                 text = info.releaseTitle,
@@ -637,12 +648,14 @@ private fun ReleaseNotesAccordionList(
     releases: List<ReleaseNotesItem>,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier.verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        releases.forEach { item ->
-            ReleaseNotesItemCard(item = item)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Column(
+            modifier = modifier.verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            releases.forEach { item ->
+                ReleaseNotesItemCard(item = item)
+            }
         }
     }
 }

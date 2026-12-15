@@ -14,12 +14,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -357,13 +357,18 @@ fun ProviderBadge(
     provider: AiProvider,
     modifier: Modifier = Modifier
 ) {
+    val label = if (provider == AiProvider.BUILT_IN) {
+        stringResource(R.string.settings_ai_mode_built_in)
+    } else {
+        provider.displayName
+    }
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(6.dp),
         color = MaterialTheme.colorScheme.secondaryContainer
     ) {
         Text(
-            text = provider.displayName,
+            text = label,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSecondaryContainer,
             fontWeight = FontWeight.SemiBold,
@@ -442,8 +447,10 @@ fun ApiKeyStatusRow(
                 )
             }
             ApiKeyValidationStatus.UNCHECKED, ApiKeyValidationStatus.NETWORK_ERROR -> {
+                @Suppress("DEPRECATION")
+                val helpIcon = Icons.Filled.HelpOutline
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.HelpOutline,
+                    imageVector = helpIcon,
                     contentDescription = null,
                     tint = tint,
                     modifier = Modifier.size(15.dp)

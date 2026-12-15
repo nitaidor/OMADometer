@@ -141,6 +141,7 @@ class OmadCaloriesWidgetProvider : AppWidgetProvider() {
                 localizedCtx.getString(R.string.metric_tap_to_configure)
             }
             val dm = context.resources.displayMetrics
+            val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
 
             for (widgetId in appWidgetIds) {
                 val options = appWidgetManager.getAppWidgetOptions(widgetId)
@@ -150,29 +151,32 @@ class OmadCaloriesWidgetProvider : AppWidgetProvider() {
                     defaultWidthDp = 280,
                     defaultHeightDp = 76
                 )
-                val heightScale = (bounds.heightDp / 76f).coerceIn(0.95f, 1.38f)
-                val availWidthPx = (bounds.widthDp - 24f).coerceAtLeast(100f) * dm.density
-                val gapPx = 8f * dm.density
+                val heightScale = ((bounds.heightDp / 76f) / fontScale).coerceIn(0.85f, 1.38f)
+                val isNarrow = bounds.widthDp < 165
+                val availWidthPx = (bounds.widthDp - 24f).coerceAtLeast(60f) * dm.density
+                val gapPx = (if (isNarrow) 4f else 6f) * dm.density
+                val badgePadHDp = if (isNarrow) 4f else 6f
 
-                val netBadgeSp = (10f * heightScale).coerceAtMost(13f)
-                val calValueSp = WidgetLayoutSizing.fitAsymmetricRowLeftSp(
+                val (calValueSp, netBadgeSp) = WidgetLayoutSizing.fitPairedRowSp(
                     leftText = calText,
                     rightText = netText,
-                    leftMaxSp = (15.5f * heightScale).coerceAtMost(21f),
-                    rightSp = netBadgeSp,
-                    leftMinSp = 10f,
+                    leftMaxSp = (15.5f * heightScale).coerceIn(11f, 21f),
+                    leftPreferredMinSp = if (isNarrow) 11f else 12f,
+                    leftMinSp = 8.5f,
+                    rightMaxSp = (10f * heightScale).coerceIn(8.5f, 13f),
+                    rightMinSp = 6.5f,
                     leftBold = true,
                     rightBold = true,
                     dm = dm,
                     availWidthPx = availWidthPx,
                     gapPx = gapPx,
-                    rightExtraPx = 12f * dm.density
+                    rightExtraPx = (badgePadHDp * 2f) * dm.density
                 )
                 val bottomSizeSp = WidgetLayoutSizing.fitRowFontSizeSp(
                     leftText = remainingLabel,
                     rightText = targetLabel,
-                    maxSp = (10.5f * heightScale).coerceAtMost(13.5f),
-                    minSp = 7.5f,
+                    maxSp = (10.5f * heightScale).coerceIn(8f, 13.5f),
+                    minSp = 6.5f,
                     isBold = false,
                     dm = dm,
                     availWidthPx = availWidthPx,
@@ -185,6 +189,9 @@ class OmadCaloriesWidgetProvider : AppWidgetProvider() {
 
                 views.setInt(R.id.widget_cal_bg, "setBackgroundResource", cardBg)
                 views.setInt(R.id.widget_cal_net_badge, "setBackgroundResource", chipBg)
+                val badgePadHPx = (badgePadHDp * dm.density).toInt()
+                val badgePadVPx = (2f * dm.density).toInt()
+                views.setViewPadding(R.id.widget_cal_net_badge, badgePadHPx, badgePadVPx, badgePadHPx, badgePadVPx)
 
                 views.setTextViewTextSize(R.id.widget_cal_value, TypedValue.COMPLEX_UNIT_SP, calValueSp)
                 views.setTextViewTextSize(R.id.widget_cal_net_badge, TypedValue.COMPLEX_UNIT_SP, netBadgeSp)

@@ -121,4 +121,55 @@ internal object WidgetLayoutSizing {
         }
         return leftMinSp
     }
+
+    fun fitPairedRowSp(
+        leftText: String,
+        rightText: String,
+        leftMaxSp: Float,
+        leftPreferredMinSp: Float,
+        leftMinSp: Float,
+        rightMaxSp: Float,
+        rightMinSp: Float,
+        leftBold: Boolean,
+        rightBold: Boolean,
+        dm: DisplayMetrics,
+        availWidthPx: Float,
+        gapPx: Float,
+        rightExtraPx: Float = 0f
+    ): Pair<Float, Float> {
+        val leftPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = if (leftBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        }
+        val rightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = if (rightBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        }
+
+        fun fits(lSp: Float, rSp: Float): Boolean {
+            leftPaint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, lSp, dm)
+            rightPaint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, rSp, dm)
+            return leftPaint.measureText(leftText) + rightPaint.measureText(rightText) + rightExtraPx + gapPx <= availWidthPx
+        }
+
+        var lSp = leftMaxSp
+        val rMax = rightMaxSp.coerceAtLeast(rightMinSp)
+        while (lSp >= leftPreferredMinSp) {
+            if (fits(lSp, rMax)) return lSp to rMax
+            lSp -= 0.5f
+        }
+
+        val lockedLeft = leftPreferredMinSp.coerceAtLeast(leftMinSp)
+        var rSp = rMax - 0.5f
+        while (rSp >= rightMinSp) {
+            if (fits(lockedLeft, rSp)) return lockedLeft to rSp
+            rSp -= 0.5f
+        }
+
+        lSp = lockedLeft - 0.5f
+        while (lSp >= leftMinSp) {
+            if (fits(lSp, rightMinSp)) return lSp to rightMinSp
+            lSp -= 0.5f
+        }
+
+        return leftMinSp to rightMinSp
+    }
 }

@@ -416,10 +416,10 @@
     <!-- Settings Screen -->
     <string name="settings_title">الإعدادات</string>
     <string name="settings_ai_section_title">الذكاء الاصطناعي ومفاتيح API</string>
-    <string name="settings_ai_mode_built_in">ذكاء مدمج</string>
+    <string name="settings_ai_mode_built_in">AI مدمج</string>
     <string name="settings_ai_mode_byok">BYOK</string>
     <string name="settings_no_omad_account">لا يوجد حساب OMADometer</string>
-    <string name="settings_daily_fair_use_summary">الاستخدام العادل اليومي: %1$d / %2$d مستخدم اليوم</string>
+    <string name="settings_daily_fair_use_summary">الاستخدام العادل اليومي: تم استخدام %1$d / %2$d اليوم</string>
     <string name="settings_tap_manage_account">اضغط لإدارة الحساب</string>
     <string name="settings_tap_enter_credentials">اضغط لإدخال اسم المستخدم وكلمة المرور</string>
     <string name="settings_action_check">فحص</string>
@@ -586,7 +586,7 @@
     <!-- Built-in AI Account Dialog -->
     <string name="builtin_account_title">حساب OMADometer</string>
     <string name="builtin_signed_in_as">تم تسجيل الدخول باسم %s</string>
-    <string name="builtin_daily_fair_use">الاستخدام العادل اليومي: %1$d / %2$d طلب مستخدم اليوم</string>
+    <string name="builtin_daily_fair_use">الاستخدام العادل اليومي: تم استخدام %1$d / %2$d طلبًا اليوم</string>
     <string name="action_sign_out">تسجيل الخروج</string>
     <string name="builtin_sign_in_prompt">سجّل الدخول بحساب OMADometer الخاص بك.</string>
     <string name="builtin_username_label">اسم المستخدم</string>

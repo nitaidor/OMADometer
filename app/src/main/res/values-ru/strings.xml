@@ -416,7 +416,7 @@
     <string name="settings_ai_mode_built_in">Встроенный ИИ</string>
     <string name="settings_ai_mode_byok">BYOK</string>
     <string name="settings_no_omad_account">Нет аккаунта OMADometer</string>
-    <string name="settings_daily_fair_use_summary">Дневной лимит: использовано %1$d / %2$d сегодня</string>
+    <string name="settings_daily_fair_use_summary">Дневной лимит: сегодня использовано %1$d / %2$d</string>
     <string name="settings_tap_manage_account">Нажмите для управления аккаунтом</string>
     <string name="settings_tap_enter_credentials">Нажмите, чтобы ввести логин и пароль</string>
     <string name="settings_action_check">Проверить</string>
@@ -580,7 +580,7 @@
     <!-- Built-in AI Account Dialog -->
     <string name="builtin_account_title">Аккаунт OMADometer</string>
     <string name="builtin_signed_in_as">Вы вошли как %s</string>
-    <string name="builtin_daily_fair_use">Дневной лимит: использовано %1$d / %2$d запросов сегодня</string>
+    <string name="builtin_daily_fair_use">Дневной лимит: сегодня использовано %1$d / %2$d запросов</string>
     <string name="action_sign_out">Выйти</string>
     <string name="builtin_sign_in_prompt">Войдите в свой аккаунт OMADometer.</string>
     <string name="builtin_username_label">Имя пользователя</string>

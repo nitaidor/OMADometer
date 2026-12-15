@@ -154,6 +154,7 @@ class OmadCompactRowWidgetProvider : AppWidgetProvider() {
                 localizedCtx.getString(R.string.metric_tap_to_configure)
             }
             val dm = context.resources.displayMetrics
+            val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
 
             for (widgetId in appWidgetIds) {
                 val options = appWidgetManager.getAppWidgetOptions(widgetId)
@@ -163,19 +164,20 @@ class OmadCompactRowWidgetProvider : AppWidgetProvider() {
                     defaultWidthDp = 300,
                     defaultHeightDp = 76
                 )
-                val heightScale = (bounds.heightDp / 76f).coerceIn(0.95f, 1.38f)
-                val innerPx = (bounds.widthDp - 36f).coerceAtLeast(140f) * dm.density
+                val heightScale = ((bounds.heightDp / 76f) / fontScale).coerceIn(0.85f, 1.38f)
+                val innerPx = (bounds.widthDp - 36f).coerceAtLeast(120f) * dm.density
                 val leftWidthPx = innerPx * (1.15f / 2.0f)
                 val rightWidthPx = innerPx * (0.85f / 2.0f)
                 val gapPx = 6f * dm.density
 
-                val netBadgeSp = (10f * heightScale).coerceAtMost(12.5f)
-                val calValueSp = WidgetLayoutSizing.fitAsymmetricRowLeftSp(
+                val (calValueSp, netBadgeSp) = WidgetLayoutSizing.fitPairedRowSp(
                     leftText = calText,
                     rightText = netText,
-                    leftMaxSp = (15f * heightScale).coerceAtMost(19.5f),
-                    rightSp = netBadgeSp,
-                    leftMinSp = 9.5f,
+                    leftMaxSp = (15f * heightScale).coerceIn(10.5f, 19.5f),
+                    leftPreferredMinSp = 10f,
+                    leftMinSp = 8f,
+                    rightMaxSp = (10f * heightScale).coerceIn(8f, 12.5f),
+                    rightMinSp = 6.5f,
                     leftBold = true,
                     rightBold = true,
                     dm = dm,

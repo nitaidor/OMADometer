@@ -33,8 +33,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CalendarToday
@@ -1763,8 +1763,10 @@ fun SettingsScreen(
 
             // 7. Help (above Report & About)
             item {
+                @Suppress("DEPRECATION")
+                val helpIcon = Icons.Filled.HelpOutline
                 SettingsNavigationRowCard(
-                    icon = Icons.AutoMirrored.Filled.HelpOutline,
+                    icon = helpIcon,
                     title = stringResource(R.string.settings_help),
                     subtitle = null,
                     onClick = onOpenHelp

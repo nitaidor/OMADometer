@@ -149,7 +149,7 @@
     <string name="sheet_log_meal_or_activity">Registra pasto o attività</string>
     <string name="sheet_log_a_meal">Registra un pasto</string>
     <string name="sheet_take_photo">Scatta foto</string>
-    <string name="sheet_take_photo_desc">Scansiona il piatto con Fotocamera + IA</string>
+    <string name="sheet_take_photo_desc">Scansiona il piatto con Fotocamera + AI</string>
     <string name="sheet_choose_gallery">Scegli dalla galleria</string>
     <string name="sheet_choose_gallery_desc">Scegli una foto esistente del pasto da scansionare</string>
     <string name="sheet_log_without_photo">Registra senza foto</string>
@@ -159,9 +159,9 @@
     <string name="error_future_time_select">Impossibile selezionare un orario nel futuro.</string>
 
     <!-- Home / Today Screen -->
-    <string name="home_setup_ai_prompt">Accedi o aggiungi una chiave API IA nelle Impostazioni per scansionare i pasti.</string>
+    <string name="home_setup_ai_prompt">Accedi o aggiungi una chiave API AI nelle Impostazioni per scansionare i pasti.</string>
     <string name="home_action_setup">Configura</string>
-    <string name="home_builtin_issue_prefix">IA integrata: %s</string>
+    <string name="home_builtin_issue_prefix">AI integrata: %s</string>
     <string name="home_check_account_settings">Controlla il tuo account nelle Impostazioni.</string>
     <string name="home_action_fix">Correggi</string>
     <string name="home_key_issue_format">%1$s: %2$s</string>
@@ -172,7 +172,7 @@
     <string name="home_no_weighin_logged">Nessuna pesata ancora registrata</string>
     <string name="home_goal_format">Obiettivo: %s</string>
     <string name="home_set_desired_weight_settings">Imposta il peso desiderato nelle Impostazioni</string>
-    <string name="home_updating_ai_targets">Aggiornamento obiettivi IA...</string>
+    <string name="home_updating_ai_targets">Aggiornamento obiettivi AI...</string>
     <string name="action_weigh_in">Pesati</string>
     <string name="home_log_section_title">Registra un pasto o attività</string>
     <string name="action_camera">Fotocamera</string>
@@ -192,7 +192,7 @@
     <string name="weighin_weight_placeholder_metric">es. 75.0</string>
     <string name="weighin_body_profile">Profilo corporeo</string>
     <string name="weighin_edit_profile_desc">Modifica profilo</string>
-    <string name="weighin_profile_setup_title">Info profilo (usate per gli obiettivi automatici IA)</string>
+    <string name="weighin_profile_setup_title">Info profilo (usate per gli obiettivi automatici AI)</string>
     <string name="weighin_profile_edit_title">Modifica info profilo</string>
     <string name="profile_height_cm_label">Altezza (cm)</string>
     <string name="profile_height_cm_placeholder">es. 175</string>
@@ -210,7 +210,7 @@
     <string name="error_future_dob">La data di nascita non può essere nel futuro.</string>
     <string name="weighin_saved">Pesata salvata.</string>
     <string name="weighin_saved_missing_profile">Pesata salvata. Aggiungi %s per calcolare automaticamente gli obiettivi.</string>
-    <string name="weighin_saved_targets_updated">Pesata salvata e obiettivi giornalieri IA aggiornati.</string>
+    <string name="weighin_saved_targets_updated">Pesata salvata e obiettivi giornalieri AI aggiornati.</string>
     <string name="weighin_saved_with_note">Pesata salvata. %s</string>
     <string name="weighin_removed">Pesata rimossa.</string>
     <string name="profile_field_weighin">Pesata</string>
@@ -223,7 +223,7 @@
     <!-- Weight Loss Screen -->
     <string name="weight_loss_title">Perdita di peso</string>
     <string name="weight_return_current_month">Torna al\nmese corrente</string>
-    <string name="weight_updating_ai_targets">Aggiornamento obiettivi automatici IA...</string>
+    <string name="weight_updating_ai_targets">Aggiornamento obiettivi automatici AI...</string>
     <string name="weight_monthly_averages">Medie mensili</string>
     <plurals name="logged_days_count">
         <item quantity="one">%d giorno registrato</item>
@@ -270,7 +270,7 @@
     <string name="photo_review_title">Rivedi foto</string>
     <string name="photo_review_analyze">Analizza foto</string>
     <string name="photo_review_preview_desc">Anteprima foto del pasto</string>
-    <string name="photo_review_context_title">Aggiungi contesto per l\'IA (Facoltativo)</string>
+    <string name="photo_review_context_title">Aggiungi contesto per l\'AI (Facoltativo)</string>
     <string name="photo_review_context_desc">Condividi dettagli non evidenti dalla foto, come pelle rimossa, oli di cottura, ripieni nascosti o se hai mangiato solo parte del piatto.</string>
     <string name="photo_review_context_placeholder">es., \"Non ho mangiato la pelle del pollo\", \"Cotto con 1 cucchiaio di olio d\'oliva\"</string>
 
@@ -281,14 +281,14 @@
     <string name="picker_no_search_match">Nessun alimento corrisponde a \"%s\".</string>
     <string name="picker_done_count">Fatto (%d selezionati)</string>
     <string name="batch_title">Registra senza foto</string>
-    <string name="batch_continue_saved">Continua con alimenti salvati (nessuna chiamata IA)</string>
-    <string name="batch_get_foods_mixed">Ottieni alimenti (IA per i nuovi + %d salvati)</string>
+    <string name="batch_continue_saved">Continua con alimenti salvati (nessuna chiamata AI)</string>
+    <string name="batch_get_foods_mixed">Ottieni alimenti (AI per i nuovi + %d salvati)</string>
     <string name="batch_get_foods">Ottieni alimenti e rapporti</string>
     <string name="batch_target_date">Data selezionata: %s</string>
-    <string name="batch_no_ai_warning">Accedi o aggiungi una chiave API IA nelle Impostazioni prima di analizzare nuovi alimenti.</string>
+    <string name="batch_no_ai_warning">Accedi o aggiungi una chiave API AI nelle Impostazioni prima di analizzare nuovi alimenti.</string>
     <string name="batch_intro_title">Scegli alimenti salvati o inserisci nuovi elementi</string>
-    <string name="batch_intro_body">\u2022 Se scegli solo alimenti dalla tua tabella salvata qui sotto, NON viene fatta alcuna chiamata IA (0 token, istantaneo!).\n\u2022 Se inserisci nuovi alimenti nel campo di testo, il tuo provider IA attivo recupererà i loro rapporti in un solo blocco.</string>
-    <string name="batch_new_foods_label">Nuovi alimenti (chiederà all\'IA):</string>
+    <string name="batch_intro_body">\u2022 Se scegli solo alimenti dalla tua tabella salvata qui sotto, NON viene fatta alcuna chiamata AI (0 token, istantaneo!).\n\u2022 Se inserisci nuovi alimenti nel campo di testo, il tuo provider AI attivo recupererà i loro rapporti in un solo blocco.</string>
+    <string name="batch_new_foods_label">Nuovi alimenti (chiederà all\'AI):</string>
     <string name="batch_new_foods_field_label">Nuovi alimenti non salvati (facoltativo se usi i salvati)</string>
     <string name="batch_new_foods_placeholder">es., \"bistecca, due cucchiai di riso bianco cotto, quattro uova sode\"</string>
     <string name="batch_saved_section_title">Tabella alimenti salvati</string>
@@ -321,7 +321,7 @@
     <string name="meal_add_food_placeholder">+ Aggiungi alimento (es. 3 uova)</string>
     <string name="meal_add_food_desc">Aggiungi alimento</string>
     <string name="meal_saved_foods_desc">Alimenti salvati</string>
-    <string name="meal_analyzing_ai">Analisi del pasto con l\'IA...</string>
+    <string name="meal_analyzing_ai">Analisi del pasto con l\'AI...</string>
     <string name="meal_analyzing_ai_sub">Stima di unità pratiche, rapporti esatti, calorie e macro.</string>
     <string name="meal_could_not_load">Impossibile caricare il pasto</string>
     <string name="meal_total_header">Totale: %s kcal</string>
@@ -390,8 +390,8 @@
         <item quantity="one">Eliminare %d voce selezionata?</item>
         <item quantity="other">Eliminare %d voci selezionate?</item>
     </plurals>
-    <string name="saved_chart_delete_single_body">I pasti salvati manterranno i propri valori nutrizionali, ma + Aggiungi interrogherà di nuovo l\'IA per questo alimento.</string>
-    <string name="saved_chart_delete_mass_body">I pasti salvati manterranno i propri valori nutrizionali, ma + Aggiungi interrogherà di nuovo l\'IA per questi alimenti.</string>
+    <string name="saved_chart_delete_single_body">I pasti salvati manterranno i propri valori nutrizionali, ma + Aggiungi interrogherà di nuovo l\'AI per questo alimento.</string>
+    <string name="saved_chart_delete_mass_body">I pasti salvati manterranno i propri valori nutrizionali, ma + Aggiungi interrogherà di nuovo l\'AI per questi alimenti.</string>
     <string name="saved_chart_delete_count_btn">Elimina (%d)</string>
     <string name="saved_chart_edit_desc">Modifica %s</string>
     <string name="saved_chart_remove_desc">Rimuovi %s</string>
@@ -406,11 +406,11 @@
 
     <!-- Settings Screen -->
     <string name="settings_title">Impostazioni</string>
-    <string name="settings_ai_section_title">IA e chiavi API</string>
-    <string name="settings_ai_mode_built_in">IA integrata</string>
+    <string name="settings_ai_section_title">AI e chiavi API</string>
+    <string name="settings_ai_mode_built_in">AI integrata</string>
     <string name="settings_ai_mode_byok">BYOK</string>
     <string name="settings_no_omad_account">Nessun account OMADometer</string>
-    <string name="settings_daily_fair_use_summary">Uso equo giornaliero: %1$d / %2$d usati oggi</string>
+    <string name="settings_daily_fair_use_summary">Uso equo giornaliero: %1$d / %2$d richieste usate oggi</string>
     <string name="settings_tap_manage_account">Tocca per gestire l\'account</string>
     <string name="settings_tap_enter_credentials">Tocca per inserire nome utente e password</string>
     <string name="settings_action_check">Verifica</string>
@@ -433,10 +433,10 @@
     <string name="settings_daily_weighin_reminder">Promemoria pesata giornaliera</string>
     <string name="settings_weighin_reminder_time">Ora promemoria pesata</string>
     <string name="settings_targets_section">Obiettivi nutrizionali giornalieri</string>
-    <string name="settings_auto_targets_title">Obiettivi automatici (IA)</string>
-    <string name="settings_auto_targets_desc">Prende automaticamente l\'ultima pesata, l\'altezza, l\'età (dalla data di nascita), il sesso biologico e il peso desiderato (se impostato) per chiedere alla tua IA attiva gli obiettivi giornalieri consigliati per assunzione alimentare e consumo attivo.</string>
+    <string name="settings_auto_targets_title">Obiettivi automatici (AI)</string>
+    <string name="settings_auto_targets_desc">Prende automaticamente l\'ultima pesata, l\'altezza, l\'età (dalla data di nascita), il sesso biologico e il peso desiderato (se impostato) per chiedere alla tua AI attiva gli obiettivi giornalieri consigliati per assunzione alimentare e consumo attivo.</string>
     <string name="settings_auto_targets_missing">Mancante per gli obiettivi automatici: %s.</string>
-    <string name="settings_calculating_ai_targets">Calcolo obiettivi IA in corso...</string>
+    <string name="settings_calculating_ai_targets">Calcolo obiettivi AI in corso...</string>
     <string name="settings_recalculate_now">Ricalcola ora</string>
     <string name="settings_calories_label">Calorie</string>
     <string name="settings_daily_burn_target">Obiettivo consumo giornaliero</string>
@@ -502,8 +502,8 @@
         <item quantity="other">%d alimenti salvati</item>
     </plurals>
     <plurals name="ai_requests_count">
-        <item quantity="one">%d richiesta IA</item>
-        <item quantity="other">%d richieste IA</item>
+        <item quantity="one">%d richiesta AI</item>
+        <item quantity="other">%d richieste AI</item>
     </plurals>
     <string name="lang_switch_confirm_title">Passare a %s?</string>
     <string name="lang_switch_confirm_builtin">Il passaggio a %1$s richiede prima la traduzione di %2$s. Questo utilizzerà %3$s dal tuo limite giornaliero di uso equo.</string>
@@ -512,8 +512,8 @@
     <string name="lang_switch_translating_title">Traduzione alimenti salvati...</string>
     <string name="lang_switch_translating_single">Traduzione in %s...</string>
     <string name="lang_switch_translating_batch">Traduzione in %1$s (blocco %2$d di %3$d)...</string>
-    <string name="lang_switch_blocked_title">IA necessaria per cambiare lingua</string>
-    <string name="lang_switch_blocked_body">Hai %1$s che devono essere tradotti prima di passare a %2$s. Connettiti a Internet e accedi all\'IA integrata o aggiungi prima una chiave API nelle Impostazioni.</string>
+    <string name="lang_switch_blocked_title">AI necessaria per cambiare lingua</string>
+    <string name="lang_switch_blocked_body">Hai %1$s che devono essere tradotti prima di passare a %2$s. Connettiti a Internet e accedi all\'AI integrata o aggiungi prima una chiave API nelle Impostazioni.</string>
     <string name="lang_switch_error_title">Impossibile tradurre gli alimenti salvati</string>
     <string name="lang_switch_error_fallback">Traduzione degli alimenti salvati non riuscita.</string>
 
@@ -522,7 +522,7 @@
     <string name="vm_signed_in_as">Accesso effettuato come %s.</string>
     <string name="vm_error_save_creds">Impossibile salvare le credenziali crittografate.</string>
     <string name="vm_invalid_credentials">Nome utente o password non validi.</string>
-    <string name="vm_signed_out">Disconnesso dall\'IA integrata.</string>
+    <string name="vm_signed_out">Disconnesso dall\'AI integrata.</string>
     <string name="vm_verifying_account">Verifica account OMADometer...</string>
     <string name="vm_error_decrypt_creds">Impossibile decrittografare le credenziali salvate.</string>
     <string name="vm_empty_api_key">La chiave API non può essere vuota.</string>
@@ -533,7 +533,7 @@
     <string name="vm_profile_saved">Profilo salvato.</string>
     <string name="vm_auto_targets_disabled">Obiettivi automatici disattivati. Puoi modificarli manualmente.</string>
     <string name="vm_add_missing_targets">Aggiungi %s per calcolare gli obiettivi automatici.</string>
-    <string name="vm_ai_targets_updated">Obiettivi giornalieri IA aggiornati.</string>
+    <string name="vm_ai_targets_updated">Obiettivi giornalieri AI aggiornati.</string>
     <string name="vm_daily_targets_saved">Obiettivi giornalieri salvati.</string>
     <string name="vm_saved_chart_cleared">Tabella di conversione salvata svuotata.</string>
     <string name="vm_account_verified">Account verificato.</string>
@@ -545,13 +545,13 @@
     <!-- API Keys Dialog -->
     <string name="api_keys_rename_title">Rinomina chiave API</string>
     <string name="api_keys_friendly_name">Nome descrittivo</string>
-    <string name="api_keys_dialog_title">Chiavi API IA</string>
+    <string name="api_keys_dialog_title">Chiavi API AI</string>
     <string name="api_keys_dialog_desc">Le chiavi sono crittografate sul dispositivo. Scegliere o aggiungere una chiave verifica automaticamente se è valida.</string>
     <string name="api_keys_empty">Nessuna chiave API salvata ancora. Scegli un provider e aggiungi una chiave sotto.</string>
     <string name="api_keys_check_desc">Verifica chiave</string>
     <string name="api_keys_rename_desc">Rinomina</string>
     <string name="api_keys_add_new_header">Aggiungi nuova chiave</string>
-    <string name="api_keys_select_provider">Seleziona provider IA</string>
+    <string name="api_keys_select_provider">Seleziona provider AI</string>
     <string name="api_keys_friendly_name_optional">Nome descrittivo (facoltativo)</string>
     <string name="api_keys_friendly_name_placeholder">es. %s personale</string>
     <string name="api_keys_key_field_label">Chiave API %s</string>
@@ -601,7 +601,7 @@
 
     <!-- About & Updates Dialogs -->
     <string name="about_version_label">Versione %s</string>
-    <string name="about_description">Un diario alimentare nativo per Android, timer per il digiuno e compagno OMAD basato su IA (Gemini, Claude, ChatGPT), Jetpack Compose e un motore di rapporti offline.</string>
+    <string name="about_description">Un diario alimentare nativo per Android, timer per il digiuno e compagno OMAD basato su AI (Gemini, Claude, ChatGPT), Jetpack Compose e un motore di rapporti offline.</string>
     <string name="about_view_github">Vedi su GitHub</string>
     <string name="about_license_footer">Rilasciato sotto licenza MIT \u00B7 \u00A9 2026 OMADometer</string>
     <string name="update_checking_title">Controllo aggiornamenti...</string>
@@ -627,21 +627,21 @@
     <string name="help_collapse_all">Comprimi tutto</string>
     <string name="help_intro">Tocca qualsiasi sezione sotto per scoprire come funziona ogni parte di OMADometer.</string>
 
-    <string name="help_topic1_title">1. Primi passi e accesso all\'IA</string>
-    <string name="help_topic1_summary">Usa l\'IA integrata con un account OMADometer oppure aggiungi la tua chiave Gemini, Claude o ChatGPT.</string>
-    <string name="help_topic1_body">OMADometer supporta sia l\'IA integrata (tramite un account OMADometer) sia Porta la tua chiave (BYOK) in Impostazioni \u2192 IA e chiavi API.\n\n\u2022 IA integrata: Scegli IA integrata e accedi con il tuo account OMADometer per analizzare pasti, voci di testo e tradurre gli alimenti salvati usando la tua quota giornaliera di uso equo senza configurare una chiave API.\n\u2022 Porta la tua chiave (BYOK): Scegli BYOK per usare la tua chiave API di Google Gemini, Anthropic Claude o OpenAI (ChatGPT). Scegli prima il provider, aggiungi facoltativamente un nome (es. \"Piano gratuito\") e incolla la chiave. Tocca qualsiasi chiave salvata per renderla attiva; l\'app verifica automaticamente se è valida, limitata o non valida.\n\u2022 Sicurezza sul dispositivo: Sia le chiavi API salvate che la password del tuo account OMADometer sono crittografate localmente sul tuo telefono.</string>
+    <string name="help_topic1_title">1. Primi passi e accesso all\'AI</string>
+    <string name="help_topic1_summary">Usa l\'AI integrata con un account OMADometer oppure aggiungi la tua chiave Gemini, Claude o ChatGPT.</string>
+    <string name="help_topic1_body">OMADometer supporta sia l\'AI integrata (tramite un account OMADometer) sia Porta la tua chiave (BYOK) in Impostazioni \u2192 AI e chiavi API.\n\n\u2022 AI integrata: Scegli AI integrata e accedi con il tuo account OMADometer per analizzare pasti, voci di testo e tradurre gli alimenti salvati usando la tua quota giornaliera di uso equo senza configurare una chiave API.\n\u2022 Porta la tua chiave (BYOK): Scegli BYOK per usare la tua chiave API di Google Gemini, Anthropic Claude o OpenAI (ChatGPT). Scegli prima il provider, aggiungi facoltativamente un nome (es. \"Piano gratuito\") e incolla la chiave. Tocca qualsiasi chiave salvata per renderla attiva; l\'app verifica automaticamente se è valida, limitata o non valida.\n\u2022 Sicurezza sul dispositivo: Sia le chiavi API salvate che la password del tuo account OMADometer sono crittografate localmente sul tuo telefono.</string>
 
     <string name="help_topic2_title">2. Registrare i pasti (foto, galleria e testo)</string>
-    <string name="help_topic2_summary">Scansiona il piatto, scegli una foto o inserisci più alimenti con elementi salvati senza usare IA.</string>
-    <string name="help_topic2_body">Puoi registrare i pasti dalla scheda Home, dalla vista 24 h di Oggi o da qualsiasi data nel Calendario:\n\n\u2022 Scatta foto / Scegli dalla galleria: Rivedi la foto e aggiungi facoltativamente note di contesto per l\'IA (come pelle rimossa, oli di cottura o porzioni parziali) prima dell\'analisi. L\'IA rileva ogni alimento visibile, stima le porzioni e registra calorie e macro (Proteine, Carboidrati, Grassi). La foto viene salvata come miniatura compatta nella tua timeline.\n\u2022 Registra senza foto:\n  - Tocca Sfoglia salvati per scegliere alimenti già presenti nella tua Tabella di conversione degli alimenti salvati. Se scegli solo alimenti salvati e lasci vuoto il campo dei nuovi alimenti, l\'app salta del tutto l\'IA (0 token, inserimento istantaneo!).\n  - Inserisci eventuali nuovi alimenti separati da virgole o nuove righe. Puoi includere quantità in cifre o parole (es. \"quattro uova sode, 150g di bistecca, mezzo avocado\") per precompilare le quantità automaticamente, oppure ometterle per inserirle dopo.</string>
+    <string name="help_topic2_summary">Scansiona il piatto, scegli una foto o inserisci più alimenti con elementi salvati senza usare AI.</string>
+    <string name="help_topic2_body">Puoi registrare i pasti dalla scheda Home, dalla vista 24 h di Oggi o da qualsiasi data nel Calendario:\n\n\u2022 Scatta foto / Scegli dalla galleria: Rivedi la foto e aggiungi facoltativamente note di contesto per l\'AI (come pelle rimossa, oli di cottura o porzioni parziali) prima dell\'analisi. L\'AI rileva ogni alimento visibile, stima le porzioni e registra calorie e macro (Proteine, Carboidrati, Grassi). La foto viene salvata come miniatura compatta nella tua timeline.\n\u2022 Registra senza foto:\n  - Tocca Sfoglia salvati per scegliere alimenti già presenti nella tua Tabella di conversione degli alimenti salvati. Se scegli solo alimenti salvati e lasci vuoto il campo dei nuovi alimenti, l\'app salta del tutto l\'AI (0 token, inserimento istantaneo!).\n  - Inserisci eventuali nuovi alimenti separati da virgole o nuove righe. Puoi includere quantità in cifre o parole (es. \"quattro uova sode, 150g di bistecca, mezzo avocado\") per precompilare le quantità automaticamente, oppure ometterle per inserirle dopo.</string>
 
     <string name="help_topic3_title">3. Modificare le porzioni e unità pratiche vs. dettagliate</string>
-    <string name="help_topic3_summary">Adatta calorie e macro all\'istante senza chiamate IA aggiuntive.</string>
-    <string name="help_topic3_body">Una volta aperto un pasto nell\'editor, ogni alimento mantiene il proprio rapporto di conversione:\n\n\u2022 Unità pratiche vs. Unità dettagliate: Aziona l\'interruttore in alto nel pasto per passare tra unità domestiche quotidiane (uova, fette, cucchiai, tazze) e peso/volume esatti (g, mg, ml, oppure oz, fl oz in modalità Imperiale).\n\u2022 Calcolo istantaneo: Modificando qualsiasi numero vengono ricalcolati localmente unità equivalente, calorie e macro di quell\'alimento, senza attese di rete né consumo API.\n\u2022 Aggiungere alimenti mancanti (+ Aggiungi): Digita un alimento nella barra in basso (es. \"3 uova sode\" o \"6 oz di bistecca\"). Se l\'alimento corrisponde già alla tua Tabella di conversione salvata, si carica subito senza IA; altrimenti una rapida ricerca recupera il rapporto di base.\n\u2022 Riprova analisi con contesto aggiuntivo: Prima di salvare un pasto appena analizzato da foto, galleria o testo in blocco, tocca Riprova analisi con contesto aggiuntivo per aggiungere correzioni o dettagli extra per l\'IA. Gli alimenti aggiunti manualmente o da Sfoglia salvati restano intatti.\n\u2022 Visualizzare vs. Modificare: Toccando un pasto salvato si apre prima una vista di sola lettura; tocca Modifica pasto quando vuoi regolare porzioni, data o ora. La modifica di un pasto passato conserva i rapporti originali, mentre l\'aggiunta di nuovi elementi usa la tabella più recente.</string>
+    <string name="help_topic3_summary">Adatta calorie e macro all\'istante senza chiamate AI aggiuntive.</string>
+    <string name="help_topic3_body">Una volta aperto un pasto nell\'editor, ogni alimento mantiene il proprio rapporto di conversione:\n\n\u2022 Unità pratiche vs. Unità dettagliate: Aziona l\'interruttore in alto nel pasto per passare tra unità domestiche quotidiane (uova, fette, cucchiai, tazze) e peso/volume esatti (g, mg, ml, oppure oz, fl oz in modalità Imperiale).\n\u2022 Calcolo istantaneo: Modificando qualsiasi numero vengono ricalcolati localmente unità equivalente, calorie e macro di quell\'alimento, senza attese di rete né consumo API.\n\u2022 Aggiungere alimenti mancanti (+ Aggiungi): Digita un alimento nella barra in basso (es. \"3 uova sode\" o \"6 oz di bistecca\"). Se l\'alimento corrisponde già alla tua Tabella di conversione salvata, si carica subito senza AI; altrimenti una rapida ricerca recupera il rapporto di base.\n\u2022 Riprova analisi con contesto aggiuntivo: Prima di salvare un pasto appena analizzato da foto, galleria o testo in blocco, tocca Riprova analisi con contesto aggiuntivo per aggiungere correzioni o dettagli extra per l\'AI. Gli alimenti aggiunti manualmente o da Sfoglia salvati restano intatti.\n\u2022 Visualizzare vs. Modificare: Toccando un pasto salvato si apre prima una vista di sola lettura; tocca Modifica pasto quando vuoi regolare porzioni, data o ora. La modifica di un pasto passato conserva i rapporti originali, mentre l\'aggiunta di nuovi elementi usa la tabella più recente.</string>
 
     <string name="help_topic4_title">4. Tabella di conversione degli alimenti salvati</string>
-    <string name="help_topic4_summary">Valori base per 1 unità protetti da sovrascritture dell\'IA.</string>
-    <string name="help_topic4_body">Ogni volta che l\'IA analizza un nuovo alimento, il suo rapporto di base viene salvato nella tua tabella di conversione personale standardizzata a 1 unità pratica (per esempio, 1 fetta = 10 g = 70 kcal).\n\n\u2022 Protetta dalle sovrascritture: Le scansioni iniziali delle foto, le ricerche di testo in blocco e le richieste + Aggiungi non sovrascriveranno mai gli alimenti già presenti nella tua tabella. Quando l\'IA rileva un alimento già personalizzato, i tuoi valori salvati restano intatti.\n\u2022 Cercare, personalizzare ed eliminare: Apri Impostazioni \u2192 Tabella di conversione salvata per cercare gli alimenti, regolare manualmente quantità esatta, calorie o macro (mantenendo nomi e unità coerenti tra le lingue), oppure eliminare voci (con conferma). Tocca Seleziona o tieni premuto su qualsiasi voce per selezionarne più di una ed eliminarle in blocco.</string>
+    <string name="help_topic4_summary">Valori base per 1 unità protetti da sovrascritture dell\'AI.</string>
+    <string name="help_topic4_body">Ogni volta che l\'AI analizza un nuovo alimento, il suo rapporto di base viene salvato nella tua tabella di conversione personale standardizzata a 1 unità pratica (per esempio, 1 fetta = 10 g = 70 kcal).\n\n\u2022 Protetta dalle sovrascritture: Le scansioni iniziali delle foto, le ricerche di testo in blocco e le richieste + Aggiungi non sovrascriveranno mai gli alimenti già presenti nella tua tabella. Quando l\'AI rileva un alimento già personalizzato, i tuoi valori salvati restano intatti.\n\u2022 Cercare, personalizzare ed eliminare: Apri Impostazioni \u2192 Tabella di conversione salvata per cercare gli alimenti, regolare manualmente quantità esatta, calorie o macro (mantenendo nomi e unità coerenti tra le lingue), oppure eliminare voci (con conferma). Tocca Seleziona o tieni premuto su qualsiasi voce per selezionarne più di una ed eliminarle in blocco.</string>
 
     <string name="help_topic5_title">5. Attività, calorie bruciate e calorie nette</string>
     <string name="help_topic5_summary">Registra gli allenamenti manualmente e monitora calorie assunte, bruciate e nette.</string>
@@ -651,9 +651,9 @@
     <string name="help_topic6_summary">Segui il grafico del peso, le medie mensili e il peso rimanente all\'obiettivo.</string>
     <string name="help_topic6_body">Monitora il peso corporeo e i progressi nel tempo dalla dashboard Home o dalla scheda Peso:\n\n\u2022 Registrare una pesata: Tocca Pesati su Home (o in qualsiasi giorno nella timeline / scheda Peso). La prima volta puoi anche inserire Altezza, Data di nascita e Sesso biologico (Maschio / Femmina) e aggiornarli in qualsiasi momento.\n\u2022 Viste giornaliera e mensile: La vista 24 h di ciascun giorno mostra la pesata più recente registrata in quella data. Quando l\'altezza è impostata, l\'IMC viene calcolato automaticamente e mostrato accanto al peso nelle schede Home, Oggi e Peso. La scheda Peso mostra un grafico a linee mensile del peso, i chili/grammi (o lbs/oz) mancanti al Peso desiderato e le medie mensili di calorie assunte, bruciate e nette.\n\u2022 Unità: In Impostazioni \u2192 Aspetto e visualizzazione, scegli Sistema (segue il formato regionale del dispositivo), Metrico (kg, cm, g, ml) o Imperiale (lbs, ft/in, oz, fl oz). Tutti i pasti salvati, i pesi e i grafici si convertono automaticamente al cambio.</string>
 
-    <string name="help_topic7_title">7. Obiettivi giornalieri e obiettivi automatici IA</string>
-    <string name="help_topic7_summary">Imposta obiettivi manuali o lascia che l\'IA ricalcoli gli obiettivi dai tuoi dati fisici.</string>
-    <string name="help_topic7_body">In Impostazioni \u2192 Obiettivi nutrizionali giornalieri puoi impostare obiettivi per Calorie assunte, Proteine, Carboidrati, Grassi e Calorie bruciate. Lascia vuoto qualsiasi campo se preferisci non monitorare un obiettivo per quella metrica.\n\n\u2022 Obiettivi automatici (IA): Spunta Obiettivi automatici per consentire al tuo provider IA attivo di calcolare l\'apporto giornaliero consigliato e gli obiettivi di consumo attivo da esercizio fisico in base a Peso, Altezza, Età (Data di nascita), Sesso e Peso desiderato.\n\u2022 Aggiornamenti automatici: Ogni volta che registri una nuova pesata o modifichi altezza, data di nascita, sesso o peso desiderato con Obiettivi automatici attivi, gli obiettivi si aggiornano automaticamente in background.\n\u2022 Storico preservato: Aggiornare gli obiettivi oggi non modifica mai i giorni passati: ogni data passata conserva gli obiettivi e il programma di digiuno attivi quel giorno.</string>
+    <string name="help_topic7_title">7. Obiettivi giornalieri e obiettivi automatici AI</string>
+    <string name="help_topic7_summary">Imposta obiettivi manuali o lascia che l\'AI ricalcoli gli obiettivi dai tuoi dati fisici.</string>
+    <string name="help_topic7_body">In Impostazioni \u2192 Obiettivi nutrizionali giornalieri puoi impostare obiettivi per Calorie assunte, Proteine, Carboidrati, Grassi e Calorie bruciate. Lascia vuoto qualsiasi campo se preferisci non monitorare un obiettivo per quella metrica.\n\n\u2022 Obiettivi automatici (AI): Spunta Obiettivi automatici per consentire al tuo provider AI attivo di calcolare l\'apporto giornaliero consigliato e gli obiettivi di consumo attivo da esercizio fisico in base a Peso, Altezza, Età (Data di nascita), Sesso e Peso desiderato.\n\u2022 Aggiornamenti automatici: Ogni volta che registri una nuova pesata o modifichi altezza, data di nascita, sesso o peso desiderato con Obiettivi automatici attivi, gli obiettivi si aggiornano automaticamente in background.\n\u2022 Storico preservato: Aggiornare gli obiettivi oggi non modifica mai i giorni passati: ogni data passata conserva gli obiettivi e il programma di digiuno attivi quel giorno.</string>
 
     <string name="help_topic8_title">8. Timer OMAD, finestre di digiuno e promemoria</string>
     <string name="help_topic8_summary">Configura orario del pasto OMAD, finestre alimentari e avvisi di pesata.</string>
@@ -665,5 +665,5 @@
 
     <string name="help_topic10_title">10. Visualizzazione, lingue, privacy, feedback e aggiornamenti</string>
     <string name="help_topic10_summary">Personalizza lingue, temi, formati, schede della dashboard, feedback e aggiornamenti.</string>
-    <string name="help_topic10_body">\u2022 Lingua e alimenti salvati: In Impostazioni \u2192 Aspetto e visualizzazione \u2192 Lingua, scegli Predefinita di sistema o una qualsiasi delle 12 lingue supportate (incluso layout RTL completo per ebraico e arabo). Passando a una nuova lingua, la tua Tabella di conversione degli alimenti salvati viene tradotta automaticamente tramite il provider IA attivo affinché le nuove ricerche corrispondano al meglio, mentre i pasti e le attività già registrati restano nella lingua originale.\n\u2022 Personalizza visualizzazione: Scegli il tema Sistema / Chiaro / Scuro, unità Metrico / Imperiale / Sistema, orologio a 12 o 24 ore, formato data (GG/MM/AAAA o MM/GG/AAAA) e scegli quali schede metriche mostrare su Home e Vista Giorno.\n\u2022 Widget della schermata Home: Aggiungi uno qualsiasi dei 5 widget di OMADometer alla schermata Home del telefono: Riepilogo nutrizionale (3\u00D72\u20134\u00D72), Calorie e netto (2\u00D71\u20134\u00D71), Timer digiuno (2\u00D71), Calorie e digiuno (4\u00D71) o Peso e obiettivo (2\u00D71\u20134\u00D71). Tutti i widget seguono automaticamente il tema Chiaro/Scuro e la lingua attiva dell\'app.\n\u2022 Privacy locale: Tutti i registri dei pasti, le foto, i pesi, i rapporti salvati degli alimenti e le credenziali crittografate restano localmente sul tuo dispositivo. Nessun database cloud per nutrizione o peso viene utilizzato.\n\u2022 Segnalazioni di bug e suggerimenti: Apri Impostazioni \u2192 Segnala un bug / Suggerisci funzione (sotto Guida) per inviare feedback direttamente dall\'app, con fino a 3 screenshot facoltativi, recapito facoltativo e diagnostica del dispositivo su consenso.\n\u2022 Aggiornamenti: Usa Controlla aggiornamenti nelle Impostazioni (o il controllo automatico all\'apertura dell\'app) per leggere le note di rilascio in-app, consultare Vedi versioni precedenti quando sei aggiornato e scaricare/installare nuove versioni direttamente da GitHub.</string>
+    <string name="help_topic10_body">\u2022 Lingua e alimenti salvati: In Impostazioni \u2192 Aspetto e visualizzazione \u2192 Lingua, scegli Predefinita di sistema o una qualsiasi delle 12 lingue supportate (incluso layout RTL completo per ebraico e arabo). Passando a una nuova lingua, la tua Tabella di conversione degli alimenti salvati viene tradotta automaticamente tramite il provider AI attivo affinché le nuove ricerche corrispondano al meglio, mentre i pasti e le attività già registrati restano nella lingua originale.\n\u2022 Personalizza visualizzazione: Scegli il tema Sistema / Chiaro / Scuro, unità Metrico / Imperiale / Sistema, orologio a 12 o 24 ore, formato data (GG/MM/AAAA o MM/GG/AAAA) e scegli quali schede metriche mostrare su Home e Vista Giorno.\n\u2022 Widget della schermata Home: Aggiungi uno qualsiasi dei 5 widget di OMADometer alla schermata Home del telefono: Riepilogo nutrizionale (3\u00D72\u20134\u00D72), Calorie e netto (2\u00D71\u20134\u00D71), Timer digiuno (2\u00D71), Calorie e digiuno (4\u00D71) o Peso e obiettivo (2\u00D71\u20134\u00D71). Tutti i widget seguono automaticamente il tema Chiaro/Scuro e la lingua attiva dell\'app.\n\u2022 Privacy locale: Tutti i registri dei pasti, le foto, i pesi, i rapporti salvati degli alimenti e le credenziali crittografate restano localmente sul tuo dispositivo. Nessun database cloud per nutrizione o peso viene utilizzato.\n\u2022 Segnalazioni di bug e suggerimenti: Apri Impostazioni \u2192 Segnala un bug / Suggerisci funzione (sotto Guida) per inviare feedback direttamente dall\'app, con fino a 3 screenshot facoltativi, recapito facoltativo e diagnostica del dispositivo su consenso.\n\u2022 Aggiornamenti: Usa Controlla aggiornamenti nelle Impostazioni (o il controllo automatico all\'apertura dell\'app) per leggere le note di rilascio in-app, consultare Vedi versioni precedenti quando sei aggiornato e scaricare/installare nuove versioni direttamente da GitHub.</string>
 </resources>
