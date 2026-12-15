@@ -448,7 +448,7 @@
     <string name="settings_daily_burn_target_kcal">יעד שריפה יומי (קק״ל)</string>
     <string name="settings_save_targets">שמירת יעדים</string>
     <string name="settings_clear_targets">ניקוי</string>
-    <string name="settings_omad_section">OMAD ולוח צום</string>
+    <string name="settings_omad_section">OMAD ולוח זמנים לצום</string>
     <string name="settings_omad_off">כבוי</string>
     <string name="settings_omad_single">OMAD</string>
     <string name="settings_omad_window">חלון</string>
@@ -660,7 +660,7 @@
 
     <string name="help_topic8_title">8. טיימר OMAD, חלונות צום ותזכורות</string>
     <string name="help_topic8_summary">הגדר שעת ארוחת OMAD, חלונות אכילה והתראות שקילה.</string>
-    <string name="help_topic8_body">תחת הגדרות \u2190 OMAD ולוח צום, בחר כיצד לצום:\n\n\u2022 ארוחת OMAD: הגדר שעת ארוחה יומית אחת עם ספירה לאחור חיה במסך הבית ותזכורת אופציונלית (5 עד 60 דקות לפני).\n\u2022 חלון אכילה: הגדר שעת פתיחה וסגירה (כולל חלונות ליליים החוצים חצות) עם תזכורות עצמאיות לפני הפתיחה ולפני הסגירה.\n\u2022 התראת שקילה יומית: הפעל תזכורת יומית בשעה המועדפת עליך תחת פרופיל גוף ותזכורת שקילה.\n\u2022 הרשאת התראה מדויקת: במכשירי Android / Samsung חדשים יותר, אם מופיעה הודעה המבקשת לאפשר התראות ותזכורות, הקש על אפשר כדי שהתראות יופעלו בזמן גם כשהטלפון נעול.</string>
+    <string name="help_topic8_body">תחת הגדרות \u2190 OMAD ולוח זמנים לצום, בחר כיצד לצום:\n\n\u2022 ארוחת OMAD: הגדר שעת ארוחה יומית אחת עם ספירה לאחור חיה במסך הבית ותזכורת אופציונלית (5 עד 60 דקות לפני).\n\u2022 חלון אכילה: הגדר שעת פתיחה וסגירה (כולל חלונות ליליים החוצים חצות) עם תזכורות עצמאיות לפני הפתיחה ולפני הסגירה.\n\u2022 התראת שקילה יומית: הפעל תזכורת יומית בשעה המועדפת עליך תחת פרופיל גוף ותזכורת שקילה.\n\u2022 הרשאת התראה מדויקת: במכשירי Android / Samsung חדשים יותר, אם מופיעה הודעה המבקשת לאפשר התראות ותזכורות, הקש על אפשר כדי שהתראות יופעלו בזמן גם כשהטלפון נעול.</string>
 
     <string name="help_topic9_title">9. לוח שנה וציר זמן של 24 שעות</string>
     <string name="help_topic9_summary">עיין בימים קודמים ועתידיים שעה אחר שעה.</string>
