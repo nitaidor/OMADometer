@@ -44,11 +44,13 @@ import com.omadometer.app.ui.meal.MealEditorScreen
 import com.omadometer.app.ui.meal.MealEditorViewModel
 import com.omadometer.app.ui.meal.PhotoReviewScreen
 import com.omadometer.app.ui.meal.TextBatchEntryScreen
+import com.omadometer.app.ui.settings.AppearanceSettingsScreen
 import com.omadometer.app.ui.settings.HelpScreen
 import com.omadometer.app.ui.settings.SavedChartScreen
 import com.omadometer.app.ui.settings.SettingsScreen
 import com.omadometer.app.ui.settings.SettingsViewModel
 import com.omadometer.app.ui.settings.UpdateStatusDialog
+import com.omadometer.app.ui.settings.UserSettingsScreen
 import com.omadometer.app.ui.today.TodayScreen
 import com.omadometer.app.ui.today.TodayViewModel
 import com.omadometer.app.ui.weight.WeightLossScreen
@@ -509,6 +511,8 @@ fun MainNavigation() {
                 val renderSettings: @Composable () -> Unit = {
                     SettingsScreen(
                         viewModel = vm,
+                        onOpenUserSettings = { backStack.add(UserSettingsRoute) },
+                        onOpenAppearanceSettings = { backStack.add(AppearanceSettingsRoute) },
                         onOpenSavedChart = { backStack.add(SavedChartRoute) },
                         onOpenHelp = { backStack.add(HelpRoute) },
                         onBack = if (startedInSubFlow) {
@@ -529,6 +533,48 @@ fun MainNavigation() {
                         selectedRoute = SettingsRoute,
                         onSelect = ::navigateTopLevel
                     ) { renderSettings() }
+                }
+            }
+
+            entry<UserSettingsRoute> {
+                SubRouteScaffold {
+                    val vm: SettingsViewModel = viewModel(
+                        factory = SettingsViewModel.Factory(
+                            settingsRepository = container.settingsRepository,
+                            mealRepository = container.mealRepository,
+                            foodConversionRepository = container.foodConversionRepository,
+                            foodTranslationRepository = container.foodTranslationRepository,
+                            weighInRepository = container.weighInRepository,
+                            foodAiClient = container.foodAiClient,
+                            automaticTargetsManager = container.automaticTargetsManager,
+                            reminderScheduler = container.reminderScheduler
+                        )
+                    )
+                    UserSettingsScreen(
+                        viewModel = vm,
+                        onBack = { backStack.removeLastOrNull() }
+                    )
+                }
+            }
+
+            entry<AppearanceSettingsRoute> {
+                SubRouteScaffold {
+                    val vm: SettingsViewModel = viewModel(
+                        factory = SettingsViewModel.Factory(
+                            settingsRepository = container.settingsRepository,
+                            mealRepository = container.mealRepository,
+                            foodConversionRepository = container.foodConversionRepository,
+                            foodTranslationRepository = container.foodTranslationRepository,
+                            weighInRepository = container.weighInRepository,
+                            foodAiClient = container.foodAiClient,
+                            automaticTargetsManager = container.automaticTargetsManager,
+                            reminderScheduler = container.reminderScheduler
+                        )
+                    )
+                    AppearanceSettingsScreen(
+                        viewModel = vm,
+                        onBack = { backStack.removeLastOrNull() }
+                    )
                 }
             }
 

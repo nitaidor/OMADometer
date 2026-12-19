@@ -419,7 +419,10 @@
     <string name="settings_tap_to_manage">点击管理</string>
     <string name="settings_tap_add_key">点击添加 Gemini、Claude 或 ChatGPT 密钥</string>
     <string name="settings_action_check_key">检查密钥</string>
-    <string name="settings_body_profile_section">身体档案与称重提醒</string>
+    <string name="settings_user_section">用户设置</string>
+    <string name="settings_user_section_subtitle">断食计划、提醒、目标和身体档案</string>
+    <string name="settings_weighin_reminder_section">称重提醒</string>
+    <string name="settings_body_profile_section">身体档案</string>
     <string name="settings_latest_weighin">最近称重：%s</string>
     <string name="settings_no_weighin_yet">尚未记录体重（请在首页或体重标签页记录）</string>
     <string name="settings_height_label">身高</string>
@@ -494,6 +497,7 @@
     <string name="settings_report_feedback">报告问题 / 建议功能</string>
     <string name="settings_about">关于 OMADometer</string>
     <string name="settings_check_updates">检查更新</string>
+    <string name="settings_more_section">更多</string>
 
     <!-- Language Switch & Saved Food Translation Dialogs -->
     <plurals name="saved_foods_count">
@@ -650,11 +654,11 @@
 
     <string name="help_topic7_title">7. 每日目标与自动 AI 目标</string>
     <string name="help_topic7_summary">手动设定目标，或让 AI 根据您的身体数据重新计算目标。</string>
-    <string name="help_topic7_body">在 设置 \u2192 每日营养目标 中，您可以设定摄入热量、蛋白质、碳水化合物、脂肪和消耗热量的目标。不想追踪的项目可将输入框留空。\n\n\u2022 自动目标（AI）：勾选自动目标，即可让当前启用的 AI 服务商根据您的体重、身高、年龄（出生日期）、性别和目标体重，计算推荐的每日摄入与活动消耗目标。\n\u2022 自动更新：开启自动目标后，每当您记录新体重或修改身高、出生日期、性别或目标体重，目标都会在后台自动更新。\n\u2022 历史快照：今天更新目标绝不会影响过去日期，每个过往日期都会保留当天生效的目标与断食计划。</string>
+    <string name="help_topic7_body">在 设置 \u2192 用户设置 \u2192 每日营养目标 中，您可以设定摄入热量、蛋白质、碳水化合物、脂肪和消耗热量的目标。不想追踪的项目可将输入框留空。\n\n\u2022 自动目标（AI）：勾选自动目标，即可让当前启用的 AI 服务商根据您的体重、身高、年龄（出生日期）、性别和目标体重，计算推荐的每日摄入与活动消耗目标。\n\u2022 自动更新：开启自动目标后，每当您记录新体重或修改身高、出生日期、性别或目标体重，目标都会在后台自动更新。\n\u2022 历史快照：今天更新目标绝不会影响过去日期，每个过往日期都会保留当天生效的目标与断食计划。</string>
 
     <string name="help_topic8_title">8. OMAD 计时器、进食窗口与提醒</string>
     <string name="help_topic8_summary">配置 OMAD 用餐时间、进食窗口与称重提醒。</string>
-    <string name="help_topic8_body">在 设置 \u2192 OMAD 与断食计划 中选择您的断食方式：\n\n\u2022 OMAD 用餐：设置每日固定一餐的时间，首页将显示实时倒计时，并可开启餐前提醒（提前 5 到 60 分钟）。\n\u2022 进食窗口：设置开始和结束时间（支持跨午夜的夜间窗口），并可分别为开启前与关闭前设置独立提醒。\n\u2022 每日称重提醒：在身体档案与称重提醒下为您偏好的时间开启每日提醒。\n\u2022 精确闹钟权限：在较新的 Android / Samsung 设备上，如果看到请求允许“闹钟和提醒”的提示，请点击允许，以确保锁屏时提醒也能准时触发。</string>
+    <string name="help_topic8_body">在 设置 \u2192 用户设置 \u2192 OMAD 与断食计划 中选择您的断食方式：\n\n\u2022 OMAD 用餐：设置每日固定一餐的时间，首页将显示实时倒计时，并可开启餐前提醒（提前 5 到 60 分钟）。\n\u2022 进食窗口：设置开始和结束时间（支持跨午夜的夜间窗口），并可分别为开启前与关闭前设置独立提醒。\n\u2022 每日称重提醒：在称重提醒下为您偏好的时间开启每日提醒。\n\u2022 精确闹钟权限：在较新的 Android / Samsung 设备上，如果看到请求允许“闹钟和提醒”的提示，请点击允许，以确保锁屏时提醒也能准时触发。</string>
 
     <string name="help_topic9_title">9. 日历与 24 小时时间线</string>
     <string name="help_topic9_summary">按小时浏览过去和未来的每一天。</string>

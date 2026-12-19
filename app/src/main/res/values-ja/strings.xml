@@ -419,7 +419,10 @@
     <string name="settings_tap_to_manage">タップして管理</string>
     <string name="settings_tap_add_key">タップして Gemini、Claude、または ChatGPT キーを追加</string>
     <string name="settings_action_check_key">キーを確認</string>
-    <string name="settings_body_profile_section">身体プロフィールと体重測定リマインダー</string>
+    <string name="settings_user_section">ユーザー設定</string>
+    <string name="settings_user_section_subtitle">断食スケジュール、リマインダー、目標、身体プロフィール</string>
+    <string name="settings_weighin_reminder_section">体重測定リマインダー</string>
+    <string name="settings_body_profile_section">身体プロフィール</string>
     <string name="settings_latest_weighin">最新の体重測定: %s</string>
     <string name="settings_no_weighin_yet">体重がまだ記録されていません（ホームまたは体重タブで記録）</string>
     <string name="settings_height_label">身長</string>
@@ -494,6 +497,7 @@
     <string name="settings_report_feedback">不具合の報告 / 機能の提案</string>
     <string name="settings_about">OMADometer について</string>
     <string name="settings_check_updates">アップデートを確認</string>
+    <string name="settings_more_section">その他</string>
 
     <!-- Language Switch & Saved Food Translation Dialogs -->
     <plurals name="saved_foods_count">
@@ -650,11 +654,11 @@
 
     <string name="help_topic7_title">7. 1日の目標 &amp; 自動 AI 目標</string>
     <string name="help_topic7_summary">手動で目標を設定するか、身体データから AI に自動計算させます。</string>
-    <string name="help_topic7_body">設定 \u2192 1日の栄養目標 で、摂取カロリー、タンパク質、炭水化物、脂質、消費カロリーの目標を設定できます。管理しない項目は空欄のままにできます。\n\n\u2022 自動目標（AI）: 「自動目標」を有効にすると、現在の AI プロバイダーが体重、身長、年齢（生年月日）、性別、目標体重から推奨される1日の摂取目標と消費目標を算出します。\n\u2022 自動更新: 自動目標が有効な状態で新しい体重を記録したり、身長・生年月日・性別・目標体重を編集したりすると、バックグラウンドで目標が自動更新されます。\n\u2022 履歴スナップショット: 今日目標を更新しても過去の記録は変わりません。過去の日付にはそれぞれ当時有効だった目標と断食スケジュールが保持されます。</string>
+    <string name="help_topic7_body">設定 \u2192 ユーザー設定 \u2192 1日の栄養目標 で、摂取カロリー、タンパク質、炭水化物、脂質、消費カロリーの目標を設定できます。管理しない項目は空欄のままにできます。\n\n\u2022 自動目標（AI）: 「自動目標」を有効にすると、現在の AI プロバイダーが体重、身長、年齢（生年月日）、性別、目標体重から推奨される1日の摂取目標と消費目標を算出します。\n\u2022 自動更新: 自動目標が有効な状態で新しい体重を記録したり、身長・生年月日・性別・目標体重を編集したりすると、バックグラウンドで目標が自動更新されます。\n\u2022 履歴スナップショット: 今日目標を更新しても過去の記録は変わりません。過去の日付にはそれぞれ当時有効だった目標と断食スケジュールが保持されます。</string>
 
     <string name="help_topic8_title">8. OMAD タイマー、食事時間枠 &amp; リマインダー</string>
     <string name="help_topic8_summary">OMAD の食事時刻、食事時間枠、体重測定アラートを設定。</string>
-    <string name="help_topic8_body">設定 \u2192 OMAD と断食スケジュール で断食スタイルを選択します:\n\n\u2022 OMAD 食事: 毎日の食事時刻を1つ設定すると、ホームにリアルタイムのカウントダウンが表示され、任意で事前リマインダー（5〜60分前）を受け取れます。\n\u2022 食事時間枠: 開始時刻と終了時刻（日付をまたぐ夜間ウィンドウにも対応）を設定し、開始前・終了前にそれぞれ独立した通知を設定できます。\n\u2022 毎日の体重測定アラート: 身体プロフィールと体重測定リマインダー でお好みの時刻に毎日の通知を有効にできます。\n\u2022 正確なアラーム権限: 新しい Android / Samsung 端末でアラームとリマインダーの許可を求める表示が出たら「許可」をタップすると、画面ロック中でも定刻に通知が届きます。</string>
+    <string name="help_topic8_body">設定 \u2192 ユーザー設定 \u2192 OMAD と断食スケジュール で断食スタイルを選択します:\n\n\u2022 OMAD 食事: 毎日の食事時刻を1つ設定すると、ホームにリアルタイムのカウントダウンが表示され、任意で事前リマインダー（5〜60分前）を受け取れます。\n\u2022 食事時間枠: 開始時刻と終了時刻（日付をまたぐ夜間ウィンドウにも対応）を設定し、開始前・終了前にそれぞれ独立した通知を設定できます。\n\u2022 毎日の体重測定アラート: 体重測定リマインダー でお好みの時刻に毎日の通知を有効にできます。\n\u2022 正確なアラーム権限: 新しい Android / Samsung 端末でアラームとリマインダーの許可を求める表示が出たら「許可」をタップすると、画面ロック中でも定刻に通知が届きます。</string>
 
     <string name="help_topic9_title">9. カレンダー &amp; 24時間タイムライン</string>
     <string name="help_topic9_summary">過去や未来の日付を1時間単位で確認。</string>

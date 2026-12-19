@@ -419,7 +419,10 @@
     <string name="settings_tap_to_manage">탭하여 관리</string>
     <string name="settings_tap_add_key">탭하여 Gemini, Claude 또는 ChatGPT 키 추가</string>
     <string name="settings_action_check_key">키 확인</string>
-    <string name="settings_body_profile_section">신체 프로필 및 체중 측정 알림</string>
+    <string name="settings_user_section">사용자 설정</string>
+    <string name="settings_user_section_subtitle">단식 일정, 알림, 목표 및 신체 프로필</string>
+    <string name="settings_weighin_reminder_section">체중 측정 알림</string>
+    <string name="settings_body_profile_section">신체 프로필</string>
     <string name="settings_latest_weighin">최근 체중 측정: %s</string>
     <string name="settings_no_weighin_yet">체중 기록 없음 (홈 또는 체중 탭에서 기록)</string>
     <string name="settings_height_label">키</string>
@@ -494,6 +497,7 @@
     <string name="settings_report_feedback">버그 신고 / 기능 제안</string>
     <string name="settings_about">OMADometer 정보</string>
     <string name="settings_check_updates">업데이트 확인</string>
+    <string name="settings_more_section">더보기</string>
 
     <!-- Language Switch & Saved Food Translation Dialogs -->
     <plurals name="saved_foods_count">
@@ -650,11 +654,11 @@
 
     <string name="help_topic7_title">7. 일일 목표 및 자동 AI 목표</string>
     <string name="help_topic7_summary">수동으로 목표를 설정하거나 신체 정보로 AI가 목표를 다시 계산하도록 하세요.</string>
-    <string name="help_topic7_body">설정 \u2192 일일 영양 목표에서 섭취 칼로리, 단백질, 탄수화물, 지방 및 소모 칼로리 목표를 설정할 수 있습니다. 추적하지 않을 항목은 비워 두세요.\n\n\u2022 자동 목표 (AI): 자동 목표를 선택하면 활성 AI 제공업체가 체중, 키, 나이(생년월일), 성별 및 목표 체중을 바탕으로 권장 일일 섭취량 및 활동 소모 목표를 계산합니다.\n\u2022 자동 업데이트: 자동 목표가 켜진 상태에서 새 체중을 기록하거나 키, 생년월일, 성별 또는 목표 체중을 수정하면 백그라운드에서 목표가 자동으로 업데이트됩니다.\n\u2022 과거 기록 보존: 오늘 목표를 업데이트해도 지난 날짜는 절대 변경되지 않으며, 과거의 모든 날짜는 당시 적용되었던 목표와 단식 일정을 그대로 유지합니다.</string>
+    <string name="help_topic7_body">설정 \u2192 사용자 설정 \u2192 일일 영양 목표에서 섭취 칼로리, 단백질, 탄수화물, 지방 및 소모 칼로리 목표를 설정할 수 있습니다. 추적하지 않을 항목은 비워 두세요.\n\n\u2022 자동 목표 (AI): 자동 목표를 선택하면 활성 AI 제공업체가 체중, 키, 나이(생년월일), 성별 및 목표 체중을 바탕으로 권장 일일 섭취량 및 활동 소모 목표를 계산합니다.\n\u2022 자동 업데이트: 자동 목표가 켜진 상태에서 새 체중을 기록하거나 키, 생년월일, 성별 또는 목표 체중을 수정하면 백그라운드에서 목표가 자동으로 업데이트됩니다.\n\u2022 과거 기록 보존: 오늘 목표를 업데이트해도 지난 날짜는 절대 변경되지 않으며, 과거의 모든 날짜는 당시 적용되었던 목표와 단식 일정을 그대로 유지합니다.</string>
 
     <string name="help_topic8_title">8. OMAD 타이머, 식사 시간 창 및 알림</string>
     <string name="help_topic8_summary">OMAD 식사 시간, 식사 시간 창 및 체중 측정 알림을 설정하세요.</string>
-    <string name="help_topic8_body">설정 \u2192 OMAD 및 단식 일정에서 단식 방식을 선택하세요:\n\n\u2022 OMAD 식사: 매일 식사 시간을 하나 지정하면 홈에 실시간 카운트다운이 표시되고 선택적으로 사전 알림(5~60분 전)을 받을 수 있습니다.\n\u2022 식사 시간 창: 시작 및 종료 시간(자정을 넘기는 야간 시간 창 포함)을 설정하고 시작 전과 종료 전에 각각 별도의 알림을 설정하세요.\n\u2022 매일 체중 측정 알림: 신체 프로필 및 체중 측정 알림에서 원하는 시간에 매일 알림을 받도록 설정할 수 있습니다.\n\u2022 정확한 알람 권한: 최신 Android / Samsung 기기에서 알람 및 리마인더 허용 안내가 표시되면 허용을 탭하여 화면이 잠겨 있을 때도 제시간에 알림이 울리도록 하세요.</string>
+    <string name="help_topic8_body">설정 \u2192 사용자 설정 \u2192 OMAD 및 단식 일정에서 단식 방식을 선택하세요:\n\n\u2022 OMAD 식사: 매일 식사 시간을 하나 지정하면 홈에 실시간 카운트다운이 표시되고 선택적으로 사전 알림(5~60분 전)을 받을 수 있습니다.\n\u2022 식사 시간 창: 시작 및 종료 시간(자정을 넘기는 야간 시간 창 포함)을 설정하고 시작 전과 종료 전에 각각 별도의 알림을 설정하세요.\n\u2022 매일 체중 측정 알림: 체중 측정 알림에서 원하는 시간에 매일 알림을 받도록 설정할 수 있습니다.\n\u2022 정확한 알람 권한: 최신 Android / Samsung 기기에서 알람 및 리마인더 허용 안내가 표시되면 허용을 탭하여 화면이 잠겨 있을 때도 제시간에 알림이 울리도록 하세요.</string>
 
     <string name="help_topic9_title">9. 캘린더 및 24시간 타임라인</string>
     <string name="help_topic9_summary">과거와 미래의 날짜를 시간대별로 살펴보세요.</string>

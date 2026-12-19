@@ -422,7 +422,10 @@
     <string name="settings_tap_to_manage">Tap to manage</string>
     <string name="settings_tap_add_key">Tap to add a Gemini, Claude, or ChatGPT key</string>
     <string name="settings_action_check_key">Check Key</string>
-    <string name="settings_body_profile_section">Body Profile &amp; Weigh-In Reminder</string>
+    <string name="settings_user_section">User Settings</string>
+    <string name="settings_user_section_subtitle">Fasting schedule, reminders, targets &amp; body profile</string>
+    <string name="settings_weighin_reminder_section">Weigh-In Reminder</string>
+    <string name="settings_body_profile_section">Body Profile</string>
     <string name="settings_latest_weighin">Latest weigh-in: %s</string>
     <string name="settings_no_weighin_yet">No weigh-in logged yet (log on Home or Weight tab)</string>
     <string name="settings_height_label">Height</string>
@@ -498,6 +501,7 @@
     <string name="settings_report_feedback">Report a Bug / Suggest a Feature</string>
     <string name="settings_about">About OMADometer</string>
     <string name="settings_check_updates">Check for Updates</string>
+    <string name="settings_more_section">More</string>
 
     <!-- Language Switch & Saved Food Translation Dialogs -->
     <plurals name="saved_foods_count">
@@ -656,11 +660,11 @@
 
     <string name="help_topic7_title">7. Daily Targets &amp; Automatic AI Targets</string>
     <string name="help_topic7_summary">Set manual goals or let AI recalculate targets from your body stats.</string>
-    <string name="help_topic7_body">In Settings \u2192 Daily Nutrition Targets, you can set goals for Calories Eaten, Protein, Carbs, Fat, and Calories Burned. Leave any field empty if you prefer not to track a target for that metric.\n\n\u2022 Automatic Targets (AI): Check Automatic Targets to let your active AI provider calculate recommended daily intake and active exercise burn targets from your Weight, Height, Age (Date of Birth), Sex, and Desired Weight.\n\u2022 Automatic Updates: Whenever you log a new weigh-in or edit your height, birth date, sex, or desired weight while Automatic Targets is enabled, targets update automatically in the background.\n\u2022 Historical Snapshots: Updating targets today never changes past days: every past date keeps the targets and fasting schedule that were active on that day.</string>
+    <string name="help_topic7_body">In Settings \u2192 User Settings \u2192 Daily Nutrition Targets, you can set goals for Calories Eaten, Protein, Carbs, Fat, and Calories Burned. Leave any field empty if you prefer not to track a target for that metric.\n\n\u2022 Automatic Targets (AI): Check Automatic Targets to let your active AI provider calculate recommended daily intake and active exercise burn targets from your Weight, Height, Age (Date of Birth), Sex, and Desired Weight.\n\u2022 Automatic Updates: Whenever you log a new weigh-in or edit your height, birth date, sex, or desired weight while Automatic Targets is enabled, targets update automatically in the background.\n\u2022 Historical Snapshots: Updating targets today never changes past days: every past date keeps the targets and fasting schedule that were active on that day.</string>
 
     <string name="help_topic8_title">8. OMAD Timer, Fasting Windows &amp; Reminders</string>
     <string name="help_topic8_summary">Configure OMAD meal time, eating windows, and weigh-in alerts.</string>
-    <string name="help_topic8_body">Under Settings \u2192 OMAD &amp; Fasting Schedule, choose how you fast:\n\n\u2022 OMAD Meal: Set one daily meal time with a live countdown on Home and an optional reminder (5 to 60 minutes before).\n\u2022 Eating Window: Set a start and close time (including overnight windows across midnight) with independent reminders before opening and closing.\n\u2022 Daily Weigh-In Alert: Enable a daily reminder at your preferred time under Body Profile &amp; Weigh-In Reminder.\n\u2022 Exact Alarm Permission: On newer Android / Samsung devices, if you see a notice asking to allow Alarms &amp; reminders, tap Allow so notifications fire on time even when the phone is locked.</string>
+    <string name="help_topic8_body">Under Settings \u2192 User Settings \u2192 OMAD &amp; Fasting Schedule, choose how you fast:\n\n\u2022 OMAD Meal: Set one daily meal time with a live countdown on Home and an optional reminder (5 to 60 minutes before).\n\u2022 Eating Window: Set a start and close time (including overnight windows across midnight) with independent reminders before opening and closing.\n\u2022 Daily Weigh-In Alert: Enable a daily reminder at your preferred time under Weigh-In Reminder.\n\u2022 Exact Alarm Permission: On newer Android / Samsung devices, if you see a notice asking to allow Alarms &amp; reminders, tap Allow so notifications fire on time even when the phone is locked.</string>
 
     <string name="help_topic9_title">9. Calendar &amp; 24-Hour Timeline</string>
     <string name="help_topic9_summary">Browse past and future days hour by hour.</string>

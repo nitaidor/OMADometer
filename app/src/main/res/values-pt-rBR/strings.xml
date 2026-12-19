@@ -422,7 +422,10 @@
     <string name="settings_tap_to_manage">Toque para gerenciar</string>
     <string name="settings_tap_add_key">Toque para adicionar uma chave Gemini, Claude ou ChatGPT</string>
     <string name="settings_action_check_key">Verificar chave</string>
-    <string name="settings_body_profile_section">Perfil corporal e lembrete de pesagem</string>
+    <string name="settings_user_section">Configurações do usuário</string>
+    <string name="settings_user_section_subtitle">Horário de jejum, lembretes, metas e perfil corporal</string>
+    <string name="settings_weighin_reminder_section">Lembrete de pesagem</string>
+    <string name="settings_body_profile_section">Perfil corporal</string>
     <string name="settings_latest_weighin">Última pesagem: %s</string>
     <string name="settings_no_weighin_yet">Nenhuma pesagem registrada ainda (registre em Início ou Peso)</string>
     <string name="settings_height_label">Altura</string>
@@ -498,6 +501,7 @@
     <string name="settings_report_feedback">Relatar um bug / Sugerir recurso</string>
     <string name="settings_about">Sobre o OMADometer</string>
     <string name="settings_check_updates">Verificar atualizações</string>
+    <string name="settings_more_section">Mais</string>
 
     <!-- Language Switch & Saved Food Translation Dialogs -->
     <plurals name="saved_foods_count">
@@ -656,11 +660,11 @@
 
     <string name="help_topic7_title">7. Metas diárias e metas automáticas com IA</string>
     <string name="help_topic7_summary">Defina metas manuais ou deixe a IA recalcular metas com base nos seus dados corporais.</string>
-    <string name="help_topic7_body">Em Ajustes \u2192 Metas nutricionais diárias, você pode definir objetivos para Calorias ingeridas, Proteínas, Carboidratos, Gorduras e Calorias gastas. Deixe qualquer campo vazio se preferir não acompanhar uma meta para essa métrica.\n\n\u2022 Metas automáticas (IA): Marque Metas automáticas para permitir que seu provedor de IA ativo calcule a ingestão diária recomendada e as metas de gasto ativo em exercícios a partir de Peso, Altura, Idade (Data de nascimento), Sexo e Peso desejado.\n\u2022 Atualizações automáticas: Sempre que você registrar uma nova pesagem ou editar altura, data de nascimento, sexo ou peso desejado com Metas automáticas ativadas, as metas são atualizadas automaticamente em segundo plano.\n\u2022 Histórico preservado: Atualizar metas hoje nunca altera dias passados: cada data anterior mantém as metas e o cronograma de jejum que estavam ativos naquele dia.</string>
+    <string name="help_topic7_body">Em Ajustes \u2192 Configurações do usuário \u2192 Metas nutricionais diárias, você pode definir objetivos para Calorias ingeridas, Proteínas, Carboidratos, Gorduras e Calorias gastas. Deixe qualquer campo vazio se preferir não acompanhar uma meta para essa métrica.\n\n\u2022 Metas automáticas (IA): Marque Metas automáticas para permitir que seu provedor de IA ativo calcule a ingestão diária recomendada e as metas de gasto ativo em exercícios a partir de Peso, Altura, Idade (Data de nascimento), Sexo e Peso desejado.\n\u2022 Atualizações automáticas: Sempre que você registrar uma nova pesagem ou editar altura, data de nascimento, sexo ou peso desejado com Metas automáticas ativadas, as metas são atualizadas automaticamente em segundo plano.\n\u2022 Histórico preservado: Atualizar metas hoje nunca altera dias passados: cada data anterior mantém as metas e o cronograma de jejum que estavam ativos naquele dia.</string>
 
     <string name="help_topic8_title">8. Timer OMAD, janelas de jejum e lembretes</string>
     <string name="help_topic8_summary">Configure o horário da refeição OMAD, janelas alimentares e alertas de pesagem.</string>
-    <string name="help_topic8_body">Em Ajustes \u2192 OMAD e cronograma de jejum, escolha como você jejua:\n\n\u2022 Refeição OMAD: Defina um horário diário de refeição com contagem regressiva ao vivo em Início e um lembrete opcional (5 a 60 minutos antes).\n\u2022 Janela alimentar: Defina um horário de início e fechamento (incluindo janelas noturnas que passam da meia-noite) com lembretes independentes antes de abrir e fechar.\n\u2022 Alerta diário de pesagem: Ative um lembrete diário no seu horário preferido em Perfil corporal e lembrete de pesagem.\n\u2022 Permissão de alarme exato: Em dispositivos Android / Samsung mais novos, se aparecer um aviso pedindo para permitir Alarmes e lembretes, toque em Permitir para que as notificações toquem na hora certa mesmo com o celular bloqueado.</string>
+    <string name="help_topic8_body">Em Ajustes \u2192 Configurações do usuário \u2192 OMAD e cronograma de jejum, escolha como você jejua:\n\n\u2022 Refeição OMAD: Defina um horário diário de refeição com contagem regressiva ao vivo em Início e um lembrete opcional (5 a 60 minutos antes).\n\u2022 Janela alimentar: Defina um horário de início e fechamento (incluindo janelas noturnas que passam da meia-noite) com lembretes independentes antes de abrir e fechar.\n\u2022 Alerta diário de pesagem: Ative um lembrete diário no seu horário preferido em Lembrete de pesagem.\n\u2022 Permissão de alarme exato: Em dispositivos Android / Samsung mais novos, se aparecer um aviso pedindo para permitir Alarmes e lembretes, toque em Permitir para que as notificações toquem na hora certa mesmo com o celular bloqueado.</string>
 
     <string name="help_topic9_title">9. Calendário e linha do tempo de 24 horas</string>
     <string name="help_topic9_summary">Navegue por dias passados e futuros hora a hora.</string>

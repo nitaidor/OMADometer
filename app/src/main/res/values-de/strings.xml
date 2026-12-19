@@ -422,7 +422,10 @@
     <string name="settings_tap_to_manage">Zum Verwalten tippen</string>
     <string name="settings_tap_add_key">Tippen, um einen Gemini-, Claude- oder ChatGPT-Schlüssel hinzuzufügen</string>
     <string name="settings_action_check_key">Schlüssel prüfen</string>
-    <string name="settings_body_profile_section">Körperprofil &amp; Wiege-Erinnerung</string>
+    <string name="settings_user_section">Benutzereinstellungen</string>
+    <string name="settings_user_section_subtitle">Fastenplan, Erinnerungen, Ziele &amp; Körperprofil</string>
+    <string name="settings_weighin_reminder_section">Wiege-Erinnerung</string>
+    <string name="settings_body_profile_section">Körperprofil</string>
     <string name="settings_latest_weighin">Letztes Wiegen: %s</string>
     <string name="settings_no_weighin_yet">Noch kein Gewicht erfasst (auf Start oder Tab Gewicht eintragen)</string>
     <string name="settings_height_label">Größe</string>
@@ -498,6 +501,7 @@
     <string name="settings_report_feedback">Fehler melden / Funktion vorschlagen</string>
     <string name="settings_about">Über OMADometer</string>
     <string name="settings_check_updates">Nach Updates suchen</string>
+    <string name="settings_more_section">Mehr</string>
 
     <!-- Language Switch & Saved Food Translation Dialogs -->
     <plurals name="saved_foods_count">
@@ -656,11 +660,11 @@
 
     <string name="help_topic7_title">7. Tagesziele &amp; Automatische KI-Ziele</string>
     <string name="help_topic7_summary">Lege Ziele manuell fest oder lasse sie von der KI anhand deiner Körperdaten berechnen.</string>
-    <string name="help_topic7_body">Unter Einstellungen \u2192 Tägliche Nährwertziele kannst du Ziele für aufgenommene Kalorien, Protein, Kohlenhydrate, Fett und verbrannte Kalorien festlegen. Lasse Felder leer, wenn du für einen Wert kein Ziel verfolgen möchtest.\n\n\u2022 Automatische Ziele (KI): Aktiviere Automatische Ziele, damit dein aktiver KI-Anbieter empfohlene Ziele für tägliche Nahrungsaufnahme und aktiven Kalorienverbrauch anhand von Gewicht, Größe, Alter (Geburtsdatum), Geschlecht und Wunschgewicht berechnet.\n\u2022 Automatische Aktualisierung: Immer wenn du ein neues Gewicht einträgst oder Größe, Geburtsdatum, Geschlecht oder Wunschgewicht änderst, während Automatische Ziele aktiv ist, werden die Ziele automatisch im Hintergrund aktualisiert.\n\u2022 Historische Momentaufnahmen: Eine Aktualisierung der Ziele heute verändert niemals vergangene Tage: Jedes frühere Datum behält die Ziele und den Fastenplan, die an diesem Tag aktiv waren.</string>
+    <string name="help_topic7_body">Unter Einstellungen \u2192 Benutzereinstellungen \u2192 Tägliche Nährwertziele kannst du Ziele für aufgenommene Kalorien, Protein, Kohlenhydrate, Fett und verbrannte Kalorien festlegen. Lasse Felder leer, wenn du für einen Wert kein Ziel verfolgen möchtest.\n\n\u2022 Automatische Ziele (KI): Aktiviere Automatische Ziele, damit dein aktiver KI-Anbieter empfohlene Ziele für tägliche Nahrungsaufnahme und aktiven Kalorienverbrauch anhand von Gewicht, Größe, Alter (Geburtsdatum), Geschlecht und Wunschgewicht berechnet.\n\u2022 Automatische Aktualisierung: Immer wenn du ein neues Gewicht einträgst oder Größe, Geburtsdatum, Geschlecht oder Wunschgewicht änderst, während Automatische Ziele aktiv ist, werden die Ziele automatisch im Hintergrund aktualisiert.\n\u2022 Historische Momentaufnahmen: Eine Aktualisierung der Ziele heute verändert niemals vergangene Tage: Jedes frühere Datum behält die Ziele und den Fastenplan, die an diesem Tag aktiv waren.</string>
 
     <string name="help_topic8_title">8. OMAD-Timer, Fastenfenster &amp; Erinnerungen</string>
     <string name="help_topic8_summary">Richte OMAD-Mahlzeit, Essensfenster und Wiege-Erinnerungen ein.</string>
-    <string name="help_topic8_body">Wähle unter Einstellungen \u2192 OMAD &amp; Fastenplan deine Fastenmethode:\n\n\u2022 OMAD-Mahlzeit: Lege eine tägliche Mahlzeit-Uhrzeit mit Live-Countdown auf Start und optionaler Erinnerung (5 bis 60 Minuten vorher) fest.\n\u2022 Essensfenster: Lege Start- und Endzeit fest (auch über Mitternacht hinweg) mit unabhängigen Erinnerungen vor Öffnung und Schließung.\n\u2022 Tägliche Wiege-Erinnerung: Aktiviere unter Körperprofil &amp; Wiege-Erinnerung eine tägliche Benachrichtigung zu deiner Wunschzeit.\n\u2022 Berechtigung für exakte Alarme: Wenn auf neueren Android- / Samsung-Geräten ein Hinweis zu Alarme &amp; Erinnerungen erscheint, tippe auf Erlauben, damit Benachrichtigungen auch bei gesperrtem Gerät pünktlich erscheinen.</string>
+    <string name="help_topic8_body">Wähle unter Einstellungen \u2192 Benutzereinstellungen \u2192 OMAD &amp; Fastenplan deine Fastenmethode:\n\n\u2022 OMAD-Mahlzeit: Lege eine tägliche Mahlzeit-Uhrzeit mit Live-Countdown auf Start und optionaler Erinnerung (5 bis 60 Minuten vorher) fest.\n\u2022 Essensfenster: Lege Start- und Endzeit fest (auch über Mitternacht hinweg) mit unabhängigen Erinnerungen vor Öffnung und Schließung.\n\u2022 Tägliche Wiege-Erinnerung: Aktiviere unter Wiege-Erinnerung eine tägliche Benachrichtigung zu deiner Wunschzeit.\n\u2022 Berechtigung für exakte Alarme: Wenn auf neueren Android- / Samsung-Geräten ein Hinweis zu Alarme &amp; Erinnerungen erscheint, tippe auf Erlauben, damit Benachrichtigungen auch bei gesperrtem Gerät pünktlich erscheinen.</string>
 
     <string name="help_topic9_title">9. Kalender &amp; 24-Stunden-Zeitleiste</string>
     <string name="help_topic9_summary">Vergangene und zukünftige Tage Stunde für Stunde durchsehen.</string>

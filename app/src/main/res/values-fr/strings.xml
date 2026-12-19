@@ -422,7 +422,10 @@
     <string name="settings_tap_to_manage">Appuyez pour gérer</string>
     <string name="settings_tap_add_key">Appuyez pour ajouter une clé Gemini, Claude ou ChatGPT</string>
     <string name="settings_action_check_key">Vérifier la clé</string>
-    <string name="settings_body_profile_section">Profil corporel et rappel de pesée</string>
+    <string name="settings_user_section">Paramètres utilisateur</string>
+    <string name="settings_user_section_subtitle">Planning de jeûne, rappels, objectifs et profil corporel</string>
+    <string name="settings_weighin_reminder_section">Rappel de pesée</string>
+    <string name="settings_body_profile_section">Profil corporel</string>
     <string name="settings_latest_weighin">Dernière pesée : %s</string>
     <string name="settings_no_weighin_yet">Aucune pesée enregistrée (ajoutez-en une dans Accueil ou Poids)</string>
     <string name="settings_height_label">Taille</string>
@@ -498,6 +501,7 @@
     <string name="settings_report_feedback">Signaler un bug / Suggérer une fonctionnalité</string>
     <string name="settings_about">À propos d\'OMADometer</string>
     <string name="settings_check_updates">Rechercher des mises à jour</string>
+    <string name="settings_more_section">Plus</string>
 
     <!-- Language Switch & Saved Food Translation Dialogs -->
     <plurals name="saved_foods_count">
@@ -656,11 +660,11 @@
 
     <string name="help_topic7_title">7. Objectifs quotidiens et objectifs automatiques IA</string>
     <string name="help_topic7_summary">Définissez des objectifs manuels ou laissez l\'IA recalculer vos objectifs selon vos données corporelles.</string>
-    <string name="help_topic7_body">Dans Paramètres \u2192 Objectifs nutritionnels quotidiens, vous pouvez définir des cibles pour les Calories consommées, les Protéines, les Glucides, les Lipides et les Calories brûlées. Laissez un champ vide si vous préférez ne pas suivre d\'objectif pour cette métrique.\n\n\u2022 Objectifs automatiques (IA) : Cochez Objectifs automatiques pour laisser votre fournisseur d\'IA actif calculer l\'apport alimentaire quotidien recommandé et l\'objectif de dépense active par l\'exercice à partir de votre Poids, Taille, Âge (Date de naissance), Sexe et Poids souhaité.\n\u2022 Mises à jour automatiques : Chaque fois que vous enregistrez une nouvelle pesée ou modifiez votre taille, date de naissance, sexe ou poids souhaité alors que les Objectifs automatiques sont activés, les objectifs se mettent à jour automatiquement en arrière-plan.\n\u2022 Historique préservé : Mettre à jour les objectifs aujourd\'hui ne modifie jamais les jours passés : chaque date passée conserve les objectifs et le programme de jeûne qui étaient actifs ce jour-là.</string>
+    <string name="help_topic7_body">Dans Paramètres \u2192 Paramètres utilisateur \u2192 Objectifs nutritionnels quotidiens, vous pouvez définir des cibles pour les Calories consommées, les Protéines, les Glucides, les Lipides et les Calories brûlées. Laissez un champ vide si vous préférez ne pas suivre d\'objectif pour cette métrique.\n\n\u2022 Objectifs automatiques (IA) : Cochez Objectifs automatiques pour laisser votre fournisseur d\'IA actif calculer l\'apport alimentaire quotidien recommandé et l\'objectif de dépense active par l\'exercice à partir de votre Poids, Taille, Âge (Date de naissance), Sexe et Poids souhaité.\n\u2022 Mises à jour automatiques : Chaque fois que vous enregistrez une nouvelle pesée ou modifiez votre taille, date de naissance, sexe ou poids souhaité alors que les Objectifs automatiques sont activés, les objectifs se mettent à jour automatiquement en arrière-plan.\n\u2022 Historique préservé : Mettre à jour les objectifs aujourd\'hui ne modifie jamais les jours passés : chaque date passée conserve les objectifs et le programme de jeûne qui étaient actifs ce jour-là.</string>
 
     <string name="help_topic8_title">8. Minuteur OMAD, fenêtres de jeûne et rappels</string>
     <string name="help_topic8_summary">Configurez l\'heure du repas OMAD, les fenêtres alimentaires et les alertes de pesée.</string>
-    <string name="help_topic8_body">Sous Paramètres \u2192 OMAD et programme de jeûne, choisissez votre mode de jeûne :\n\n\u2022 Repas OMAD : Définissez une heure de repas quotidienne avec compte à rebours en direct sur Accueil et un rappel facultatif (de 5 à 60 minutes avant).\n\u2022 Fenêtre alimentaire : Définissez une heure d\'ouverture et de fermeture (y compris des fenêtres nocturnes passant minuit) avec des rappels indépendants avant l\'ouverture et la fermeture.\n\u2022 Alerte de pesée quotidienne : Activez un rappel quotidien à l\'heure de votre choix sous Profil corporel et rappel de pesée.\n\u2022 Autorisation d\'alarme exacte : Sur les appareils Android / Samsung récents, si vous voyez un avis demandant d\'autoriser Alarmes et rappels, appuyez sur Autoriser afin que les notifications se déclenchent à l\'heure même lorsque le téléphone est verrouillé.</string>
+    <string name="help_topic8_body">Sous Paramètres \u2192 Paramètres utilisateur \u2192 OMAD et programme de jeûne, choisissez votre mode de jeûne :\n\n\u2022 Repas OMAD : Définissez une heure de repas quotidienne avec compte à rebours en direct sur Accueil et un rappel facultatif (de 5 à 60 minutes avant).\n\u2022 Fenêtre alimentaire : Définissez une heure d\'ouverture et de fermeture (y compris des fenêtres nocturnes passant minuit) avec des rappels indépendants avant l\'ouverture et la fermeture.\n\u2022 Alerte de pesée quotidienne : Activez un rappel quotidien à l\'heure de votre choix sous Rappel de pesée.\n\u2022 Autorisation d\'alarme exacte : Sur les appareils Android / Samsung récents, si vous voyez un avis demandant d\'autoriser Alarmes et rappels, appuyez sur Autoriser afin que les notifications se déclenchent à l\'heure même lorsque le téléphone est verrouillé.</string>
 
     <string name="help_topic9_title">9. Calendrier et chronologie sur 24 heures</string>
     <string name="help_topic9_summary">Parcourez les jours passés et futurs heure par heure.</string>

@@ -422,7 +422,10 @@
     <string name="settings_tap_to_manage">Tocca per gestire</string>
     <string name="settings_tap_add_key">Tocca per aggiungere una chiave Gemini, Claude o ChatGPT</string>
     <string name="settings_action_check_key">Verifica chiave</string>
-    <string name="settings_body_profile_section">Profilo corporeo e promemoria pesata</string>
+    <string name="settings_user_section">Impostazioni utente</string>
+    <string name="settings_user_section_subtitle">Programma di digiuno, promemoria, obiettivi e profilo corporeo</string>
+    <string name="settings_weighin_reminder_section">Promemoria pesata</string>
+    <string name="settings_body_profile_section">Profilo corporeo</string>
     <string name="settings_latest_weighin">Ultima pesata: %s</string>
     <string name="settings_no_weighin_yet">Nessuna pesata ancora registrata (registra su Home o Peso)</string>
     <string name="settings_height_label">Altezza</string>
@@ -498,6 +501,7 @@
     <string name="settings_report_feedback">Segnala un bug / Suggerisci funzione</string>
     <string name="settings_about">Informazioni su OMADometer</string>
     <string name="settings_check_updates">Controlla aggiornamenti</string>
+    <string name="settings_more_section">Altro</string>
 
     <!-- Language Switch & Saved Food Translation Dialogs -->
     <plurals name="saved_foods_count">
@@ -656,11 +660,11 @@
 
     <string name="help_topic7_title">7. Obiettivi giornalieri e obiettivi automatici AI</string>
     <string name="help_topic7_summary">Imposta obiettivi manuali o lascia che l\'AI ricalcoli gli obiettivi dai tuoi dati fisici.</string>
-    <string name="help_topic7_body">In Impostazioni \u2192 Obiettivi nutrizionali giornalieri puoi impostare obiettivi per Calorie assunte, Proteine, Carboidrati, Grassi e Calorie bruciate. Lascia vuoto qualsiasi campo se preferisci non monitorare un obiettivo per quella metrica.\n\n\u2022 Obiettivi automatici (AI): Spunta Obiettivi automatici per consentire al tuo provider AI attivo di calcolare l\'apporto giornaliero consigliato e gli obiettivi di consumo attivo da esercizio fisico in base a Peso, Altezza, Età (Data di nascita), Sesso e Peso desiderato.\n\u2022 Aggiornamenti automatici: Ogni volta che registri una nuova pesata o modifichi altezza, data di nascita, sesso o peso desiderato con Obiettivi automatici attivi, gli obiettivi si aggiornano automaticamente in background.\n\u2022 Storico preservato: Aggiornare gli obiettivi oggi non modifica mai i giorni passati: ogni data passata conserva gli obiettivi e il programma di digiuno attivi quel giorno.</string>
+    <string name="help_topic7_body">In Impostazioni \u2192 Impostazioni utente \u2192 Obiettivi nutrizionali giornalieri puoi impostare obiettivi per Calorie assunte, Proteine, Carboidrati, Grassi e Calorie bruciate. Lascia vuoto qualsiasi campo se preferisci non monitorare un obiettivo per quella metrica.\n\n\u2022 Obiettivi automatici (AI): Spunta Obiettivi automatici per consentire al tuo provider AI attivo di calcolare l\'apporto giornaliero consigliato e gli obiettivi di consumo attivo da esercizio fisico in base a Peso, Altezza, Età (Data di nascita), Sesso e Peso desiderato.\n\u2022 Aggiornamenti automatici: Ogni volta che registri una nuova pesata o modifichi altezza, data di nascita, sesso o peso desiderato con Obiettivi automatici attivi, gli obiettivi si aggiornano automaticamente in background.\n\u2022 Storico preservato: Aggiornare gli obiettivi oggi non modifica mai i giorni passati: ogni data passata conserva gli obiettivi e il programma di digiuno attivi quel giorno.</string>
 
     <string name="help_topic8_title">8. Timer OMAD, finestre di digiuno e promemoria</string>
     <string name="help_topic8_summary">Configura orario del pasto OMAD, finestre alimentari e avvisi di pesata.</string>
-    <string name="help_topic8_body">In Impostazioni \u2192 OMAD e programma di digiuno, scegli come digiunare:\n\n\u2022 Pasto OMAD: Imposta un orario giornaliero per il pasto con conto alla rovescia in tempo reale su Home e promemoria facoltativo (da 5 a 60 minuti prima).\n\u2022 Finestra alimentare: Imposta un orario di inizio e chiusura (incluse finestre notturne a cavallo della mezzanotte) con promemoria indipendenti prima dell\'apertura e della chiusura.\n\u2022 Avviso pesata giornaliera: Attiva un promemoria quotidiano all\'orario preferito in Profilo corporeo e promemoria pesata.\n\u2022 Autorizzazione allarmi esatti: Sui dispositivi Android / Samsung più recenti, se vedi un avviso che chiede di consentire Sveglie e promemoria, tocca Consenti così le notifiche suonano puntuali anche con il telefono bloccato.</string>
+    <string name="help_topic8_body">In Impostazioni \u2192 Impostazioni utente \u2192 OMAD e programma di digiuno, scegli come digiunare:\n\n\u2022 Pasto OMAD: Imposta un orario giornaliero per il pasto con conto alla rovescia in tempo reale su Home e promemoria facoltativo (da 5 a 60 minuti prima).\n\u2022 Finestra alimentare: Imposta un orario di inizio e chiusura (incluse finestre notturne a cavallo della mezzanotte) con promemoria indipendenti prima dell\'apertura e della chiusura.\n\u2022 Avviso pesata giornaliera: Attiva un promemoria quotidiano all\'orario preferito in Promemoria pesata.\n\u2022 Autorizzazione allarmi esatti: Sui dispositivi Android / Samsung più recenti, se vedi un avviso che chiede di consentire Sveglie e promemoria, tocca Consenti così le notifiche suonano puntuali anche con il telefono bloccato.</string>
 
     <string name="help_topic9_title">9. Calendario e timeline di 24 ore</string>
     <string name="help_topic9_summary">Esplora i giorni passati e futuri ora per ora.</string>

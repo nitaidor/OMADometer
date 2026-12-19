@@ -70,6 +70,12 @@ data class ActivityEditorRoute(
 ) : NavKey
 
 @Serializable
+data object UserSettingsRoute : NavKey
+
+@Serializable
+data object AppearanceSettingsRoute : NavKey
+
+@Serializable
 data object SavedChartRoute : NavKey
 
 @Serializable
