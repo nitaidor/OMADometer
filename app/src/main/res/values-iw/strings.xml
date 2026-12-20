@@ -74,7 +74,7 @@
     <string name="timer_fasting_headline">צום</string>
     <string name="timer_meal_in">ארוחה בעוד %s</string>
     <string name="timer_daily_omad_at">OMAD יומי בשעה %s</string>
-    <string name="timer_eating_window_range">חלון אכילה: %1$s \u2013 %2$s</string>
+    <string name="timer_eating_window_range">חלון אכילה: \u2066%1$s \u2013 %2$s\u2069</string>
     <string name="timer_window_open_headline">חלון האכילה פתוח</string>
     <string name="timer_closes_in">נסגר בעוד %s</string>
     <string name="timer_window_opens_in">החלון נפתח בעוד %s</string>
@@ -255,7 +255,7 @@
     <string name="timeline_add_weigh_in">+ שקילה</string>
     <string name="timeline_fasting_off">לוח צום: כבוי</string>
     <string name="timeline_omad_meal_at">שעת ארוחת OMAD: %s</string>
-    <string name="timeline_eating_window_at">חלון אכילה: %1$s \u2013 %2$s</string>
+    <string name="timeline_eating_window_at">חלון אכילה: \u2066%1$s \u2013 %2$s\u2069</string>
     <string name="timeline_band_eating_window">חלון אכילה</string>
     <string name="timeline_band_omad">OMAD</string>
 

@@ -74,7 +74,7 @@
     <string name="timer_fasting_headline">صيام</string>
     <string name="timer_meal_in">الوجبة خلال %s</string>
     <string name="timer_daily_omad_at">OMAD يومي في %s</string>
-    <string name="timer_eating_window_range">نافذة الأكل: %1$s \u2013 %2$s</string>
+    <string name="timer_eating_window_range">نافذة الأكل: \u2066%1$s \u2013 %2$s\u2069</string>
     <string name="timer_window_open_headline">نافذة الأكل مفتوحة</string>
     <string name="timer_closes_in">تغلق خلال %s</string>
     <string name="timer_window_opens_in">تفتح النافذة خلال %s</string>
@@ -261,7 +261,7 @@
     <string name="timeline_add_weigh_in">+ تسجيل الوزن</string>
     <string name="timeline_fasting_off">جدول الصيام: متوقف</string>
     <string name="timeline_omad_meal_at">وقت وجبة OMAD: %s</string>
-    <string name="timeline_eating_window_at">نافذة الأكل: %1$s \u2013 %2$s</string>
+    <string name="timeline_eating_window_at">نافذة الأكل: \u2066%1$s \u2013 %2$s\u2069</string>
     <string name="timeline_band_eating_window">نافذة الأكل</string>
     <string name="timeline_band_omad">OMAD</string>
 

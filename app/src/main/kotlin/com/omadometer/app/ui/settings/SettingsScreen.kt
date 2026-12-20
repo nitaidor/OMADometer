@@ -156,9 +156,9 @@ fun SettingsScreen(
                         val used = builtIn.dailyUsed
                         val limit = builtIn.dailyLimit
                         if (used != null && limit != null) {
-                            "\u2066$builtInLabel\u2069 \u00B7 \u2066${builtIn.username}\u2069 \u00B7 \u2066$used/$limit\u2069"
+                            "\u2066$builtInLabel \u00B7 ${builtIn.username} \u00B7 $used/$limit\u2069"
                         } else {
-                            "\u2066$builtInLabel\u2069 \u00B7 \u2066${builtIn.username}\u2069"
+                            "\u2066$builtInLabel \u00B7 ${builtIn.username}\u2069"
                         }
                     } else {
                         "\u2066$builtInLabel\u2069 \u00B7 ${stringResource(R.string.settings_no_omad_account)}"
@@ -167,7 +167,7 @@ fun SettingsScreen(
                     val byokLabel = stringResource(R.string.settings_ai_mode_byok)
                     val activeKey = settings.apiKeys.firstOrNull { it.isActive }
                     if (activeKey != null) {
-                        "\u2066$byokLabel\u2069 \u00B7 \u2066${activeKey.provider.displayName}\u2069 \u00B7 \u2066${activeKey.friendlyName}\u2069"
+                        "\u2066$byokLabel \u00B7 ${activeKey.provider.displayName} \u00B7 ${activeKey.friendlyName}\u2069"
                     } else {
                         "\u2066$byokLabel\u2069 \u00B7 ${stringResource(R.string.settings_no_active_key)}"
                     }
