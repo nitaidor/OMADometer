@@ -115,12 +115,14 @@ fun TextBatchEntryScreen(
             onDismissRequest = { showSavedMenuSheet = false }
         ) {
             var search by remember { mutableStateOf("") }
-            val filtered = remember(savedFoods, search, translations) {
-                if (search.isBlank()) savedFoods else savedFoods.filter {
+            val activeLocale = settings.languagePreference.toJavaLocale(AppLocaleHelper.systemLocale())
+            val filtered = remember(savedFoods, search, translations, activeLocale) {
+                val matched = if (search.isBlank()) savedFoods else savedFoods.filter {
                     val locName = FoodTranslationRepository.localize(it.displayName, translations)
                     locName.contains(search, ignoreCase = true) ||
                         it.displayName.contains(search, ignoreCase = true)
                 }
+                FoodTranslationRepository.sortByLocalizedName(matched, translations, activeLocale)
             }
 
             Column(

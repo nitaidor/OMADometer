@@ -12,6 +12,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import java.text.Collator
+import java.util.Locale
 
 data class MissingTranslationSummary(
     val missingTerms: List<String>,
@@ -136,6 +138,22 @@ class FoodTranslationRepository(
             val key = canonicalKey(englishText)
             if (key.isEmpty()) return englishText
             return translations[key]?.takeIf { it.isNotBlank() } ?: englishText
+        }
+
+        fun sortByLocalizedName(
+            items: List<SavedFoodConversionEntity>,
+            translations: Map<String, String>,
+            locale: Locale
+        ): List<SavedFoodConversionEntity> {
+            val collator = Collator.getInstance(locale).apply {
+                strength = Collator.PRIMARY
+            }
+            return items.sortedWith { a, b ->
+                val locA = localize(a.displayName, translations)
+                val locB = localize(b.displayName, translations)
+                val cmp = collator.compare(locA, locB)
+                if (cmp != 0) cmp else a.displayName.lowercase(Locale.US).compareTo(b.displayName.lowercase(Locale.US))
+            }
         }
 
         fun findLocalizedMatch(

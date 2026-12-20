@@ -223,4 +223,41 @@ class FoodTranslationRepositoryTest {
         assertEquals(6, remaining.missingTerms.size)
         assertEquals(1, remaining.batchCount)
     }
+
+    @Test
+    fun sortByLocalizedName_sortsAlphabeticallyInEnglishAndHebrew() {
+        val items = listOf(
+            foodEntity("Baked Potato", "potato"),
+            foodEntity("Butter", "tbsp"),
+            foodEntity("Cheddar Cheese", "slice"),
+            foodEntity("Beef Burger Patty", "patty")
+        )
+
+        val enSorted = FoodTranslationRepository.sortByLocalizedName(
+            items = items,
+            translations = emptyMap(),
+            locale = java.util.Locale.ENGLISH
+        )
+        assertEquals(
+            listOf("Baked Potato", "Beef Burger Patty", "Butter", "Cheddar Cheese"),
+            enSorted.map { it.displayName }
+        )
+
+        val heTranslations = mapOf(
+            "Baked Potato" to "תפוח אדמה אפוי",
+            "Butter" to "חמאה",
+            "Cheddar Cheese" to "גבינת צ'דר",
+            "Beef Burger Patty" to "קציצת בקר"
+        )
+        val heSorted = FoodTranslationRepository.sortByLocalizedName(
+            items = items,
+            translations = heTranslations,
+            locale = java.util.Locale.forLanguageTag("he")
+        )
+        // ג (גבינת צ'דר), ח (חמאה), ק (קציצת בקר), ת (תפוח אדמה אפוי)
+        assertEquals(
+            listOf("Cheddar Cheese", "Butter", "Beef Burger Patty", "Baked Potato"),
+            heSorted.map { it.displayName }
+        )
+    }
 }

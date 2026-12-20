@@ -239,6 +239,8 @@
     <string name="weight_day_1">1日</string>
     <string name="weight_day_n">%d日</string>
     <string name="weight_dashed_desired">破線: 目標体重（%s）</string>
+    <string name="weight_zoom_in_desc">横方向に拡大</string>
+    <string name="weight_zoom_out_desc">横方向に縮小</string>
 
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">食事カレンダー</string>
@@ -396,6 +398,21 @@
     <string name="saved_chart_edit_desc">%s を編集</string>
     <string name="saved_chart_remove_desc">%s を削除</string>
     <string name="saved_chart_edit_dialog_title">保存済み食品の換算比を編集</string>
+    <string name="saved_chart_add_action">保存済み食品を追加</string>
+    <string name="saved_chart_add_dialog_title">保存済み食品を追加</string>
+    <string name="saved_chart_food_name_label">食品名</string>
+    <string name="saved_chart_unit_name_label">単位名（数量は1のまま）</string>
+    <string name="saved_chart_unit_name_placeholder">例: 枚、カップ、じゃがいも</string>
+    <string name="saved_chart_detailed_unit_label">正確な単位</string>
+    <string name="saved_chart_name_required">食品名を入力してください。</string>
+    <string name="saved_chart_unit_required">単位名を入力してください。</string>
+    <string name="saved_chart_amount_invalid">0より大きい正確な分量を入力してください。</string>
+    <string name="saved_chart_duplicate_name">同じ名前の保存済み食品が既に存在します。</string>
+    <string name="saved_chart_ai_required_to_translate">この言語で食品を追加または名前変更すると、AIで英語に翻訳されます。先にサインインするか API キーを追加してください。</string>
+    <string name="saved_chart_translate_failed">食品名または単位を翻訳できませんでした。もう一度お試しください。</string>
+    <string name="saved_chart_translate_note_builtin">新規または名前変更した食品を保存すると、1日のフェアユース枠を1回分使用して名前と単位を英語に翻訳します。</string>
+    <string name="saved_chart_translate_note_byok">新規または名前変更した食品を保存すると、有効な API キーのリクエストを1回使用して名前と単位を英語に翻訳します。</string>
+    <string name="saved_chart_translating_saving">翻訳中...</string>
     <string name="saved_chart_ratio_per_unit">1 %s あたりの換算比</string>
     <string name="saved_chart_default_unit">単位</string>
     <string name="saved_chart_exact_qty_label">正確な分量（%s）</string>

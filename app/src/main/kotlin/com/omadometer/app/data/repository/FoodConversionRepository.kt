@@ -17,6 +17,13 @@ interface FoodConversionStore {
         saveNewFromInitialAi(items)
     }
     suspend fun saveFromAddLookup(rawName: String, baseline: FoodBaseline)
+    suspend fun replaceEntry(oldNormalizedName: String?, newDisplayName: String, baseline: FoodBaseline) {
+        saveFromAddLookup(newDisplayName, baseline)
+        val newNormalized = FoodNameNormalizer.normalize(newDisplayName)
+        if (oldNormalizedName != null && oldNormalizedName != newNormalized) {
+            deleteEntry(oldNormalizedName)
+        }
+    }
     suspend fun deleteEntry(normalizedName: String)
     suspend fun clearAll()
 }
@@ -65,6 +72,14 @@ class FoodConversionRepository(
     override suspend fun saveFromAddLookup(rawName: String, baseline: FoodBaseline) {
         val entity = toEntity(rawName, baseline, clockMs()) ?: return
         dao.upsert(entity)
+    }
+
+    override suspend fun replaceEntry(oldNormalizedName: String?, newDisplayName: String, baseline: FoodBaseline) {
+        val entity = toEntity(newDisplayName, baseline, clockMs()) ?: return
+        dao.upsert(entity)
+        if (oldNormalizedName != null && oldNormalizedName != entity.normalizedName) {
+            dao.deleteByNormalizedName(oldNormalizedName)
+        }
     }
 
     override suspend fun deleteEntry(normalizedName: String) {

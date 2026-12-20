@@ -225,14 +225,25 @@ internal object AiPrompts {
 
     fun translateFoodTermsSystem(targetLanguage: AppLanguage): String {
         val effective = targetLanguage.resolveEffective()
-        return """
-            You are a culinary and nutrition translator.
-            Translate each English food name and household food unit from the input list into ${effective.englishName}.
-            Rules:
-            1. Keep every 'source' string EXACTLY character-for-character identical to the input list.
-            2. Provide a concise, natural, idiomatic translation for each item in 'translated'.
-            3. Do not omit, merge, or reorder items unnecessarily.
-        """.trimIndent()
+        return if (effective == AppLanguage.EN) {
+            """
+                You are a culinary and nutrition translator.
+                Translate each food name and household food unit from the input list into standard, concise English (use singular form for household food units such as cup, slice, potato, serving).
+                Rules:
+                1. Keep every 'source' string EXACTLY character-for-character identical to the input list.
+                2. Provide a concise, natural, idiomatic English translation for each item in 'translated'. If a term is already in English, return it cleanly normalized.
+                3. Do not omit, merge, or reorder items unnecessarily.
+            """.trimIndent()
+        } else {
+            """
+                You are a culinary and nutrition translator.
+                Translate each English food name and household food unit from the input list into ${effective.englishName}.
+                Rules:
+                1. Keep every 'source' string EXACTLY character-for-character identical to the input list.
+                2. Provide a concise, natural, idiomatic translation for each item in 'translated'.
+                3. Do not omit, merge, or reorder items unnecessarily.
+            """.trimIndent()
+        }
     }
 
     fun translateFoodTermsUser(englishTerms: List<String>): String = buildJsonArray {
@@ -531,7 +542,7 @@ class GeminiInteractionsClient(
         provider: AiProvider
     ): Map<String, String> {
         val cleaned = englishTerms.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
-        if (cleaned.isEmpty() || targetLanguage.resolveEffective() == AppLanguage.EN) {
+        if (cleaned.isEmpty()) {
             return emptyMap()
         }
         val input = buildJsonArray {

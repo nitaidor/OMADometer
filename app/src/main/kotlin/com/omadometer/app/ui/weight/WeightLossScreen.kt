@@ -4,7 +4,10 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +29,8 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MonitorWeight
+import androidx.compose.material.icons.filled.ZoomIn
+import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
@@ -44,6 +49,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +61,8 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -77,8 +85,6 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.abs
-import kotlin.math.ceil
-import kotlin.math.floor
 import kotlin.math.roundToInt
 
 @Composable
@@ -615,6 +621,27 @@ private fun MonthlyWeightGraphCard(
     val goalColor = MaterialTheme.colorScheme.tertiary
     val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
     val surfaceColor = MaterialTheme.colorScheme.surface
+    var zoomScale by remember(month) { mutableFloatStateOf(1f) }
+    var panOffsetPx by remember(month) { mutableFloatStateOf(0f) }
+    var canvasWidthPx by remember { mutableFloatStateOf(0f) }
+    val latestZoomScale by rememberUpdatedState(zoomScale)
+    val latestPanOffsetPx by rememberUpdatedState(panOffsetPx)
+    val latestCanvasWidthPx by rememberUpdatedState(canvasWidthPx)
+
+    fun applyZoom(targetScale: Float, anchorFraction: Float = 0.5f) {
+        val currentScale = zoomScale
+        val newScale = targetScale.coerceIn(1f, 4f)
+        val width = canvasWidthPx
+        if (width > 0f && currentScale > 0f) {
+            val anchorX = width * anchorFraction
+            val virtualAnchor = (anchorX + panOffsetPx) / currentScale
+            val maxPan = ((newScale - 1f) * width).coerceAtLeast(0f)
+            panOffsetPx = (virtualAnchor * newScale - anchorX).coerceIn(0f, maxPan)
+        } else {
+            panOffsetPx = 0f
+        }
+        zoomScale = newScale
+    }
 
     Surface(
         shape = RoundedCornerShape(20.dp),
@@ -702,17 +729,67 @@ private fun MonthlyWeightGraphCard(
                 val allValues = if (desiredDisplay != null) displayValues + desiredDisplay else displayValues
                 val rawMin = allValues.minOrNull() ?: 0.0
                 val rawMax = allValues.maxOrNull() ?: 100.0
-                val span = (rawMax - rawMin).coerceAtLeast(if (isImperial) 4.0 else 2.0)
-                val pad = span * 0.18
-                val minVal = (floor((rawMin - pad) / 10.0) * 10.0).coerceAtLeast(0.0)
-                val maxValRaw = ceil((rawMax + pad) / 10.0) * 10.0
-                val maxVal = if (((maxValRaw - minVal).roundToInt() % 20) != 0) {
-                    maxValRaw + 10.0
+                val (minVal, maxVal) = if ((rawMax - rawMin) < 0.01) {
+                    val half = if (isImperial) 2.0 else 1.0
+                    (rawMin - half).coerceAtLeast(0.0) to (rawMax + half)
                 } else {
-                    maxValRaw
+                    rawMin to rawMax
                 }
-                val valRange = (maxVal - minVal).coerceAtLeast(20.0)
+                val valRange = (maxVal - minVal).coerceAtLeast(0.1)
                 val daysInMonth = month.lengthOfMonth().coerceAtLeast(28)
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        IconButton(
+                            onClick = { applyZoom(zoomScale - 0.5f) },
+                            enabled = zoomScale > 1.01f,
+                            modifier = Modifier.size(34.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.ZoomOut,
+                                contentDescription = stringResource(R.string.weight_zoom_out_desc),
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        val zoomLabel = "${UnitConverter.formatDecimal(zoomScale.toDouble(), 1)}x"
+                        OutlinedButton(
+                            onClick = {
+                                zoomScale = 1f
+                                panOffsetPx = 0f
+                            },
+                            enabled = zoomScale > 1.01f,
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                            modifier = Modifier.height(32.dp)
+                        ) {
+                            Text(
+                                text = zoomLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                        IconButton(
+                            onClick = { applyZoom(zoomScale + 0.5f) },
+                            enabled = zoomScale < 3.99f,
+                            modifier = Modifier.size(34.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.ZoomIn,
+                                contentDescription = stringResource(R.string.weight_zoom_in_desc),
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -725,19 +802,25 @@ private fun MonthlyWeightGraphCard(
                         verticalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = UnitConverter.formatDecimal(maxVal, 0),
+                            text = UnitConverter.formatDecimal(maxVal, 1),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false
                         )
                         Text(
-                            text = UnitConverter.formatDecimal((minVal + maxVal) / 2.0, 0),
+                            text = UnitConverter.formatDecimal((minVal + maxVal) / 2.0, 1),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false
                         )
                         Text(
-                            text = UnitConverter.formatDecimal(minVal, 0),
+                            text = UnitConverter.formatDecimal(minVal, 1),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
 
@@ -746,20 +829,91 @@ private fun MonthlyWeightGraphCard(
                             .weight(1f)
                             .height(170.dp)
                             .padding(vertical = 8.dp, horizontal = 6.dp)
+                            .onSizeChanged { sz ->
+                                canvasWidthPx = sz.width.toFloat()
+                                val maxPan = ((zoomScale - 1f) * canvasWidthPx).coerceAtLeast(0f)
+                                if (panOffsetPx > maxPan) {
+                                    panOffsetPx = maxPan
+                                }
+                            }
                             .pointerInput(points, daysInMonth) {
-                                detectTapGestures { tapOffset ->
-                                    if (size.width <= 0) return@detectTapGestures
-                                    val clickedDay =
-                                        1f + (tapOffset.x / size.width.toFloat()) * (daysInMonth - 1).toFloat()
-                                    val closest = points.minByOrNull { abs(it.dayOfMonth - clickedDay) }
-                                    if (closest != null) {
-                                        selectedPoint = closest
+                                val touchSlop = viewConfiguration.touchSlop
+                                awaitEachGesture {
+                                    val firstDown = awaitFirstDown(requireUnconsumed = false)
+                                    val downPos = firstDown.position
+                                    var didDragOrPinch = false
+                                    var horizontalPanLocked = false
+                                    var totalDx = 0f
+                                    var totalDy = 0f
+
+                                    while (true) {
+                                        val event = awaitPointerEvent()
+                                        val pressed = event.changes.filter { it.pressed }
+                                        if (pressed.isEmpty()) break
+
+                                        if (pressed.size >= 2) {
+                                            didDragOrPinch = true
+                                            val zoomChange = event.calculateZoom()
+                                            val panChange = event.calculatePan()
+                                            val width = size.width.toFloat()
+                                            val curZoom = latestZoomScale
+                                            val curPan = latestPanOffsetPx
+                                            if (width > 0f) {
+                                                val centroidX = pressed.map { it.position.x }.average().toFloat()
+                                                val newZoom = (curZoom * zoomChange).coerceIn(1f, 4f)
+                                                val virtualAnchor = (centroidX + curPan) / curZoom
+                                                val maxPan = ((newZoom - 1f) * width).coerceAtLeast(0f)
+                                                val newPan = (virtualAnchor * newZoom - centroidX - panChange.x)
+                                                    .coerceIn(0f, maxPan)
+                                                zoomScale = newZoom
+                                                panOffsetPx = newPan
+                                            }
+                                            event.changes.forEach { change ->
+                                                if (change.positionChanged()) change.consume()
+                                            }
+                                        } else {
+                                            val change = pressed.first()
+                                            val prevPos = change.previousPosition
+                                            val delta = change.position - prevPos
+                                            totalDx += delta.x
+                                            totalDy += delta.y
+
+                                            if (!horizontalPanLocked &&
+                                                (abs(totalDx) > touchSlop || abs(totalDy) > touchSlop)
+                                            ) {
+                                                didDragOrPinch = true
+                                                if (latestZoomScale > 1.01f && abs(totalDx) > abs(totalDy)) {
+                                                    horizontalPanLocked = true
+                                                }
+                                            }
+
+                                            if (horizontalPanLocked) {
+                                                val width = size.width.toFloat()
+                                                val maxPan = ((latestZoomScale - 1f) * width).coerceAtLeast(0f)
+                                                panOffsetPx = (latestPanOffsetPx - delta.x).coerceIn(0f, maxPan)
+                                                if (change.positionChanged()) change.consume()
+                                            }
+                                        }
+                                    }
+
+                                    if (!didDragOrPinch && size.width > 0) {
+                                        val scaledW = size.width.toFloat() * latestZoomScale
+                                        val virtualX = downPos.x + latestPanOffsetPx
+                                        val clickedDay =
+                                            1f + (virtualX / scaledW) * (daysInMonth - 1).toFloat()
+                                        val closest = points.minByOrNull { abs(it.dayOfMonth - clickedDay) }
+                                        if (closest != null) {
+                                            selectedPoint = closest
+                                        }
                                     }
                                 }
                             }
                     ) {
                         val w = size.width
                         val h = size.height
+                        val scaledW = w * zoomScale
+                        val maxPan = (scaledW - w).coerceAtLeast(0f)
+                        val effectivePan = panOffsetPx.coerceIn(0f, maxPan)
 
                         // 3 horizontal gridlines
                         listOf(0f, 0.5f, 1f).forEach { frac ->
@@ -788,7 +942,7 @@ private fun MonthlyWeightGraphCard(
                         val pointOffsets = points.map { pt ->
                             val displayVal = UnitConverter.kgToDisplayWeight(pt.weighIn.weightKg, isImperial)
                             val x = if (daysInMonth > 1) {
-                                ((pt.dayOfMonth - 1).toFloat() / (daysInMonth - 1).toFloat()) * w
+                                ((pt.dayOfMonth - 1).toFloat() / (daysInMonth - 1).toFloat()) * scaledW - effectivePan
                             } else {
                                 w / 2f
                             }
@@ -801,7 +955,7 @@ private fun MonthlyWeightGraphCard(
                                 val displayVal = UnitConverter.kgToDisplayWeight(pt.weighIn.weightKg, isImperial)
                                 val daysFromStart = ChronoUnit.DAYS.between(monthStart, pt.date).toFloat()
                                 val x = if (daysInMonth > 1) {
-                                    (daysFromStart / (daysInMonth - 1).toFloat()) * w
+                                    (daysFromStart / (daysInMonth - 1).toFloat()) * scaledW - effectivePan
                                 } else {
                                     w / 2f
                                 }
@@ -827,22 +981,44 @@ private fun MonthlyWeightGraphCard(
                             }
                         }
 
-                        pointOffsets.forEach { (pt, center) ->
-                            val isSelected = selectedPoint?.date == pt.date
-                            val outerRadius = if (isSelected) 6.5.dp.toPx() else 4.5.dp.toPx()
-                            drawCircle(
-                                color = primaryColor,
-                                radius = outerRadius,
-                                center = center
-                            )
-                            drawCircle(
-                                color = surfaceColor,
-                                radius = outerRadius * 0.45f,
-                                center = center
-                            )
+                        val dotPad = 8.dp.toPx()
+                        clipRect(left = -dotPad, top = -10.dp.toPx(), right = w + dotPad, bottom = h + 10.dp.toPx()) {
+                            pointOffsets.forEach { (pt, center) ->
+                                if (center.x in -1f..(w + 1f)) {
+                                    val isSelected = selectedPoint?.date == pt.date
+                                    val outerRadius = if (isSelected) 6.5.dp.toPx() else 4.5.dp.toPx()
+                                    drawCircle(
+                                        color = primaryColor,
+                                        radius = outerRadius,
+                                        center = center
+                                    )
+                                    drawCircle(
+                                        color = surfaceColor,
+                                        radius = outerRadius * 0.45f,
+                                        center = center
+                                    )
+                                }
+                            }
                         }
                     }
                 }
+
+                val visibleScaledW = (latestCanvasWidthPx * zoomScale).coerceAtLeast(1f)
+                val visibleStartDay = if (latestCanvasWidthPx > 0f && daysInMonth > 1) {
+                    (1f + (panOffsetPx / visibleScaledW) * (daysInMonth - 1))
+                        .roundToInt()
+                        .coerceIn(1, daysInMonth)
+                } else {
+                    1
+                }
+                val visibleEndDay = if (latestCanvasWidthPx > 0f && daysInMonth > 1) {
+                    (1f + ((panOffsetPx + latestCanvasWidthPx) / visibleScaledW) * (daysInMonth - 1))
+                        .roundToInt()
+                        .coerceIn(visibleStartDay, daysInMonth)
+                } else {
+                    daysInMonth
+                }
+                val visibleMidDay = (visibleStartDay + visibleEndDay) / 2
 
                 Row(
                     modifier = Modifier
@@ -851,17 +1027,21 @@ private fun MonthlyWeightGraphCard(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = stringResource(R.string.weight_day_1),
+                        text = if (visibleStartDay == 1) {
+                            stringResource(R.string.weight_day_1)
+                        } else {
+                            stringResource(R.string.weight_day_n, visibleStartDay)
+                        },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = stringResource(R.string.weight_day_n, daysInMonth / 2),
+                        text = stringResource(R.string.weight_day_n, visibleMidDay),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = stringResource(R.string.weight_day_n, daysInMonth),
+                        text = stringResource(R.string.weight_day_n, visibleEndDay),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

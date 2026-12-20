@@ -658,7 +658,8 @@ fun MainNavigation() {
                     )
                     SavedChartScreen(
                         viewModel = vm,
-                        onBack = { backStack.removeLastOrNull() }
+                        onBack = { backStack.removeLastOrNull() },
+                        onOpenAiSettings = { backStack.add(AiSettingsRoute) }
                     )
                 }
             }

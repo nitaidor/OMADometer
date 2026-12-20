@@ -257,6 +257,29 @@ class CloudProxyFoodAiClientTest {
     }
 
     @Test
+    fun translateEndpoint_toEnglishSendsLanguageEnAndMapsResponse() = runTest {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setBody("""{"data":{"translations":[{"source":"ביצה קשה","translated":"Boiled Egg"},{"source":"ביצה","translated":"egg"}]},"quota":{"used":2,"limit":30}}""")
+        )
+
+        val client = CloudProxyFoodAiClient(baseUrl = server.url("/").toString())
+        val tr = client.translateFoodTerms(
+            apiKey = "cred",
+            englishTerms = listOf("ביצה קשה", "ביצה"),
+            targetLanguage = AppLanguage.EN,
+            provider = AiProvider.BUILT_IN
+        )
+        val trReq = server.takeRequest()
+        assertEquals("/ai/translate", trReq.path)
+        val trBody = trReq.body.readUtf8()
+        assertTrue(trBody.contains("\"language\":\"en\""))
+        assertEquals("Boiled Egg", tr["ביצה קשה"])
+        assertEquals("egg", tr["ביצה"])
+    }
+
+    @Test
     fun dailySummaryEndpoint_sendsContextLanguageUnitsAndUpdatesQuota() = runTest {
         server.enqueue(
             MockResponse().setResponseCode(200).setBody(

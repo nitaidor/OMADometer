@@ -702,7 +702,10 @@ fun UserSettingsScreen(
                                         color = MaterialTheme.colorScheme.primary
                                     )
                                 } else {
-                                    TextButton(onClick = viewModel::recalculateAutomaticTargetsNow) {
+                                    OutlinedButton(
+                                        onClick = viewModel::recalculateAutomaticTargetsNow,
+                                        shape = RoundedCornerShape(12.dp)
+                                    ) {
                                         Text(stringResource(R.string.settings_recalculate_now))
                                     }
                                 }

@@ -245,6 +245,8 @@
     <string name="weight_day_1">День 1</string>
     <string name="weight_day_n">День %d</string>
     <string name="weight_dashed_desired">Пунктир: желаемый вес (%s)</string>
+    <string name="weight_zoom_in_desc">Приблизить по горизонтали</string>
+    <string name="weight_zoom_out_desc">Отдалить по горизонтали</string>
 
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">Календарь питания</string>
@@ -405,6 +407,21 @@
     <string name="saved_chart_edit_desc">Изменить %s</string>
     <string name="saved_chart_remove_desc">Убрать %s</string>
     <string name="saved_chart_edit_dialog_title">Изменить пропорцию продукта</string>
+    <string name="saved_chart_add_action">Добавить сохранённый продукт</string>
+    <string name="saved_chart_add_dialog_title">Добавить сохранённый продукт</string>
+    <string name="saved_chart_food_name_label">Название продукта</string>
+    <string name="saved_chart_unit_name_label">Название единицы (кол-во всегда 1)</string>
+    <string name="saved_chart_unit_name_placeholder">напр. ломтик, чашка, картофелина</string>
+    <string name="saved_chart_detailed_unit_label">Точная единица</string>
+    <string name="saved_chart_name_required">Введите название продукта.</string>
+    <string name="saved_chart_unit_required">Введите название единицы.</string>
+    <string name="saved_chart_amount_invalid">Введите точное количество больше 0.</string>
+    <string name="saved_chart_duplicate_name">Сохранённый продукт с таким названием уже существует.</string>
+    <string name="saved_chart_ai_required_to_translate">При добавлении или переименовании продуктов на этом языке они переводятся на английский через ИИ. Сначала войдите в аккаунт или добавьте API-ключ.</string>
+    <string name="saved_chart_translate_failed">Не удалось перевести название продукта или единицу. Попробуйте ещё раз.</string>
+    <string name="saved_chart_translate_note_builtin">При сохранении нового или переименованного продукта его название и единица переводятся на английский с использованием 1 запроса из вашего дневного лимита.</string>
+    <string name="saved_chart_translate_note_byok">При сохранении нового или переименованного продукта его название и единица переводятся на английский с использованием 1 запроса через ваш активный API-ключ.</string>
+    <string name="saved_chart_translating_saving">Перевод...</string>
     <string name="saved_chart_ratio_per_unit">Пропорция на 1 %s</string>
     <string name="saved_chart_default_unit">единица</string>
     <string name="saved_chart_exact_qty_label">Точное кол-во (%s)</string>

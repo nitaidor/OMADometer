@@ -362,6 +362,38 @@ class GeminiSchemasAndParserTest {
     }
 
     @Test
+    fun translateFoodTerms_toEnglishSendsRequestAndMapsResponse() = runTest {
+        val innerJson = """{"translations":[{"source":"חמאה","translated":"Butter"},{"source":"כף","translated":"tablespoon"}]}"""
+            .replace("\"", "\\\"")
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                {
+                  "id": "int_tr_en",
+                  "status": "completed",
+                  "steps": [
+                    {
+                      "type": "model_output",
+                      "content": [{"type": "text", "text": "$innerJson"}]
+                    }
+                  ]
+                }
+                """.trimIndent()
+            )
+        )
+
+        val translated = client.translateFoodTerms(
+            apiKey = "test-key",
+            englishTerms = listOf("חמאה", "כף"),
+            targetLanguage = AppLanguage.EN
+        )
+        val req = server.takeRequest()
+        assertEquals("/v1beta/interactions", req.path)
+        assertEquals("Butter", translated["חמאה"])
+        assertEquals("tablespoon", translated["כף"])
+    }
+
+    @Test
     fun dailySummarySchema_isOpenAiStrictCompatibleAndParsesNullableSections() = runTest {
         val rawSchema = GeminiSchemas.dailySummarySchema(AppLanguage.HE)
         val strictSchema = GeminiSchemas.stripConstraintsForOpenAi(rawSchema).jsonObject

@@ -200,7 +200,7 @@ class CloudProxyFoodAiClient(
     ): Map<String, String> {
         val cleaned = englishTerms.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
         val effectiveLang = targetLanguage.resolveEffective()
-        if (cleaned.isEmpty() || effectiveLang == AppLanguage.EN) {
+        if (cleaned.isEmpty()) {
             return emptyMap()
         }
         val payload = buildJsonObject {

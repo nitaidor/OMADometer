@@ -247,6 +247,8 @@
     <string name="weight_day_1">اليوم 1</string>
     <string name="weight_day_n">اليوم %d</string>
     <string name="weight_dashed_desired">الخط المتقطع: الوزن المستهدف (%s)</string>
+    <string name="weight_zoom_in_desc">تكبير أفقي</string>
+    <string name="weight_zoom_out_desc">تصغير أفقي</string>
 
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">تقويم الوجبات</string>
@@ -408,6 +410,21 @@
     <string name="saved_chart_edit_desc">تعديل %s</string>
     <string name="saved_chart_remove_desc">إزالة %s</string>
     <string name="saved_chart_edit_dialog_title">تعديل نسبة الطعام المحفوظ</string>
+    <string name="saved_chart_add_action">إضافة طعام محفوظ</string>
+    <string name="saved_chart_add_dialog_title">إضافة طعام محفوظ</string>
+    <string name="saved_chart_food_name_label">اسم الطعام</string>
+    <string name="saved_chart_unit_name_label">اسم الوحدة (تبقى الكمية 1)</string>
+    <string name="saved_chart_unit_name_placeholder">مثال: شريحة، كوب، بطاطا</string>
+    <string name="saved_chart_detailed_unit_label">الوحدة الدقيقة</string>
+    <string name="saved_chart_name_required">يرجى إدخال اسم الطعام.</string>
+    <string name="saved_chart_unit_required">يرجى إدخال اسم الوحدة.</string>
+    <string name="saved_chart_amount_invalid">يرجى إدخال كمية دقيقة أكبر من 0.</string>
+    <string name="saved_chart_duplicate_name">يوجد طعام محفوظ بهذا الاسم بالفعل.</string>
+    <string name="saved_chart_ai_required_to_translate">تتم ترجمة الأطعمة عند إضافتها أو إعادة تسميتها بهذه اللغة إلى الإنجليزية عبر الذكاء الاصطناعي. يرجى تسجيل الدخول أو إضافة مفتاح API أولًا.</string>
+    <string name="saved_chart_translate_failed">تعذرت ترجمة اسم الطعام أو الوحدة. يرجى المحاولة مرة أخرى.</string>
+    <string name="saved_chart_translate_note_builtin">حفظ طعام جديد أو معاد تسميته يترجم اسمه ووحدته إلى الإنجليزية باستخدام طلب واحد من حد الاستخدام العادل اليومي.</string>
+    <string name="saved_chart_translate_note_byok">حفظ طعام جديد أو معاد تسميته يترجم اسمه ووحدته إلى الإنجليزية باستخدام طلب واحد عبر مفتاح API النشط.</string>
+    <string name="saved_chart_translating_saving">جارٍ الترجمة...</string>
     <string name="saved_chart_ratio_per_unit">النسبة لكل 1 %s</string>
     <string name="saved_chart_default_unit">وحدة</string>
     <string name="saved_chart_exact_qty_label">الكمية الدقيقة (%s)</string>

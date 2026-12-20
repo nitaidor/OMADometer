@@ -241,6 +241,8 @@
     <string name="weight_day_1">Dia 1</string>
     <string name="weight_day_n">Dia %d</string>
     <string name="weight_dashed_desired">Linha tracejada: Peso desejado (%s)</string>
+    <string name="weight_zoom_in_desc">Ampliar horizontalmente</string>
+    <string name="weight_zoom_out_desc">Reduzir horizontalmente</string>
 
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">Calendário de refeições</string>
@@ -399,6 +401,21 @@
     <string name="saved_chart_edit_desc">Editar %s</string>
     <string name="saved_chart_remove_desc">Remover %s</string>
     <string name="saved_chart_edit_dialog_title">Editar proporção do alimento salvo</string>
+    <string name="saved_chart_add_action">Adicionar alimento salvo</string>
+    <string name="saved_chart_add_dialog_title">Adicionar alimento salvo</string>
+    <string name="saved_chart_food_name_label">Nome do alimento</string>
+    <string name="saved_chart_unit_name_label">Nome da unidade (qtd. fixa em 1)</string>
+    <string name="saved_chart_unit_name_placeholder">ex.: fatia, xícara, batata</string>
+    <string name="saved_chart_detailed_unit_label">Unidade exata</string>
+    <string name="saved_chart_name_required">Digite um nome de alimento.</string>
+    <string name="saved_chart_unit_required">Digite um nome de unidade.</string>
+    <string name="saved_chart_amount_invalid">Digite uma quantidade exata maior que 0.</string>
+    <string name="saved_chart_duplicate_name">Já existe um alimento salvo com esse nome.</string>
+    <string name="saved_chart_ai_required_to_translate">Adicionar ou renomear alimentos neste idioma os traduz para inglês via IA. Faça login ou adicione uma chave API primeiro.</string>
+    <string name="saved_chart_translate_failed">Não foi possível traduzir o nome ou a unidade do alimento. Tente novamente.</string>
+    <string name="saved_chart_translate_note_builtin">Salvar um alimento novo ou renomeado traduz seu nome e unidade para inglês usando 1 solicitação do seu limite diário de uso justo.</string>
+    <string name="saved_chart_translate_note_byok">Salvar um alimento novo ou renomeado traduz seu nome e unidade para inglês usando 1 solicitação com sua chave API ativa.</string>
+    <string name="saved_chart_translating_saving">Traduzindo...</string>
     <string name="saved_chart_ratio_per_unit">Proporção por 1 %s</string>
     <string name="saved_chart_default_unit">unidade</string>
     <string name="saved_chart_exact_qty_label">Qtd. exata (%s)</string>

@@ -241,6 +241,8 @@
     <string name="weight_day_1">Tag 1</string>
     <string name="weight_day_n">Tag %d</string>
     <string name="weight_dashed_desired">Gestrichelte Linie: Wunschgewicht (%s)</string>
+    <string name="weight_zoom_in_desc">Horizontal hineinzoomen</string>
+    <string name="weight_zoom_out_desc">Horizontal herauszoomen</string>
 
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">Mahlzeitenkalender</string>
@@ -399,6 +401,21 @@
     <string name="saved_chart_edit_desc">%s bearbeiten</string>
     <string name="saved_chart_remove_desc">%s entfernen</string>
     <string name="saved_chart_edit_dialog_title">Lebensmittelverhältnis bearbeiten</string>
+    <string name="saved_chart_add_action">Gespeichertes Lebensmittel hinzufügen</string>
+    <string name="saved_chart_add_dialog_title">Gespeichertes Lebensmittel hinzufügen</string>
+    <string name="saved_chart_food_name_label">Lebensmittelname</string>
+    <string name="saved_chart_unit_name_label">Einheitenname (Menge bleibt 1)</string>
+    <string name="saved_chart_unit_name_placeholder">z. B. Scheibe, Tasse, Kartoffel</string>
+    <string name="saved_chart_detailed_unit_label">Exakte Einheit</string>
+    <string name="saved_chart_name_required">Bitte gib einen Lebensmittelnamen ein.</string>
+    <string name="saved_chart_unit_required">Bitte gib einen Einheitennamen ein.</string>
+    <string name="saved_chart_amount_invalid">Bitte gib eine exakte Menge größer als 0 ein.</string>
+    <string name="saved_chart_duplicate_name">Ein gespeichertes Lebensmittel mit diesem Namen existiert bereits.</string>
+    <string name="saved_chart_ai_required_to_translate">Beim Hinzufügen oder Umbenennen von Lebensmitteln in dieser Sprache werden sie per KI ins Englische übersetzt. Bitte melde dich zuerst an oder füge einen API-Schlüssel hinzu.</string>
+    <string name="saved_chart_translate_failed">Lebensmittelname oder Einheit konnte nicht übersetzt werden. Bitte versuche es erneut.</string>
+    <string name="saved_chart_translate_note_builtin">Beim Speichern eines neuen oder umbenannten Lebensmittels werden Name und Einheit ins Englische übersetzt und verbrauchen 1 Anfrage aus deinem täglichen Fair-Use-Limit.</string>
+    <string name="saved_chart_translate_note_byok">Beim Speichern eines neuen oder umbenannten Lebensmittels werden Name und Einheit ins Englische übersetzt und verbrauchen 1 Anfrage über deinen aktiven API-Schlüssel.</string>
+    <string name="saved_chart_translating_saving">Übersetze...</string>
     <string name="saved_chart_ratio_per_unit">Verhältnis pro 1 %s</string>
     <string name="saved_chart_default_unit">Einheit</string>
     <string name="saved_chart_exact_qty_label">Exakte Menge (%s)</string>

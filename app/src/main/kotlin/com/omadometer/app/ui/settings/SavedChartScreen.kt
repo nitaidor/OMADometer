@@ -5,13 +5,17 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -20,21 +24,28 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,15 +71,17 @@ import com.omadometer.app.data.local.SavedFoodConversionEntity
 import com.omadometer.app.data.repository.FoodTranslationRepository
 import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.domain.logic.UnitConverter
-import com.omadometer.app.domain.model.FoodBaseline
+import com.omadometer.app.domain.model.AiAccessMode
+import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.util.AppLocaleHelper
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SavedChartScreen(
     viewModel: SettingsViewModel,
     onBack: () -> Unit,
+    onOpenAiSettings: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -76,11 +89,15 @@ fun SavedChartScreen(
     val app = context.applicationContext as OmadApplication
     val scope = rememberCoroutineScope()
     val isImperial = UnitConverter.isImperial(state.settings.measurementUnit)
+    val systemLocale = AppLocaleHelper.systemLocale()
+    val effectiveLang = state.settings.languagePreference.resolveEffective(systemLocale)
+    val activeLocale = state.settings.languagePreference.toJavaLocale(systemLocale)
     val translations by app.container.foodTranslationRepository
         .observeTranslationsMap(state.settings.languagePreference)
         .collectAsStateWithLifecycle(emptyMap())
 
     var searchQuery by remember { mutableStateOf("") }
+    var showAddDialog by remember { mutableStateOf(false) }
     var itemToEdit by remember { mutableStateOf<SavedFoodConversionEntity?>(null) }
     var itemToDelete by remember { mutableStateOf<SavedFoodConversionEntity?>(null) }
     var isSelectionMode by remember { mutableStateOf(false) }
@@ -92,9 +109,9 @@ fun SavedChartScreen(
         selectedNormalizedNames.clear()
     }
 
-    val filteredItems = remember(state.savedChartItems, searchQuery, translations) {
+    val filteredItems = remember(state.savedChartItems, searchQuery, translations, activeLocale) {
         val q = searchQuery.trim().lowercase()
-        if (q.isEmpty()) {
+        val matched = if (q.isEmpty()) {
             state.savedChartItems
         } else {
             state.savedChartItems.filter { item ->
@@ -107,6 +124,7 @@ fun SavedChartScreen(
                     item.detailedUnit.lowercase().contains(q)
             }
         }
+        FoodTranslationRepository.sortByLocalizedName(matched, translations, activeLocale)
     }
 
     itemToDelete?.let { target ->
@@ -116,18 +134,29 @@ fun SavedChartScreen(
             title = { Text(stringResource(R.string.saved_chart_delete_single_title, displayTargetName)) },
             text = { Text(stringResource(R.string.saved_chart_delete_single_body)) },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.deleteSavedFood(target.normalizedName)
-                        itemToDelete = null
-                    }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { itemToDelete = null }) {
-                    Text(stringResource(R.string.action_cancel))
+                    OutlinedButton(
+                        onClick = { itemToDelete = null },
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
+                    Button(
+                        onClick = {
+                            viewModel.deleteSavedFood(target.normalizedName)
+                            itemToDelete = null
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError
+                        )
+                    ) {
+                        Text(stringResource(R.string.action_delete))
+                    }
                 }
             }
         )
@@ -142,45 +171,87 @@ fun SavedChartScreen(
             },
             text = { Text(stringResource(R.string.saved_chart_delete_mass_body)) },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.deleteSavedFoods(selectedNormalizedNames.toList())
-                        showMassDeleteConfirm = false
-                        isSelectionMode = false
-                        selectedNormalizedNames.clear()
-                    }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        stringResource(R.string.saved_chart_delete_count_btn, count),
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showMassDeleteConfirm = false }) {
-                    Text(stringResource(R.string.action_cancel))
+                    OutlinedButton(
+                        onClick = { showMassDeleteConfirm = false },
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
+                    Button(
+                        onClick = {
+                            viewModel.deleteSavedFoods(selectedNormalizedNames.toList())
+                            showMassDeleteConfirm = false
+                            isSelectionMode = false
+                            selectedNormalizedNames.clear()
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError
+                        )
+                    ) {
+                        Text(stringResource(R.string.saved_chart_delete_count_btn, count))
+                    }
                 }
             }
         )
     }
 
-    itemToEdit?.let { entity ->
-        EditSavedFoodDialog(
-            entity = entity,
+    if (showAddDialog || itemToEdit != null) {
+        val target = itemToEdit
+        SavedFoodEditorDialog(
+            entity = target,
             translations = translations,
             isImperial = isImperial,
-            onDismiss = { itemToEdit = null },
-            onSave = { updatedBaseline ->
-                scope.launch {
-                    app.container.foodConversionRepository.saveFromAddLookup(entity.displayName, updatedBaseline)
-                }
+            isNonEnglish = effectiveLang != AppLanguage.EN,
+            isBuiltInMode = state.settings.aiAccessMode == AiAccessMode.BUILT_IN,
+            onDismiss = {
+                showAddDialog = false
                 itemToEdit = null
+            },
+            onOpenAiSettings = {
+                showAddDialog = false
+                itemToEdit = null
+                onOpenAiSettings()
+            },
+            onSubmit = { name, friendlyUnit, detailedAmt, detailedUnit, cal, p, c, f, onResult ->
+                scope.launch {
+                    val outcome = viewModel.saveManualOrEditedSavedFood(
+                        existingEntity = target,
+                        enteredName = name,
+                        enteredFriendlyUnit = friendlyUnit,
+                        detailedAmount = detailedAmt,
+                        detailedUnit = detailedUnit,
+                        calories = cal,
+                        proteinGrams = p,
+                        carbsGrams = c,
+                        fatGrams = f
+                    )
+                    onResult(outcome)
+                }
             }
         )
     }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        floatingActionButton = {
+            if (!isSelectionMode) {
+                FloatingActionButton(
+                    onClick = { showAddDialog = true },
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = stringResource(R.string.saved_chart_add_action)
+                    )
+                }
+            }
+        },
         topBar = {
             TopAppBar(
                 title = {
@@ -221,7 +292,7 @@ fun SavedChartScreen(
                         val allFilteredSelected = filteredKeys.isNotEmpty() &&
                             filteredKeys.all { it in selectedNormalizedNames }
                         if (filteredKeys.isNotEmpty()) {
-                            TextButton(
+                            OutlinedButton(
                                 onClick = {
                                     if (allFilteredSelected) {
                                         selectedNormalizedNames.removeAll(filteredKeys.toSet())
@@ -232,12 +303,17 @@ fun SavedChartScreen(
                                             }
                                         }
                                     }
-                                }
+                                },
+                                shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                modifier = Modifier.heightIn(min = 36.dp)
                             ) {
                                 Text(
-                                    stringResource(
+                                    text = stringResource(
                                         if (allFilteredSelected) R.string.action_deselect_all else R.string.action_select_all
-                                    )
+                                    ),
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -256,13 +332,22 @@ fun SavedChartScreen(
                             )
                         }
                     } else if (state.savedChartItems.isNotEmpty()) {
-                        TextButton(
+                        OutlinedButton(
                             onClick = {
                                 isSelectionMode = true
                                 selectedNormalizedNames.clear()
-                            }
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                            modifier = Modifier
+                                .padding(end = 8.dp)
+                                .heightIn(min = 36.dp)
                         ) {
-                            Text(stringResource(R.string.action_select))
+                            Text(
+                                text = stringResource(R.string.action_select),
+                                maxLines = 1,
+                                softWrap = false
+                            )
                         }
                     }
                 }
@@ -307,7 +392,7 @@ fun SavedChartScreen(
                 }
             } else {
                 LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 88.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(filteredItems, key = { it.normalizedName }) { item ->
@@ -457,50 +542,118 @@ private fun SavedConversionRow(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun EditSavedFoodDialog(
-    entity: SavedFoodConversionEntity,
+fun SavedFoodEditorDialog(
+    entity: SavedFoodConversionEntity?,
     translations: Map<String, String>,
     isImperial: Boolean,
+    isNonEnglish: Boolean,
+    isBuiltInMode: Boolean,
     onDismiss: () -> Unit,
-    onSave: (baseline: FoodBaseline) -> Unit
+    onOpenAiSettings: () -> Unit,
+    onSubmit: (
+        name: String,
+        friendlyUnit: String,
+        detailedAmount: Double?,
+        detailedUnit: String,
+        calories: Double?,
+        proteinGrams: Double?,
+        carbsGrams: Double?,
+        fatGrams: Double?,
+        onResult: (SavedFoodSaveOutcome) -> Unit
+    ) -> Unit
 ) {
     val context = LocalContext.current
-    val factor = if (entity.baselineFriendlyAmount > 0.0) entity.baselineFriendlyAmount else 1.0
-    val (dispDetailedAmt, dispDetailedUnit) = remember(entity.normalizedName, isImperial) {
-        UnitConverter.displayFoodDetailed(
-            canonicalAmount = entity.baselineDetailedAmount / factor,
-            canonicalUnit = entity.detailedUnit,
-            isImperial = isImperial
+    val isAddMode = entity == null
+    val factor = if (entity != null && entity.baselineFriendlyAmount > 0.0) entity.baselineFriendlyAmount else 1.0
+    val initialDispPair = remember(entity?.normalizedName, isImperial) {
+        if (entity != null) {
+            UnitConverter.displayFoodDetailed(
+                canonicalAmount = entity.baselineDetailedAmount / factor,
+                canonicalUnit = entity.detailedUnit,
+                isImperial = isImperial
+            )
+        } else {
+            100.0 to (if (isImperial) "oz" else "g")
+        }
+    }
+    val initialLocalizedName = remember(entity?.normalizedName, translations) {
+        entity?.let { FoodTranslationRepository.localize(it.displayName, translations) } ?: ""
+    }
+    val initialLocalizedFriendlyUnit = remember(entity?.normalizedName, translations) {
+        entity?.let { FoodTranslationRepository.localize(it.friendlyUnit, translations) } ?: ""
+    }
+
+    var foodName by remember(entity?.normalizedName) { mutableStateOf(initialLocalizedName) }
+    var friendlyUnit by remember(entity?.normalizedName) { mutableStateOf(initialLocalizedFriendlyUnit) }
+    var selectedDetailedUnit by remember(entity?.normalizedName, isImperial) {
+        mutableStateOf(initialDispPair.second)
+    }
+    var detailedAmount by remember(entity?.normalizedName, isImperial) {
+        mutableStateOf(
+            if (entity != null) {
+                PortionRatioEngine.formatPreciseNumber(initialDispPair.first, maxDecimals = 3)
+            } else {
+                ""
+            }
         )
     }
+    var calories by remember(entity?.normalizedName) {
+        mutableStateOf(
+            entity?.let { PortionRatioEngine.formatPreciseNumber(it.baselineCalories / factor, maxDecimals = 3) } ?: ""
+        )
+    }
+    var protein by remember(entity?.normalizedName) {
+        mutableStateOf(
+            entity?.let { PortionRatioEngine.formatPreciseNumber(it.baselineProteinGrams / factor, maxDecimals = 2) } ?: ""
+        )
+    }
+    var carbs by remember(entity?.normalizedName) {
+        mutableStateOf(
+            entity?.let { PortionRatioEngine.formatPreciseNumber(it.baselineCarbsGrams / factor, maxDecimals = 2) } ?: ""
+        )
+    }
+    var fat by remember(entity?.normalizedName) {
+        mutableStateOf(
+            entity?.let { PortionRatioEngine.formatPreciseNumber(it.baselineFatGrams / factor, maxDecimals = 2) } ?: ""
+        )
+    }
+    var isSaving by remember { mutableStateOf(false) }
+    var saveError by remember { mutableStateOf<String?>(null) }
+    var saveErrorNeedsAiSettings by remember { mutableStateOf(false) }
 
-    val localizedTitle = FoodTranslationRepository.localize(entity.displayName, translations)
-    val localizedFriendlyUnit = FoodTranslationRepository.localize(entity.friendlyUnit, translations)
-    val localizedDetailedUnit = AppLocaleHelper.localizeDetailedUnit(context, dispDetailedUnit)
-
-    var detailedAmount by remember {
-        mutableStateOf(PortionRatioEngine.formatPreciseNumber(dispDetailedAmt, maxDecimals = 3))
+    val baseUnitOptions = if (isImperial) listOf("oz", "fl oz", "mg") else listOf("g", "mg", "ml")
+    val unitOptions = remember(baseUnitOptions, initialDispPair.second) {
+        if (initialDispPair.second in baseUnitOptions) {
+            baseUnitOptions
+        } else {
+            baseUnitOptions + initialDispPair.second
+        }
     }
-    var calories by remember {
-        mutableStateOf(PortionRatioEngine.formatPreciseNumber(entity.baselineCalories / factor, maxDecimals = 3))
-    }
-    var protein by remember {
-        mutableStateOf(PortionRatioEngine.formatPreciseNumber(entity.baselineProteinGrams / factor, maxDecimals = 2))
-    }
-    var carbs by remember {
-        mutableStateOf(PortionRatioEngine.formatPreciseNumber(entity.baselineCarbsGrams / factor, maxDecimals = 2))
-    }
-    var fat by remember {
-        mutableStateOf(PortionRatioEngine.formatPreciseNumber(entity.baselineFatGrams / factor, maxDecimals = 2))
-    }
+    val localizedDetailedUnit = AppLocaleHelper.localizeDetailedUnit(context, selectedDetailedUnit)
+    val needsTranslationOnSave = isNonEnglish && (
+        isAddMode ||
+            FoodTranslationRepository.canonicalKey(foodName) !=
+            FoodTranslationRepository.canonicalKey(initialLocalizedName) ||
+            FoodTranslationRepository.canonicalKey(friendlyUnit) !=
+            FoodTranslationRepository.canonicalKey(initialLocalizedFriendlyUnit)
+        )
 
     val screenHeightDp = LocalConfiguration.current.screenHeightDp
-    val maxDialogHeight = (screenHeightDp * 0.58f).dp.coerceIn(260.dp, 460.dp)
+    val maxDialogHeight = (screenHeightDp * 0.62f).dp.coerceIn(280.dp, 500.dp)
 
     AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.saved_chart_edit_dialog_title)) },
+        onDismissRequest = {
+            if (!isSaving) onDismiss()
+        },
+        title = {
+            Text(
+                stringResource(
+                    if (isAddMode) R.string.saved_chart_add_dialog_title else R.string.saved_chart_edit_dialog_title
+                )
+            )
+        },
         text = {
             Column(
                 modifier = Modifier
@@ -509,34 +662,80 @@ fun EditSavedFoodDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
+                OutlinedTextField(
+                    value = foodName,
+                    onValueChange = {
+                        foodName = it
+                        saveError = null
+                        saveErrorNeedsAiSettings = false
+                    },
+                    label = {
                         Text(
-                            text = localizedTitle,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
+                            text = stringResource(R.string.saved_chart_food_name_label),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
+                    },
+                    enabled = !isSaving,
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
+                    value = friendlyUnit,
+                    onValueChange = {
+                        friendlyUnit = it
+                        saveError = null
+                        saveErrorNeedsAiSettings = false
+                    },
+                    label = {
                         Text(
-                            text = stringResource(
-                                R.string.saved_chart_ratio_per_unit,
-                                localizedFriendlyUnit.ifBlank { stringResource(R.string.saved_chart_default_unit) }
-                            ),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = stringResource(R.string.saved_chart_unit_name_label),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    placeholder = {
+                        Text(stringResource(R.string.saved_chart_unit_name_placeholder))
+                    },
+                    supportingText = {
+                        val unitPreview = friendlyUnit.trim()
+                            .ifBlank { stringResource(R.string.saved_chart_default_unit) }
+                        Text(stringResource(R.string.saved_chart_ratio_per_unit, unitPreview))
+                    },
+                    enabled = !isSaving,
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Text(
+                    text = stringResource(R.string.saved_chart_detailed_unit_label),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    unitOptions.forEach { unit ->
+                        FilterChip(
+                            selected = selectedDetailedUnit == unit,
+                            onClick = {
+                                if (!isSaving) {
+                                    selectedDetailedUnit = unit
+                                }
+                            },
+                            label = { Text(AppLocaleHelper.localizeDetailedUnit(context, unit)) }
                         )
                     }
                 }
 
                 OutlinedTextField(
                     value = detailedAmount,
-                    onValueChange = { detailedAmount = it },
+                    onValueChange = {
+                        detailedAmount = it
+                        saveError = null
+                    },
                     label = {
                         Text(
                             text = stringResource(R.string.saved_chart_exact_qty_label, localizedDetailedUnit),
@@ -546,6 +745,7 @@ fun EditSavedFoodDialog(
                         )
                     },
                     suffix = { Text(localizedDetailedUnit) },
+                    enabled = !isSaving,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -563,6 +763,7 @@ fun EditSavedFoodDialog(
                                 overflow = TextOverflow.Ellipsis
                             )
                         },
+                        enabled = !isSaving,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -578,6 +779,7 @@ fun EditSavedFoodDialog(
                                 overflow = TextOverflow.Ellipsis
                             )
                         },
+                        enabled = !isSaving,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -596,6 +798,7 @@ fun EditSavedFoodDialog(
                                 overflow = TextOverflow.Ellipsis
                             )
                         },
+                        enabled = !isSaving,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -611,44 +814,132 @@ fun EditSavedFoodDialog(
                                 overflow = TextOverflow.Ellipsis
                             )
                         },
+                        enabled = !isSaving,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
                 }
+
+                if (needsTranslationOnSave) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Info,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier
+                                    .padding(top = 1.dp)
+                                    .size(16.dp)
+                            )
+                            Text(
+                                text = stringResource(
+                                    if (isBuiltInMode) {
+                                        R.string.saved_chart_translate_note_builtin
+                                    } else {
+                                        R.string.saved_chart_translate_note_byok
+                                    }
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        }
+                    }
+                }
+
+                if (saveError != null) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = saveError.orEmpty(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                            if (saveErrorNeedsAiSettings) {
+                                OutlinedButton(
+                                    onClick = onOpenAiSettings,
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Text(stringResource(R.string.nav_settings))
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         confirmButton = {
-            TextButton(
-                onClick = {
-                    val dAmt = detailedAmount.replace(',', '.').toDoubleOrNull() ?: dispDetailedAmt
-                    val cal = calories.replace(',', '.').toDoubleOrNull() ?: 0.0
-                    val p = protein.replace(',', '.').toDoubleOrNull() ?: 0.0
-                    val c = carbs.replace(',', '.').toDoubleOrNull() ?: 0.0
-                    val f = fat.replace(',', '.').toDoubleOrNull() ?: 0.0
-
-                    val baseline = UnitConverter.canonicalizeFoodBaseline(
-                        FoodBaseline(
-                            friendlyAmount = 1.0,
-                            friendlyUnit = entity.friendlyUnit.ifBlank { "serving" },
-                            detailedAmount = dAmt,
-                            detailedUnit = dispDetailedUnit,
-                            calories = cal,
-                            proteinGrams = p,
-                            carbsGrams = c,
-                            fatGrams = f
-                        )
-                    )
-
-                    onSave(baseline)
-                }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(stringResource(R.string.action_save))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_cancel))
+                OutlinedButton(
+                    onClick = onDismiss,
+                    enabled = !isSaving,
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+                Button(
+                    onClick = {
+                        isSaving = true
+                        saveError = null
+                        saveErrorNeedsAiSettings = false
+                        val dAmt = detailedAmount.replace(',', '.').toDoubleOrNull()
+                        val cal = if (calories.isBlank()) 0.0 else calories.replace(',', '.').toDoubleOrNull()
+                        val p = if (protein.isBlank()) 0.0 else protein.replace(',', '.').toDoubleOrNull()
+                        val c = if (carbs.isBlank()) 0.0 else carbs.replace(',', '.').toDoubleOrNull()
+                        val f = if (fat.isBlank()) 0.0 else fat.replace(',', '.').toDoubleOrNull()
+
+                        onSubmit(foodName, friendlyUnit, dAmt, selectedDetailedUnit, cal, p, c, f) { outcome ->
+                            isSaving = false
+                            when (outcome) {
+                                is SavedFoodSaveOutcome.Success -> onDismiss()
+                                is SavedFoodSaveOutcome.Error -> {
+                                    saveError = outcome.message
+                                    saveErrorNeedsAiSettings = outcome.needsAiSettings
+                                }
+                            }
+                        }
+                    },
+                    enabled = !isSaving,
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    if (isSaving) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = if (needsTranslationOnSave) {
+                                stringResource(R.string.saved_chart_translating_saving)
+                            } else {
+                                stringResource(R.string.action_save)
+                            },
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    } else {
+                        Text(stringResource(R.string.action_save))
+                    }
+                }
             }
         }
     )

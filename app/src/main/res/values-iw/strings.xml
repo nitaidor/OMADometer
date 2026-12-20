@@ -241,6 +241,8 @@
     <string name="weight_day_1">יום 1</string>
     <string name="weight_day_n">יום %d</string>
     <string name="weight_dashed_desired">קו מקווקו: משקל יעד (%s)</string>
+    <string name="weight_zoom_in_desc">הגדלה אופקית</string>
+    <string name="weight_zoom_out_desc">הקטנה אופקית</string>
 
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">יומן ארוחות</string>
@@ -399,6 +401,21 @@
     <string name="saved_chart_edit_desc">עריכת %s</string>
     <string name="saved_chart_remove_desc">הסרת %s</string>
     <string name="saved_chart_edit_dialog_title">עריכת יחס מזון שמור</string>
+    <string name="saved_chart_add_action">הוספת מזון שמור</string>
+    <string name="saved_chart_add_dialog_title">הוספת מזון שמור</string>
+    <string name="saved_chart_food_name_label">שם המזון</string>
+    <string name="saved_chart_unit_name_label">שם היחידה (הכמות נשארת 1)</string>
+    <string name="saved_chart_unit_name_placeholder">לדוגמה: פרוסה, כוס, תפוח אדמה</string>
+    <string name="saved_chart_detailed_unit_label">יחידה מדויקת</string>
+    <string name="saved_chart_name_required">אנא הזן שם מזון.</string>
+    <string name="saved_chart_unit_required">אנא הזן שם יחידה.</string>
+    <string name="saved_chart_amount_invalid">אנא הזן כמות מדויקת גדולה מ-0.</string>
+    <string name="saved_chart_duplicate_name">כבר קיים מזון שמור בשם זה.</string>
+    <string name="saved_chart_ai_required_to_translate">הוספה או שינוי שם של מזונות בשפה זו מתרגמים אותם לאנגלית באמצעות AI. אנא התחבר או הוסף מפתח API תחילה.</string>
+    <string name="saved_chart_translate_failed">לא ניתן היה לתרגם את שם המזון או היחידה. אנא נסה שוב.</string>
+    <string name="saved_chart_translate_note_builtin">שמירת מזון חדש או מזון ששמו שונה מתרגמת את שמו ואת היחידה לאנגלית באמצעות בקשה אחת מתוך מגבלת השימוש ההוגן היומית שלך.</string>
+    <string name="saved_chart_translate_note_byok">שמירת מזון חדש או מזון ששמו שונה מתרגמת את שמו ואת היחידה לאנגלית באמצעות בקשה אחת עם מפתח ה-API הפעיל שלך.</string>
+    <string name="saved_chart_translating_saving">מתרגם...</string>
     <string name="saved_chart_ratio_per_unit">יחס ל-1 %s</string>
     <string name="saved_chart_default_unit">יחידה</string>
     <string name="saved_chart_exact_qty_label">כמות מדויקת (%s)</string>
@@ -440,7 +457,7 @@
     <string name="settings_weighin_reminder_time">שעת תזכורת שקילה</string>
     <string name="settings_targets_section">יעדי תזונה יומיים</string>
     <string name="settings_auto_targets_title">יעדים אוטומטיים (AI)</string>
-    <string name="settings_auto_targets_desc">שואב אוטומטית את השקילה האחרונה, הגובה, הגיל (מתאריך הלידה), המין הביולוגי ומשקל היעד (אם הוגדר) כדי לבקש מה-AI הפעיל יעדי צריכת מזון ושריפה יומיים מומלצים.</string>
+    <string name="settings_auto_targets_desc">משתמש אוטומטית בשקילה האחרונה, בגובה, בגיל (מתאריך הלידה), במין הביולוגי ובמשקל היעד (אם הוגדר) כדי לבקש מה-AI הפעיל יעדים יומיים מומלצים לתזונה ולשריפת קלוריות.</string>
     <string name="settings_auto_targets_missing">חסר לחישוב יעדים אוטומטיים: %s.</string>
     <string name="settings_calculating_ai_targets">מחשב יעדי AI...</string>
     <string name="settings_recalculate_now">חשב מחדש כעת</string>

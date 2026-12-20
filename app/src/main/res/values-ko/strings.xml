@@ -239,6 +239,8 @@
     <string name="weight_day_1">1일</string>
     <string name="weight_day_n">%d일</string>
     <string name="weight_dashed_desired">점선: 목표 체중 (%s)</string>
+    <string name="weight_zoom_in_desc">가로로 확대</string>
+    <string name="weight_zoom_out_desc">가로로 축소</string>
 
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">식사 캘린더</string>
@@ -396,6 +398,21 @@
     <string name="saved_chart_edit_desc">%s 편집</string>
     <string name="saved_chart_remove_desc">%s 제거</string>
     <string name="saved_chart_edit_dialog_title">저장된 음식 비율 편집</string>
+    <string name="saved_chart_add_action">저장된 음식 추가</string>
+    <string name="saved_chart_add_dialog_title">저장된 음식 추가</string>
+    <string name="saved_chart_food_name_label">음식 이름</string>
+    <string name="saved_chart_unit_name_label">단위 이름 (수량은 1 유지)</string>
+    <string name="saved_chart_unit_name_placeholder">예: 조각, 컵, 감자</string>
+    <string name="saved_chart_detailed_unit_label">정확한 단위</string>
+    <string name="saved_chart_name_required">음식 이름을 입력해 주세요.</string>
+    <string name="saved_chart_unit_required">단위 이름을 입력해 주세요.</string>
+    <string name="saved_chart_amount_invalid">0보다 큰 정확한 수량을 입력해 주세요.</string>
+    <string name="saved_chart_duplicate_name">같은 이름의 저장된 음식이 이미 있습니다.</string>
+    <string name="saved_chart_ai_required_to_translate">이 언어에서 음식을 추가하거나 이름을 변경하면 AI로 영어로 번역됩니다. 먼저 로그인하거나 API 키를 추가해 주세요.</string>
+    <string name="saved_chart_translate_failed">음식 이름 또는 단위를 번역하지 못했습니다. 다시 시도해 주세요.</string>
+    <string name="saved_chart_translate_note_builtin">새 음식이나 이름이 변경된 음식을 저장하면 일일 공정 사용량 한도에서 요청 1회를 사용해 이름과 단위를 영어로 번역합니다.</string>
+    <string name="saved_chart_translate_note_byok">새 음식이나 이름이 변경된 음식을 저장하면 활성 API 키로 요청 1회를 사용해 이름과 단위를 영어로 번역합니다.</string>
+    <string name="saved_chart_translating_saving">번역 중...</string>
     <string name="saved_chart_ratio_per_unit">1 %s당 비율</string>
     <string name="saved_chart_default_unit">단위</string>
     <string name="saved_chart_exact_qty_label">정확한 수량 (%s)</string>

@@ -241,6 +241,8 @@
     <string name="weight_day_1">Day 1</string>
     <string name="weight_day_n">Day %d</string>
     <string name="weight_dashed_desired">Dashed line: Desired weight (%s)</string>
+    <string name="weight_zoom_in_desc">Zoom in horizontally</string>
+    <string name="weight_zoom_out_desc">Zoom out horizontally</string>
 
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">Meal Calendar</string>
@@ -399,6 +401,21 @@
     <string name="saved_chart_edit_desc">Edit %s</string>
     <string name="saved_chart_remove_desc">Remove %s</string>
     <string name="saved_chart_edit_dialog_title">Edit Saved Food Ratio</string>
+    <string name="saved_chart_add_action">Add saved food</string>
+    <string name="saved_chart_add_dialog_title">Add Saved Food</string>
+    <string name="saved_chart_food_name_label">Food name</string>
+    <string name="saved_chart_unit_name_label">Unit name (qty stays 1)</string>
+    <string name="saved_chart_unit_name_placeholder">e.g. slice, cup, potato</string>
+    <string name="saved_chart_detailed_unit_label">Exact unit</string>
+    <string name="saved_chart_name_required">Please enter a food name.</string>
+    <string name="saved_chart_unit_required">Please enter a unit name.</string>
+    <string name="saved_chart_amount_invalid">Please enter an exact quantity greater than 0.</string>
+    <string name="saved_chart_duplicate_name">A saved food with that name already exists.</string>
+    <string name="saved_chart_ai_required_to_translate">Adding or renaming foods in this language translates them to English via AI. Please sign in or add an API key first.</string>
+    <string name="saved_chart_translate_failed">Could not translate the food name or unit. Please try again.</string>
+    <string name="saved_chart_translate_note_builtin">Saving a new or renamed food translates its name and unit to English using 1 request from your daily fair-use limit.</string>
+    <string name="saved_chart_translate_note_byok">Saving a new or renamed food translates its name and unit to English using 1 request with your active API key.</string>
+    <string name="saved_chart_translating_saving">Translating...</string>
     <string name="saved_chart_ratio_per_unit">Ratio per 1 %s</string>
     <string name="saved_chart_default_unit">unit</string>
     <string name="saved_chart_exact_qty_label">Exact Qty (%s)</string>

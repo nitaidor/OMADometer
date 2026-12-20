@@ -198,7 +198,7 @@ class OpenAiFoodClient(
         provider: AiProvider
     ): Map<String, String> {
         val cleaned = englishTerms.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
-        if (cleaned.isEmpty() || targetLanguage.resolveEffective() == AppLanguage.EN) {
+        if (cleaned.isEmpty()) {
             return emptyMap()
         }
         val userContent = buildJsonArray {

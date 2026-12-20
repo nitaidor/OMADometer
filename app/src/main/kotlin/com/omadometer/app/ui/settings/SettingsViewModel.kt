@@ -18,12 +18,15 @@ import com.omadometer.app.data.repository.FoodConversionStore
 import com.omadometer.app.data.repository.FoodTranslationRepository
 import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.data.repository.WeighInRepository
+import com.omadometer.app.domain.logic.FoodNameNormalizer
+import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.domain.model.DashboardVisibilityConfig
 import com.omadometer.app.domain.model.DateFormatPreference
+import com.omadometer.app.domain.model.FoodBaseline
 import com.omadometer.app.domain.model.MeasurementUnitPreference
 import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.OmadScheduleConfig
@@ -44,6 +47,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+
+sealed interface SavedFoodSaveOutcome {
+    data object Success : SavedFoodSaveOutcome
+    data class Error(val message: String, val needsAiSettings: Boolean = false) : SavedFoodSaveOutcome
+}
 
 sealed interface LanguageSwitchState {
     data object Idle : LanguageSwitchState
@@ -493,6 +501,158 @@ class SettingsViewModel(
             foodConversionRepository.clearAll()
             statusMessageFlow.value = str(R.string.vm_saved_chart_cleared)
         }
+    }
+
+    suspend fun saveManualOrEditedSavedFood(
+        existingEntity: SavedFoodConversionEntity?,
+        enteredName: String,
+        enteredFriendlyUnit: String,
+        detailedAmount: Double?,
+        detailedUnit: String,
+        calories: Double?,
+        proteinGrams: Double?,
+        carbsGrams: Double?,
+        fatGrams: Double?
+    ): SavedFoodSaveOutcome {
+        val cleanName = FoodTranslationRepository.canonicalKey(enteredName)
+        val cleanUnit = FoodTranslationRepository.canonicalKey(enteredFriendlyUnit)
+        if (cleanName.isEmpty()) {
+            return SavedFoodSaveOutcome.Error(str(R.string.saved_chart_name_required))
+        }
+        if (cleanUnit.isEmpty()) {
+            return SavedFoodSaveOutcome.Error(str(R.string.saved_chart_unit_required))
+        }
+        if (detailedAmount == null || !detailedAmount.isFinite() || detailedAmount <= 0.0) {
+            return SavedFoodSaveOutcome.Error(str(R.string.saved_chart_amount_invalid))
+        }
+        val cal = (calories ?: 0.0).takeIf { it.isFinite() && it >= 0.0 } ?: 0.0
+        val p = (proteinGrams ?: 0.0).takeIf { it.isFinite() && it >= 0.0 } ?: 0.0
+        val c = (carbsGrams ?: 0.0).takeIf { it.isFinite() && it >= 0.0 } ?: 0.0
+        val f = (fatGrams ?: 0.0).takeIf { it.isFinite() && it >= 0.0 } ?: 0.0
+
+        val settings = settingsRepository.getCurrentSettings()
+        val sysLocale = AppLocaleHelper.systemLocale()
+        val effectiveLang = settings.languagePreference.resolveEffective(sysLocale)
+        val localizedCtx = settingsRepository.currentLocalizedContext()
+
+        val finalEnglishName: String
+        val finalEnglishUnit: String
+        var translationsToSave: Map<String, String> = emptyMap()
+
+        if (effectiveLang == AppLanguage.EN) {
+            finalEnglishName = cleanName
+            finalEnglishUnit = cleanUnit
+        } else {
+            val currentTranslations = foodTranslationRepository.getTranslationsMap(effectiveLang)
+            val prevLocName = existingEntity?.let {
+                FoodTranslationRepository.localize(it.displayName, currentTranslations)
+            }
+            val prevLocUnit = existingEntity?.let {
+                FoodTranslationRepository.localize(it.friendlyUnit, currentTranslations)
+            }
+            val nameChanged = existingEntity == null || cleanName != prevLocName
+            val unitChanged = existingEntity == null || cleanUnit != prevLocUnit
+
+            if (!nameChanged && !unitChanged && existingEntity != null) {
+                finalEnglishName = existingEntity.displayName
+                finalEnglishUnit = existingEntity.friendlyUnit
+            } else {
+                val termsToTranslate = buildList {
+                    if (nameChanged) add(cleanName)
+                    if (unitChanged) add(cleanUnit)
+                }.distinct()
+                val keyPair = settingsRepository.getActiveApiKeyWithProvider()
+                if (!settings.hasActiveAiCredential || keyPair == null) {
+                    return SavedFoodSaveOutcome.Error(
+                        message = str(R.string.saved_chart_ai_required_to_translate),
+                        needsAiSettings = true
+                    )
+                }
+                val translatedMap = try {
+                    foodAiClient.translateFoodTerms(
+                        apiKey = keyPair.second,
+                        englishTerms = termsToTranslate,
+                        targetLanguage = AppLanguage.EN,
+                        provider = keyPair.first
+                    )
+                } catch (cancel: CancellationException) {
+                    throw cancel
+                } catch (e: GeminiApiException) {
+                    syncKeyStatusAfterLanguageError(settings, e.kind, e.message)
+                    return SavedFoodSaveOutcome.Error(
+                        message = AiErrorLocalizer.localizeException(
+                            context = localizedCtx,
+                            error = e,
+                            isBuiltInMode = settings.aiAccessMode == AiAccessMode.BUILT_IN
+                        ),
+                        needsAiSettings = e.kind == GeminiErrorKind.UNAUTHORIZED
+                    )
+                } catch (e: Exception) {
+                    return SavedFoodSaveOutcome.Error(
+                        message = AiErrorLocalizer.localizeNetworkOrServerMessage(
+                            context = localizedCtx,
+                            rawMessage = e.localizedMessage
+                        ) ?: str(R.string.saved_chart_translate_failed)
+                    )
+                }
+
+                val enName = if (nameChanged) {
+                    translatedMap[cleanName]?.let { FoodTranslationRepository.canonicalKey(it) }
+                        ?.takeIf { it.isNotEmpty() }
+                        ?: return SavedFoodSaveOutcome.Error(str(R.string.saved_chart_translate_failed))
+                } else {
+                    existingEntity!!.displayName
+                }
+                val enUnit = if (unitChanged) {
+                    translatedMap[cleanUnit]?.let { FoodTranslationRepository.canonicalKey(it) }
+                        ?.takeIf { it.isNotEmpty() }
+                        ?: return SavedFoodSaveOutcome.Error(str(R.string.saved_chart_translate_failed))
+                } else {
+                    existingEntity!!.friendlyUnit
+                }
+                finalEnglishName = enName
+                finalEnglishUnit = enUnit
+                translationsToSave = buildMap {
+                    if (nameChanged) put(enName, cleanName)
+                    if (unitChanged) put(enUnit, cleanUnit)
+                }
+            }
+        }
+
+        val newNormalized = FoodNameNormalizer.normalize(finalEnglishName)
+        if (newNormalized.isEmpty()) {
+            return SavedFoodSaveOutcome.Error(str(R.string.saved_chart_name_required))
+        }
+        if (existingEntity == null || existingEntity.normalizedName != newNormalized) {
+            val conflict = foodConversionRepository.getAllList()
+                .firstOrNull { it.normalizedName == newNormalized }
+            if (conflict != null) {
+                return SavedFoodSaveOutcome.Error(str(R.string.saved_chart_duplicate_name))
+            }
+        }
+
+        val baseline = UnitConverter.canonicalizeFoodBaseline(
+            FoodBaseline(
+                friendlyAmount = 1.0,
+                friendlyUnit = finalEnglishUnit,
+                detailedAmount = detailedAmount,
+                detailedUnit = detailedUnit,
+                calories = cal,
+                proteinGrams = p,
+                carbsGrams = c,
+                fatGrams = f
+            )
+        )
+
+        foodConversionRepository.replaceEntry(
+            oldNormalizedName = existingEntity?.normalizedName,
+            newDisplayName = finalEnglishName,
+            baseline = baseline
+        )
+        if (translationsToSave.isNotEmpty()) {
+            foodTranslationRepository.saveTranslations(effectiveLang, translationsToSave)
+        }
+        return SavedFoodSaveOutcome.Success
     }
 
     fun dismissLanguageDialog() {
