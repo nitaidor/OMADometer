@@ -293,7 +293,7 @@
     <string name="batch_saved_section_title">保存済み食品換算表</string>
     <string name="batch_browse_saved">保存済みを一覧</string>
     <string name="batch_browse_count">一覧 (%d)</string>
-    <string name="batch_selected_from_chart">保存済み表から選択 (%d):</string>
+    <string name="batch_selected_from_chart">保存済み食品から選択 (%d):</string>
 
     <!-- Meal Editor & Meal Details -->
     <string name="meal_date_title">食事日</string>

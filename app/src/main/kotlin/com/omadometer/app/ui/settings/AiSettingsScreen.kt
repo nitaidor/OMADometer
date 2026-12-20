@@ -27,13 +27,13 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,24 +42,29 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.omadometer.app.AiSettingsInitialDialog
 import com.omadometer.app.R
 import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.AiProvider
-import com.omadometer.app.domain.model.ApiKeyValidationStatus
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AiSettingsScreen(
     viewModel: SettingsViewModel,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    initialDialog: AiSettingsInitialDialog = AiSettingsInitialDialog.NONE
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val settings = state.settings
     val snackbarHostState = remember { SnackbarHostState() }
 
-    var showApiKeysDialog by remember { mutableStateOf(false) }
-    var showBuiltInAiDialog by remember { mutableStateOf(false) }
+    var showApiKeysDialog by rememberSaveable {
+        mutableStateOf(initialDialog == AiSettingsInitialDialog.API_KEYS)
+    }
+    var showBuiltInAiDialog by rememberSaveable {
+        mutableStateOf(initialDialog == AiSettingsInitialDialog.BUILT_IN_ACCOUNT)
+    }
 
     LaunchedEffect(state.statusMessage) {
         val msg = state.statusMessage
@@ -94,6 +99,7 @@ fun AiSettingsScreen(
             onSignIn = { username, password, onSuccess ->
                 viewModel.signInBuiltInAi(username, password, onSuccess)
             },
+            onCheckAccount = viewModel::checkBuiltInAi,
             onSignOut = viewModel::signOutBuiltInAi
         )
     }
@@ -241,15 +247,6 @@ fun AiSettingsScreen(
                                     }
                                 }
                             }
-                            if (builtIn.isConfigured) {
-                                TextButton(
-                                    onClick = { viewModel.checkBuiltInAi() },
-                                    enabled = builtIn.validationStatus != ApiKeyValidationStatus.CHECKING,
-                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-                                ) {
-                                    Text(stringResource(R.string.settings_action_check), maxLines = 1, softWrap = false)
-                                }
-                            }
                         }
                     }
                 }
@@ -335,14 +332,6 @@ fun AiSettingsScreen(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                }
-                            }
-                            if (activeKey != null) {
-                                TextButton(
-                                    onClick = { viewModel.checkActiveApiKey() },
-                                    enabled = activeKey.validationStatus != ApiKeyValidationStatus.CHECKING
-                                ) {
-                                    Text(stringResource(R.string.settings_action_check_key), maxLines = 1, softWrap = false)
                                 }
                             }
                         }

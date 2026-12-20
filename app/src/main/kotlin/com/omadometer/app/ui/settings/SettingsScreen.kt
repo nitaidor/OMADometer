@@ -230,7 +230,7 @@ fun SettingsScreen(
                 SettingsNavigationRowCard(
                     icon = Icons.Default.Palette,
                     title = stringResource(R.string.settings_appearance_section),
-                    subtitle = "$themeLabel \u00B7 $unitLabel \u00B7 $langLabel \u00B7 $clockLabel \u00B7 $dateLabel",
+                    subtitle = "$langLabel \u00B7 $themeLabel \u00B7 $unitLabel \u00B7 $clockLabel \u00B7 $dateLabel",
                     onClick = onOpenAppearanceSettings
                 )
             }

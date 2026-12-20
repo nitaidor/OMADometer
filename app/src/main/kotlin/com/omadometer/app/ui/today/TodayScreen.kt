@@ -114,7 +114,9 @@ fun TodayScreen(
     onActivityClick: (dateIso: String, activityId: String) -> Unit,
     onOpenWeightTab: () -> Unit,
     onOpenSettings: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenApiKeysDialog: () -> Unit = onOpenSettings,
+    onOpenBuiltInAccountDialog: () -> Unit = onOpenSettings
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -173,6 +175,8 @@ fun TodayScreen(
             onMealClick = { mealId -> onMealClick(state.todayDate.toString(), mealId) },
             onActivityClick = { activityId -> onActivityClick(state.todayDate.toString(), activityId) },
             onOpenSettings = onOpenSettings,
+            onOpenApiKeysDialog = onOpenApiKeysDialog,
+            onOpenBuiltInAccountDialog = onOpenBuiltInAccountDialog,
             modifier = Modifier.fillMaxSize()
         )
 
@@ -199,7 +203,9 @@ fun TodayContent(
     onMealClick: (String) -> Unit,
     onActivityClick: (String) -> Unit,
     onOpenSettings: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenApiKeysDialog: () -> Unit = onOpenSettings,
+    onOpenBuiltInAccountDialog: () -> Unit = onOpenSettings
 ) {
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     LaunchedEffect(Unit) {
@@ -277,7 +283,7 @@ fun TodayContent(
                         Spacer(modifier = Modifier.width(8.dp))
                         val setupTint = MaterialTheme.colorScheme.onTertiaryContainer
                         OutlinedButton(
-                            onClick = onOpenSettings,
+                            onClick = onOpenApiKeysDialog,
                             shape = RoundedCornerShape(12.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                             border = BorderStroke(1.dp, setupTint.copy(alpha = 0.55f)),
@@ -337,7 +343,7 @@ fun TodayContent(
                             }
                             Spacer(modifier = Modifier.width(8.dp))
                             OutlinedButton(
-                                onClick = onOpenSettings,
+                                onClick = onOpenBuiltInAccountDialog,
                                 shape = RoundedCornerShape(12.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                                 border = BorderStroke(1.dp, contentTint.copy(alpha = 0.55f)),
@@ -398,7 +404,7 @@ fun TodayContent(
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                         OutlinedButton(
-                            onClick = onOpenSettings,
+                            onClick = onOpenApiKeysDialog,
                             shape = RoundedCornerShape(12.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                             border = BorderStroke(1.dp, contentTint.copy(alpha = 0.55f)),

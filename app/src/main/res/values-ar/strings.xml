@@ -48,7 +48,7 @@
     <string name="unit_hour_short">س</string>
     <string name="unit_minute_short">د</string>
     <string name="unit_second_short">ث</string>
-    <string name="unit_years_short">%d س</string>
+    <string name="unit_years_short">%d سنة</string>
     <string name="unit_years_full">%d سنة</string>
     <string name="label_bmi_value">مؤشر كتلة الجسم %s</string>
     <string name="macro_short_p">ب</string>
@@ -301,7 +301,7 @@
     <string name="batch_saved_section_title">جدول الأطعمة المحفوظة</string>
     <string name="batch_browse_saved">تصفح المحفوظة</string>
     <string name="batch_browse_count">تصفح (%d)</string>
-    <string name="batch_selected_from_chart">المحدد من الجدول المحفوظ (%d):</string>
+    <string name="batch_selected_from_chart">المحدد من الأطعمة المحفوظة (%d):</string>
 
     <!-- Meal Editor & Meal Details -->
     <string name="meal_date_title">تاريخ الوجبة</string>

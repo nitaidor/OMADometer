@@ -441,13 +441,17 @@ fun TextBatchEntryScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = stringResource(R.string.batch_saved_section_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    if (selectedSaved.isNotEmpty()) {
+                        Text(
+                            text = stringResource(R.string.batch_selected_from_chart, selectedSaved.size),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                    } else {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
                     FilledTonalButton(
                         onClick = { showSavedMenuSheet = true },
                         modifier = Modifier.heightIn(min = 42.dp),
@@ -457,11 +461,7 @@ fun TextBatchEntryScreen(
                         Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (selectedSaved.isEmpty()) {
-                                stringResource(R.string.batch_browse_saved)
-                            } else {
-                                stringResource(R.string.batch_browse_count, selectedSaved.size)
-                            },
+                            text = stringResource(R.string.batch_browse_saved),
                             maxLines = 1,
                             softWrap = false
                         )
@@ -469,11 +469,6 @@ fun TextBatchEntryScreen(
                 }
 
                 if (selectedSaved.isNotEmpty()) {
-                    Text(
-                        text = stringResource(R.string.batch_selected_from_chart, selectedSaved.size),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),

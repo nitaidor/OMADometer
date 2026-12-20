@@ -48,7 +48,7 @@
     <string name="unit_hour_short">h</string>
     <string name="unit_minute_short">m</string>
     <string name="unit_second_short">s</string>
-    <string name="unit_years_short">%da</string>
+    <string name="unit_years_short">%d ans</string>
     <string name="unit_years_full">%d ans</string>
     <string name="label_bmi_value">IMC %s</string>
     <string name="macro_short_p">P</string>
@@ -295,7 +295,7 @@
     <string name="batch_saved_section_title">Tableau des aliments enregistrés</string>
     <string name="batch_browse_saved">Parcourir les enregistrés</string>
     <string name="batch_browse_count">Parcourir (%d)</string>
-    <string name="batch_selected_from_chart">Sélectionnés depuis le tableau enregistré (%d) :</string>
+    <string name="batch_selected_from_chart">Sélectionnés depuis Aliments enregistrés (%d) :</string>
 
     <!-- Meal Editor & Meal Details -->
     <string name="meal_date_title">Date du repas</string>

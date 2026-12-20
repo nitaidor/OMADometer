@@ -2,6 +2,9 @@ package com.omadometer.app.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,8 +43,10 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.omadometer.app.R
+import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.BuiltInAiConfig
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BuiltInAiDialog(
     config: BuiltInAiConfig,
@@ -50,6 +55,7 @@ fun BuiltInAiDialog(
     onClearError: () -> Unit,
     onDismiss: () -> Unit,
     onSignIn: (username: String, password: String, onSuccess: () -> Unit) -> Unit,
+    onCheckAccount: () -> Unit,
     onSignOut: () -> Unit
 ) {
     var username by remember { mutableStateOf("") }
@@ -118,11 +124,19 @@ fun BuiltInAiDialog(
                         }
                     }
 
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        OutlinedButton(
+                            onClick = onCheckAccount,
+                            enabled = config.validationStatus != ApiKeyValidationStatus.CHECKING,
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                        ) {
+                            Text(stringResource(R.string.settings_action_check))
+                        }
                         OutlinedButton(
                             onClick = {
                                 username = ""
@@ -133,14 +147,15 @@ fun BuiltInAiDialog(
                             colors = ButtonDefaults.outlinedButtonColors(
                                 contentColor = MaterialTheme.colorScheme.error
                             ),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                         ) {
                             Text(stringResource(R.string.action_sign_out))
                         }
-                        Spacer(modifier = Modifier.width(8.dp))
                         Button(
                             onClick = onDismiss,
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                         ) {
                             Text(stringResource(R.string.action_done))
                         }

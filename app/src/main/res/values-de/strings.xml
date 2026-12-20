@@ -48,7 +48,7 @@
     <string name="unit_hour_short">Std</string>
     <string name="unit_minute_short">Min</string>
     <string name="unit_second_short">Sek</string>
-    <string name="unit_years_short">%d J.</string>
+    <string name="unit_years_short">%d Jahre</string>
     <string name="unit_years_full">%d Jahre</string>
     <string name="label_bmi_value">BMI %s</string>
     <string name="macro_short_p">P</string>
@@ -295,7 +295,7 @@
     <string name="batch_saved_section_title">Gespeicherte Umrechnungstabelle</string>
     <string name="batch_browse_saved">Gespeicherte durchsuchen</string>
     <string name="batch_browse_count">Durchsuchen (%d)</string>
-    <string name="batch_selected_from_chart">Aus Tabelle ausgewählt (%d):</string>
+    <string name="batch_selected_from_chart">Aus Gespeicherte Lebensmittel ausgewählt (%d):</string>
 
     <!-- Meal Editor & Meal Details -->
     <string name="meal_date_title">Mahlzeit-Datum</string>

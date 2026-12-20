@@ -48,7 +48,7 @@
     <string name="unit_hour_short">ש׳</string>
     <string name="unit_minute_short">ד׳</string>
     <string name="unit_second_short">שנ׳</string>
-    <string name="unit_years_short">%d שנ׳</string>
+    <string name="unit_years_short">%d שנה</string>
     <string name="unit_years_full">%d שנים</string>
     <string name="label_bmi_value">BMI %s</string>
     <string name="macro_short_p">ח</string>
@@ -295,7 +295,7 @@
     <string name="batch_saved_section_title">טבלת מזונות שמורים</string>
     <string name="batch_browse_saved">עיון בשמורים</string>
     <string name="batch_browse_count">עיון (%d)</string>
-    <string name="batch_selected_from_chart">נבחרו מהטבלה השמורה (%d):</string>
+    <string name="batch_selected_from_chart">נבחרו ממזונות שמורים (%d):</string>
 
     <!-- Meal Editor & Meal Details -->
     <string name="meal_date_title">תאריך הארוחה</string>

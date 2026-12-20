@@ -1253,7 +1253,8 @@ private fun ExactAlarmsPermissionBanner() {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f)
         )
-        TextButton(
+        Spacer(modifier = Modifier.width(8.dp))
+        OutlinedButton(
             onClick = {
                 val exactIntent = Intent(
                     AndroidSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
@@ -1266,7 +1267,9 @@ private fun ExactAlarmsPermissionBanner() {
                     )
                     runCatching { context.startActivity(appDetailsIntent) }
                 }
-            }
+            },
+            shape = RoundedCornerShape(12.dp),
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
         ) {
             Text(stringResource(R.string.action_allow))
         }

@@ -48,7 +48,7 @@
     <string name="unit_hour_short">ч</string>
     <string name="unit_minute_short">м</string>
     <string name="unit_second_short">с</string>
-    <string name="unit_years_short">%d л.</string>
+    <string name="unit_years_short">возраст %d</string>
     <string name="unit_years_full">%d лет</string>
     <string name="label_bmi_value">ИМТ %s</string>
     <string name="macro_short_p">Б</string>
@@ -299,7 +299,7 @@
     <string name="batch_saved_section_title">Таблица сохранённых продуктов</string>
     <string name="batch_browse_saved">Обзор сохранённых</string>
     <string name="batch_browse_count">Обзор (%d)</string>
-    <string name="batch_selected_from_chart">Выбрано из таблицы (%d):</string>
+    <string name="batch_selected_from_chart">Выбрано из Сохранённых продуктов (%d):</string>
 
     <!-- Meal Editor & Meal Details -->
     <string name="meal_date_title">Дата приёма пищи</string>

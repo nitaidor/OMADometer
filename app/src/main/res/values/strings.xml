@@ -295,7 +295,7 @@
     <string name="batch_saved_section_title">Saved Foods Chart</string>
     <string name="batch_browse_saved">Browse Saved</string>
     <string name="batch_browse_count">Browse (%d)</string>
-    <string name="batch_selected_from_chart">Selected from saved chart (%d):</string>
+    <string name="batch_selected_from_chart">Selected from Saved Foods (%d):</string>
 
     <!-- Meal Editor & Meal Details -->
     <string name="meal_date_title">Meal Date</string>
