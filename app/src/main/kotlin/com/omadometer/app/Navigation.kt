@@ -44,6 +44,7 @@ import com.omadometer.app.ui.meal.MealEditorScreen
 import com.omadometer.app.ui.meal.MealEditorViewModel
 import com.omadometer.app.ui.meal.PhotoReviewScreen
 import com.omadometer.app.ui.meal.TextBatchEntryScreen
+import com.omadometer.app.ui.settings.AiSettingsScreen
 import com.omadometer.app.ui.settings.AppearanceSettingsScreen
 import com.omadometer.app.ui.settings.HelpScreen
 import com.omadometer.app.ui.settings.SavedChartScreen
@@ -511,6 +512,7 @@ fun MainNavigation() {
                 val renderSettings: @Composable () -> Unit = {
                     SettingsScreen(
                         viewModel = vm,
+                        onOpenAiSettings = { backStack.add(AiSettingsRoute) },
                         onOpenUserSettings = { backStack.add(UserSettingsRoute) },
                         onOpenAppearanceSettings = { backStack.add(AppearanceSettingsRoute) },
                         onOpenSavedChart = { backStack.add(SavedChartRoute) },
@@ -533,6 +535,27 @@ fun MainNavigation() {
                         selectedRoute = SettingsRoute,
                         onSelect = ::navigateTopLevel
                     ) { renderSettings() }
+                }
+            }
+
+            entry<AiSettingsRoute> {
+                SubRouteScaffold {
+                    val vm: SettingsViewModel = viewModel(
+                        factory = SettingsViewModel.Factory(
+                            settingsRepository = container.settingsRepository,
+                            mealRepository = container.mealRepository,
+                            foodConversionRepository = container.foodConversionRepository,
+                            foodTranslationRepository = container.foodTranslationRepository,
+                            weighInRepository = container.weighInRepository,
+                            foodAiClient = container.foodAiClient,
+                            automaticTargetsManager = container.automaticTargetsManager,
+                            reminderScheduler = container.reminderScheduler
+                        )
+                    )
+                    AiSettingsScreen(
+                        viewModel = vm,
+                        onBack = { backStack.removeLastOrNull() }
+                    )
                 }
             }
 
