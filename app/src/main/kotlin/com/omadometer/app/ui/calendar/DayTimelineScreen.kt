@@ -49,6 +49,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -56,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -92,13 +94,14 @@ import com.omadometer.app.util.DateTimeFormatters
 import java.io.File
 import java.time.LocalDate
 import java.time.LocalTime
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
-private val MINUTE_HEIGHT: Dp = 1.dp
-private val CARD_HEIGHT: Dp = 74.dp
-private val CARD_VERTICAL_MARGIN: Dp = 4.dp
-private val SLOT_HEIGHT: Dp = CARD_HEIGHT + CARD_VERTICAL_MARGIN * 2
-private val OMAD_SLOT_HEIGHT: Dp = 24.dp
+internal val MINUTE_HEIGHT: Dp = 1.dp
+internal val CARD_HEIGHT: Dp = 74.dp
+internal val CARD_VERTICAL_MARGIN: Dp = 4.dp
+internal val SLOT_HEIGHT: Dp = CARD_HEIGHT + CARD_VERTICAL_MARGIN * 2
+internal val OMAD_SLOT_HEIGHT: Dp = 24.dp
 private val TIMELINE_TOP_PAD: Dp = 10.dp
 private const val TOTAL_TIMELINE_HOURS = 24
 
@@ -215,8 +218,24 @@ fun DayTimelineScreen(
     val scrollState = rememberScrollState()
     val density = LocalDensity.current
 
-    val timelineLayout = remember(state.meals, state.activities, schedule) {
-        computeZeroDurationTimelineLayout(state.meals, state.activities, schedule)
+    val measuredCardHeights = remember(state.dateIso) { mutableStateMapOf<String, Dp>() }
+    val measuredHeightsSnapshot = measuredCardHeights.toMap()
+
+    val timelineLayout = remember(state.meals, state.activities, schedule, measuredHeightsSnapshot) {
+        computeZeroDurationTimelineLayout(
+            meals = state.meals,
+            activities = state.activities,
+            schedule = schedule,
+            measuredCardHeights = measuredHeightsSnapshot
+        )
+    }
+
+    val onCardHeightMeasured: (String, Dp) -> Unit = { key, heightDp ->
+        val clamped = heightDp.coerceAtLeast(CARD_HEIGHT)
+        val prev = measuredCardHeights[key]
+        if (prev == null || abs((prev - clamped).value) > 0.5f) {
+            measuredCardHeights[key] = clamped
+        }
     }
 
     val today = LocalDate.now()
@@ -361,7 +380,8 @@ fun DayTimelineScreen(
                             isSystem24Hour = isSystem24Hour,
                             is24HourDisplay = is24HourDisplay,
                             onMealClick = onMealClick,
-                            onActivityClick = onActivityClick
+                            onActivityClick = onActivityClick,
+                            onCardHeightMeasured = onCardHeightMeasured
                         )
                         Spacer(modifier = Modifier.height(72.dp))
                     }
@@ -399,7 +419,8 @@ fun DayTimelineScreen(
                             isSystem24Hour = isSystem24Hour,
                             is24HourDisplay = is24HourDisplay,
                             onMealClick = onMealClick,
-                            onActivityClick = onActivityClick
+                            onActivityClick = onActivityClick,
+                            onCardHeightMeasured = onCardHeightMeasured
                         )
                         Spacer(modifier = Modifier.height(72.dp))
                     }
@@ -409,23 +430,27 @@ fun DayTimelineScreen(
     }
 }
 
-private sealed interface TimelineEntry {
+internal sealed interface TimelineEntry {
+    val entryKey: String
     val minutesOfDay: Int
     val timestampEpochMs: Long
 
     data class Meal(val data: MealWithItems) : TimelineEntry {
+        override val entryKey: String get() = "meal_${data.meal.id}"
         override val minutesOfDay: Int get() = data.meal.minutesOfDay.coerceIn(0, 1439)
         override val timestampEpochMs: Long get() = data.meal.timestampEpochMs
     }
 
     data class Activity(val data: ActivityEntity) : TimelineEntry {
+        override val entryKey: String get() = "activity_${data.id}"
         override val minutesOfDay: Int get() = data.minutesOfDay.coerceIn(0, 1439)
         override val timestampEpochMs: Long get() = data.timestampEpochMs
     }
 }
 
-private data class TimelineLayoutData(
+internal data class TimelineLayoutData(
     val sortedEntries: List<TimelineEntry>,
+    val slotHeights: List<Dp>,
     val omadMarkerMinute: Int?,
     val omadMarkerTopDp: Dp?,
     val hourTops: List<Dp>,
@@ -434,24 +459,35 @@ private data class TimelineLayoutData(
 ) {
     fun minuteToY(minute: Int): Dp {
         val clamped = minute.coerceIn(0, 1440)
-        val entriesBefore = sortedEntries.count { it.minutesOfDay < clamped }
+        var slotsBefore = 0.dp
+        for (i in sortedEntries.indices) {
+            if (sortedEntries[i].minutesOfDay < clamped) {
+                slotsBefore += slotHeights[i]
+            }
+        }
         val omadBefore = if (omadMarkerMinute != null && omadMarkerMinute < clamped) {
             OMAD_SLOT_HEIGHT
         } else {
             0.dp
         }
-        return (MINUTE_HEIGHT * clamped) + (SLOT_HEIGHT * entriesBefore) + omadBefore
+        return (MINUTE_HEIGHT * clamped) + slotsBefore + omadBefore
     }
 }
 
-private fun computeZeroDurationTimelineLayout(
+internal fun computeZeroDurationTimelineLayout(
     meals: List<MealWithItems>,
     activities: List<ActivityEntity>,
-    schedule: DayScheduleAndTargets?
+    schedule: DayScheduleAndTargets?,
+    measuredCardHeights: Map<String, Dp> = emptyMap()
 ): TimelineLayoutData {
     val sortedEntries = (meals.map { TimelineEntry.Meal(it) } +
         activities.map { TimelineEntry.Activity(it) })
         .sortedWith(compareBy<TimelineEntry> { it.minutesOfDay }.thenBy { it.timestampEpochMs })
+
+    val slotHeights = sortedEntries.map { entry ->
+        val cardHeight = (measuredCardHeights[entry.entryKey] ?: CARD_HEIGHT).coerceAtLeast(CARD_HEIGHT)
+        cardHeight + CARD_VERTICAL_MARGIN * 2
+    }
 
     val omadMarkerMinute = if (schedule?.mode == OmadMode.SINGLE_MEAL_TIME) {
         schedule.startMinutesOfDay.coerceIn(0, 1439)
@@ -460,10 +496,16 @@ private fun computeZeroDurationTimelineLayout(
     }
 
     val omadMarkerTopDp = omadMarkerMinute?.let { m ->
-        val entriesBefore = sortedEntries.count { it.minutesOfDay < m }
-        (MINUTE_HEIGHT * m) + (SLOT_HEIGHT * entriesBefore)
+        var slotsBefore = 0.dp
+        for (i in sortedEntries.indices) {
+            if (sortedEntries[i].minutesOfDay < m) {
+                slotsBefore += slotHeights[i]
+            }
+        }
+        (MINUTE_HEIGHT * m) + slotsBefore
     }
 
+    var cumulativeSlots = 0.dp
     val positionedEntries = sortedEntries.mapIndexed { index, entry ->
         val minute = entry.minutesOfDay
         val omadBefore = if (omadMarkerMinute != null && omadMarkerMinute <= minute) {
@@ -471,27 +513,34 @@ private fun computeZeroDurationTimelineLayout(
         } else {
             0.dp
         }
-        val topDp = (MINUTE_HEIGHT * minute) + (SLOT_HEIGHT * index) + omadBefore + CARD_VERTICAL_MARGIN
+        val topDp = (MINUTE_HEIGHT * minute) + cumulativeSlots + omadBefore + CARD_VERTICAL_MARGIN
+        cumulativeSlots += slotHeights[index]
         entry to topDp
     }
 
     val hourTops = (0 until TOTAL_TIMELINE_HOURS).map { h ->
         val hourStart = h * 60
-        val entriesBefore = sortedEntries.count { it.minutesOfDay < hourStart }
+        var slotsBefore = 0.dp
+        for (i in sortedEntries.indices) {
+            if (sortedEntries[i].minutesOfDay < hourStart) {
+                slotsBefore += slotHeights[i]
+            }
+        }
         val omadBefore = if (omadMarkerMinute != null && omadMarkerMinute < hourStart) {
             OMAD_SLOT_HEIGHT
         } else {
             0.dp
         }
-        (MINUTE_HEIGHT * hourStart) + (SLOT_HEIGHT * entriesBefore) + omadBefore
+        (MINUTE_HEIGHT * hourStart) + slotsBefore + omadBefore
     }
 
     val totalHeight = (MINUTE_HEIGHT * 1440) +
-        (SLOT_HEIGHT * sortedEntries.size) +
+        cumulativeSlots +
         (if (omadMarkerMinute != null) OMAD_SLOT_HEIGHT else 0.dp)
 
     return TimelineLayoutData(
         sortedEntries = sortedEntries,
+        slotHeights = slotHeights,
         omadMarkerMinute = omadMarkerMinute,
         omadMarkerTopDp = omadMarkerTopDp,
         hourTops = hourTops,
@@ -721,9 +770,11 @@ private fun Vertical24HourTimeline(
     isSystem24Hour: Boolean,
     is24HourDisplay: Boolean,
     onMealClick: (String) -> Unit,
-    onActivityClick: (String) -> Unit
+    onActivityClick: (String) -> Unit,
+    onCardHeightMeasured: (entryKey: String, heightDp: Dp) -> Unit
 ) {
     val context = LocalContext.current
+    val density = LocalDensity.current
     val hourLabelWidth = if (is24HourDisplay) 52.dp else 64.dp
     val eventStartPadding = hourLabelWidth + 6.dp
 
@@ -857,7 +908,10 @@ private fun Vertical24HourTimeline(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .offset(y = topDp)
-                                .height(CARD_HEIGHT)
+                                .heightIn(min = CARD_HEIGHT)
+                                .onSizeChanged { sz ->
+                                    onCardHeightMeasured(entry.entryKey, with(density) { sz.height.toDp() })
+                                }
                         )
                     }
                     is TimelineEntry.Activity -> {
@@ -869,7 +923,10 @@ private fun Vertical24HourTimeline(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .offset(y = topDp)
-                                .height(CARD_HEIGHT)
+                                .heightIn(min = CARD_HEIGHT)
+                                .onSizeChanged { sz ->
+                                    onCardHeightMeasured(entry.entryKey, with(density) { sz.height.toDp() })
+                                }
                         )
                     }
                 }
@@ -908,7 +965,8 @@ private fun TimelineMealCard(
     ) {
         Row(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
+                .heightIn(min = CARD_HEIGHT)
                 .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -945,14 +1003,12 @@ private fun TimelineMealCard(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.Top
                 ) {
                     Text(
                         text = mealWithItems.meal.title.ifBlank { stringResource(R.string.default_meal_title) },
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -960,7 +1016,9 @@ private fun TimelineMealCard(
                         text = timeLabel,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
 
@@ -1010,7 +1068,8 @@ private fun TimelineActivityCard(
     ) {
         Row(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
+                .heightIn(min = CARD_HEIGHT)
                 .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -1036,14 +1095,12 @@ private fun TimelineActivityCard(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.Top
                 ) {
                     Text(
                         text = activity.title.ifBlank { stringResource(R.string.default_activity_title) },
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -1051,7 +1108,9 @@ private fun TimelineActivityCard(
                         text = timeLabel,
                         style = MaterialTheme.typography.labelSmall,
                         color = BurnAccent,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
 
