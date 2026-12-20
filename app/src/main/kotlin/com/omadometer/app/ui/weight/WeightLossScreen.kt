@@ -64,11 +64,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -85,7 +87,61 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.roundToInt
+
+internal data class WeightAxisScale(
+    val minVal: Double,
+    val maxVal: Double,
+    val ticksDescending: List<Double>
+)
+
+internal fun computeWeightAxisScale(
+    rawMin: Double,
+    rawMax: Double,
+    isImperial: Boolean
+): WeightAxisScale {
+    val baseStep = if (isImperial) 10.0 else 5.0
+    val candidateSteps = listOf(baseStep, baseStep * 2.0, baseStep * 4.0, baseStep * 8.0, baseStep * 16.0)
+    var chosenStep = candidateSteps.last()
+    var minVal = 0.0
+    var maxVal = chosenStep * 2.0
+    var intervals = 2
+
+    for (step in candidateSteps) {
+        var lo = (floor(rawMin / step) * step).coerceAtLeast(0.0)
+        var hi = ceil(rawMax / step) * step
+        if (hi <= lo) {
+            lo = (lo - step).coerceAtLeast(0.0)
+            hi = lo + step * 2.0
+        }
+        val count = ((hi - lo) / step).roundToInt().coerceAtLeast(1)
+        chosenStep = step
+        minVal = lo
+        maxVal = hi
+        intervals = count
+        if (count <= 6) break
+    }
+
+    val ticksDescending = (0..intervals).map { i -> maxVal - i * chosenStep }
+    return WeightAxisScale(
+        minVal = minVal,
+        maxVal = maxVal,
+        ticksDescending = ticksDescending
+    )
+}
+
+internal fun dayFractionToX(
+    dayFraction: Float,
+    w: Float,
+    zoom: Float,
+    pan: Float,
+    rtl: Boolean
+): Float {
+    val linearPos = dayFraction * (w * zoom) - pan
+    return if (rtl) w - linearPos else linearPos
+}
 
 @Composable
 fun WeightLossScreen(
@@ -621,12 +677,14 @@ private fun MonthlyWeightGraphCard(
     val goalColor = MaterialTheme.colorScheme.tertiary
     val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
     val surfaceColor = MaterialTheme.colorScheme.surface
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     var zoomScale by remember(month) { mutableFloatStateOf(1f) }
     var panOffsetPx by remember(month) { mutableFloatStateOf(0f) }
     var canvasWidthPx by remember { mutableFloatStateOf(0f) }
     val latestZoomScale by rememberUpdatedState(zoomScale)
     val latestPanOffsetPx by rememberUpdatedState(panOffsetPx)
     val latestCanvasWidthPx by rememberUpdatedState(canvasWidthPx)
+    val latestIsRtl by rememberUpdatedState(isRtl)
 
     fun applyZoom(targetScale: Float, anchorFraction: Float = 0.5f) {
         val currentScale = zoomScale
@@ -729,12 +787,9 @@ private fun MonthlyWeightGraphCard(
                 val allValues = if (desiredDisplay != null) displayValues + desiredDisplay else displayValues
                 val rawMin = allValues.minOrNull() ?: 0.0
                 val rawMax = allValues.maxOrNull() ?: 100.0
-                val (minVal, maxVal) = if ((rawMax - rawMin) < 0.01) {
-                    val half = if (isImperial) 2.0 else 1.0
-                    (rawMin - half).coerceAtLeast(0.0) to (rawMax + half)
-                } else {
-                    rawMin to rawMax
-                }
+                val axisScale = computeWeightAxisScale(rawMin, rawMax, isImperial)
+                val minVal = axisScale.minVal
+                val maxVal = axisScale.maxVal
                 val valRange = (maxVal - minVal).coerceAtLeast(0.1)
                 val daysInMonth = month.lengthOfMonth().coerceAtLeast(28)
 
@@ -801,27 +856,15 @@ private fun MonthlyWeightGraphCard(
                             .height(170.dp),
                         verticalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
-                            text = UnitConverter.formatDecimal(maxVal, 1),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                        Text(
-                            text = UnitConverter.formatDecimal((minVal + maxVal) / 2.0, 1),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                        Text(
-                            text = UnitConverter.formatDecimal(minVal, 1),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            softWrap = false
-                        )
+                        axisScale.ticksDescending.forEach { tick ->
+                            Text(
+                                text = UnitConverter.formatDecimal(tick, 0),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
                     }
 
                     Canvas(
@@ -860,10 +903,12 @@ private fun MonthlyWeightGraphCard(
                                             val curPan = latestPanOffsetPx
                                             if (width > 0f) {
                                                 val centroidX = pressed.map { it.position.x }.average().toFloat()
+                                                val anchorLinear = if (latestIsRtl) width - centroidX else centroidX
+                                                val signedPanDelta = if (latestIsRtl) panChange.x else -panChange.x
                                                 val newZoom = (curZoom * zoomChange).coerceIn(1f, 4f)
-                                                val virtualAnchor = (centroidX + curPan) / curZoom
+                                                val virtualAnchor = (anchorLinear + curPan) / curZoom
                                                 val maxPan = ((newZoom - 1f) * width).coerceAtLeast(0f)
-                                                val newPan = (virtualAnchor * newZoom - centroidX - panChange.x)
+                                                val newPan = (virtualAnchor * newZoom - anchorLinear + signedPanDelta)
                                                     .coerceIn(0f, maxPan)
                                                 zoomScale = newZoom
                                                 panOffsetPx = newPan
@@ -890,7 +935,8 @@ private fun MonthlyWeightGraphCard(
                                             if (horizontalPanLocked) {
                                                 val width = size.width.toFloat()
                                                 val maxPan = ((latestZoomScale - 1f) * width).coerceAtLeast(0f)
-                                                panOffsetPx = (latestPanOffsetPx - delta.x).coerceIn(0f, maxPan)
+                                                val signedDelta = if (latestIsRtl) delta.x else -delta.x
+                                                panOffsetPx = (latestPanOffsetPx + signedDelta).coerceIn(0f, maxPan)
                                                 if (change.positionChanged()) change.consume()
                                             }
                                         }
@@ -898,7 +944,8 @@ private fun MonthlyWeightGraphCard(
 
                                     if (!didDragOrPinch && size.width > 0) {
                                         val scaledW = size.width.toFloat() * latestZoomScale
-                                        val virtualX = downPos.x + latestPanOffsetPx
+                                        val tapLinearX = if (latestIsRtl) size.width.toFloat() - downPos.x else downPos.x
+                                        val virtualX = tapLinearX + latestPanOffsetPx
                                         val clickedDay =
                                             1f + (virtualX / scaledW) * (daysInMonth - 1).toFloat()
                                         val closest = points.minByOrNull { abs(it.dayOfMonth - clickedDay) }
@@ -915,9 +962,10 @@ private fun MonthlyWeightGraphCard(
                         val maxPan = (scaledW - w).coerceAtLeast(0f)
                         val effectivePan = panOffsetPx.coerceIn(0f, maxPan)
 
-                        // 3 horizontal gridlines
-                        listOf(0f, 0.5f, 1f).forEach { frac ->
-                            val y = h * frac
+                        // Horizontal gridlines matching Y-axis ticks
+                        val intervals = (axisScale.ticksDescending.size - 1).coerceAtLeast(1)
+                        for (i in 0..intervals) {
+                            val y = h * (i.toFloat() / intervals.toFloat())
                             drawLine(
                                 color = gridColor,
                                 start = Offset(0f, y),
@@ -942,7 +990,8 @@ private fun MonthlyWeightGraphCard(
                         val pointOffsets = points.map { pt ->
                             val displayVal = UnitConverter.kgToDisplayWeight(pt.weighIn.weightKg, isImperial)
                             val x = if (daysInMonth > 1) {
-                                ((pt.dayOfMonth - 1).toFloat() / (daysInMonth - 1).toFloat()) * scaledW - effectivePan
+                                val dayFrac = (pt.dayOfMonth - 1).toFloat() / (daysInMonth - 1).toFloat()
+                                dayFractionToX(dayFrac, w, zoomScale, effectivePan, isRtl)
                             } else {
                                 w / 2f
                             }
@@ -955,7 +1004,8 @@ private fun MonthlyWeightGraphCard(
                                 val displayVal = UnitConverter.kgToDisplayWeight(pt.weighIn.weightKg, isImperial)
                                 val daysFromStart = ChronoUnit.DAYS.between(monthStart, pt.date).toFloat()
                                 val x = if (daysInMonth > 1) {
-                                    (daysFromStart / (daysInMonth - 1).toFloat()) * scaledW - effectivePan
+                                    val dayFrac = daysFromStart / (daysInMonth - 1).toFloat()
+                                    dayFractionToX(dayFrac, w, zoomScale, effectivePan, isRtl)
                                 } else {
                                     w / 2f
                                 }
