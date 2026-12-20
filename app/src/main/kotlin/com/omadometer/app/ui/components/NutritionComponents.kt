@@ -33,6 +33,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -252,34 +253,43 @@ private fun CaloriesHeadlineSection(
                     )
                 }
             } else {
-                val subtitle = if (onMissingTargetClick != null) {
-                    stringResource(R.string.metric_tap_to_configure)
+                if (onMissingTargetClick != null) {
+                    OutlinedButton(
+                        onClick = onMissingTargetClick,
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        modifier = Modifier.testTag("calories_target_unset")
+                    ) {
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                text = stringResource(R.string.metric_no_target_set),
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                            Text(
+                                text = stringResource(R.string.metric_tap_to_configure),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                 } else {
-                    unsetTargetSubtitle
-                }
-                Column(
-                    horizontalAlignment = Alignment.End,
-                    modifier = Modifier
-                        .alpha(0.45f)
-                        .testTag("calories_target_unset")
-                        .then(
-                            if (onMissingTargetClick != null) {
-                                Modifier.clickable(onClick = onMissingTargetClick)
-                            } else {
-                                Modifier
-                            }
+                    Column(
+                        horizontalAlignment = Alignment.End,
+                        modifier = Modifier
+                            .alpha(0.45f)
+                            .testTag("calories_target_unset")
+                    ) {
+                        Text(
+                            text = stringResource(R.string.metric_no_target_set),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                ) {
-                    Text(
-                        text = stringResource(R.string.metric_no_target_set),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                        Text(
+                            text = unsetTargetSubtitle,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }

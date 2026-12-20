@@ -3,6 +3,7 @@ package com.omadometer.app.ui.components
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,7 +34,6 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -441,17 +442,17 @@ fun WeighInDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            Button(
                 onClick = {
                     val parsedDisplayWeight = weightText.replace(',', '.').trim().toDoubleOrNull()
                     if (parsedDisplayWeight == null || !parsedDisplayWeight.isFinite() || parsedDisplayWeight <= 0.0) {
                         validationError = context.getString(R.string.error_invalid_weight)
-                        return@TextButton
+                        return@Button
                     }
 
                     if (UnitConverter.isFutureLogDateTime(selectedDate, selectedMinutes)) {
                         validationError = context.getString(R.string.error_future_weighin)
-                        return@TextButton
+                        return@Button
                     }
 
                     val weightKg = UnitConverter.displayWeightToKg(parsedDisplayWeight, isImperial)
@@ -461,7 +462,7 @@ fun WeighInDialog(
                             val parsedCm = heightCmText.replace(',', '.').trim().toDoubleOrNull()
                             if (heightCmText.isNotBlank() && (parsedCm == null || parsedCm <= 0.0)) {
                                 validationError = context.getString(R.string.error_invalid_height_cm)
-                                return@TextButton
+                                return@Button
                             }
                             parsedCm ?: existingProfile.heightCm
                         } else {
@@ -471,7 +472,7 @@ fun WeighInDialog(
                                 (ft == null || ft < 0 || inc < 0 || inc > 11 || (ft == 0 && inc == 0))
                             ) {
                                 validationError = context.getString(R.string.error_invalid_height_imperial)
-                                return@TextButton
+                                return@Button
                             }
                             if (ft != null) UnitConverter.feetAndInchesToCm(ft, inc) else existingProfile.heightCm
                         }
@@ -483,7 +484,7 @@ fun WeighInDialog(
                         val dobAge = UnitConverter.computeAgeYears(birthDateIso)
                         if (dobAge == null) {
                             validationError = context.getString(R.string.error_future_dob)
-                            return@TextButton
+                            return@Button
                         }
                     }
 
@@ -493,13 +494,19 @@ fun WeighInDialog(
                         sex = selectedSex
                     )
                     onSave(weightKg, selectedDate, selectedMinutes, updatedProfile)
-                }
+                },
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 Text(stringResource(R.string.action_save), fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            OutlinedButton(
+                onClick = onDismiss,
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+            ) {
                 Text(stringResource(R.string.action_cancel))
             }
         }

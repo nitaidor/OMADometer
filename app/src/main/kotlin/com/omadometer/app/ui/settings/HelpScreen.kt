@@ -35,10 +35,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateMapOf
@@ -150,18 +150,23 @@ fun HelpScreen(
                     }
                 },
                 actions = {
-                    TextButton(
+                    OutlinedButton(
                         onClick = {
                             val target = !allExpanded
                             helpTopics.indices.forEach { idx ->
                                 expandedStates[idx] = target
                             }
-                        }
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(end = 8.dp)
                     ) {
                         Text(
-                            stringResource(
+                            text = stringResource(
                                 if (allExpanded) R.string.help_collapse_all else R.string.help_expand_all
-                            )
+                            ),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
