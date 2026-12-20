@@ -517,6 +517,8 @@
     <string name="settings_show_fat">Fett anzeigen</string>
     <string name="settings_show_burned_net">Verbrannte Kalorien &amp; Netto anzeigen</string>
     <string name="settings_show_weight_goal">Gewicht &amp; verbleibendes Ziel anzeigen</string>
+    <string name="settings_show_fasting_schedule">Fastenplan anzeigen</string>
+    <string name="settings_show_daily_summary">Tageszusammenfassung anzeigen</string>
     <string name="settings_navigation_bar">Navigationsleiste</string>
     <string name="settings_show_today_tab">Tab Heute anzeigen</string>
     <string name="settings_show_weight_tab">Tab Gewicht anzeigen</string>

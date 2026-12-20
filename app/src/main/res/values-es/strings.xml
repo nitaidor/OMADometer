@@ -517,6 +517,8 @@
     <string name="settings_show_fat">Mostrar grasas</string>
     <string name="settings_show_burned_net">Mostrar calorías quemadas y neto</string>
     <string name="settings_show_weight_goal">Mostrar peso y meta restante</string>
+    <string name="settings_show_fasting_schedule">Mostrar horario de ayuno</string>
+    <string name="settings_show_daily_summary">Mostrar resumen diario</string>
     <string name="settings_navigation_bar">Barra de navegación</string>
     <string name="settings_show_today_tab">Mostrar pestaña Hoy</string>
     <string name="settings_show_weight_tab">Mostrar pestaña Peso</string>

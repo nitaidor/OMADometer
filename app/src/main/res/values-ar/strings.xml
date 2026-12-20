@@ -529,6 +529,8 @@
     <string name="settings_show_fat">إظهار الدهون</string>
     <string name="settings_show_burned_net">إظهار السعرات المحروقة والصافي</string>
     <string name="settings_show_weight_goal">إظهار الوزن والهدف المتبقي</string>
+    <string name="settings_show_fasting_schedule">إظهار جدول الصيام</string>
+    <string name="settings_show_daily_summary">إظهار الملخص اليومي</string>
     <string name="settings_navigation_bar">شريط التنقل</string>
     <string name="settings_show_today_tab">إظهار تبويب اليوم</string>
     <string name="settings_show_weight_tab">إظهار تبويب الوزن</string>

@@ -517,6 +517,8 @@
     <string name="settings_show_fat">Show Fat</string>
     <string name="settings_show_burned_net">Show Calories Burned &amp; Net</string>
     <string name="settings_show_weight_goal">Show Weight &amp; Remaining Goal</string>
+    <string name="settings_show_fasting_schedule">Show Fasting Schedule</string>
+    <string name="settings_show_daily_summary">Show Daily Summary</string>
     <string name="settings_navigation_bar">Navigation Bar</string>
     <string name="settings_show_today_tab">Show Today Tab</string>
     <string name="settings_show_weight_tab">Show Weight Tab</string>

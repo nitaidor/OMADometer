@@ -225,8 +225,8 @@ fun DayTimelineScreen(
     val canConfigureTargets = !state.date.isBefore(today)
     var hasAutoScrolled by remember(state.dateIso) { mutableStateOf(false) }
 
-    LaunchedEffect(state.dateIso, state.isDataLoaded, timelineLayout.totalHeight) {
-        if (hasAutoScrolled || timelineLayout.totalHeight <= 0.dp) return@LaunchedEffect
+    LaunchedEffect(state.dateIso, state.isDataLoaded, timelineLayout.totalHeight, showTopSummary) {
+        if (showTopSummary || hasAutoScrolled || timelineLayout.totalHeight <= 0.dp) return@LaunchedEffect
         if (!isToday && !state.isDataLoaded) return@LaunchedEffect
 
         val targetY = if (isToday) {
@@ -274,87 +274,135 @@ fun DayTimelineScreen(
             }
         }
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            if (onBack == null) {
-                Text(
-                    text = dateLabel,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 6.dp)
-                )
-            }
-            if (showTopSummary) {
-                // FIXED NON-SCROLLING TOP SECTION
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    DailyNutritionSummaryCard(
-                        consumed = state.consumedTotals,
-                        caloriesBurned = state.caloriesBurned,
-                        targets = schedule?.targets ?: NutritionTargets(),
-                        visibility = state.settings.dashboardVisibility,
-                        onMissingTargetClick = if (canConfigureTargets) onOpenSettings else null
-                    )
+        val vis = state.settings.dashboardVisibility
+        val showNutritionCard = vis.showCalories || vis.showProtein || vis.showCarbs || vis.showFat || vis.showCaloriesBurned
+        val showWeightBanner = vis.showWeightGoal
+        val showScheduleBanner = vis.showFastingSchedule
+        val showSummaryBanner = !isFutureDate && vis.showDailySummary
+        val hasAnySummaryBanner = showNutritionCard || showWeightBanner || showScheduleBanner || showSummaryBanner
 
-                    DayWeightBanner(
-                        weighIn = state.latestWeighInForDay,
-                        heightCm = state.settings.userProfile.heightCm,
-                        isImperial = isImperial,
-                        timeFormat = state.settings.timeFormat,
-                        isSystem24Hour = isSystem24Hour,
-                        canEdit = !isFutureDate,
-                        onClick = { showWeighInDialog = true }
+        if (showTopSummary) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .verticalScroll(scrollState)
+            ) {
+                if (onBack == null) {
+                    Text(
+                        text = stringResource(R.string.nav_today),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 6.dp)
                     )
+                }
+                if (hasAnySummaryBanner) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        if (showNutritionCard) {
+                            DailyNutritionSummaryCard(
+                                consumed = state.consumedTotals,
+                                caloriesBurned = state.caloriesBurned,
+                                targets = schedule?.targets ?: NutritionTargets(),
+                                visibility = vis,
+                                onMissingTargetClick = if (canConfigureTargets) onOpenSettings else null
+                            )
+                        }
 
-                    ScheduleSnapshotBanner(
-                        schedule = schedule,
-                        timeFormat = state.settings.timeFormat,
-                        isSystem24Hour = isSystem24Hour
-                    )
+                        if (showWeightBanner) {
+                            DayWeightBanner(
+                                weighIn = state.latestWeighInForDay,
+                                heightCm = state.settings.userProfile.heightCm,
+                                isImperial = isImperial,
+                                timeFormat = state.settings.timeFormat,
+                                isSystem24Hour = isSystem24Hour,
+                                canEdit = !isFutureDate,
+                                onClick = { showWeighInDialog = true }
+                            )
+                        }
 
-                    if (!isFutureDate) {
-                        DaySummaryBanner(
-                            summary = state.dailySummary,
-                            onClick = {
-                                when {
-                                    state.dailySummary != null -> onOpenDailySummary(state.dateIso, false)
-                                    !hasAnyEntriesForDay -> showSummaryEmptyDialog = true
-                                    else -> showSummaryConfirmDialog = true
+                        if (showScheduleBanner) {
+                            ScheduleSnapshotBanner(
+                                schedule = schedule,
+                                timeFormat = state.settings.timeFormat,
+                                isSystem24Hour = isSystem24Hour
+                            )
+                        }
+
+                        if (showSummaryBanner) {
+                            DaySummaryBanner(
+                                summary = state.dailySummary,
+                                onClick = {
+                                    when {
+                                        state.dailySummary != null -> onOpenDailySummary(state.dateIso, false)
+                                        !hasAnyEntriesForDay -> showSummaryEmptyDialog = true
+                                        else -> showSummaryConfirmDialog = true
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        }
                     }
                 }
-            } else {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
-            }
 
-            // SCROLLABLE 24-HOUR TIMELINE
-            Box(
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 6.dp)
+                ) {
+                    Column {
+                        Vertical24HourTimeline(
+                            layout = timelineLayout,
+                            schedule = schedule,
+                            timeFormat = state.settings.timeFormat,
+                            isSystem24Hour = isSystem24Hour,
+                            is24HourDisplay = is24HourDisplay,
+                            onMealClick = onMealClick,
+                            onActivityClick = onActivityClick
+                        )
+                        Spacer(modifier = Modifier.height(72.dp))
+                    }
+                }
+            }
+        } else {
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .verticalScroll(scrollState)
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                    .fillMaxSize()
+                    .padding(innerPadding)
             ) {
-                Column {
-                    Vertical24HourTimeline(
-                        layout = timelineLayout,
-                        schedule = schedule,
-                        timeFormat = state.settings.timeFormat,
-                        isSystem24Hour = isSystem24Hour,
-                        is24HourDisplay = is24HourDisplay,
-                        onMealClick = onMealClick,
-                        onActivityClick = onActivityClick
+                if (onBack == null) {
+                    Text(
+                        text = stringResource(R.string.nav_today),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 6.dp)
                     )
-                    Spacer(modifier = Modifier.height(72.dp))
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+
+                // SCROLLABLE 24-HOUR TIMELINE
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .verticalScroll(scrollState)
+                        .padding(horizontal = 16.dp, vertical = 6.dp)
+                ) {
+                    Column {
+                        Vertical24HourTimeline(
+                            layout = timelineLayout,
+                            schedule = schedule,
+                            timeFormat = state.settings.timeFormat,
+                            isSystem24Hour = isSystem24Hour,
+                            is24HourDisplay = is24HourDisplay,
+                            onMealClick = onMealClick,
+                            onActivityClick = onActivityClick
+                        )
+                        Spacer(modifier = Modifier.height(72.dp))
+                    }
                 }
             }
         }

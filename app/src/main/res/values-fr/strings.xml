@@ -517,6 +517,8 @@
     <string name="settings_show_fat">Afficher les lipides</string>
     <string name="settings_show_burned_net">Afficher les calories brûlées et le net</string>
     <string name="settings_show_weight_goal">Afficher le poids et l\'objectif restant</string>
+    <string name="settings_show_fasting_schedule">Afficher le programme de jeûne</string>
+    <string name="settings_show_daily_summary">Afficher le résumé quotidien</string>
     <string name="settings_navigation_bar">Barre de navigation</string>
     <string name="settings_show_today_tab">Afficher l\'onglet Aujourd\'hui</string>
     <string name="settings_show_weight_tab">Afficher l\'onglet Poids</string>

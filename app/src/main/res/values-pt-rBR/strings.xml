@@ -517,6 +517,8 @@
     <string name="settings_show_fat">Mostrar gorduras</string>
     <string name="settings_show_burned_net">Mostrar calorias gastas e líquido</string>
     <string name="settings_show_weight_goal">Mostrar peso e meta restante</string>
+    <string name="settings_show_fasting_schedule">Mostrar cronograma de jejum</string>
+    <string name="settings_show_daily_summary">Mostrar resumo diário</string>
     <string name="settings_navigation_bar">Barra de navegação</string>
     <string name="settings_show_today_tab">Mostrar aba Hoje</string>
     <string name="settings_show_weight_tab">Mostrar aba Peso</string>

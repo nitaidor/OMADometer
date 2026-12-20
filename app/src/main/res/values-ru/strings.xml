@@ -525,6 +525,8 @@
     <string name="settings_show_fat">Показывать жиры</string>
     <string name="settings_show_burned_net">Показывать сожжённые и нетто</string>
     <string name="settings_show_weight_goal">Показывать вес и остаток до цели</string>
+    <string name="settings_show_fasting_schedule">Показывать график голодания</string>
+    <string name="settings_show_daily_summary">Показывать дневную сводку</string>
     <string name="settings_navigation_bar">Панель навигации</string>
     <string name="settings_show_today_tab">Показывать вкладку «Сегодня»</string>
     <string name="settings_show_weight_tab">Показывать вкладку «Вес»</string>

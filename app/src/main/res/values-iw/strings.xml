@@ -517,6 +517,8 @@
     <string name="settings_show_fat">הצג שומן</string>
     <string name="settings_show_burned_net">הצג קלוריות שנשרפו ונטו</string>
     <string name="settings_show_weight_goal">הצג משקל ויעד שנותר</string>
+    <string name="settings_show_fasting_schedule">הצג לוח זמנים לצום</string>
+    <string name="settings_show_daily_summary">הצג סיכום יומי</string>
     <string name="settings_navigation_bar">סרגל ניווט</string>
     <string name="settings_show_today_tab">הצג לשונית היום</string>
     <string name="settings_show_weight_tab">הצג לשונית משקל</string>

@@ -466,59 +466,61 @@ fun TodayContent(
             }
         }
 
-        item {
-            val cardColor = when (timerStatus.phase) {
-                OmadPhase.EATING_WINDOW_OPEN, OmadPhase.MEAL_TIME_NOW ->
-                    MaterialTheme.colorScheme.primaryContainer
-                OmadPhase.MEAL_TIME_APPROACHING ->
-                    MaterialTheme.colorScheme.secondaryContainer
-                OmadPhase.FASTING, OmadPhase.OFF ->
-                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
-            }
-            val contentColor = when (timerStatus.phase) {
-                OmadPhase.EATING_WINDOW_OPEN, OmadPhase.MEAL_TIME_NOW ->
-                    MaterialTheme.colorScheme.onPrimaryContainer
-                OmadPhase.MEAL_TIME_APPROACHING ->
-                    MaterialTheme.colorScheme.onSecondaryContainer
-                OmadPhase.FASTING, OmadPhase.OFF ->
-                    MaterialTheme.colorScheme.onSurface
-            }
+        if (state.settings.dashboardVisibility.showFastingSchedule) {
+            item {
+                val cardColor = when (timerStatus.phase) {
+                    OmadPhase.EATING_WINDOW_OPEN, OmadPhase.MEAL_TIME_NOW ->
+                        MaterialTheme.colorScheme.primaryContainer
+                    OmadPhase.MEAL_TIME_APPROACHING ->
+                        MaterialTheme.colorScheme.secondaryContainer
+                    OmadPhase.FASTING, OmadPhase.OFF ->
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+                }
+                val contentColor = when (timerStatus.phase) {
+                    OmadPhase.EATING_WINDOW_OPEN, OmadPhase.MEAL_TIME_NOW ->
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    OmadPhase.MEAL_TIME_APPROACHING ->
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    OmadPhase.FASTING, OmadPhase.OFF ->
+                        MaterialTheme.colorScheme.onSurface
+                }
 
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                color = cardColor,
-                onClick = onOpenSettings
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = cardColor,
+                    onClick = onOpenSettings
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = timerStatus.headline,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = contentColor.copy(alpha = 0.85f)
-                        )
-                        Text(
-                            text = timerStatus.countdownText,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = contentColor
-                        )
-                        Text(
-                            text = timerStatus.scheduleSubtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = contentColor.copy(alpha = 0.8f)
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = timerStatus.headline,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = contentColor.copy(alpha = 0.85f)
+                            )
+                            Text(
+                                text = timerStatus.countdownText,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = contentColor
+                            )
+                            Text(
+                                text = timerStatus.scheduleSubtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = contentColor.copy(alpha = 0.8f)
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.Default.Schedule,
+                            contentDescription = null,
+                            modifier = Modifier.size(28.dp),
+                            tint = contentColor
                         )
                     }
-                    Icon(
-                        imageVector = Icons.Default.Schedule,
-                        contentDescription = null,
-                        modifier = Modifier.size(28.dp),
-                        tint = contentColor
-                    )
                 }
             }
         }
@@ -672,76 +674,78 @@ fun TodayContent(
         }
 
         // Daily Summary card below Weight card, above Log a Meal or Activity
-        item {
-            val savedSummary = state.todayDailySummary
-            val hasAnyTodayEntry = state.meals.isNotEmpty() ||
-                state.activities.isNotEmpty() ||
-                state.todayLatestWeighIn != null
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                color = if (savedSummary != null) {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
-                } else {
-                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
-                },
-                onClick = onDailySummaryClick
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+        if (state.settings.dashboardVisibility.showDailySummary) {
+            item {
+                val savedSummary = state.todayDailySummary
+                val hasAnyTodayEntry = state.meals.isNotEmpty() ||
+                    state.activities.isNotEmpty() ||
+                    state.todayLatestWeighIn != null
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = if (savedSummary != null) {
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+                    },
+                    onClick = onDailySummaryClick
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.AutoAwesome,
-                        contentDescription = null,
-                        tint = if (savedSummary != null) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.primary
-                        }
-                    )
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
-                            text = stringResource(R.string.daily_summary_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (savedSummary != null) {
+                        Icon(
+                            imageVector = Icons.Default.AutoAwesome,
+                            contentDescription = null,
+                            tint = if (savedSummary != null) {
                                 MaterialTheme.colorScheme.onPrimaryContainer
                             } else {
-                                MaterialTheme.colorScheme.onSurface
+                                MaterialTheme.colorScheme.primary
                             }
                         )
-                        Text(
-                            text = when {
-                                savedSummary != null -> savedSummary.headline
-                                hasAnyTodayEntry -> stringResource(R.string.daily_summary_home_generate_prompt)
-                                else -> stringResource(R.string.daily_summary_home_empty_prompt)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (savedSummary != null) {
-                                MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.daily_summary_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (savedSummary != null) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                }
+                            )
+                            Text(
+                                text = when {
+                                    savedSummary != null -> savedSummary.headline
+                                    hasAnyTodayEntry -> stringResource(R.string.daily_summary_home_generate_prompt)
+                                    else -> stringResource(R.string.daily_summary_home_empty_prompt)
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (savedSummary != null) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = if (savedSummary != null) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
+                            }
                         )
                     }
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = null,
-                        tint = if (savedSummary != null) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        }
-                    )
                 }
             }
         }

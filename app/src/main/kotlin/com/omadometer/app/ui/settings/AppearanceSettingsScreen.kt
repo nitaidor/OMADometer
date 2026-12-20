@@ -506,6 +506,12 @@ fun AppearanceSettingsScreen(
                     VisibilitySwitchRow(stringResource(R.string.settings_show_weight_goal), vis.showWeightGoal) {
                         viewModel.updateDashboardVisibility(vis.copy(showWeightGoal = it))
                     }
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_fasting_schedule), vis.showFastingSchedule) {
+                        viewModel.updateDashboardVisibility(vis.copy(showFastingSchedule = it))
+                    }
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_daily_summary), vis.showDailySummary) {
+                        viewModel.updateDashboardVisibility(vis.copy(showDailySummary = it))
+                    }
                 }
             }
 

@@ -206,6 +206,8 @@ data class DashboardVisibilityConfig(
     val showFat: Boolean = true,
     val showCaloriesBurned: Boolean = true,
     val showWeightGoal: Boolean = true,
+    val showFastingSchedule: Boolean = true,
+    val showDailySummary: Boolean = true,
     val showTodayTab: Boolean = true,
     val showWeightTab: Boolean = true
 )

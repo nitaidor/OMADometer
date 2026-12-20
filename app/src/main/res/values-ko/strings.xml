@@ -513,6 +513,8 @@
     <string name="settings_show_fat">지방 표시</string>
     <string name="settings_show_burned_net">소모 및 순 칼로리 표시</string>
     <string name="settings_show_weight_goal">체중 및 남은 목표 표시</string>
+    <string name="settings_show_fasting_schedule">단식 일정 표시</string>
+    <string name="settings_show_daily_summary">일일 요약 표시</string>
     <string name="settings_navigation_bar">탐색 바</string>
     <string name="settings_show_today_tab">오늘 탭 표시</string>
     <string name="settings_show_weight_tab">체중 탭 표시</string>
