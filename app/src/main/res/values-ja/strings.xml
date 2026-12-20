@@ -160,7 +160,7 @@
     <!-- Home / Today Screen -->
     <string name="home_setup_ai_prompt">食事をスキャンするには、設定でサインインするか AI API キーを追加してください。</string>
     <string name="home_action_setup">設定する</string>
-    <string name="home_builtin_issue_prefix">内蔵 AI: %s</string>
+    <string name="home_builtin_issue_prefix">OMADometer AI: %s</string>
     <string name="home_check_account_settings">設定でアカウントを確認してください。</string>
     <string name="home_action_fix">修正</string>
     <string name="home_key_issue_format">%1$s: %2$s</string>
@@ -407,7 +407,7 @@
     <!-- Settings Screen -->
     <string name="settings_title">設定</string>
     <string name="settings_ai_section_title">AI と API キー</string>
-    <string name="settings_ai_mode_built_in">内蔵 AI</string>
+    <string name="settings_ai_mode_built_in">OMADometer AI</string>
     <string name="settings_ai_mode_byok">BYOK</string>
     <string name="settings_no_omad_account">OMADometer アカウントなし</string>
     <string name="settings_daily_fair_use_summary">1日のフェアユース枠: 本日 %1$d / %2$d 回使用</string>
@@ -514,7 +514,7 @@
     <string name="lang_switch_translating_single">%s に翻訳中...</string>
     <string name="lang_switch_translating_batch">%1$s に翻訳中（バッチ %2$d / %3$d）...</string>
     <string name="lang_switch_blocked_title">言語の切り替えには AI が必要です</string>
-    <string name="lang_switch_blocked_body">%2$s に切り替える前に翻訳が必要な %1$s があります。インターネットに接続し、設定で内蔵 AI にサインインするか API キーを追加してください。</string>
+    <string name="lang_switch_blocked_body">%2$s に切り替える前に翻訳が必要な %1$s があります。インターネットに接続し、設定で OMADometer AI にサインインするか API キーを追加してください。</string>
     <string name="lang_switch_error_title">保存済み食品を翻訳できませんでした</string>
     <string name="lang_switch_error_fallback">保存済み食品の翻訳に失敗しました。</string>
 
@@ -523,7 +523,7 @@
     <string name="vm_signed_in_as">%s としてサインインしました。</string>
     <string name="vm_error_save_creds">暗号化した認証情報を保存できませんでした。</string>
     <string name="vm_invalid_credentials">ユーザー名またはパスワードが正しくありません。</string>
-    <string name="vm_signed_out">内蔵 AI からサインアウトしました。</string>
+    <string name="vm_signed_out">OMADometer AI からサインアウトしました。</string>
     <string name="vm_verifying_account">OMADometer アカウントを確認中...</string>
     <string name="vm_error_decrypt_creds">保存された認証情報を復号できませんでした。</string>
     <string name="vm_empty_api_key">API キーを入力してください。</string>
@@ -629,8 +629,8 @@
     <string name="help_intro">下の各セクションをタップして、OMADometer のすべての機能の使い方を確認できます。</string>
 
     <string name="help_topic1_title">1. はじめに &amp; AI アクセス</string>
-    <string name="help_topic1_summary">OMADometer アカウントの内蔵 AI、またはお手持ちの Gemini、Claude、ChatGPT キーを利用できます。</string>
-    <string name="help_topic1_body">OMADometer は、設定 \u2192 AI と API キー から内蔵 AI（OMADometer アカウント経由）と Bring Your Own Key（BYOK）の両方に対応しています。\n\n\u2022 内蔵 AI: 内蔵 AI を選択して OMADometer アカウントでサインインすると、API キーを設定せずに毎日のフェアユース枠内で食事やテキストの解析、保存済み食品の翻訳を行えます。\n\u2022 Bring Your Own Key (BYOK): Google Gemini、Anthropic Claude、または OpenAI (ChatGPT) のご自身の API キーを使う場合は BYOK を選択してください。最初にプロバイダーを選び、必要に応じてニックネーム（例: \"Free Tier\"）を付けてキーを貼り付けます。保存したキーをタップすると有効になり、有効・制限中・無効の判定が自動で行われます。\n\u2022 端末内セキュリティ: 保存した API キーと OMADometer アカウントのパスワードはどちらも端末上でローカル暗号化されます。</string>
+    <string name="help_topic1_summary">OMADometer アカウントの OMADometer AI（Google Gemini 搭載）、またはお手持ちの Gemini、Claude、ChatGPT キーを利用できます。</string>
+    <string name="help_topic1_body">OMADometer は、設定 \u2192 AI と API キー から OMADometer AI（Google Gemini 搭載、OMADometer アカウント経由）と Bring Your Own Key（BYOK）の両方に対応しています。\n\n\u2022 OMADometer AI (Google Gemini): OMADometer AI を選択して OMADometer アカウントでサインインすると、API キーを設定せずに Google Gemini を使い毎日のフェアユース枠内で食事やテキストの解析、保存済み食品の翻訳を行えます。\n\u2022 Bring Your Own Key (BYOK): Google Gemini、Anthropic Claude、または OpenAI (ChatGPT) のご自身の API キーを使う場合は BYOK を選択してください。最初にプロバイダーを選び、必要に応じてニックネーム（例: \"Free Tier\"）を付けてキーを貼り付けます。保存したキーをタップすると有効になり、有効・制限中・無効の判定が自動で行われます。\n\u2022 端末内セキュリティ: 保存した API キーと OMADometer アカウントのパスワードはどちらも端末上でローカル暗号化されます。</string>
 
     <string name="help_topic2_title">2. 食事の記録（写真・ギャラリー・テキスト）</string>
     <string name="help_topic2_summary">料理のスキャン、写真の選択、または AI 呼び出しなしの保存済み食品による一括入力が可能です。</string>

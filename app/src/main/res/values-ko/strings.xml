@@ -160,7 +160,7 @@
     <!-- Home / Today Screen -->
     <string name="home_setup_ai_prompt">식사를 스캔하려면 설정에서 로그인하거나 AI API 키를 추가하세요.</string>
     <string name="home_action_setup">설정하기</string>
-    <string name="home_builtin_issue_prefix">기본 제공 AI: %s</string>
+    <string name="home_builtin_issue_prefix">OMADometer AI: %s</string>
     <string name="home_check_account_settings">설정에서 계정을 확인하세요.</string>
     <string name="home_action_fix">해결</string>
     <string name="home_key_issue_format">%1$s: %2$s</string>
@@ -407,7 +407,7 @@
     <!-- Settings Screen -->
     <string name="settings_title">설정</string>
     <string name="settings_ai_section_title">AI 및 API 키</string>
-    <string name="settings_ai_mode_built_in">기본 제공 AI</string>
+    <string name="settings_ai_mode_built_in">OMADometer AI</string>
     <string name="settings_ai_mode_byok">BYOK</string>
     <string name="settings_no_omad_account">OMADometer 계정 없음</string>
     <string name="settings_daily_fair_use_summary">일일 공정 사용량: 오늘 %1$d / %2$d 사용</string>
@@ -514,7 +514,7 @@
     <string name="lang_switch_translating_single">%s(으)로 번역 중...</string>
     <string name="lang_switch_translating_batch">%1$s(으)로 번역 중 (일괄 %2$d / %3$d)...</string>
     <string name="lang_switch_blocked_title">언어 전환에 AI 필요</string>
-    <string name="lang_switch_blocked_body">%2$s(으)로 전환하기 전에 번역해야 하는 %1$s 항목이 있습니다. 인터넷에 연결하고 설정에서 기본 제공 AI에 로그인하거나 API 키를 추가하세요.</string>
+    <string name="lang_switch_blocked_body">%2$s(으)로 전환하기 전에 번역해야 하는 %1$s 항목이 있습니다. 인터넷에 연결하고 설정에서 OMADometer AI에 로그인하거나 API 키를 추가하세요.</string>
     <string name="lang_switch_error_title">저장된 음식을 번역하지 못했습니다</string>
     <string name="lang_switch_error_fallback">저장된 음식 번역에 실패했습니다.</string>
 
@@ -523,7 +523,7 @@
     <string name="vm_signed_in_as">%s(으)로 로그인되었습니다.</string>
     <string name="vm_error_save_creds">암호화된 로그인 정보를 저장할 수 없습니다.</string>
     <string name="vm_invalid_credentials">사용자 이름 또는 비밀번호가 올바르지 않습니다.</string>
-    <string name="vm_signed_out">기본 제공 AI에서 로그아웃했습니다.</string>
+    <string name="vm_signed_out">OMADometer AI에서 로그아웃했습니다.</string>
     <string name="vm_verifying_account">OMADometer 계정 확인 중...</string>
     <string name="vm_error_decrypt_creds">저장된 로그인 정보를 복호화할 수 없습니다.</string>
     <string name="vm_empty_api_key">API 키는 비워 둘 수 없습니다.</string>
@@ -629,8 +629,8 @@
     <string name="help_intro">아래의 각 섹션을 탭하여 OMADometer의 모든 기능 작동 방식을 확인하세요.</string>
 
     <string name="help_topic1_title">1. 시작하기 및 AI 연결</string>
-    <string name="help_topic1_summary">OMADometer 계정의 기본 제공 AI를 사용하거나 본인 소유의 Gemini, Claude, ChatGPT 키를 추가하세요.</string>
-    <string name="help_topic1_body">OMADometer는 설정 \u2192 AI 및 API 키에서 기본 제공 AI(OMADometer 계정 사용)와 Bring Your Own Key(BYOK)를 모두 지원합니다.\n\n\u2022 기본 제공 AI: 기본 제공 AI를 선택하고 OMADometer 계정으로 로그인하면 API 키 설정 없이 일일 공정 사용 한도 내에서 식사, 텍스트 항목 분석 및 저장된 음식 번역을 이용할 수 있습니다.\n\u2022 Bring Your Own Key (BYOK): 본인의 Google Gemini, Anthropic Claude 또는 OpenAI (ChatGPT) API 키를 사용하려면 BYOK를 선택하세요. 먼저 제공업체를 선택하고, 원하는 경우 별칭(예: \"Free Tier\")을 추가한 뒤 키를 붙여넣습니다. 저장된 키를 탭하면 활성화되며, 앱이 유효성, 속도 제한 또는 오류 여부를 자동으로 확인합니다.\n\u2022 기기 내 보안: 저장된 API 키와 OMADometer 계정 비밀번호는 모두 휴대폰 로컬에 암호화되어 저장됩니다.</string>
+    <string name="help_topic1_summary">OMADometer 계정의 OMADometer AI(Google Gemini 기반)를 사용하거나 본인 소유의 Gemini, Claude, ChatGPT 키를 추가하세요.</string>
+    <string name="help_topic1_body">OMADometer는 설정 \u2192 AI 및 API 키에서 OMADometer AI(Google Gemini 기반, OMADometer 계정 사용)와 Bring Your Own Key(BYOK)를 모두 지원합니다.\n\n\u2022 OMADometer AI (Google Gemini): OMADometer AI를 선택하고 OMADometer 계정으로 로그인하면 API 키 설정 없이 Google Gemini로 일일 공정 사용 한도 내에서 식사, 텍스트 항목 분석 및 저장된 음식 번역을 이용할 수 있습니다.\n\u2022 Bring Your Own Key (BYOK): 본인의 Google Gemini, Anthropic Claude 또는 OpenAI (ChatGPT) API 키를 사용하려면 BYOK를 선택하세요. 먼저 제공업체를 선택하고, 원하는 경우 별칭(예: \"Free Tier\")을 추가한 뒤 키를 붙여넣습니다. 저장된 키를 탭하면 활성화되며, 앱이 유효성, 속도 제한 또는 오류 여부를 자동으로 확인합니다.\n\u2022 기기 내 보안: 저장된 API 키와 OMADometer 계정 비밀번호는 모두 휴대폰 로컬에 암호화되어 저장됩니다.</string>
 
     <string name="help_topic2_title">2. 식사 기록 (사진, 갤러리 및 텍스트)</string>
     <string name="help_topic2_summary">접시를 스캔하거나 사진을 고르고, AI 호출 없이 저장된 음식과 함께 일괄 입력하세요.</string>

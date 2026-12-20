@@ -68,7 +68,7 @@ class CloudProxyFoodAiClient(
         if (!CloudBackendConfig.isConfigured(baseUrl)) {
             return@withContext ApiKeyCheckResult(
                 status = ApiKeyValidationStatus.INVALID,
-                message = "Built-in AI server URL is not configured yet."
+                message = "OMADometer AI server URL is not configured yet."
             )
         }
         val trimmed = apiKey.trim()
@@ -127,9 +127,9 @@ class CloudProxyFoodAiClient(
                 else -> {
                     val serverMsg = (errorObj?.error ?: errorObj?.message)?.trim()?.takeIf { it.isNotEmpty() }
                     val formatted = if (serverMsg != null) {
-                        "Built-in AI server error (HTTP ${res.code}): $serverMsg"
+                        "OMADometer AI server error (HTTP ${res.code}): $serverMsg"
                     } else {
-                        "Built-in AI server error (HTTP ${res.code})."
+                        "OMADometer AI server error (HTTP ${res.code})."
                     }
                     ApiKeyCheckResult(
                         status = ApiKeyValidationStatus.NETWORK_ERROR,
@@ -244,14 +244,14 @@ class CloudProxyFoodAiClient(
         if (!CloudBackendConfig.isConfigured(baseUrl)) {
             throw GeminiApiException(
                 kind = GeminiErrorKind.SERVER_ERROR,
-                message = "Built-in AI server URL is not configured yet."
+                message = "OMADometer AI server URL is not configured yet."
             )
         }
         val trimmedCreds = encodedCredentials.trim()
         if (trimmedCreds.isEmpty()) {
             throw GeminiApiException(
                 kind = GeminiErrorKind.MISSING_API_KEY,
-                message = "Built-in AI credentials are missing. Sign in under Settings."
+                message = "OMADometer AI credentials are missing. Sign in under Settings."
             )
         }
 
@@ -285,7 +285,7 @@ class CloudProxyFoodAiClient(
             } catch (e: Exception) {
                 throw GeminiApiException(
                     kind = GeminiErrorKind.PARSE_ERROR,
-                    message = "Could not parse Built-in AI server response.",
+                    message = "Could not parse OMADometer AI server response.",
                     cause = e
                 )
             }
@@ -294,7 +294,7 @@ class CloudProxyFoodAiClient(
 
             val dataElement = envelope.data ?: throw GeminiApiException(
                 kind = GeminiErrorKind.PARSE_ERROR,
-                message = envelope.error ?: "Built-in AI server returned empty data."
+                message = envelope.error ?: "OMADometer AI server returned empty data."
             )
 
             return@withContext try {
@@ -302,7 +302,7 @@ class CloudProxyFoodAiClient(
             } catch (e: Exception) {
                 throw GeminiApiException(
                     kind = GeminiErrorKind.PARSE_ERROR,
-                    message = "Built-in AI JSON did not match expected fields.",
+                    message = "OMADometer AI JSON did not match expected fields.",
                     cause = e
                 )
             }
@@ -315,7 +315,7 @@ class CloudProxyFoodAiClient(
             401, 403 -> GeminiApiException(
                 kind = GeminiErrorKind.UNAUTHORIZED,
                 httpStatus = code,
-                message = msg ?: "Invalid Built-in AI username or password."
+                message = msg ?: "Invalid OMADometer AI username or password."
             )
             429 -> GeminiApiException(
                 kind = GeminiErrorKind.RATE_LIMITED,
@@ -331,9 +331,9 @@ class CloudProxyFoodAiClient(
                 kind = GeminiErrorKind.SERVER_ERROR,
                 httpStatus = code,
                 message = if (msg != null) {
-                    "Built-in AI server error (HTTP $code): $msg"
+                    "OMADometer AI server error (HTTP $code): $msg"
                 } else {
-                    "Built-in AI server error (HTTP $code)."
+                    "OMADometer AI server error (HTTP $code)."
                 }
             )
         }

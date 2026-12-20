@@ -163,7 +163,7 @@
     <!-- Home / Today Screen -->
     <string name="home_setup_ai_prompt">Войдите в аккаунт или добавьте API-ключ ИИ в Настройках, чтобы сканировать блюда.</string>
     <string name="home_action_setup">Настроить</string>
-    <string name="home_builtin_issue_prefix">Встроенный ИИ: %s</string>
+    <string name="home_builtin_issue_prefix">OMADometer AI: %s</string>
     <string name="home_check_account_settings">Проверьте аккаунт в Настройках.</string>
     <string name="home_action_fix">Исправить</string>
     <string name="home_key_issue_format">%1$s: %2$s</string>
@@ -416,7 +416,7 @@
     <!-- Settings Screen -->
     <string name="settings_title">Настройки</string>
     <string name="settings_ai_section_title">ИИ и API-ключи</string>
-    <string name="settings_ai_mode_built_in">Встроенный ИИ</string>
+    <string name="settings_ai_mode_built_in">OMADometer AI</string>
     <string name="settings_ai_mode_byok">BYOK</string>
     <string name="settings_no_omad_account">Нет аккаунта OMADometer</string>
     <string name="settings_daily_fair_use_summary">Дневной лимит: сегодня использовано %1$d / %2$d</string>
@@ -532,7 +532,7 @@
     <string name="lang_switch_translating_single">Перевод на %s...</string>
     <string name="lang_switch_translating_batch">Перевод на %1$s (пакет %2$d из %3$d)...</string>
     <string name="lang_switch_blocked_title">Для смены языка нужен ИИ</string>
-    <string name="lang_switch_blocked_body">У вас есть %1$s, которые нужно перевести перед переключением на %2$s. Подключитесь к интернету и войдите во встроенный ИИ или добавьте API-ключ в Настройках.</string>
+    <string name="lang_switch_blocked_body">У вас есть %1$s, которые нужно перевести перед переключением на %2$s. Подключитесь к интернету и войдите в OMADometer AI или добавьте API-ключ в Настройках.</string>
     <string name="lang_switch_error_title">Не удалось перевести сохранённые продукты</string>
     <string name="lang_switch_error_fallback">Ошибка перевода сохранённых продуктов.</string>
 
@@ -541,7 +541,7 @@
     <string name="vm_signed_in_as">Вы вошли как %s.</string>
     <string name="vm_error_save_creds">Не удалось сохранить зашифрованные данные входа.</string>
     <string name="vm_invalid_credentials">Неверное имя пользователя или пароль.</string>
-    <string name="vm_signed_out">Вы вышли из встроенного ИИ.</string>
+    <string name="vm_signed_out">Вы вышли из OMADometer AI.</string>
     <string name="vm_verifying_account">Проверка аккаунта OMADometer...</string>
     <string name="vm_error_decrypt_creds">Не удалось расшифровать сохранённые данные входа.</string>
     <string name="vm_empty_api_key">API-ключ не может быть пустым.</string>
@@ -647,8 +647,8 @@
     <string name="help_intro">Нажмите на любой раздел ниже, чтобы узнать, как устроен OMADometer.</string>
 
     <string name="help_topic1_title">1. Начало работы и доступ к ИИ</string>
-    <string name="help_topic1_summary">Используйте встроенный ИИ с аккаунтом OMADometer или добавьте свой ключ Gemini, Claude или ChatGPT.</string>
-    <string name="help_topic1_body">OMADometer поддерживает как встроенный ИИ (через аккаунт OMADometer), так и собственный ключ BYOK в Настройки \u2192 ИИ и API-ключи.\n\n\u2022 Встроенный ИИ: выберите Встроенный ИИ и войдите в аккаунт OMADometer, чтобы анализировать блюда, текстовые записи и переводить сохранённые продукты в рамках дневного лимита без настройки API-ключа.\n\u2022 Свой ключ (BYOK): выберите BYOK, чтобы использовать собственный API-ключ Google Gemini, Anthropic Claude или OpenAI (ChatGPT). Сначала выберите провайдера, при желании укажите название (напр., \"Free Tier\") и вставьте ключ. Нажмите на сохранённый ключ, чтобы сделать его активным; приложение автоматически проверит, действителен ли он, ограничен или неверен.\n\u2022 Локальная безопасность: ваши API-ключи и пароль от аккаунта OMADometer шифруются локально на телефоне.</string>
+    <string name="help_topic1_summary">Используйте OMADometer AI (на базе Google Gemini) с аккаунтом OMADometer или добавьте свой ключ Gemini, Claude или ChatGPT.</string>
+    <string name="help_topic1_body">OMADometer поддерживает как OMADometer AI (на базе Google Gemini через аккаунт OMADometer), так и собственный ключ BYOK в Настройки \u2192 ИИ и API-ключи.\n\n\u2022 OMADometer AI (Google Gemini): выберите OMADometer AI и войдите в аккаунт OMADometer, чтобы анализировать блюда, текстовые записи и переводить сохранённые продукты с помощью Google Gemini в рамках дневного лимита без настройки API-ключа.\n\u2022 Свой ключ (BYOK): выберите BYOK, чтобы использовать собственный API-ключ Google Gemini, Anthropic Claude или OpenAI (ChatGPT). Сначала выберите провайдера, при желании укажите название (напр., \"Free Tier\") и вставьте ключ. Нажмите на сохранённый ключ, чтобы сделать его активным; приложение автоматически проверит, действителен ли он, ограничен или неверен.\n\u2022 Локальная безопасность: ваши API-ключи и пароль от аккаунта OMADometer шифруются локально на телефоне.</string>
 
     <string name="help_topic2_title">2. Запись приёмов пищи (фото, галерея и текст)</string>
     <string name="help_topic2_summary">Сканируйте тарелку, выбирайте фото или вводите список продуктов без затрат ИИ на сохранённые позиции.</string>

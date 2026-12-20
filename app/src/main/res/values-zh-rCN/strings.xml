@@ -160,7 +160,7 @@
     <!-- Home / Today Screen -->
     <string name="home_setup_ai_prompt">请在设置中登录账号或添加 AI API 密钥以识别餐食。</string>
     <string name="home_action_setup">去设置</string>
-    <string name="home_builtin_issue_prefix">内置 AI：%s</string>
+    <string name="home_builtin_issue_prefix">OMADometer AI：%s</string>
     <string name="home_check_account_settings">请在设置中检查您的账号。</string>
     <string name="home_action_fix">修复</string>
     <string name="home_key_issue_format">%1$s：%2$s</string>
@@ -407,7 +407,7 @@
     <!-- Settings Screen -->
     <string name="settings_title">设置</string>
     <string name="settings_ai_section_title">AI 与 API 密钥</string>
-    <string name="settings_ai_mode_built_in">内置 AI</string>
+    <string name="settings_ai_mode_built_in">OMADometer AI</string>
     <string name="settings_ai_mode_byok">BYOK</string>
     <string name="settings_no_omad_account">无 OMADometer 账号</string>
     <string name="settings_daily_fair_use_summary">每日公平使用额度：今日已用 %1$d / %2$d</string>
@@ -514,7 +514,7 @@
     <string name="lang_switch_translating_single">正在翻译为%s...</string>
     <string name="lang_switch_translating_batch">正在翻译为%1$s（第 %2$d / %3$d 批）...</string>
     <string name="lang_switch_blocked_title">切换语言需要 AI</string>
-    <string name="lang_switch_blocked_body">您有 %1$s 需要在切换到%2$s前进行翻译。请先连接互联网并在设置中登录内置 AI 或添加 API 密钥。</string>
+    <string name="lang_switch_blocked_body">您有 %1$s 需要在切换到%2$s前进行翻译。请先连接互联网并在设置中登录 OMADometer AI 或添加 API 密钥。</string>
     <string name="lang_switch_error_title">无法翻译已保存食物</string>
     <string name="lang_switch_error_fallback">翻译已保存食物失败。</string>
 
@@ -523,7 +523,7 @@
     <string name="vm_signed_in_as">已登录为 %s。</string>
     <string name="vm_error_save_creds">无法保存加密凭据。</string>
     <string name="vm_invalid_credentials">用户名或密码无效。</string>
-    <string name="vm_signed_out">已退出内置 AI。</string>
+    <string name="vm_signed_out">已退出 OMADometer AI。</string>
     <string name="vm_verifying_account">正在验证 OMADometer 账号...</string>
     <string name="vm_error_decrypt_creds">无法解密已存储的凭据。</string>
     <string name="vm_empty_api_key">API 密钥不能为空。</string>
@@ -629,8 +629,8 @@
     <string name="help_intro">点击下方任意部分，了解 OMADometer 各模块的工作方式。</string>
 
     <string name="help_topic1_title">1. 快速上手与 AI 接入</string>
-    <string name="help_topic1_summary">使用 OMADometer 账号的内置 AI，或添加您自己的 Gemini、Claude 或 ChatGPT 密钥。</string>
-    <string name="help_topic1_body">OMADometer 在 设置 \u2192 AI 与 API 密钥 中同时支持内置 AI（通过 OMADometer 账号）与自带密钥（BYOK）。\n\n\u2022 内置 AI：选择内置 AI 并登录您的 OMADometer 账号，即可使用每日公平使用额度分析餐食、文本输入和翻译已保存食物，无需配置 API 密钥。\n\u2022 自带密钥 (BYOK)：选择 BYOK 即可使用您自己的 Google Gemini、Anthropic Claude 或 OpenAI (ChatGPT) API 密钥。先选择服务商，可选填一个昵称（如 \"Free Tier\"），然后粘贴密钥。点击任意已保存的密钥即可启用，应用会自动检测其是否有效、受限或无效。\n\u2022 本地安全：您保存的 API 密钥以及 OMADometer 账号密码均在手机本地加密存储。</string>
+    <string name="help_topic1_summary">使用 OMADometer 账号的 OMADometer AI（由 Google Gemini 驱动），或添加您自己的 Gemini、Claude 或 ChatGPT 密钥。</string>
+    <string name="help_topic1_body">OMADometer 在 设置 \u2192 AI 与 API 密钥 中同时支持 OMADometer AI（由 Google Gemini 驱动，通过 OMADometer 账号使用）与自带密钥（BYOK）。\n\n\u2022 OMADometer AI (Google Gemini)：选择 OMADometer AI 并登录您的 OMADometer 账号，即可通过 Google Gemini 使用每日公平使用额度分析餐食、文本输入和翻译已保存食物，无需配置 API 密钥。\n\u2022 自带密钥 (BYOK)：选择 BYOK 即可使用您自己的 Google Gemini、Anthropic Claude 或 OpenAI (ChatGPT) API 密钥。先选择服务商，可选填一个昵称（如 \"Free Tier\"），然后粘贴密钥。点击任意已保存的密钥即可启用，应用会自动检测其是否有效、受限或无效。\n\u2022 本地安全：您保存的 API 密钥以及 OMADometer 账号密码均在手机本地加密存储。</string>
 
     <string name="help_topic2_title">2. 记录餐食（拍照、相册与文本）</string>
     <string name="help_topic2_summary">扫描餐盘、挑选照片，或结合零 AI 消耗的已保存项目批量录入食物。</string>

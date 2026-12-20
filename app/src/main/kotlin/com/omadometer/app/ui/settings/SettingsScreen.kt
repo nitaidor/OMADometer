@@ -154,7 +154,7 @@ fun SettingsScreen(
                         val used = builtIn.dailyUsed
                         val limit = builtIn.dailyLimit
                         if (used != null && limit != null) {
-                            "$builtInLabel \u00B7 ${builtIn.username} ($used/$limit)"
+                            "$builtInLabel \u00B7 ${builtIn.username} \u2066($used/$limit)\u2069"
                         } else {
                             "$builtInLabel \u00B7 ${builtIn.username}"
                         }

@@ -161,7 +161,7 @@
     <!-- Home / Today Screen -->
     <string name="home_setup_ai_prompt">Connectez-vous ou ajoutez une clé API d\'IA dans les Paramètres pour scanner des repas.</string>
     <string name="home_action_setup">Configurer</string>
-    <string name="home_builtin_issue_prefix">IA intégrée : %s</string>
+    <string name="home_builtin_issue_prefix">OMADometer AI : %s</string>
     <string name="home_check_account_settings">Vérifiez votre compte dans les Paramètres.</string>
     <string name="home_action_fix">Corriger</string>
     <string name="home_key_issue_format">%1$s : %2$s</string>
@@ -410,7 +410,7 @@
     <!-- Settings Screen -->
     <string name="settings_title">Paramètres</string>
     <string name="settings_ai_section_title">IA et clés API</string>
-    <string name="settings_ai_mode_built_in">IA intégrée</string>
+    <string name="settings_ai_mode_built_in">OMADometer AI</string>
     <string name="settings_ai_mode_byok">BYOK</string>
     <string name="settings_no_omad_account">Aucun compte OMADometer</string>
     <string name="settings_daily_fair_use_summary">Usage équitable quotidien : %1$d / %2$d utilisés aujourd\'hui</string>
@@ -520,7 +520,7 @@
     <string name="lang_switch_translating_single">Traduction en %s...</string>
     <string name="lang_switch_translating_batch">Traduction en %1$s (lot %2$d sur %3$d)...</string>
     <string name="lang_switch_blocked_title">IA requise pour changer de langue</string>
-    <string name="lang_switch_blocked_body">Vous avez %1$s qui doivent être traduits avant de passer en %2$s. Connectez-vous à Internet et connectez-vous à l\'IA intégrée ou ajoutez d\'abord une clé API dans les Paramètres.</string>
+    <string name="lang_switch_blocked_body">Vous avez %1$s qui doivent être traduits avant de passer en %2$s. Connectez-vous à Internet et connectez-vous à OMADometer AI ou ajoutez d\'abord une clé API dans les Paramètres.</string>
     <string name="lang_switch_error_title">Impossible de traduire les aliments enregistrés</string>
     <string name="lang_switch_error_fallback">Échec de la traduction des aliments enregistrés.</string>
 
@@ -529,7 +529,7 @@
     <string name="vm_signed_in_as">Connecté en tant que %s.</string>
     <string name="vm_error_save_creds">Impossible d\'enregistrer les identifiants chiffrés.</string>
     <string name="vm_invalid_credentials">Identifiant ou mot de passe invalide.</string>
-    <string name="vm_signed_out">Déconnecté de l\'IA intégrée.</string>
+    <string name="vm_signed_out">Déconnecté de OMADometer AI.</string>
     <string name="vm_verifying_account">Vérification du compte OMADometer...</string>
     <string name="vm_error_decrypt_creds">Impossible de déchiffrer les identifiants enregistrés.</string>
     <string name="vm_empty_api_key">La clé API ne peut pas être vide.</string>
@@ -635,8 +635,8 @@
     <string name="help_intro">Appuyez sur une section ci-dessous pour découvrir le fonctionnement de chaque partie d\'OMADometer.</string>
 
     <string name="help_topic1_title">1. Premiers pas et accès à l\'IA</string>
-    <string name="help_topic1_summary">Utilisez l\'IA intégrée avec un compte OMADometer, ou ajoutez votre propre clé Gemini, Claude ou ChatGPT.</string>
-    <string name="help_topic1_body">OMADometer prend en charge l\'IA intégrée (via un compte OMADometer) et l\'option Apporter votre propre clé (BYOK) dans Paramètres \u2192 IA et clés API.\n\n\u2022 IA intégrée : Choisissez IA intégrée et connectez-vous avec votre compte OMADometer pour analyser les repas, les saisies texte et traduire les aliments enregistrés avec votre quota quotidien d\'usage équitable sans configurer de clé API.\n\u2022 Apporter votre propre clé (BYOK) : Choisissez BYOK pour utiliser votre propre clé API Google Gemini, Anthropic Claude ou OpenAI (ChatGPT). Sélectionnez d\'abord votre fournisseur, ajoutez éventuellement un surnom (ex. \"Niveau gratuit\") et collez votre clé. Appuyez sur une clé enregistrée pour l\'activer ; l\'application vérifie automatiquement si elle est valide, limitée ou invalide.\n\u2022 Sécurité sur l\'appareil : Vos clés API enregistrées comme le mot de passe de votre compte OMADometer sont chiffrés localement sur votre téléphone.</string>
+    <string name="help_topic1_summary">Utilisez OMADometer AI (propulsé par Google Gemini) avec un compte OMADometer, ou ajoutez votre propre clé Gemini, Claude ou ChatGPT.</string>
+    <string name="help_topic1_body">OMADometer prend en charge OMADometer AI (propulsé par Google Gemini via un compte OMADometer) et l\'option Apporter votre propre clé (BYOK) dans Paramètres \u2192 IA et clés API.\n\n\u2022 OMADometer AI (Google Gemini) : Choisissez OMADometer AI et connectez-vous avec votre compte OMADometer pour analyser les repas, les saisies texte et traduire les aliments enregistrés avec Google Gemini et votre quota quotidien d\'usage équitable sans configurer de clé API.\n\u2022 Apporter votre propre clé (BYOK) : Choisissez BYOK pour utiliser votre propre clé API Google Gemini, Anthropic Claude ou OpenAI (ChatGPT). Sélectionnez d\'abord votre fournisseur, ajoutez éventuellement un surnom (ex. \"Niveau gratuit\") et collez votre clé. Appuyez sur une clé enregistrée pour l\'activer ; l\'application vérifie automatiquement si elle est valide, limitée ou invalide.\n\u2022 Sécurité sur l\'appareil : Vos clés API enregistrées comme le mot de passe de votre compte OMADometer sont chiffrés localement sur votre téléphone.</string>
 
     <string name="help_topic2_title">2. Enregistrer des repas (photo, galerie et texte)</string>
     <string name="help_topic2_summary">Scannez votre assiette, choisissez une photo ou saisissez plusieurs aliments avec des éléments enregistrés sans IA.</string>

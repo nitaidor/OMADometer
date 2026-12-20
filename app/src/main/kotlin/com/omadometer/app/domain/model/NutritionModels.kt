@@ -97,7 +97,7 @@ enum class AiProvider(val displayName: String, val keyHint: String) {
     GEMINI("Gemini", "AIza..."),
     CLAUDE("Claude", "sk-ant-..."),
     OPENAI("ChatGPT", "sk-..."),
-    BUILT_IN("Built-in AI", "");
+    BUILT_IN("OMADometer AI", "");
 
     companion object {
         val byokProviders: List<AiProvider> = listOf(GEMINI, CLAUDE, OPENAI)

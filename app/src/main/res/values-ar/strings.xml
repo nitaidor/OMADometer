@@ -164,7 +164,7 @@
     <!-- Home / Today Screen -->
     <string name="home_setup_ai_prompt">سجّل الدخول أو أضف مفتاح API للذكاء الاصطناعي في الإعدادات لمسح الوجبات.</string>
     <string name="home_action_setup">إعداد</string>
-    <string name="home_builtin_issue_prefix">الذكاء الاصطناعي المدمج: %s</string>
+    <string name="home_builtin_issue_prefix">OMADometer AI: %s</string>
     <string name="home_check_account_settings">تحقق من حسابك في الإعدادات.</string>
     <string name="home_action_fix">إصلاح</string>
     <string name="home_key_issue_format">%1$s: %2$s</string>
@@ -419,10 +419,10 @@
     <!-- Settings Screen -->
     <string name="settings_title">الإعدادات</string>
     <string name="settings_ai_section_title">الذكاء الاصطناعي ومفاتيح API</string>
-    <string name="settings_ai_mode_built_in">AI مدمج</string>
+    <string name="settings_ai_mode_built_in">OMADometer AI</string>
     <string name="settings_ai_mode_byok">BYOK</string>
     <string name="settings_no_omad_account">لا يوجد حساب OMADometer</string>
-    <string name="settings_daily_fair_use_summary">الاستخدام العادل اليومي: تم استخدام %1$d / %2$d اليوم</string>
+    <string name="settings_daily_fair_use_summary">الاستخدام العادل اليومي: تم استخدام \u2066%1$d / %2$d\u2069 اليوم</string>
     <string name="settings_tap_manage_account">اضغط لإدارة الحساب</string>
     <string name="settings_tap_enter_credentials">اضغط لإدخال اسم المستخدم وكلمة المرور</string>
     <string name="settings_action_check">فحص</string>
@@ -538,7 +538,7 @@
     <string name="lang_switch_translating_single">جاري الترجمة إلى %s...</string>
     <string name="lang_switch_translating_batch">جاري الترجمة إلى %1$s (الدفعة %2$d من %3$d)...</string>
     <string name="lang_switch_blocked_title">مطلوب AI لتبديل اللغة</string>
-    <string name="lang_switch_blocked_body">لديك %1$s يجب ترجمتها قبل التبديل إلى %2$s. اتصل بالإنترنت وسجّل الدخول إلى الذكاء الاصطناعي المدمج أو أضف مفتاح API في الإعدادات أولًا.</string>
+    <string name="lang_switch_blocked_body">لديك %1$s يجب ترجمتها قبل التبديل إلى %2$s. اتصل بالإنترنت وسجّل الدخول إلى OMADometer AI أو أضف مفتاح API في الإعدادات أولًا.</string>
     <string name="lang_switch_error_title">تعذرت ترجمة الأطعمة المحفوظة</string>
     <string name="lang_switch_error_fallback">فشلت ترجمة الأطعمة المحفوظة.</string>
 
@@ -547,7 +547,7 @@
     <string name="vm_signed_in_as">تم تسجيل الدخول باسم %s.</string>
     <string name="vm_error_save_creds">تعذر حفظ بيانات الاعتماد المشفرة.</string>
     <string name="vm_invalid_credentials">اسم المستخدم أو كلمة المرور غير صحيحة.</string>
-    <string name="vm_signed_out">تم تسجيل الخروج من الذكاء الاصطناعي المدمج.</string>
+    <string name="vm_signed_out">تم تسجيل الخروج من OMADometer AI.</string>
     <string name="vm_verifying_account">جاري التحقق من حساب OMADometer...</string>
     <string name="vm_error_decrypt_creds">تعذر فك تشفير بيانات الاعتماد المخزنة.</string>
     <string name="vm_empty_api_key">لا يمكن أن يكون مفتاح API فارغًا.</string>
@@ -593,7 +593,7 @@
     <!-- Built-in AI Account Dialog -->
     <string name="builtin_account_title">حساب OMADometer</string>
     <string name="builtin_signed_in_as">تم تسجيل الدخول باسم %s</string>
-    <string name="builtin_daily_fair_use">الاستخدام العادل اليومي: تم استخدام %1$d / %2$d طلبًا اليوم</string>
+    <string name="builtin_daily_fair_use">الاستخدام العادل اليومي: تم استخدام \u2066%1$d / %2$d\u2069 طلبًا اليوم</string>
     <string name="action_sign_out">تسجيل الخروج</string>
     <string name="builtin_sign_in_prompt">سجّل الدخول بحساب OMADometer الخاص بك.</string>
     <string name="builtin_username_label">اسم المستخدم</string>
@@ -653,8 +653,8 @@
     <string name="help_intro">اضغط على أي قسم أدناه لتتعرف على كيفية عمل كل جزء في OMADometer.</string>
 
     <string name="help_topic1_title">1. البدء والوصول إلى الذكاء الاصطناعي</string>
-    <string name="help_topic1_summary">استخدم الذكاء الاصطناعي المدمج مع حساب OMADometer، أو أضف مفتاح Gemini أو Claude أو ChatGPT الخاص بك.</string>
-    <string name="help_topic1_body">يدعم OMADometer كلًا من الذكاء الاصطناعي المدمج (عبر حساب OMADometer) واستخدام مفتاحك الخاص (BYOK) في الإعدادات \u2190 الذكاء الاصطناعي ومفاتيح API.\n\n\u2022 الذكاء الاصطناعي المدمج: اختر AI مدمج وسجّل الدخول بحساب OMADometer لتحليل الوجبات والإدخالات النصية وترجمة الأطعمة المحفوظة باستخدام حصة الاستخدام العادل اليومية دون إعداد مفتاح API.\n\u2022 استخدام مفتاحك الخاص (BYOK): اختر BYOK لاستخدام مفتاح API الخاص بك من Google Gemini أو Anthropic Claude أو OpenAI (ChatGPT). اختر المزود أولًا، وأضف اسمًا وديًا اختياريًا (مثل: \"الفئة المجانية\")، ثم الصق مفتاحك. اضغط على أي مفتاح محفوظ لتفعيله؛ يتحقق التطبيق تلقائيًا مما إذا كان صالحًا أو مقيدًا أو غير صالح.\n\u2022 الأمان على الجهاز: يتم تشفير كل من مفاتيح API المحفوظة وكلمة مرور حساب OMADometer محليًا على هاتفك.</string>
+    <string name="help_topic1_summary">استخدم OMADometer AI (المدعوم من Google Gemini) مع حساب OMADometer، أو أضف مفتاح Gemini أو Claude أو ChatGPT الخاص بك.</string>
+    <string name="help_topic1_body">يدعم OMADometer كلًا من OMADometer AI (المدعوم من Google Gemini عبر حساب OMADometer) واستخدام مفتاحك الخاص (BYOK) في الإعدادات \u2190 الذكاء الاصطناعي ومفاتيح API.\n\n\u2022 OMADometer AI (Google Gemini): اختر OMADometer AI وسجّل الدخول بحساب OMADometer لتحليل الوجبات والإدخالات النصية وترجمة الأطعمة المحفوظة باستخدام Google Gemini وحصة الاستخدام العادل اليومية دون إعداد مفتاح API.\n\u2022 استخدام مفتاحك الخاص (BYOK): اختر BYOK لاستخدام مفتاح API الخاص بك من Google Gemini أو Anthropic Claude أو OpenAI (ChatGPT). اختر المزود أولًا، وأضف اسمًا وديًا اختياريًا (مثل: \"الفئة المجانية\")، ثم الصق مفتاحك. اضغط على أي مفتاح محفوظ لتفعيله؛ يتحقق التطبيق تلقائيًا مما إذا كان صالحًا أو مقيدًا أو غير صالح.\n\u2022 الأمان على الجهاز: يتم تشفير كل من مفاتيح API المحفوظة وكلمة مرور حساب OMADometer محليًا على هاتفك.</string>
 
     <string name="help_topic2_title">2. تسجيل الوجبات (الصورة والمعرض والنص)</string>
     <string name="help_topic2_summary">امسح طبقك، أو اختر صورة، أو أدخل الأطعمة دفعة واحدة مع العناصر المحفوظة بدون AI.</string>

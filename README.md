@@ -24,7 +24,7 @@ Tracking meals and sticking to an intermittent fasting or One Meal A Day (OMAD) 
 * **Fasting & OMAD Window Timer:** Configure single daily OMAD meal times or flexible eating windows with customizable advance notifications ($5$ to $60$ minutes prior) and a daily weigh-in reminder.
 * **24-Hour Timeline & Calendar:** Review your meals and activities on an hour-by-hour vertical timeline with daily summaries and photo thumbnails. Past days preserve immutable snapshots of their active schedules and daily targets.
 * **Home Screen Widgets:** Five device-theme-aware home screen widgets (**Nutrition Summary** (3×2–4×2), **Calories & Net** (2×1–4×1), **Fasting Timer** (2×1), **Calories & Fasting** (4×1), and **Weight & Goal** (2×1–4×1)) with synchronized updates.
-* **Flexible AI Access (Built-in AI & BYOK):** Switch between Built-in AI (sign in with an OMADometer account with a daily fair-use allowance) and Bring Your Own Key (BYOK) to store multiple Gemini, Claude, and ChatGPT API keys encrypted on-device with live connection testing (`Valid`, `Invalid`, `Rate Limited`).
+* **Flexible AI Access (OMADometer AI & BYOK):** Switch between OMADometer AI (powered by Google Gemini; sign in with an OMADometer account with a daily fair-use allowance) and Bring Your Own Key (BYOK) to store multiple Gemini, Claude, and ChatGPT API keys encrypted on-device with live connection testing (`Valid`, `Invalid`, `Rate Limited`).
 * **In-App Bug Reports & Feature Requests:** Submit bug reports or feature ideas directly from Settings, with up to 3 optional screenshots, optional contact info, and opt-in device diagnostics.
 * **Multi-Language & RTL Support:** Full UI localization in **12 languages** (**English**, **עברית**, **العربية**, **Español**, **Português (Brasil)**, **Deutsch**, **Français**, **Русский**, **Italiano**, **日本語**, **한국어**, **简体中文**) plus **System Default**, including full Right-to-Left (RTL) layout for Hebrew and Arabic, localized home screen widgets and notifications, and cached `English -> target` translation of your Saved Food Conversion Chart.
 * **Personalized Dashboard & Display:** Set custom calorie and macro goals, toggle dashboard metric visibility, choose $12$h/$24$h clock and date formats, choose your app language, and switch between System, Light, and Dark themes.
@@ -71,7 +71,7 @@ The compiled APK will be generated at `app/build/outputs/apk/debug/app-debug.apk
 * **Notes for Building from Source:**
 
   * **Debug Builds Only:** Building a release-signed APK requires the private `omadometer-release.jks` keystore file, which is excluded from Git for security. If you cloned this repository, use debug builds (`installDebug` or `./gradlew assembleDebug` above); running `./gradlew assembleRelease` without the release keystore falls back to debug signing.
-  * **Offline & BYOK Ready:** Fresh open-source clones build and run cleanly with all offline tracking and Bring Your Own Key (BYOK) AI features working normally. The Built-in AI service and in-app Bug Reports / Feature Requests are only available in official pre-built releases.
+  * **Offline & BYOK Ready:** Fresh open-source clones build and run cleanly with all offline tracking and Bring Your Own Key (BYOK) AI features working normally. The OMADometer AI service (powered by Google Gemini) and in-app Bug Reports / Feature Requests are only available in official pre-built releases.
 
   * **Build and launch on the Windows `medium_phone` emulator:**
     ```powershell

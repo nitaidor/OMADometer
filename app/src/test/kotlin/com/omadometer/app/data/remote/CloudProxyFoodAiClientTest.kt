@@ -253,6 +253,6 @@ class CloudProxyFoodAiClientTest {
 
         assertEquals(GeminiErrorKind.SERVER_ERROR, thrown?.kind)
         assertEquals(404, thrown?.httpStatus)
-        assertEquals("Built-in AI server error (HTTP 404): Unknown AI route.", thrown?.message)
+        assertEquals("OMADometer AI server error (HTTP 404): Unknown AI route.", thrown?.message)
     }
 }

@@ -161,7 +161,7 @@
     <!-- Home / Today Screen -->
     <string name="home_setup_ai_prompt">Sign in or add an AI API key in Settings to scan meals.</string>
     <string name="home_action_setup">Set Up</string>
-    <string name="home_builtin_issue_prefix">Built-in AI: %s</string>
+    <string name="home_builtin_issue_prefix">OMADometer AI: %s</string>
     <string name="home_check_account_settings">Check your account in Settings.</string>
     <string name="home_action_fix">Fix</string>
     <string name="home_key_issue_format">%1$s: %2$s</string>
@@ -410,7 +410,7 @@
     <!-- Settings Screen -->
     <string name="settings_title">Settings</string>
     <string name="settings_ai_section_title">AI &amp; API Keys</string>
-    <string name="settings_ai_mode_built_in">Built-in AI</string>
+    <string name="settings_ai_mode_built_in">OMADometer AI</string>
     <string name="settings_ai_mode_byok">BYOK</string>
     <string name="settings_no_omad_account">No OMADometer account</string>
     <string name="settings_daily_fair_use_summary">Daily fair-use: %1$d / %2$d used today</string>
@@ -520,7 +520,7 @@
     <string name="lang_switch_translating_single">Translating to %s...</string>
     <string name="lang_switch_translating_batch">Translating to %1$s (batch %2$d of %3$d)...</string>
     <string name="lang_switch_blocked_title">AI Required to Switch Language</string>
-    <string name="lang_switch_blocked_body">You have %1$s that must be translated before switching to %2$s. Connect to the internet and sign in to Built-in AI or add an API key in Settings first.</string>
+    <string name="lang_switch_blocked_body">You have %1$s that must be translated before switching to %2$s. Connect to the internet and sign in to OMADometer AI or add an API key in Settings first.</string>
     <string name="lang_switch_error_title">Could Not Translate Saved Foods</string>
     <string name="lang_switch_error_fallback">Failed to translate saved foods.</string>
 
@@ -529,7 +529,7 @@
     <string name="vm_signed_in_as">Signed in as %s.</string>
     <string name="vm_error_save_creds">Could not save encrypted credentials.</string>
     <string name="vm_invalid_credentials">Invalid username or password.</string>
-    <string name="vm_signed_out">Signed out of Built-in AI.</string>
+    <string name="vm_signed_out">Signed out of OMADometer AI.</string>
     <string name="vm_verifying_account">Verifying OMADometer account...</string>
     <string name="vm_error_decrypt_creds">Could not decrypt stored credentials.</string>
     <string name="vm_empty_api_key">API key cannot be empty.</string>
@@ -635,8 +635,8 @@
     <string name="help_intro">Tap any section below to learn how every part of OMADometer works.</string>
 
     <string name="help_topic1_title">1. Getting Started &amp; AI Access</string>
-    <string name="help_topic1_summary">Use Built-in AI with an OMADometer account, or add your own Gemini, Claude, or ChatGPT key.</string>
-    <string name="help_topic1_body">OMADometer supports both Built-in AI (via an OMADometer account) and Bring Your Own Key (BYOK) in Settings \u2192 AI &amp; API Keys.\n\n\u2022 Built-in AI: Choose Built-in AI and sign in with your OMADometer account to analyze meals, text entries, and translate saved foods using your daily fair-use allowance without setting up an API key.\n\u2022 Bring Your Own Key (BYOK): Choose BYOK to use your own Google Gemini, Anthropic Claude, or OpenAI (ChatGPT) API key. Pick your provider first, optionally add a nickname (e.g., \"Free Tier\"), and paste your key. Tap any saved key to make it active; the app automatically verifies whether it is valid, rate-limited, or invalid.\n\u2022 On-Device Security: Both your saved API keys and your OMADometer account password are encrypted locally on your phone.</string>
+    <string name="help_topic1_summary">Use OMADometer AI (powered by Google Gemini) with an OMADometer account, or add your own Gemini, Claude, or ChatGPT key.</string>
+    <string name="help_topic1_body">OMADometer supports both OMADometer AI (powered by Google Gemini, via an OMADometer account) and Bring Your Own Key (BYOK) in Settings \u2192 AI &amp; API Keys.\n\n\u2022 OMADometer AI (Google Gemini): Choose OMADometer AI and sign in with your OMADometer account to analyze meals, text entries, and translate saved foods using Google Gemini with your daily fair-use allowance without setting up an API key.\n\u2022 Bring Your Own Key (BYOK): Choose BYOK to use your own Google Gemini, Anthropic Claude, or OpenAI (ChatGPT) API key. Pick your provider first, optionally add a nickname (e.g., \"Free Tier\"), and paste your key. Tap any saved key to make it active; the app automatically verifies whether it is valid, rate-limited, or invalid.\n\u2022 On-Device Security: Both your saved API keys and your OMADometer account password are encrypted locally on your phone.</string>
 
     <string name="help_topic2_title">2. Logging Meals (Photo, Gallery &amp; Text)</string>
     <string name="help_topic2_summary">Scan your plate, pick a photo, or batch-enter foods with zero-AI saved items.</string>

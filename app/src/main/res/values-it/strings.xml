@@ -161,7 +161,7 @@
     <!-- Home / Today Screen -->
     <string name="home_setup_ai_prompt">Accedi o aggiungi una chiave API AI nelle Impostazioni per scansionare i pasti.</string>
     <string name="home_action_setup">Configura</string>
-    <string name="home_builtin_issue_prefix">AI integrata: %s</string>
+    <string name="home_builtin_issue_prefix">OMADometer AI: %s</string>
     <string name="home_check_account_settings">Controlla il tuo account nelle Impostazioni.</string>
     <string name="home_action_fix">Correggi</string>
     <string name="home_key_issue_format">%1$s: %2$s</string>
@@ -410,7 +410,7 @@
     <!-- Settings Screen -->
     <string name="settings_title">Impostazioni</string>
     <string name="settings_ai_section_title">AI e chiavi API</string>
-    <string name="settings_ai_mode_built_in">AI integrata</string>
+    <string name="settings_ai_mode_built_in">OMADometer AI</string>
     <string name="settings_ai_mode_byok">BYOK</string>
     <string name="settings_no_omad_account">Nessun account OMADometer</string>
     <string name="settings_daily_fair_use_summary">Uso equo giornaliero: %1$d / %2$d richieste usate oggi</string>
@@ -520,7 +520,7 @@
     <string name="lang_switch_translating_single">Traduzione in %s...</string>
     <string name="lang_switch_translating_batch">Traduzione in %1$s (blocco %2$d di %3$d)...</string>
     <string name="lang_switch_blocked_title">AI necessaria per cambiare lingua</string>
-    <string name="lang_switch_blocked_body">Hai %1$s che devono essere tradotti prima di passare a %2$s. Connettiti a Internet e accedi all\'AI integrata o aggiungi prima una chiave API nelle Impostazioni.</string>
+    <string name="lang_switch_blocked_body">Hai %1$s che devono essere tradotti prima di passare a %2$s. Connettiti a Internet e accedi a OMADometer AI o aggiungi prima una chiave API nelle Impostazioni.</string>
     <string name="lang_switch_error_title">Impossibile tradurre gli alimenti salvati</string>
     <string name="lang_switch_error_fallback">Traduzione degli alimenti salvati non riuscita.</string>
 
@@ -529,7 +529,7 @@
     <string name="vm_signed_in_as">Accesso effettuato come %s.</string>
     <string name="vm_error_save_creds">Impossibile salvare le credenziali crittografate.</string>
     <string name="vm_invalid_credentials">Nome utente o password non validi.</string>
-    <string name="vm_signed_out">Disconnesso dall\'AI integrata.</string>
+    <string name="vm_signed_out">Disconnesso da OMADometer AI.</string>
     <string name="vm_verifying_account">Verifica account OMADometer...</string>
     <string name="vm_error_decrypt_creds">Impossibile decrittografare le credenziali salvate.</string>
     <string name="vm_empty_api_key">La chiave API non può essere vuota.</string>
@@ -635,8 +635,8 @@
     <string name="help_intro">Tocca qualsiasi sezione sotto per scoprire come funziona ogni parte di OMADometer.</string>
 
     <string name="help_topic1_title">1. Primi passi e accesso all\'AI</string>
-    <string name="help_topic1_summary">Usa l\'AI integrata con un account OMADometer oppure aggiungi la tua chiave Gemini, Claude o ChatGPT.</string>
-    <string name="help_topic1_body">OMADometer supporta sia l\'AI integrata (tramite un account OMADometer) sia Porta la tua chiave (BYOK) in Impostazioni \u2192 AI e chiavi API.\n\n\u2022 AI integrata: Scegli AI integrata e accedi con il tuo account OMADometer per analizzare pasti, voci di testo e tradurre gli alimenti salvati usando la tua quota giornaliera di uso equo senza configurare una chiave API.\n\u2022 Porta la tua chiave (BYOK): Scegli BYOK per usare la tua chiave API di Google Gemini, Anthropic Claude o OpenAI (ChatGPT). Scegli prima il provider, aggiungi facoltativamente un nome (es. \"Piano gratuito\") e incolla la chiave. Tocca qualsiasi chiave salvata per renderla attiva; l\'app verifica automaticamente se è valida, limitata o non valida.\n\u2022 Sicurezza sul dispositivo: Sia le chiavi API salvate che la password del tuo account OMADometer sono crittografate localmente sul tuo telefono.</string>
+    <string name="help_topic1_summary">Usa OMADometer AI (basata su Google Gemini) con un account OMADometer oppure aggiungi la tua chiave Gemini, Claude o ChatGPT.</string>
+    <string name="help_topic1_body">OMADometer supporta sia OMADometer AI (basata su Google Gemini tramite un account OMADometer) sia Porta la tua chiave (BYOK) in Impostazioni \u2192 AI e chiavi API.\n\n\u2022 OMADometer AI (Google Gemini): Scegli OMADometer AI e accedi con il tuo account OMADometer per analizzare pasti, voci di testo e tradurre gli alimenti salvati usando Google Gemini e la tua quota giornaliera di uso equo senza configurare una chiave API.\n\u2022 Porta la tua chiave (BYOK): Scegli BYOK per usare la tua chiave API di Google Gemini, Anthropic Claude o OpenAI (ChatGPT). Scegli prima il provider, aggiungi facoltativamente un nome (es. \"Piano gratuito\") e incolla la chiave. Tocca qualsiasi chiave salvata per renderla attiva; l\'app verifica automaticamente se è valida, limitata o non valida.\n\u2022 Sicurezza sul dispositivo: Sia le chiavi API salvate che la password del tuo account OMADometer sono crittografate localmente sul tuo telefono.</string>
 
     <string name="help_topic2_title">2. Registrare i pasti (foto, galleria e testo)</string>
     <string name="help_topic2_summary">Scansiona il piatto, scegli una foto o inserisci più alimenti con elementi salvati senza usare AI.</string>

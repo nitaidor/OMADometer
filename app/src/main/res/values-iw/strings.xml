@@ -161,7 +161,7 @@
     <!-- Home / Today Screen -->
     <string name="home_setup_ai_prompt">התחבר או הוסף מפתח API של AI בהגדרות כדי לסרוק ארוחות.</string>
     <string name="home_action_setup">הגדרה</string>
-    <string name="home_builtin_issue_prefix">AI מובנה: %s</string>
+    <string name="home_builtin_issue_prefix">OMADometer AI: %s</string>
     <string name="home_check_account_settings">בדוק את החשבון שלך בהגדרות.</string>
     <string name="home_action_fix">תיקון</string>
     <string name="home_key_issue_format">%1$s: %2$s</string>
@@ -243,7 +243,7 @@
     <string name="weight_dashed_desired">קו מקווקו: משקל יעד (%s)</string>
 
     <!-- Calendar & Day Timeline -->
-    <string name="calendar_title">לוח ארוחות</string>
+    <string name="calendar_title">יומן ארוחות</string>
     <string name="calendar_this_month">החודש</string>
     <string name="calendar_prev_month">חודש קודם</string>
     <string name="calendar_next_month">חודש הבא</string>
@@ -410,10 +410,10 @@
     <!-- Settings Screen -->
     <string name="settings_title">הגדרות</string>
     <string name="settings_ai_section_title">בינה מלאכותית ומפתחות API</string>
-    <string name="settings_ai_mode_built_in">AI מובנה</string>
+    <string name="settings_ai_mode_built_in">OMADometer AI</string>
     <string name="settings_ai_mode_byok">BYOK</string>
     <string name="settings_no_omad_account">אין חשבון OMADometer</string>
-    <string name="settings_daily_fair_use_summary">שימוש הוגן יומי: %1$d / %2$d בשימוש היום</string>
+    <string name="settings_daily_fair_use_summary">שימוש הוגן יומי: \u2066%1$d / %2$d\u2069 בשימוש היום</string>
     <string name="settings_tap_manage_account">הקש לניהול החשבון</string>
     <string name="settings_tap_enter_credentials">הקש להזנת שם משתמש וסיסמה</string>
     <string name="settings_action_check">בדיקה</string>
@@ -520,7 +520,7 @@
     <string name="lang_switch_translating_single">מתרגם ל-%s...</string>
     <string name="lang_switch_translating_batch">מתרגם ל-%1$s (קבוצה %2$d מתוך %3$d)...</string>
     <string name="lang_switch_blocked_title">נדרש AI להחלפת שפה</string>
-    <string name="lang_switch_blocked_body">יש לך %1$s שחייבים להיות מתורגמים לפני המעבר ל-%2$s. התחבר לאינטרנט והתחבר ל-AI מובנה או הוסף מפתח API בהגדרות תחילה.</string>
+    <string name="lang_switch_blocked_body">יש לך %1$s שחייבים להיות מתורגמים לפני המעבר ל-%2$s. התחבר לאינטרנט והתחבר ל-OMADometer AI או הוסף מפתח API בהגדרות תחילה.</string>
     <string name="lang_switch_error_title">לא ניתן לתרגם מזונות שמורים</string>
     <string name="lang_switch_error_fallback">תרגום המזונות השמורים נכשל.</string>
 
@@ -529,7 +529,7 @@
     <string name="vm_signed_in_as">מחובר בתור %s.</string>
     <string name="vm_error_save_creds">לא ניתן לשמור את פרטי ההתחברות המוצפנים.</string>
     <string name="vm_invalid_credentials">שם משתמש או סיסמה שגויים.</string>
-    <string name="vm_signed_out">התנתקת מ-AI מובנה.</string>
+    <string name="vm_signed_out">התנתקת מ-OMADometer AI.</string>
     <string name="vm_verifying_account">מאמת חשבון OMADometer...</string>
     <string name="vm_error_decrypt_creds">לא ניתן לפענח את פרטי ההתחברות השמורים.</string>
     <string name="vm_empty_api_key">מפתח ה-API אינו יכול להיות ריק.</string>
@@ -575,7 +575,7 @@
     <!-- Built-in AI Account Dialog -->
     <string name="builtin_account_title">חשבון OMADometer</string>
     <string name="builtin_signed_in_as">מחובר בתור %s</string>
-    <string name="builtin_daily_fair_use">שימוש הוגן יומי: %1$d / %2$d בקשות נוצלו היום</string>
+    <string name="builtin_daily_fair_use">שימוש הוגן יומי: \u2066%1$d / %2$d\u2069 בקשות נוצלו היום</string>
     <string name="action_sign_out">התנתקות</string>
     <string name="builtin_sign_in_prompt">התחבר באמצעות חשבון ה-OMADometer שלך.</string>
     <string name="builtin_username_label">שם משתמש</string>
@@ -635,8 +635,8 @@
     <string name="help_intro">הקש על כל סעיף למטה כדי ללמוד כיצד פועל כל חלק ב-OMADometer.</string>
 
     <string name="help_topic1_title">1. תחילת העבודה וגישה ל-AI</string>
-    <string name="help_topic1_summary">השתמש ב-AI מובנה עם חשבון OMADometer, או הוסף מפתח Gemini, Claude או ChatGPT משלך.</string>
-    <string name="help_topic1_body">OMADometer תומך הן ב-AI מובנה (דרך חשבון OMADometer) והן בשימוש במפתח משלך (BYOK) דרך הגדרות \u2190 בינה מלאכותית ומפתחות API.\n\n\u2022 AI מובנה: בחר ב-AI מובנה והתחבר עם חשבון ה-OMADometer שלך כדי לנתח ארוחות, רשומות טקסט ולתרגם מזונות שמורים באמצעות מכסת השימוש ההוגן היומית ללא צורך בהגדרת מפתח API.\n\u2022 הבא מפתח משלך (BYOK): בחר ב-BYOK כדי להשתמש במפתח ה-API שלך מ-Google Gemini, Anthropic Claude או OpenAI (ChatGPT). בחר תחילה את הספק, הוסף כינוי אופציונלי (לדוגמה: \"מסלול חינמי\") והדבק את המפתח. הקש על כל מפתח שמור כדי להפוך אותו לפעיל; האפליקציה בודקת אוטומטית אם הוא תקין, מוגבל בקצב או שגוי.\n\u2022 אבטחה במכשיר: הן מפתחות ה-API השמורים שלך והן סיסמת חשבון ה-OMADometer מוצפנים מקומית בטלפון שלך.</string>
+    <string name="help_topic1_summary">השתמש ב-OMADometer AI (מופעל על ידי Google Gemini) עם חשבון OMADometer, או הוסף מפתח Gemini, Claude או ChatGPT משלך.</string>
+    <string name="help_topic1_body">OMADometer תומך הן ב-OMADometer AI (מופעל על ידי Google Gemini, דרך חשבון OMADometer) והן בשימוש במפתח משלך (BYOK) דרך הגדרות \u2190 בינה מלאכותית ומפתחות API.\n\n\u2022 OMADometer AI (Google Gemini): בחר ב-OMADometer AI והתחבר עם חשבון ה-OMADometer שלך כדי לנתח ארוחות, רשומות טקסט ולתרגם מזונות שמורים באמצעות Google Gemini ומכסת השימוש ההוגן היומית ללא צורך בהגדרת מפתח API.\n\u2022 הבא מפתח משלך (BYOK): בחר ב-BYOK כדי להשתמש במפתח ה-API שלך מ-Google Gemini, Anthropic Claude או OpenAI (ChatGPT). בחר תחילה את הספק, הוסף כינוי אופציונלי (לדוגמה: \"מסלול חינמי\") והדבק את המפתח. הקש על כל מפתח שמור כדי להפוך אותו לפעיל; האפליקציה בודקת אוטומטית אם הוא תקין, מוגבל בקצב או שגוי.\n\u2022 אבטחה במכשיר: הן מפתחות ה-API השמורים שלך והן סיסמת חשבון ה-OMADometer מוצפנים מקומית בטלפון שלך.</string>
 
     <string name="help_topic2_title">2. תיעוד ארוחות (תמונה, גלריה וטקסט)</string>
     <string name="help_topic2_summary">סרוק את הצלחת, בחר תמונה או הזן מזונות בקבוצה עם פריטים שמורים ללא AI.</string>
