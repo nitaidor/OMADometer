@@ -260,7 +260,7 @@
     <string name="timeline_weight_future">الوزن: تاريخ مستقبلي</string>
     <string name="timeline_add_weigh_in">+ تسجيل الوزن</string>
     <string name="timeline_fasting_off">جدول الصيام: متوقف</string>
-    <string name="timeline_omad_meal_at">وقت وجبة OMAD: %s</string>
+    <string name="timeline_omad_meal_at">وقت وجبة OMAD\u200F: %s</string>
     <string name="timeline_eating_window_at">نافذة الأكل: \u2066%1$s \u2013 %2$s\u2069</string>
     <string name="timeline_band_eating_window">نافذة الأكل</string>
     <string name="timeline_band_omad">OMAD</string>
