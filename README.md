@@ -6,7 +6,7 @@ A native Android diet tracker, fasting timer, and OMAD companion powered by AI (
 
 Tracking meals and sticking to an intermittent fasting or One Meal A Day (OMAD) protocol requires consistency, portion awareness, and schedule discipline. However, most diet tracking apps are burdened by intrusive paywalls, cluttered food databases, and tedious manual entry.
 
-**OMADometer** is a nutrition tracker built specifically for fasting and OMAD protocols. It pairs multimodal AI meal scanning with a local portion-ratio engine and a persistent personal food chart:
+**OMADometer** is a nutrition tracker built specifically for fasting and OMAD protocols. It pairs multimodal AI meal scanning with a local portion-ratio engine and a persistent Saved Foods list:
 
 - **Effortless Logging:** Snap a photo or type what you ate in plain text to detect foods, portions, calories, and macronutrients in seconds.
 - **Zero-Lag Portion Scaling:** Toggle between household friendly units (spoons, slices, cups) and exact weights (grams, ml) with instant local recalculation, with no extra API requests required.
@@ -16,8 +16,8 @@ Tracking meals and sticking to an intermittent fasting or One Meal A Day (OMAD) 
 
 * **Multimodal AI Meal Scanning & Context Notes:** Snap a photo of your plate or import an image from your gallery, review it with optional context notes for the AI (e.g., `"Didn't eat the chicken skin"`, `"Cooked in 1 tbsp olive oil"`), and automatically detect distinct foods, portions, calories, and macronutrients ($P / C / F$). You can also **Retry Analysis with Additional Context** before saving while keeping manually added or saved-chart items intact.
 * **Natural Language Batch Logging:** Enter meals in plain text (e.g., `"four boiled eggs, 150g steak, cooked rice"`). The parser recognizes spelled-out numbers, fractions, and metric weights in a single batch lookup.
-* **Persistent Food Conversion Chart:** Automatically builds a standardized conversion chart as you log. Existing items are protected from AI overwrites, and saved ratios can be searched, customized, and deleted individually or via multi-select batch deletion.
-* **Fast-Path Offline Logging:** Browse and stage items directly from your saved conversion chart. Logging familiar meals bypasses AI requests entirely for instant, zero-token entry.
+* **Saved Foods (1-Unit Ratio Library):** Automatically saves each food's standardized 1-unit ratio as you log. Existing items are protected from AI overwrites, and saved foods can be searched, customized, and deleted individually or via multi-select batch deletion.
+* **Fast-Path Offline Logging:** Browse and stage items directly from your Saved Foods. Logging familiar meals bypasses AI requests entirely for instant, zero-token entry.
 * **Local Portion Ratio Engine:** Seamlessly flip between **Friendly Units** and **Detailed Units**. Adjusting quantities recalculates calories and macros locally with zero floating-point drift.
 * **Activity, Burned & Net Calories:** Manually log workouts or active calories burned and track Food Eaten, Calories Burned, and Net Calories side by side.
 * **Weight Loss Tracker, BMI & Automatic AI Targets:** Log weigh-ins with automatic BMI calculation, view a monthly weight chart and averages, and optionally let your active AI calculate daily intake and burn targets from your body profile.
@@ -26,7 +26,7 @@ Tracking meals and sticking to an intermittent fasting or One Meal A Day (OMAD) 
 * **Home Screen Widgets:** Five device-theme-aware home screen widgets (**Nutrition Summary** (3×2–4×2), **Calories & Net** (2×1–4×1), **Fasting Timer** (2×1), **Calories & Fasting** (4×1), and **Weight & Goal** (2×1–4×1)) with synchronized updates.
 * **Flexible AI Access (OMADometer AI & BYOK):** Switch between OMADometer AI (powered by Google Gemini; sign in with an OMADometer account with a daily fair-use allowance) and Bring Your Own Key (BYOK) to store multiple Gemini, Claude, and ChatGPT API keys encrypted on-device with live connection testing (`Valid`, `Invalid`, `Rate Limited`).
 * **In-App Bug Reports & Feature Requests:** Submit bug reports or feature ideas directly from Settings, with up to 3 optional screenshots, optional contact info, and opt-in device diagnostics.
-* **Multi-Language & RTL Support:** Full UI localization in **12 languages** (**English**, **עברית**, **العربية**, **Español**, **Português (Brasil)**, **Deutsch**, **Français**, **Русский**, **Italiano**, **日本語**, **한국어**, **简体中文**) plus **System Default**, including full Right-to-Left (RTL) layout for Hebrew and Arabic, localized home screen widgets and notifications, and cached `English -> target` translation of your Saved Food Conversion Chart.
+* **Multi-Language & RTL Support:** Full UI localization in **12 languages** (**English**, **עברית**, **العربية**, **Español**, **Português (Brasil)**, **Deutsch**, **Français**, **Русский**, **Italiano**, **日本語**, **한국어**, **简体中文**) plus **System Default**, including full Right-to-Left (RTL) layout for Hebrew and Arabic, localized home screen widgets and notifications, and cached `English -> target` translation of your Saved Foods.
 * **Personalized Dashboard & Display:** Set custom calorie and macro goals, toggle dashboard metric visibility, choose $12$h/$24$h clock and date formats, choose your app language, and switch between System, Light, and Dark themes.
 
 ## Installation

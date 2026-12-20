@@ -1,5 +1,6 @@
 package com.omadometer.app.ui.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -121,182 +123,231 @@ fun AiSettingsScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            val isBuiltInActive = settings.aiAccessMode == AiAccessMode.BUILT_IN
+            val isByokActive = !isBuiltInActive
+
+            // 1. Mode Switch Card
             item {
-                val isBuiltInMode = settings.aiAccessMode == AiAccessMode.BUILT_IN
                 Surface(
                     shape = RoundedCornerShape(20.dp),
                     tonalElevation = 2.dp,
-                    onClick = {
-                        if (isBuiltInMode) {
-                            viewModel.clearBuiltInSignInError()
-                            showBuiltInAiDialog = true
-                        } else {
-                            showApiKeysDialog = true
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    val aiModeOptions = listOf(
+                        AiAccessMode.BUILT_IN to stringResource(R.string.settings_ai_mode_built_in),
+                        AiAccessMode.BYOK to stringResource(R.string.settings_ai_mode_byok)
+                    )
+                    DirectionalSingleChoiceSegmentedButtonRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                    ) {
+                        aiModeOptions.forEachIndexed { idx, (mode, label) ->
+                            SegmentedButton(
+                                selected = settings.aiAccessMode == mode,
+                                onClick = { viewModel.updateAiAccessMode(mode) },
+                                icon = {},
+                                shape = SegmentedButtonDefaults.itemShape(idx, aiModeOptions.size)
+                            ) {
+                                AutoFitSegmentedLabel(label)
+                            }
                         }
+                    }
+                }
+            }
+
+            // 2. OMADometer AI Account Card
+            item {
+                val builtIn = settings.builtInAi
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    tonalElevation = if (isBuiltInActive) 3.dp else 1.dp,
+                    border = if (isBuiltInActive) {
+                        BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+                    } else {
+                        null
+                    },
+                    onClick = {
+                        viewModel.clearBuiltInSignInError()
+                        showBuiltInAiDialog = true
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
-                        modifier = Modifier.padding(16.dp),
+                        modifier = Modifier
+                            .padding(16.dp)
+                            .alpha(if (isBuiltInActive) 1f else 0.72f),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        val aiModeOptions = listOf(
-                            AiAccessMode.BUILT_IN to stringResource(R.string.settings_ai_mode_built_in),
-                            AiAccessMode.BYOK to stringResource(R.string.settings_ai_mode_byok)
+                        Text(
+                            text = stringResource(R.string.settings_ai_mode_built_in),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
                         )
-                        DirectionalSingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                            aiModeOptions.forEachIndexed { idx, (mode, label) ->
-                                SegmentedButton(
-                                    selected = settings.aiAccessMode == mode,
-                                    onClick = { viewModel.updateAiAccessMode(mode) },
-                                    icon = {},
-                                    shape = SegmentedButtonDefaults.itemShape(idx, aiModeOptions.size)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(Icons.Default.AccountCircle, contentDescription = null)
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Text(
+                                            text = if (builtIn.isConfigured) {
+                                                builtIn.username
+                                            } else {
+                                                stringResource(R.string.settings_no_omad_account)
+                                            },
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f, fill = false)
+                                        )
+                                        if (builtIn.isConfigured) {
+                                            ProviderBadge(provider = AiProvider.BUILT_IN)
+                                        }
+                                    }
+                                    if (builtIn.isConfigured) {
+                                        val used = builtIn.dailyUsed
+                                        val limit = builtIn.dailyLimit
+                                        if (used != null && limit != null) {
+                                            Text(
+                                                text = stringResource(R.string.settings_daily_fair_use_summary, used, limit),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        Text(
+                                            text = stringResource(R.string.settings_tap_manage_account),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        ApiKeyStatusRow(
+                                            status = builtIn.validationStatus,
+                                            message = builtIn.validationMessage
+                                        )
+                                    } else {
+                                        Text(
+                                            text = stringResource(R.string.settings_tap_enter_credentials),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
+                            if (builtIn.isConfigured) {
+                                TextButton(
+                                    onClick = { viewModel.checkBuiltInAi() },
+                                    enabled = builtIn.validationStatus != ApiKeyValidationStatus.CHECKING,
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                                 ) {
-                                    AutoFitSegmentedLabel(label)
+                                    Text(stringResource(R.string.settings_action_check), maxLines = 1, softWrap = false)
                                 }
                             }
                         }
+                    }
+                }
+            }
 
-                        if (isBuiltInMode) {
-                            val builtIn = settings.builtInAi
+            // 3. BYOK API Keys Card
+            item {
+                val activeKey = settings.apiKeys.firstOrNull { it.isActive }
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    tonalElevation = if (isByokActive) 3.dp else 1.dp,
+                    border = if (isByokActive) {
+                        BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+                    } else {
+                        null
+                    },
+                    onClick = { showApiKeysDialog = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .padding(16.dp)
+                            .alpha(if (isByokActive) 1f else 0.72f),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_ai_mode_byok),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                modifier = Modifier.weight(1f)
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Icon(Icons.Default.AccountCircle, contentDescription = null)
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                        ) {
-                                            Text(
-                                                text = if (builtIn.isConfigured) {
-                                                    builtIn.username
-                                                } else {
-                                                    stringResource(R.string.settings_no_omad_account)
-                                                },
-                                                style = MaterialTheme.typography.titleSmall,
-                                                fontWeight = FontWeight.SemiBold,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                                modifier = Modifier.weight(1f, fill = false)
-                                            )
-                                            if (builtIn.isConfigured) {
-                                                ProviderBadge(provider = AiProvider.BUILT_IN)
-                                            }
-                                        }
-                                        if (builtIn.isConfigured) {
-                                            val used = builtIn.dailyUsed
-                                            val limit = builtIn.dailyLimit
-                                            if (used != null && limit != null) {
-                                                Text(
-                                                    text = stringResource(R.string.settings_daily_fair_use_summary, used, limit),
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                )
-                                            }
-                                            Text(
-                                                text = stringResource(R.string.settings_tap_manage_account),
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                            ApiKeyStatusRow(
-                                                status = builtIn.validationStatus,
-                                                message = builtIn.validationMessage
-                                            )
-                                        } else {
-                                            Text(
-                                                text = stringResource(R.string.settings_tap_enter_credentials),
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
+                                Icon(Icons.Default.Key, contentDescription = null)
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Text(
+                                            text = activeKey?.friendlyName ?: stringResource(R.string.settings_no_active_key),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f, fill = false)
+                                        )
+                                        if (activeKey != null) {
+                                            ProviderBadge(provider = activeKey.provider)
                                         }
                                     }
-                                }
-                                if (builtIn.isConfigured) {
-                                    TextButton(
-                                        onClick = { viewModel.checkBuiltInAi() },
-                                        enabled = builtIn.validationStatus != ApiKeyValidationStatus.CHECKING,
-                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-                                    ) {
-                                        Text(stringResource(R.string.settings_action_check), maxLines = 1, softWrap = false)
+                                    if (activeKey != null) {
+                                        Text(
+                                            text = stringResource(
+                                                R.string.settings_key_preview_count,
+                                                activeKey.maskedPreview,
+                                                settings.apiKeys.size
+                                            ),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.settings_tap_to_manage),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1
+                                        )
+                                        ApiKeyStatusRow(
+                                            status = activeKey.validationStatus,
+                                            message = activeKey.validationMessage
+                                        )
+                                    } else {
+                                        Text(
+                                            text = stringResource(R.string.settings_tap_add_key),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
                                     }
                                 }
                             }
-                        } else {
-                            val activeKey = settings.apiKeys.firstOrNull { it.isActive }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
+                            if (activeKey != null) {
+                                TextButton(
+                                    onClick = { viewModel.checkActiveApiKey() },
+                                    enabled = activeKey.validationStatus != ApiKeyValidationStatus.CHECKING
                                 ) {
-                                    Icon(Icons.Default.Key, contentDescription = null)
-                                    Spacer(modifier = Modifier.width(12.dp))
-                                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                        ) {
-                                            Text(
-                                                text = activeKey?.friendlyName ?: stringResource(R.string.settings_no_active_key),
-                                                style = MaterialTheme.typography.titleSmall,
-                                                fontWeight = FontWeight.SemiBold,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                                modifier = Modifier.weight(1f, fill = false)
-                                            )
-                                            if (activeKey != null) {
-                                                ProviderBadge(provider = activeKey.provider)
-                                            }
-                                        }
-                                        if (activeKey != null) {
-                                            Text(
-                                                text = stringResource(
-                                                    R.string.settings_key_preview_count,
-                                                    activeKey.maskedPreview,
-                                                    settings.apiKeys.size
-                                                ),
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                            Text(
-                                                text = stringResource(R.string.settings_tap_to_manage),
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                maxLines = 1
-                                            )
-                                            ApiKeyStatusRow(
-                                                status = activeKey.validationStatus,
-                                                message = activeKey.validationMessage
-                                            )
-                                        } else {
-                                            Text(
-                                                text = stringResource(R.string.settings_tap_add_key),
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                    }
-                                }
-                                if (activeKey != null) {
-                                    TextButton(
-                                        onClick = { viewModel.checkActiveApiKey() },
-                                        enabled = activeKey.validationStatus != ApiKeyValidationStatus.CHECKING
-                                    ) {
-                                        Text(stringResource(R.string.settings_action_check_key), maxLines = 1, softWrap = false)
-                                    }
+                                    Text(stringResource(R.string.settings_action_check_key), maxLines = 1, softWrap = false)
                                 }
                             }
                         }

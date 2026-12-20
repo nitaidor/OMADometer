@@ -184,7 +184,7 @@ fun MainNavigation() {
                     )
                     DayTimelineScreen(
                         viewModel = vm,
-                        onBack = { navigateTopLevel(HomeRoute) },
+                        onBack = null,
                         onMealClick = { mealId ->
                             backStack.add(
                                 MealDetailsRoute(

@@ -1,6 +1,7 @@
 package com.omadometer.app.ui.settings
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -56,8 +57,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omadometer.app.OmadApplication
 import com.omadometer.app.R
+import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.AiAccessMode
-import com.omadometer.app.domain.model.MeasurementUnitPreference
 import com.omadometer.app.domain.model.ThemePreference
 import com.omadometer.app.util.AppLocaleHelper
 
@@ -190,21 +191,24 @@ fun SettingsScreen(
 
             // 3. Appearance & Display
             item {
+                val isDarkActive = when (settings.themePreference) {
+                    ThemePreference.DARK -> true
+                    ThemePreference.LIGHT -> false
+                    ThemePreference.MATCH_SYSTEM -> isSystemInDarkTheme()
+                }
                 val themeLabel = stringResource(
-                    when (settings.themePreference) {
-                        ThemePreference.MATCH_SYSTEM -> R.string.settings_option_system
-                        ThemePreference.LIGHT -> R.string.settings_option_light
-                        ThemePreference.DARK -> R.string.settings_option_dark
-                    }
+                    if (isDarkActive) R.string.settings_option_dark else R.string.settings_option_light
                 )
                 val unitLabel = stringResource(
-                    when (settings.measurementUnit) {
-                        MeasurementUnitPreference.MATCH_SYSTEM -> R.string.settings_option_system
-                        MeasurementUnitPreference.METRIC -> R.string.settings_option_metric
-                        MeasurementUnitPreference.IMPERIAL -> R.string.settings_option_imperial
+                    if (UnitConverter.isImperial(settings.measurementUnit)) {
+                        R.string.settings_option_imperial
+                    } else {
+                        R.string.settings_option_metric
                     }
                 )
-                val langLabel = AppLocaleHelper.languageDisplayName(context, settings.languagePreference)
+                val langLabel = settings.languagePreference
+                    .resolveEffective(AppLocaleHelper.systemLocale())
+                    .nativeName
                 SettingsNavigationRowCard(
                     icon = Icons.Default.Palette,
                     title = stringResource(R.string.settings_appearance_section),

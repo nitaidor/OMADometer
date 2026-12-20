@@ -276,7 +276,7 @@
     <!-- Text Batch & Saved Foods Picker -->
     <string name="picker_saved_foods_title">从已保存食物中选择</string>
     <string name="picker_search_placeholder">搜索已保存食物...</string>
-    <string name="picker_empty_saved">您的换算表中还没有已保存的食物。</string>
+    <string name="picker_empty_saved">还没有已保存的食物。</string>
     <string name="picker_no_search_match">没有匹配 \"%s\" 的食物。</string>
     <string name="picker_done_count">完成（已选 %d 项）</string>
     <string name="batch_title">无图记录</string>
@@ -379,12 +379,12 @@
     <string name="activity_error_delete">删除活动失败。</string>
 
     <!-- Saved Chart Screen -->
-    <string name="saved_chart_title">已保存换算表</string>
+    <string name="saved_chart_title">已保存食物</string>
     <string name="saved_chart_selected_count">已选 %d 项</string>
     <string name="saved_chart_cancel_selection">取消选择</string>
     <string name="saved_chart_delete_selected">删除所选</string>
     <string name="saved_chart_search_placeholder">搜索已保存食物...</string>
-    <string name="saved_chart_empty">暂无已保存换算记录。识别的食物与通过“+ 添加”录入的项目会自动标准化为 1 单位并保存在这里。</string>
+    <string name="saved_chart_empty">暂无已保存食物。识别的食物与通过“+ 添加”录入的项目会自动标准化为 1 单位并保存在这里。</string>
     <string name="saved_chart_no_match">没有匹配 \"%s\" 的已保存食物。</string>
     <string name="saved_chart_delete_single_title">删除 \"%s\"？</string>
     <plurals name="entries_selected_delete_title">
@@ -536,7 +536,7 @@
     <string name="vm_add_missing_targets">请补充 %s 以计算自动目标。</string>
     <string name="vm_ai_targets_updated">AI 每日目标已更新。</string>
     <string name="vm_daily_targets_saved">每日目标已保存。</string>
-    <string name="vm_saved_chart_cleared">已清空保存的食物换算表。</string>
+    <string name="vm_saved_chart_cleared">已清空已保存食物。</string>
     <string name="vm_account_verified">账号已验证。</string>
     <string name="vm_daily_fair_use_reached">已达到每日公平使用上限。</string>
     <string name="vm_key_valid_working">密钥有效且可正常使用。</string>
@@ -634,15 +634,15 @@
 
     <string name="help_topic2_title">2. 记录餐食（拍照、相册与文本）</string>
     <string name="help_topic2_summary">扫描餐盘、挑选照片，或结合零 AI 消耗的已保存项目批量录入食物。</string>
-    <string name="help_topic2_body">您可以从首页、今日 24 小时视图或日历中的任意日期记录餐食：\n\n\u2022 拍照记录 / 从相册选择：预览照片并在分析前可选添加给 AI 的补充说明（例如去除了鸡皮、烹饪用油、隐藏夹心或只吃了一部分）。AI 会识别画面中的每种食物、估算份量并记录热量与营养素（蛋白质、碳水化合物、脂肪）。照片会以紧凑缩略图形式保存在时间线中。\n\u2022 无图记录：\n  - 点击浏览已保存，从已保存食物换算表中选择已有食物。如果您只选择已保存食物且将新食物输入框留空，应用将完全跳过 AI（0 消耗，即时录入）。\n  - 用逗号或换行分隔输入新食物。您可以用数字或中文数词填写数量（如 \"四个水煮蛋，150g 牛排，半个牛油果\"）以自动预填份量，也可以省略数量稍后填写。</string>
+    <string name="help_topic2_body">您可以从首页、今日 24 小时视图或日历中的任意日期记录餐食：\n\n\u2022 拍照记录 / 从相册选择：预览照片并在分析前可选添加给 AI 的补充说明（例如去除了鸡皮、烹饪用油、隐藏夹心或只吃了一部分）。AI 会识别画面中的每种食物、估算份量并记录热量与营养素（蛋白质、碳水化合物、脂肪）。照片会以紧凑缩略图形式保存在时间线中。\n\u2022 无图记录：\n  - 点击浏览已保存，从已保存食物中选择已有食物。如果您只选择已保存食物且将新食物输入框留空，应用将完全跳过 AI（0 消耗，即时录入）。\n  - 用逗号或换行分隔输入新食物。您可以用数字或中文数词填写数量（如 \"四个水煮蛋，150g 牛排，半个牛油果\"）以自动预填份量，也可以省略数量稍后填写。</string>
 
     <string name="help_topic3_title">3. 调整份量与常用单位 vs. 精确单位</string>
     <string name="help_topic3_summary">无需额外调用 AI，即可即时缩放热量与营养素。</string>
-    <string name="help_topic3_body">在编辑器中打开餐食后，每项食物都会保留各自的换算比例：\n\n\u2022 常用单位 vs. 精确单位：切换餐食顶部的开关，可在日常家用单位（个、片、勺、碗/杯）与精确重量/体积（公制 g、mg、ml 或英制 oz、fl oz）之间切换。\n\u2022 即时计算：修改任意数值都会在本地重新计算对应的换算单位、热量和营养素，无网络延迟也不消耗 API。\n\u2022 添加遗漏食物（+ 添加）：在底部栏输入食物（如 \"3个水煮蛋\" 或 \"6 oz 牛排\"）。若该食物已存在于您的换算表中，无需 AI 即可立即加载；否则通过一次快速查询获取基准比例。\n\u2022 补充说明后重新分析：保存新分析的拍照、相册或批量文本餐食前，点击补充说明后重新分析即可向 AI 提供纠错或补充细节。手动添加或从已保存列表中选取的食物都会保留。\n\u2022 查看 vs. 编辑：点击任意已保存的餐食会先打开只读详情页；若需调整份量、日期或时间，请点击编辑餐食。编辑旧餐食时会保留其原本的食物比例，而新添加的食物会使用您最新的换算表。</string>
+    <string name="help_topic3_body">在编辑器中打开餐食后，每项食物都会保留各自的换算比例：\n\n\u2022 常用单位 vs. 精确单位：切换餐食顶部的开关，可在日常家用单位（个、片、勺、碗/杯）与精确重量/体积（公制 g、mg、ml 或英制 oz、fl oz）之间切换。\n\u2022 即时计算：修改任意数值都会在本地重新计算对应的换算单位、热量和营养素，无网络延迟也不消耗 API。\n\u2022 添加遗漏食物（+ 添加）：在底部栏输入食物（如 \"3个水煮蛋\" 或 \"6 oz 牛排\"）。若该食物已存在于您的已保存食物中，无需 AI 即可立即加载；否则通过一次快速查询获取基准比例。\n\u2022 补充说明后重新分析：保存新分析的拍照、相册或批量文本餐食前，点击补充说明后重新分析即可向 AI 提供纠错或补充细节。手动添加或从已保存列表中选取的食物都会保留。\n\u2022 查看 vs. 编辑：点击任意已保存的餐食会先打开只读详情页；若需调整份量、日期或时间，请点击编辑餐食。编辑旧餐食时会保留其原本的食物比例，而新添加的食物会使用您最新的已保存食物。</string>
 
-    <string name="help_topic4_title">4. 已保存食物换算表</string>
+    <string name="help_topic4_title">4. 已保存食物</string>
     <string name="help_topic4_summary">受保护、不会被 AI 覆盖的 1 单位食物基准库。</string>
-    <string name="help_topic4_body">每当 AI 分析一种新食物时，其基准比例都会标准化为 1 个常用单位并保存到您的个人换算表中（例如：1 片 = 10 克 = 70 千卡）。\n\n\u2022 防止覆盖：初次拍照识别、批量文本查询以及 + 添加请求绝不会覆盖您换算表中已有的食物。当 AI 识别到您自定义过的食物时，您保存的数值将保持不变。\n\u2022 搜索、修改与删除：打开 设置 \u2192 已保存换算表，可搜索食物、手动调整精确数量、热量或营养素（同时在跨语言时保持食物名称与单位一致），或确认后删除条目。点击选择或长按任意条目即可多选并批量删除。</string>
+    <string name="help_topic4_body">每当 AI 分析一种新食物时，其基准比例都会标准化为 1 个常用单位并保存到已保存食物中（例如：1 片 = 10 克 = 70 千卡）。\n\n\u2022 防止覆盖：初次拍照识别、批量文本查询以及 + 添加请求绝不会覆盖您已保存食物中的项目。当 AI 识别到您自定义过的食物时，您保存的数值将保持不变。\n\u2022 搜索、修改与删除：打开 设置 \u2192 已保存食物，可搜索食物、手动调整精确数量、热量或营养素（同时在跨语言时保持食物名称与单位一致），或确认后删除条目。点击选择或长按任意条目即可多选并批量删除。</string>
 
     <string name="help_topic5_title">5. 活动、消耗热量与净热量</string>
     <string name="help_topic5_summary">手动记录运动并追踪摄入、消耗与净热量。</string>
@@ -666,5 +666,5 @@
 
     <string name="help_topic10_title">10. 显示、语言、隐私、反馈与更新</string>
     <string name="help_topic10_summary">自定义语言、主题、格式、仪表盘卡片、反馈与更新。</string>
-    <string name="help_topic10_body">\u2022 语言与已保存食物：在 设置 \u2192 外观与显示 \u2192 语言 中选择系统默认或 12 种支持语言中的任意一种（包括对希伯来语和阿拉伯语的完整 RTL 布局）。切换到新语言时，系统会通过您当前的 AI 服务商自动翻译已保存食物换算表，使后续查询精准匹配，而此前已记录的餐食和活动仍保留原语言。\n\u2022 个性化显示：选择系统 / 浅色 / 深色主题、公制 / 英制 / 系统单位、12 小时或 24 小时制时钟、日期格式（DD/MM/YYYY 或 MM/DD/YYYY），并自由开关首页和单日视图中显示的指标卡片。\n\u2022 主屏幕小组件：可将 5 款 OMADometer 小组件中的任意一款添加到手机主屏幕：营养摘要（3\u00D72\u20134\u00D72）、摄入与净热量（2\u00D71\u20134\u00D71）、断食计时器（2\u00D71）、热量与断食（4\u00D71）或体重与目标（2\u00D71\u20134\u00D71）。所有小组件都会自动适配设备的浅色/深色主题与当前应用语言。\n\u2022 本地隐私：所有餐食记录、照片、体重、已保存食物换算比例以及加密凭据均仅保存在您的设备本地，不使用任何云端营养或体重数据库。\n\u2022 问题反馈与功能建议：打开 设置 \u2192 报告问题 / 建议功能（位于帮助下方），即可直接从应用内发送反馈，最多可附带 3 张可选截图、可选联系方式以及可选的设备诊断信息。\n\u2022 更新：使用设置中的检查更新（或打开应用时的自动启动检查）可在应用内查看更新日志；处于最新版本时可浏览查看历史版本，并直接从 GitHub 下载和安装新版本。</string>
+    <string name="help_topic10_body">\u2022 语言与已保存食物：在 设置 \u2192 外观与显示 \u2192 语言 中选择系统默认或 12 种支持语言中的任意一种（包括对希伯来语和阿拉伯语的完整 RTL 布局）。切换到新语言时，系统会通过您当前的 AI 服务商自动翻译您的已保存食物，使后续查询精准匹配，而此前已记录的餐食和活动仍保留原语言。\n\u2022 个性化显示：选择系统 / 浅色 / 深色主题、公制 / 英制 / 系统单位、12 小时或 24 小时制时钟、日期格式（DD/MM/YYYY 或 MM/DD/YYYY），并自由开关首页和单日视图中显示的指标卡片。\n\u2022 主屏幕小组件：可将 5 款 OMADometer 小组件中的任意一款添加到手机主屏幕：营养摘要（3\u00D72\u20134\u00D72）、摄入与净热量（2\u00D71\u20134\u00D71）、断食计时器（2\u00D71）、热量与断食（4\u00D71）或体重与目标（2\u00D71\u20134\u00D71）。所有小组件都会自动适配设备的浅色/深色主题与当前应用语言。\n\u2022 本地隐私：所有餐食记录、照片、体重、已保存食物换算比例以及加密凭据均仅保存在您的设备本地，不使用任何云端营养或体重数据库。\n\u2022 问题反馈与功能建议：打开 设置 \u2192 报告问题 / 建议功能（位于帮助下方），即可直接从应用内发送反馈，最多可附带 3 张可选截图、可选联系方式以及可选的设备诊断信息。\n\u2022 更新：使用设置中的检查更新（或打开应用时的自动启动检查）可在应用内查看更新日志；处于最新版本时可浏览查看历史版本，并直接从 GitHub 下载和安装新版本。</string>
 </resources>

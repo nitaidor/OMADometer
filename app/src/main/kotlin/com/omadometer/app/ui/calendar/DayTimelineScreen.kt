@@ -100,7 +100,7 @@ private const val TOTAL_TIMELINE_HOURS = 24
 @Composable
 fun DayTimelineScreen(
     viewModel: DayTimelineViewModel,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)? = null,
     onMealClick: (mealId: String) -> Unit,
     onActivityClick: (activityId: String) -> Unit,
     onTakePhotoClick: (dateIso: String) -> Unit,
@@ -216,17 +216,19 @@ fun DayTimelineScreen(
         modifier = modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = { Text(dateLabel) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back)
-                        )
+            if (onBack != null) {
+                TopAppBar(
+                    title = { Text(dateLabel) },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.action_back)
+                            )
+                        }
                     }
-                }
-            )
+                )
+            }
         },
         floatingActionButton = {
             if (!isFutureDate) {
@@ -243,6 +245,14 @@ fun DayTimelineScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            if (onBack == null) {
+                Text(
+                    text = dateLabel,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 6.dp)
+                )
+            }
             // FIXED NON-SCROLLING TOP SECTION
             Column(
                 modifier = Modifier
