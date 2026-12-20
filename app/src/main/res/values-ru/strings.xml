@@ -498,6 +498,9 @@
     <string name="settings_clock_24h">24-часовой</string>
     <string name="settings_clock_12h">12-часовой</string>
     <string name="settings_date_format">Формат даты</string>
+    <string name="settings_date_summary_day_month">День/Месяц</string>
+    <string name="settings_date_summary_month_day">Месяц/День</string>
+    <string name="settings_date_summary_year_month_day">Год/Месяц/День</string>
     <string name="settings_dashboard_visibility">Отображение на Главной и в Дне</string>
     <string name="settings_show_calories">Показывать съеденные калории</string>
     <string name="settings_show_protein">Показывать белки</string>
@@ -564,7 +567,7 @@
     <!-- API Keys Dialog -->
     <string name="api_keys_rename_title">Переименовать API-ключ</string>
     <string name="api_keys_friendly_name">Понятное название</string>
-    <string name="api_keys_dialog_title">Ключи ИИ</string>
+    <string name="api_keys_dialog_title">API-ключи</string>
     <string name="api_keys_dialog_desc">Ключи шифруются на устройстве. При выборе или добавлении ключа автоматически проверяется его действительность.</string>
     <string name="api_keys_empty">Сохранённых API-ключей пока нет. Нажмите «Добавить новый ключ» ниже.</string>
     <string name="api_keys_check_desc">Проверить ключ</string>

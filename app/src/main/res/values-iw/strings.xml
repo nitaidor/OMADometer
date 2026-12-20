@@ -490,6 +490,9 @@
     <string name="settings_clock_24h">24 שעות</string>
     <string name="settings_clock_12h">12 שעות</string>
     <string name="settings_date_format">תבנית תאריך</string>
+    <string name="settings_date_summary_day_month">יום/חודש</string>
+    <string name="settings_date_summary_month_day">חודש/יום</string>
+    <string name="settings_date_summary_year_month_day">שנה/חודש/יום</string>
     <string name="settings_dashboard_visibility">תצוגת מדדים בבית ובהיום</string>
     <string name="settings_show_calories">הצג קלוריות שנאכלו</string>
     <string name="settings_show_protein">הצג חלבון</string>
@@ -552,7 +555,7 @@
     <!-- API Keys Dialog -->
     <string name="api_keys_rename_title">שינוי שם מפתח API</string>
     <string name="api_keys_friendly_name">שם ידידותי</string>
-    <string name="api_keys_dialog_title">מפתחות AI</string>
+    <string name="api_keys_dialog_title">מפתחות API</string>
     <string name="api_keys_dialog_desc">המפתחות מוצפנים במכשיר. בחירה או הוספה של מפתח בודקת אוטומטית אם הוא תקין.</string>
     <string name="api_keys_empty">טרם נשמרו מפתחות API. הקש על הוספת מפתח חדש למטה כדי להוסיף.</string>
     <string name="api_keys_check_desc">בדיקת מפתח</string>

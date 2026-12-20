@@ -490,6 +490,9 @@
     <string name="settings_clock_24h">24-hour</string>
     <string name="settings_clock_12h">12-hour</string>
     <string name="settings_date_format">Date Format</string>
+    <string name="settings_date_summary_day_month">Day/Month</string>
+    <string name="settings_date_summary_month_day">Month/Day</string>
+    <string name="settings_date_summary_year_month_day">Year/Month/Day</string>
     <string name="settings_dashboard_visibility">Home &amp; Day Dashboard Visibility</string>
     <string name="settings_show_calories">Show Calories Eaten</string>
     <string name="settings_show_protein">Show Protein</string>
@@ -552,7 +555,7 @@
     <!-- API Keys Dialog -->
     <string name="api_keys_rename_title">Rename API Key</string>
     <string name="api_keys_friendly_name">Friendly Name</string>
-    <string name="api_keys_dialog_title">AI Keys</string>
+    <string name="api_keys_dialog_title">API Keys</string>
     <string name="api_keys_dialog_desc">Keys are encrypted on-device. Choosing or adding a key automatically checks whether it is valid.</string>
     <string name="api_keys_empty">No API keys saved yet. Tap Add New Key below to add one.</string>
     <string name="api_keys_check_desc">Check key</string>

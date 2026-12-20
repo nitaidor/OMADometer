@@ -486,6 +486,9 @@
     <string name="settings_clock_24h">24 小时制</string>
     <string name="settings_clock_12h">12 小时制</string>
     <string name="settings_date_format">日期格式</string>
+    <string name="settings_date_summary_day_month">日/月</string>
+    <string name="settings_date_summary_month_day">月/日</string>
+    <string name="settings_date_summary_year_month_day">年/月/日</string>
     <string name="settings_dashboard_visibility">首页与单日仪表盘显示项</string>
     <string name="settings_show_calories">显示摄入热量</string>
     <string name="settings_show_protein">显示蛋白质</string>
@@ -546,7 +549,7 @@
     <!-- API Keys Dialog -->
     <string name="api_keys_rename_title">重命名 API 密钥</string>
     <string name="api_keys_friendly_name">备注名称</string>
-    <string name="api_keys_dialog_title">AI 密钥</string>
+    <string name="api_keys_dialog_title">API 密钥</string>
     <string name="api_keys_dialog_desc">密钥会在设备本地加密保存。选择或添加密钥时会自动检查其是否有效。</string>
     <string name="api_keys_empty">尚未保存任何 API 密钥。点击下方的添加新密钥以添加。</string>
     <string name="api_keys_check_desc">检查密钥</string>

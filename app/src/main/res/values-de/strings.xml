@@ -490,6 +490,9 @@
     <string name="settings_clock_24h">24-Stunden</string>
     <string name="settings_clock_12h">12-Stunden</string>
     <string name="settings_date_format">Datumsformat</string>
+    <string name="settings_date_summary_day_month">Tag/Monat</string>
+    <string name="settings_date_summary_month_day">Monat/Tag</string>
+    <string name="settings_date_summary_year_month_day">Jahr/Monat/Tag</string>
     <string name="settings_dashboard_visibility">Start- &amp; Tagesansicht-Sichtbarkeit</string>
     <string name="settings_show_calories">Aufgenommene Kalorien anzeigen</string>
     <string name="settings_show_protein">Protein anzeigen</string>
@@ -552,7 +555,7 @@
     <!-- API Keys Dialog -->
     <string name="api_keys_rename_title">API-Schlüssel umbenennen</string>
     <string name="api_keys_friendly_name">Anzeigename</string>
-    <string name="api_keys_dialog_title">KI-Schlüssel</string>
+    <string name="api_keys_dialog_title">API-Schlüssel</string>
     <string name="api_keys_dialog_desc">Schlüssel werden auf dem Gerät verschlüsselt. Beim Auswählen oder Hinzufügen eines Schlüssels wird automatisch geprüft, ob er gültig ist.</string>
     <string name="api_keys_empty">Noch keine API-Schlüssel gespeichert. Tippe unten auf Neuen Schlüssel hinzufügen.</string>
     <string name="api_keys_check_desc">Schlüssel prüfen</string>

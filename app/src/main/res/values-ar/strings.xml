@@ -502,6 +502,9 @@
     <string name="settings_clock_24h">24 ساعة</string>
     <string name="settings_clock_12h">12 ساعة</string>
     <string name="settings_date_format">تنسيق التاريخ</string>
+    <string name="settings_date_summary_day_month">يوم/شهر</string>
+    <string name="settings_date_summary_month_day">شهر/يوم</string>
+    <string name="settings_date_summary_year_month_day">سنة/شهر/يوم</string>
     <string name="settings_dashboard_visibility">عرض بطاقات الرئيسية واليوم</string>
     <string name="settings_show_calories">إظهار السعرات المتناولة</string>
     <string name="settings_show_protein">إظهار البروتين</string>
@@ -570,7 +573,7 @@
     <!-- API Keys Dialog -->
     <string name="api_keys_rename_title">إعادة تسمية مفتاح API</string>
     <string name="api_keys_friendly_name">الاسم الودي</string>
-    <string name="api_keys_dialog_title">مفاتيح AI</string>
+    <string name="api_keys_dialog_title">مفاتيح API</string>
     <string name="api_keys_dialog_desc">تُشفَّر المفاتيح على الجهاز. اختيار أو إضافة مفتاح يتحقق تلقائيًا من صلاحيته.</string>
     <string name="api_keys_empty">لم يتم حفظ أي مفاتيح API بعد. اضغط على إضافة مفتاح جديد أدناه لإضافة واحد.</string>
     <string name="api_keys_check_desc">فحص المفتاح</string>

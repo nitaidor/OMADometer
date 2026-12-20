@@ -486,6 +486,9 @@
     <string name="settings_clock_24h">24時間制</string>
     <string name="settings_clock_12h">12時間制</string>
     <string name="settings_date_format">日付形式</string>
+    <string name="settings_date_summary_day_month">日/月</string>
+    <string name="settings_date_summary_month_day">月/日</string>
+    <string name="settings_date_summary_year_month_day">年/月/日</string>
     <string name="settings_dashboard_visibility">ホームと日別表示の項目設定</string>
     <string name="settings_show_calories">摂取カロリーを表示</string>
     <string name="settings_show_protein">タンパク質を表示</string>
@@ -546,7 +549,7 @@
     <!-- API Keys Dialog -->
     <string name="api_keys_rename_title">API キーの名前を変更</string>
     <string name="api_keys_friendly_name">表示名</string>
-    <string name="api_keys_dialog_title">AI キー</string>
+    <string name="api_keys_dialog_title">API キー</string>
     <string name="api_keys_dialog_desc">キーは端末内で暗号化されます。キーを選択または追加すると、有効かどうかが自動的に確認されます。</string>
     <string name="api_keys_empty">保存された API キーはまだありません。下の「新しいキーを追加」をタップして追加してください。</string>
     <string name="api_keys_check_desc">キーを確認</string>

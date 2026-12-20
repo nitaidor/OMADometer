@@ -490,6 +490,9 @@
     <string name="settings_clock_24h">24 heures</string>
     <string name="settings_clock_12h">12 heures</string>
     <string name="settings_date_format">Format de date</string>
+    <string name="settings_date_summary_day_month">Jour/Mois</string>
+    <string name="settings_date_summary_month_day">Mois/Jour</string>
+    <string name="settings_date_summary_year_month_day">Année/Mois/Jour</string>
     <string name="settings_dashboard_visibility">Visibilité du tableau de bord Accueil et Jour</string>
     <string name="settings_show_calories">Afficher les calories consommées</string>
     <string name="settings_show_protein">Afficher les protéines</string>
@@ -552,7 +555,7 @@
     <!-- API Keys Dialog -->
     <string name="api_keys_rename_title">Renommer la clé API</string>
     <string name="api_keys_friendly_name">Nom convivial</string>
-    <string name="api_keys_dialog_title">Clés d\'IA</string>
+    <string name="api_keys_dialog_title">Clés API</string>
     <string name="api_keys_dialog_desc">Les clés sont chiffrées sur l\'appareil. Choisir ou ajouter une clé vérifie automatiquement sa validité.</string>
     <string name="api_keys_empty">Aucune clé API enregistrée pour l\'instant. Appuyez sur Ajouter une nouvelle clé ci-dessous.</string>
     <string name="api_keys_check_desc">Vérifier la clé</string>

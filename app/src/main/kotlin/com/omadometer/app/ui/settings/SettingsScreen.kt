@@ -156,20 +156,20 @@ fun SettingsScreen(
                         val used = builtIn.dailyUsed
                         val limit = builtIn.dailyLimit
                         if (used != null && limit != null) {
-                            "$builtInLabel \u00B7 ${builtIn.username} \u2066($used/$limit)\u2069"
+                            "\u2066$builtInLabel\u2069 \u00B7 \u2066${builtIn.username}\u2069 \u00B7 \u2066$used/$limit\u2069"
                         } else {
-                            "$builtInLabel \u00B7 ${builtIn.username}"
+                            "\u2066$builtInLabel\u2069 \u00B7 \u2066${builtIn.username}\u2069"
                         }
                     } else {
-                        "$builtInLabel \u00B7 ${stringResource(R.string.settings_no_omad_account)}"
+                        "\u2066$builtInLabel\u2069 \u00B7 ${stringResource(R.string.settings_no_omad_account)}"
                     }
                 } else {
                     val byokLabel = stringResource(R.string.settings_ai_mode_byok)
                     val activeKey = settings.apiKeys.firstOrNull { it.isActive }
                     if (activeKey != null) {
-                        "$byokLabel \u00B7 ${activeKey.provider.displayName} \u00B7 ${activeKey.friendlyName}"
+                        "\u2066$byokLabel\u2069 \u00B7 \u2066${activeKey.provider.displayName}\u2069 \u00B7 \u2066${activeKey.friendlyName}\u2069"
                     } else {
-                        "$byokLabel \u00B7 ${stringResource(R.string.settings_no_active_key)}"
+                        "\u2066$byokLabel\u2069 \u00B7 ${stringResource(R.string.settings_no_active_key)}"
                     }
                 }
                 SettingsNavigationRowCard(
@@ -217,14 +217,20 @@ fun SettingsScreen(
                         R.string.settings_clock_12h
                     }
                 )
-                val dateLabel = DateTimeFormatters.effectiveDateFormatPattern(
-                    preference = settings.dateFormat,
-                    locale = AppLocaleHelper.localeOf(context)
-                )
+                val dateLabel = when (
+                    DateTimeFormatters.effectiveDateFormatPattern(
+                        preference = settings.dateFormat,
+                        locale = AppLocaleHelper.localeOf(context)
+                    )
+                ) {
+                    "MM/DD/YYYY" -> stringResource(R.string.settings_date_summary_month_day)
+                    "YYYY/MM/DD" -> stringResource(R.string.settings_date_summary_year_month_day)
+                    else -> stringResource(R.string.settings_date_summary_day_month)
+                }
                 SettingsNavigationRowCard(
                     icon = Icons.Default.Palette,
                     title = stringResource(R.string.settings_appearance_section),
-                    subtitle = "$themeLabel \u00B7 $unitLabel \u00B7 $langLabel \u00B7 $clockLabel \u00B7 \u2066$dateLabel\u2069",
+                    subtitle = "$themeLabel \u00B7 $unitLabel \u00B7 $langLabel \u00B7 $clockLabel \u00B7 $dateLabel",
                     onClick = onOpenAppearanceSettings
                 )
             }
