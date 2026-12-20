@@ -115,6 +115,7 @@ fun DayTimelineScreen(
     onLogActivityClick: (dateIso: String) -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    showTopSummary: Boolean = true,
     onOpenDailySummary: (dateIso: String, autoGenerate: Boolean) -> Unit = { _, _ -> }
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -286,49 +287,53 @@ fun DayTimelineScreen(
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 6.dp)
                 )
             }
-            // FIXED NON-SCROLLING TOP SECTION
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(5.dp)
-            ) {
-                DailyNutritionSummaryCard(
-                    consumed = state.consumedTotals,
-                    caloriesBurned = state.caloriesBurned,
-                    targets = schedule?.targets ?: NutritionTargets(),
-                    visibility = state.settings.dashboardVisibility,
-                    onMissingTargetClick = if (canConfigureTargets) onOpenSettings else null
-                )
-
-                DayWeightBanner(
-                    weighIn = state.latestWeighInForDay,
-                    heightCm = state.settings.userProfile.heightCm,
-                    isImperial = isImperial,
-                    timeFormat = state.settings.timeFormat,
-                    isSystem24Hour = isSystem24Hour,
-                    canEdit = !isFutureDate,
-                    onClick = { showWeighInDialog = true }
-                )
-
-                ScheduleSnapshotBanner(
-                    schedule = schedule,
-                    timeFormat = state.settings.timeFormat,
-                    isSystem24Hour = isSystem24Hour
-                )
-
-                if (!isFutureDate) {
-                    DaySummaryBanner(
-                        summary = state.dailySummary,
-                        onClick = {
-                            when {
-                                state.dailySummary != null -> onOpenDailySummary(state.dateIso, false)
-                                !hasAnyEntriesForDay -> showSummaryEmptyDialog = true
-                                else -> showSummaryConfirmDialog = true
-                            }
-                        }
+            if (showTopSummary) {
+                // FIXED NON-SCROLLING TOP SECTION
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    DailyNutritionSummaryCard(
+                        consumed = state.consumedTotals,
+                        caloriesBurned = state.caloriesBurned,
+                        targets = schedule?.targets ?: NutritionTargets(),
+                        visibility = state.settings.dashboardVisibility,
+                        onMissingTargetClick = if (canConfigureTargets) onOpenSettings else null
                     )
+
+                    DayWeightBanner(
+                        weighIn = state.latestWeighInForDay,
+                        heightCm = state.settings.userProfile.heightCm,
+                        isImperial = isImperial,
+                        timeFormat = state.settings.timeFormat,
+                        isSystem24Hour = isSystem24Hour,
+                        canEdit = !isFutureDate,
+                        onClick = { showWeighInDialog = true }
+                    )
+
+                    ScheduleSnapshotBanner(
+                        schedule = schedule,
+                        timeFormat = state.settings.timeFormat,
+                        isSystem24Hour = isSystem24Hour
+                    )
+
+                    if (!isFutureDate) {
+                        DaySummaryBanner(
+                            summary = state.dailySummary,
+                            onClick = {
+                                when {
+                                    state.dailySummary != null -> onOpenDailySummary(state.dateIso, false)
+                                    !hasAnyEntriesForDay -> showSummaryEmptyDialog = true
+                                    else -> showSummaryConfirmDialog = true
+                                }
+                            }
+                        )
+                    }
                 }
+            } else {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
             }
 
             // SCROLLABLE 24-HOUR TIMELINE

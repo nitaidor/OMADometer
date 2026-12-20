@@ -529,6 +529,9 @@
     <string name="settings_show_fat">إظهار الدهون</string>
     <string name="settings_show_burned_net">إظهار السعرات المحروقة والصافي</string>
     <string name="settings_show_weight_goal">إظهار الوزن والهدف المتبقي</string>
+    <string name="settings_navigation_bar">شريط التنقل</string>
+    <string name="settings_show_today_tab">إظهار تبويب اليوم</string>
+    <string name="settings_show_weight_tab">إظهار تبويب الوزن</string>
     <string name="settings_help">المساعدة</string>
     <string name="settings_report_feedback">الإبلاغ عن خطأ / اقتراح ميزة</string>
     <string name="settings_about">حول OMADometer</string>

@@ -517,6 +517,9 @@
     <string name="settings_show_fat">Mostra grassi</string>
     <string name="settings_show_burned_net">Mostra calorie bruciate e netto</string>
     <string name="settings_show_weight_goal">Mostra peso e obiettivo rimanente</string>
+    <string name="settings_navigation_bar">Barra di navigazione</string>
+    <string name="settings_show_today_tab">Mostra scheda Oggi</string>
+    <string name="settings_show_weight_tab">Mostra scheda Peso</string>
     <string name="settings_help">Guida</string>
     <string name="settings_report_feedback">Segnala un bug / Suggerisci funzione</string>
     <string name="settings_about">Informazioni su OMADometer</string>

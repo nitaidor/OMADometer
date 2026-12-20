@@ -508,6 +508,18 @@ fun AppearanceSettingsScreen(
                     }
                 }
             }
+
+            // 3. Navigation Bar Tabs
+            item {
+                SettingsSectionCard(title = stringResource(R.string.settings_navigation_bar)) {
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_today_tab), vis.showTodayTab) {
+                        viewModel.updateDashboardVisibility(vis.copy(showTodayTab = it))
+                    }
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_weight_tab), vis.showWeightTab) {
+                        viewModel.updateDashboardVisibility(vis.copy(showWeightTab = it))
+                    }
+                }
+            }
         }
     }
 }

@@ -162,6 +162,8 @@ class SettingsRepository(
         val SHOW_FAT = booleanPreferencesKey("show_fat")
         val SHOW_CALORIES_BURNED = booleanPreferencesKey("show_calories_burned")
         val SHOW_WEIGHT_GOAL = booleanPreferencesKey("show_weight_goal")
+        val SHOW_TODAY_TAB = booleanPreferencesKey("show_today_tab")
+        val SHOW_WEIGHT_TAB = booleanPreferencesKey("show_weight_tab")
         val TIME_FORMAT = stringPreferencesKey("time_format")
         val DATE_FORMAT = stringPreferencesKey("date_format")
         val THEME_PREFERENCE = stringPreferencesKey("theme_preference")
@@ -401,6 +403,8 @@ class SettingsRepository(
             prefs[Keys.SHOW_FAT] = config.showFat
             prefs[Keys.SHOW_CALORIES_BURNED] = config.showCaloriesBurned
             prefs[Keys.SHOW_WEIGHT_GOAL] = config.showWeightGoal
+            prefs[Keys.SHOW_TODAY_TAB] = config.showTodayTab
+            prefs[Keys.SHOW_WEIGHT_TAB] = config.showWeightTab
         }
     }
 
@@ -477,7 +481,9 @@ class SettingsRepository(
             showCarbs = prefs[Keys.SHOW_CARBS] ?: true,
             showFat = prefs[Keys.SHOW_FAT] ?: true,
             showCaloriesBurned = prefs[Keys.SHOW_CALORIES_BURNED] ?: true,
-            showWeightGoal = prefs[Keys.SHOW_WEIGHT_GOAL] ?: true
+            showWeightGoal = prefs[Keys.SHOW_WEIGHT_GOAL] ?: true,
+            showTodayTab = prefs[Keys.SHOW_TODAY_TAB] ?: true,
+            showWeightTab = prefs[Keys.SHOW_WEIGHT_TAB] ?: true
         )
 
         val timeFormat = prefs[Keys.TIME_FORMAT]

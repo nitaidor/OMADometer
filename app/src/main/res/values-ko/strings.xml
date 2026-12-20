@@ -513,6 +513,9 @@
     <string name="settings_show_fat">지방 표시</string>
     <string name="settings_show_burned_net">소모 및 순 칼로리 표시</string>
     <string name="settings_show_weight_goal">체중 및 남은 목표 표시</string>
+    <string name="settings_navigation_bar">탐색 바</string>
+    <string name="settings_show_today_tab">오늘 탭 표시</string>
+    <string name="settings_show_weight_tab">체중 탭 표시</string>
     <string name="settings_help">도움말</string>
     <string name="settings_report_feedback">버그 신고 / 기능 제안</string>
     <string name="settings_about">OMADometer 정보</string>

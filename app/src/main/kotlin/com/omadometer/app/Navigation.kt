@@ -16,6 +16,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -68,6 +69,11 @@ fun MainNavigation() {
     val app = context.applicationContext as OmadApplication
     val container = app.container
     val backStack = rememberNavBackStack(HomeRoute)
+    val appSettings by container.settingsRepository.settingsFlow.collectAsStateWithLifecycle(
+        initialValue = AppSettings()
+    )
+    val showTodayTab = appSettings.dashboardVisibility.showTodayTab
+    val showWeightTab = appSettings.dashboardVisibility.showWeightTab
 
     val updateDialogState by container.updateManager.dialogState.collectAsStateWithLifecycle()
 
@@ -79,6 +85,7 @@ fun MainNavigation() {
             it is TextBatchEntryRoute ||
             it is DayTimelineRoute ||
             it is DailySummaryRoute ||
+            it is WeightDetailsRoute ||
             it is CameraCaptureRoute ||
             it is PhotoReviewRoute
     }
@@ -90,6 +97,15 @@ fun MainNavigation() {
         }
         if (target != HomeRoute) {
             backStack.add(target)
+        }
+    }
+
+    LaunchedEffect(showTodayTab, showWeightTab) {
+        val top = backStack.lastOrNull()
+        if ((top is TodayTimelineRoute && !showTodayTab) ||
+            (top is WeightRoute && !showWeightTab)
+        ) {
+            navigateTopLevel(HomeRoute)
         }
     }
 
@@ -111,6 +127,8 @@ fun MainNavigation() {
             entry<HomeRoute> {
                 TopLevelTabScaffold(
                     selectedRoute = HomeRoute,
+                    showTodayTab = showTodayTab,
+                    showWeightTab = showWeightTab,
                     onSelect = ::navigateTopLevel
                 ) {
                     val vm: TodayViewModel = viewModel(
@@ -159,7 +177,11 @@ fun MainNavigation() {
                             )
                         },
                         onOpenWeightTab = {
-                            navigateTopLevel(WeightRoute)
+                            if (showWeightTab) {
+                                navigateTopLevel(WeightRoute)
+                            } else {
+                                backStack.add(WeightDetailsRoute)
+                            }
                         },
                         onOpenSettings = {
                             navigateTopLevel(SettingsRoute)
@@ -177,6 +199,8 @@ fun MainNavigation() {
             entry<TodayTimelineRoute> {
                 TopLevelTabScaffold(
                     selectedRoute = TodayTimelineRoute,
+                    showTodayTab = showTodayTab,
+                    showWeightTab = showWeightTab,
                     onSelect = ::navigateTopLevel
                 ) {
                     val todayIso = LocalDate.now().toString()
@@ -196,6 +220,7 @@ fun MainNavigation() {
                     DayTimelineScreen(
                         viewModel = vm,
                         onBack = null,
+                        showTopSummary = false,
                         onMealClick = { mealId ->
                             backStack.add(
                                 MealDetailsRoute(
@@ -242,6 +267,8 @@ fun MainNavigation() {
             entry<WeightRoute> {
                 TopLevelTabScaffold(
                     selectedRoute = WeightRoute,
+                    showTodayTab = showTodayTab,
+                    showWeightTab = showWeightTab,
                     onSelect = ::navigateTopLevel
                 ) {
                     val vm: WeightLossViewModel = viewModel(
@@ -262,9 +289,32 @@ fun MainNavigation() {
                 }
             }
 
+            entry<WeightDetailsRoute> {
+                SubRouteScaffold {
+                    val vm: WeightLossViewModel = viewModel(
+                        factory = WeightLossViewModel.Factory(
+                            mealRepository = container.mealRepository,
+                            activityRepository = container.activityRepository,
+                            weighInRepository = container.weighInRepository,
+                            settingsRepository = container.settingsRepository,
+                            automaticTargetsManager = container.automaticTargetsManager
+                        )
+                    )
+                    WeightLossScreen(
+                        viewModel = vm,
+                        onBack = { backStack.removeLastOrNull() },
+                        onOpenSettings = {
+                            backStack.add(UserSettingsRoute)
+                        }
+                    )
+                }
+            }
+
             entry<CalendarRoute> {
                 TopLevelTabScaffold(
                     selectedRoute = CalendarRoute,
+                    showTodayTab = showTodayTab,
+                    showWeightTab = showWeightTab,
                     onSelect = ::navigateTopLevel
                 ) {
                     val vm: CalendarViewModel = viewModel(
@@ -574,6 +624,8 @@ fun MainNavigation() {
                 } else {
                     TopLevelTabScaffold(
                         selectedRoute = SettingsRoute,
+                        showTodayTab = showTodayTab,
+                        showWeightTab = showWeightTab,
                         onSelect = ::navigateTopLevel
                     ) { renderSettings() }
                 }
@@ -678,6 +730,8 @@ fun MainNavigation() {
 @Composable
 private fun TopLevelTabScaffold(
     selectedRoute: NavKey,
+    showTodayTab: Boolean,
+    showWeightTab: Boolean,
     onSelect: (NavKey) -> Unit,
     content: @Composable () -> Unit
 ) {
@@ -685,6 +739,8 @@ private fun TopLevelTabScaffold(
         bottomBar = {
             OmadBottomBar(
                 selectedRoute = selectedRoute,
+                showTodayTab = showTodayTab,
+                showWeightTab = showWeightTab,
                 onSelect = onSelect
             )
         }
@@ -719,6 +775,8 @@ private fun SubRouteScaffold(
 @Composable
 private fun OmadBottomBar(
     selectedRoute: NavKey,
+    showTodayTab: Boolean,
+    showWeightTab: Boolean,
     onSelect: (NavKey) -> Unit
 ) {
     val homeLabel = stringResource(R.string.nav_home)
@@ -733,18 +791,22 @@ private fun OmadBottomBar(
             icon = { Icon(Icons.Default.Home, contentDescription = homeLabel) },
             label = { Text(homeLabel, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
         )
-        NavigationBarItem(
-            selected = selectedRoute is TodayTimelineRoute,
-            onClick = { onSelect(TodayTimelineRoute) },
-            icon = { Icon(Icons.Default.Schedule, contentDescription = todayLabel) },
-            label = { Text(todayLabel, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
-        )
-        NavigationBarItem(
-            selected = selectedRoute is WeightRoute,
-            onClick = { onSelect(WeightRoute) },
-            icon = { Icon(Icons.Default.MonitorWeight, contentDescription = weightLabel) },
-            label = { Text(weightLabel, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
-        )
+        if (showTodayTab) {
+            NavigationBarItem(
+                selected = selectedRoute is TodayTimelineRoute,
+                onClick = { onSelect(TodayTimelineRoute) },
+                icon = { Icon(Icons.Default.Schedule, contentDescription = todayLabel) },
+                label = { Text(todayLabel, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
+            )
+        }
+        if (showWeightTab) {
+            NavigationBarItem(
+                selected = selectedRoute is WeightRoute,
+                onClick = { onSelect(WeightRoute) },
+                icon = { Icon(Icons.Default.MonitorWeight, contentDescription = weightLabel) },
+                label = { Text(weightLabel, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
+            )
+        }
         NavigationBarItem(
             selected = selectedRoute is CalendarRoute,
             onClick = { onSelect(CalendarRoute) },

@@ -517,6 +517,9 @@
     <string name="settings_show_fat">הצג שומן</string>
     <string name="settings_show_burned_net">הצג קלוריות שנשרפו ונטו</string>
     <string name="settings_show_weight_goal">הצג משקל ויעד שנותר</string>
+    <string name="settings_navigation_bar">סרגל ניווט</string>
+    <string name="settings_show_today_tab">הצג לשונית היום</string>
+    <string name="settings_show_weight_tab">הצג לשונית משקל</string>
     <string name="settings_help">עזרה</string>
     <string name="settings_report_feedback">דיווח על באג / הצעת תכונה</string>
     <string name="settings_about">אודות OMADometer</string>

@@ -20,6 +20,9 @@ data object TodayTimelineRoute : NavKey
 data object WeightRoute : NavKey
 
 @Serializable
+data object WeightDetailsRoute : NavKey
+
+@Serializable
 data object CalendarRoute : NavKey
 
 @Serializable

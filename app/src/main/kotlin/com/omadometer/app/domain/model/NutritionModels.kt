@@ -205,7 +205,9 @@ data class DashboardVisibilityConfig(
     val showCarbs: Boolean = true,
     val showFat: Boolean = true,
     val showCaloriesBurned: Boolean = true,
-    val showWeightGoal: Boolean = true
+    val showWeightGoal: Boolean = true,
+    val showTodayTab: Boolean = true,
+    val showWeightTab: Boolean = true
 )
 
 data class UserProfileConfig(

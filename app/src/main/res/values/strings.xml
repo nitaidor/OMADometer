@@ -517,6 +517,9 @@
     <string name="settings_show_fat">Show Fat</string>
     <string name="settings_show_burned_net">Show Calories Burned &amp; Net</string>
     <string name="settings_show_weight_goal">Show Weight &amp; Remaining Goal</string>
+    <string name="settings_navigation_bar">Navigation Bar</string>
+    <string name="settings_show_today_tab">Show Today Tab</string>
+    <string name="settings_show_weight_tab">Show Weight Tab</string>
     <string name="settings_help">Help</string>
     <string name="settings_report_feedback">Report a Bug / Suggest a Feature</string>
     <string name="settings_about">About OMADometer</string>

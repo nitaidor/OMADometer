@@ -513,6 +513,9 @@
     <string name="settings_show_fat">脂質を表示</string>
     <string name="settings_show_burned_net">消費・正味カロリーを表示</string>
     <string name="settings_show_weight_goal">体重と目標までの残りを表示</string>
+    <string name="settings_navigation_bar">ナビゲーションバー</string>
+    <string name="settings_show_today_tab">「今日」タブを表示</string>
+    <string name="settings_show_weight_tab">「体重」タブを表示</string>
     <string name="settings_help">ヘルプ</string>
     <string name="settings_report_feedback">不具合の報告 / 機能の提案</string>
     <string name="settings_about">OMADometer について</string>

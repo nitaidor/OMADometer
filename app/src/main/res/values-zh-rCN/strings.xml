@@ -513,6 +513,9 @@
     <string name="settings_show_fat">显示脂肪</string>
     <string name="settings_show_burned_net">显示消耗与净热量</string>
     <string name="settings_show_weight_goal">显示体重与剩余目标</string>
+    <string name="settings_navigation_bar">导航栏</string>
+    <string name="settings_show_today_tab">显示今日标签页</string>
+    <string name="settings_show_weight_tab">显示体重标签页</string>
     <string name="settings_help">帮助</string>
     <string name="settings_report_feedback">报告问题 / 建议功能</string>
     <string name="settings_about">关于 OMADometer</string>

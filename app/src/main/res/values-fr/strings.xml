@@ -517,6 +517,9 @@
     <string name="settings_show_fat">Afficher les lipides</string>
     <string name="settings_show_burned_net">Afficher les calories brûlées et le net</string>
     <string name="settings_show_weight_goal">Afficher le poids et l\'objectif restant</string>
+    <string name="settings_navigation_bar">Barre de navigation</string>
+    <string name="settings_show_today_tab">Afficher l\'onglet Aujourd\'hui</string>
+    <string name="settings_show_weight_tab">Afficher l\'onglet Poids</string>
     <string name="settings_help">Aide</string>
     <string name="settings_report_feedback">Signaler un bug / Suggérer une fonctionnalité</string>
     <string name="settings_about">À propos d\'OMADometer</string>
