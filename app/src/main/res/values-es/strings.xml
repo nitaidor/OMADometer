@@ -552,9 +552,9 @@
     <!-- API Keys Dialog -->
     <string name="api_keys_rename_title">Renombrar clave API</string>
     <string name="api_keys_friendly_name">Nombre descriptivo</string>
-    <string name="api_keys_dialog_title">Claves API de IA</string>
+    <string name="api_keys_dialog_title">Claves de IA</string>
     <string name="api_keys_dialog_desc">Las claves se cifran en el dispositivo. Al elegir o añadir una clave se verifica automáticamente si es válida.</string>
-    <string name="api_keys_empty">Aún no hay claves API guardadas. Elige un proveedor y añade una clave abajo.</string>
+    <string name="api_keys_empty">Aún no hay claves API guardadas. Toca Añadir nueva clave abajo para agregar una.</string>
     <string name="api_keys_check_desc">Verificar clave</string>
     <string name="api_keys_rename_desc">Renombrar</string>
     <string name="api_keys_add_new_header">Añadir nueva clave</string>

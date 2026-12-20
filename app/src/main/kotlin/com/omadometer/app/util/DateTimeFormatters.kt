@@ -8,7 +8,9 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
+import java.time.chrono.IsoChronology
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
@@ -82,6 +84,32 @@ object DateTimeFormatters {
             time.format(hour24Formatter)
         } else {
             time.format(DateTimeFormatter.ofPattern("h a", locale))
+        }
+    }
+
+    fun effectiveDateFormatPattern(
+        preference: DateFormatPreference,
+        locale: Locale = Locale.getDefault()
+    ): String = when (preference) {
+        DateFormatPreference.DD_MM_YYYY -> "DD/MM/YYYY"
+        DateFormatPreference.MM_DD_YYYY -> "MM/DD/YYYY"
+        DateFormatPreference.MATCH_SYSTEM -> {
+            val pattern = runCatching {
+                DateTimeFormatterBuilder.getLocalizedDateTimePattern(
+                    FormatStyle.SHORT,
+                    null,
+                    IsoChronology.INSTANCE,
+                    locale
+                )
+            }.getOrDefault("dd/MM/yyyy")
+            val yIdx = pattern.indexOf('y')
+            val mIdx = pattern.indexOf('M')
+            val dIdx = pattern.indexOf('d')
+            when {
+                yIdx != -1 && mIdx != -1 && dIdx != -1 && yIdx < mIdx && mIdx < dIdx -> "YYYY/MM/DD"
+                mIdx != -1 && dIdx != -1 && mIdx < dIdx -> "MM/DD/YYYY"
+                else -> "DD/MM/YYYY"
+            }
         }
     }
 

@@ -552,9 +552,9 @@
     <!-- API Keys Dialog -->
     <string name="api_keys_rename_title">Rename API Key</string>
     <string name="api_keys_friendly_name">Friendly Name</string>
-    <string name="api_keys_dialog_title">AI API Keys</string>
+    <string name="api_keys_dialog_title">AI Keys</string>
     <string name="api_keys_dialog_desc">Keys are encrypted on-device. Choosing or adding a key automatically checks whether it is valid.</string>
-    <string name="api_keys_empty">No API keys saved yet. Choose a provider and add a key below.</string>
+    <string name="api_keys_empty">No API keys saved yet. Tap Add New Key below to add one.</string>
     <string name="api_keys_check_desc">Check key</string>
     <string name="api_keys_rename_desc">Rename</string>
     <string name="api_keys_add_new_header">Add New Key</string>

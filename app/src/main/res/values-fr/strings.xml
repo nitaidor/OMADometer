@@ -552,9 +552,9 @@
     <!-- API Keys Dialog -->
     <string name="api_keys_rename_title">Renommer la clé API</string>
     <string name="api_keys_friendly_name">Nom convivial</string>
-    <string name="api_keys_dialog_title">Clés API d\'IA</string>
+    <string name="api_keys_dialog_title">Clés d\'IA</string>
     <string name="api_keys_dialog_desc">Les clés sont chiffrées sur l\'appareil. Choisir ou ajouter une clé vérifie automatiquement sa validité.</string>
-    <string name="api_keys_empty">Aucune clé API enregistrée pour l\'instant. Choisissez un fournisseur et ajoutez une clé ci-dessous.</string>
+    <string name="api_keys_empty">Aucune clé API enregistrée pour l\'instant. Appuyez sur Ajouter une nouvelle clé ci-dessous.</string>
     <string name="api_keys_check_desc">Vérifier la clé</string>
     <string name="api_keys_rename_desc">Renommer</string>
     <string name="api_keys_add_new_header">Ajouter une nouvelle clé</string>

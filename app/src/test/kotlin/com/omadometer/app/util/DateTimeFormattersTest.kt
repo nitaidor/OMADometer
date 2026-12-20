@@ -51,4 +51,13 @@ class DateTimeFormattersTest {
             )
         )
     }
+
+    @Test
+    fun effectiveDateFormatPattern_resolvesExplicitAndSystemLocales() {
+        assertEquals("DD/MM/YYYY", DateTimeFormatters.effectiveDateFormatPattern(DateFormatPreference.DD_MM_YYYY, Locale.US))
+        assertEquals("MM/DD/YYYY", DateTimeFormatters.effectiveDateFormatPattern(DateFormatPreference.MM_DD_YYYY, Locale.UK))
+        assertEquals("MM/DD/YYYY", DateTimeFormatters.effectiveDateFormatPattern(DateFormatPreference.MATCH_SYSTEM, Locale.US))
+        assertEquals("DD/MM/YYYY", DateTimeFormatters.effectiveDateFormatPattern(DateFormatPreference.MATCH_SYSTEM, Locale.UK))
+        assertEquals("YYYY/MM/DD", DateTimeFormatters.effectiveDateFormatPattern(DateFormatPreference.MATCH_SYSTEM, Locale.JAPAN))
+    }
 }

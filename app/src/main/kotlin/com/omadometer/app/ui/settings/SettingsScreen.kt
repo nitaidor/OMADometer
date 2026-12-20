@@ -61,6 +61,7 @@ import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.ThemePreference
 import com.omadometer.app.util.AppLocaleHelper
+import com.omadometer.app.util.DateTimeFormatters
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -209,10 +210,21 @@ fun SettingsScreen(
                 val langLabel = settings.languagePreference
                     .resolveEffective(AppLocaleHelper.systemLocale())
                     .nativeName
+                val clockLabel = stringResource(
+                    if (DateTimeFormatters.is24Hour(context, settings.timeFormat)) {
+                        R.string.settings_clock_24h
+                    } else {
+                        R.string.settings_clock_12h
+                    }
+                )
+                val dateLabel = DateTimeFormatters.effectiveDateFormatPattern(
+                    preference = settings.dateFormat,
+                    locale = AppLocaleHelper.localeOf(context)
+                )
                 SettingsNavigationRowCard(
                     icon = Icons.Default.Palette,
                     title = stringResource(R.string.settings_appearance_section),
-                    subtitle = "$themeLabel \u00B7 $unitLabel \u00B7 $langLabel",
+                    subtitle = "$themeLabel \u00B7 $unitLabel \u00B7 $langLabel \u00B7 $clockLabel \u00B7 \u2066$dateLabel\u2069",
                     onClick = onOpenAppearanceSettings
                 )
             }

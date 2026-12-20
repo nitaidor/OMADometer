@@ -546,9 +546,9 @@
     <!-- API Keys Dialog -->
     <string name="api_keys_rename_title">重命名 API 密钥</string>
     <string name="api_keys_friendly_name">备注名称</string>
-    <string name="api_keys_dialog_title">AI API 密钥</string>
+    <string name="api_keys_dialog_title">AI 密钥</string>
     <string name="api_keys_dialog_desc">密钥会在设备本地加密保存。选择或添加密钥时会自动检查其是否有效。</string>
-    <string name="api_keys_empty">尚未保存任何 API 密钥。请在下方选择服务商并添加密钥。</string>
+    <string name="api_keys_empty">尚未保存任何 API 密钥。点击下方的添加新密钥以添加。</string>
     <string name="api_keys_check_desc">检查密钥</string>
     <string name="api_keys_rename_desc">重命名</string>
     <string name="api_keys_add_new_header">添加新密钥</string>

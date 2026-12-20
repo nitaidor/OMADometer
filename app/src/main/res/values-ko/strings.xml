@@ -546,9 +546,9 @@
     <!-- API Keys Dialog -->
     <string name="api_keys_rename_title">API 키 이름 변경</string>
     <string name="api_keys_friendly_name">표시 이름</string>
-    <string name="api_keys_dialog_title">AI API 키</string>
+    <string name="api_keys_dialog_title">AI 키</string>
     <string name="api_keys_dialog_desc">키는 기기에 암호화되어 저장됩니다. 키를 선택하거나 추가하면 유효한지 자동으로 확인합니다.</string>
-    <string name="api_keys_empty">저장된 API 키가 아직 없습니다. 아래에서 제공업체를 선택해 키를 추가하세요.</string>
+    <string name="api_keys_empty">저장된 API 키가 아직 없습니다. 아래의 새 키 추가를 탭해 추가하세요.</string>
     <string name="api_keys_check_desc">키 확인</string>
     <string name="api_keys_rename_desc">이름 변경</string>
     <string name="api_keys_add_new_header">새 키 추가</string>

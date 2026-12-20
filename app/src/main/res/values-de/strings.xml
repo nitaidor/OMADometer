@@ -552,9 +552,9 @@
     <!-- API Keys Dialog -->
     <string name="api_keys_rename_title">API-Schlüssel umbenennen</string>
     <string name="api_keys_friendly_name">Anzeigename</string>
-    <string name="api_keys_dialog_title">KI-API-Schlüssel</string>
+    <string name="api_keys_dialog_title">KI-Schlüssel</string>
     <string name="api_keys_dialog_desc">Schlüssel werden auf dem Gerät verschlüsselt. Beim Auswählen oder Hinzufügen eines Schlüssels wird automatisch geprüft, ob er gültig ist.</string>
-    <string name="api_keys_empty">Noch keine API-Schlüssel gespeichert. Wähle einen Anbieter und füge unten einen Schlüssel hinzu.</string>
+    <string name="api_keys_empty">Noch keine API-Schlüssel gespeichert. Tippe unten auf Neuen Schlüssel hinzufügen.</string>
     <string name="api_keys_check_desc">Schlüssel prüfen</string>
     <string name="api_keys_rename_desc">Umbenennen</string>
     <string name="api_keys_add_new_header">Neuen Schlüssel hinzufügen</string>

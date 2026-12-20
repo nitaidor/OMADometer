@@ -552,9 +552,9 @@
     <!-- API Keys Dialog -->
     <string name="api_keys_rename_title">Rinomina chiave API</string>
     <string name="api_keys_friendly_name">Nome descrittivo</string>
-    <string name="api_keys_dialog_title">Chiavi API AI</string>
+    <string name="api_keys_dialog_title">Chiavi AI</string>
     <string name="api_keys_dialog_desc">Le chiavi sono crittografate sul dispositivo. Scegliere o aggiungere una chiave verifica automaticamente se è valida.</string>
-    <string name="api_keys_empty">Nessuna chiave API salvata ancora. Scegli un provider e aggiungi una chiave sotto.</string>
+    <string name="api_keys_empty">Nessuna chiave API salvata ancora. Tocca Aggiungi nuova chiave sotto per aggiungerne una.</string>
     <string name="api_keys_check_desc">Verifica chiave</string>
     <string name="api_keys_rename_desc">Rinomina</string>
     <string name="api_keys_add_new_header">Aggiungi nuova chiave</string>

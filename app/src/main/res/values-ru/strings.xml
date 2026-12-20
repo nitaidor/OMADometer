@@ -564,9 +564,9 @@
     <!-- API Keys Dialog -->
     <string name="api_keys_rename_title">Переименовать API-ключ</string>
     <string name="api_keys_friendly_name">Понятное название</string>
-    <string name="api_keys_dialog_title">API-ключи ИИ</string>
+    <string name="api_keys_dialog_title">Ключи ИИ</string>
     <string name="api_keys_dialog_desc">Ключи шифруются на устройстве. При выборе или добавлении ключа автоматически проверяется его действительность.</string>
-    <string name="api_keys_empty">Сохранённых API-ключей пока нет. Выберите провайдера и добавьте ключ ниже.</string>
+    <string name="api_keys_empty">Сохранённых API-ключей пока нет. Нажмите «Добавить новый ключ» ниже.</string>
     <string name="api_keys_check_desc">Проверить ключ</string>
     <string name="api_keys_rename_desc">Переименовать</string>
     <string name="api_keys_add_new_header">Добавить новый ключ</string>

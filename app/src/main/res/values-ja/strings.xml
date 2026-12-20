@@ -546,9 +546,9 @@
     <!-- API Keys Dialog -->
     <string name="api_keys_rename_title">API キーの名前を変更</string>
     <string name="api_keys_friendly_name">表示名</string>
-    <string name="api_keys_dialog_title">AI API キー</string>
+    <string name="api_keys_dialog_title">AI キー</string>
     <string name="api_keys_dialog_desc">キーは端末内で暗号化されます。キーを選択または追加すると、有効かどうかが自動的に確認されます。</string>
-    <string name="api_keys_empty">保存された API キーはまだありません。下からプロバイダーを選択してキーを追加してください。</string>
+    <string name="api_keys_empty">保存された API キーはまだありません。下の「新しいキーを追加」をタップして追加してください。</string>
     <string name="api_keys_check_desc">キーを確認</string>
     <string name="api_keys_rename_desc">名前を変更</string>
     <string name="api_keys_add_new_header">新しいキーを追加</string>

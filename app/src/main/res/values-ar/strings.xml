@@ -570,9 +570,9 @@
     <!-- API Keys Dialog -->
     <string name="api_keys_rename_title">إعادة تسمية مفتاح API</string>
     <string name="api_keys_friendly_name">الاسم الودي</string>
-    <string name="api_keys_dialog_title">مفاتيح AI API</string>
+    <string name="api_keys_dialog_title">مفاتيح AI</string>
     <string name="api_keys_dialog_desc">تُشفَّر المفاتيح على الجهاز. اختيار أو إضافة مفتاح يتحقق تلقائيًا من صلاحيته.</string>
-    <string name="api_keys_empty">لم يتم حفظ أي مفاتيح API بعد. اختر مزودًا وأضف مفتاحًا أدناه.</string>
+    <string name="api_keys_empty">لم يتم حفظ أي مفاتيح API بعد. اضغط على إضافة مفتاح جديد أدناه لإضافة واحد.</string>
     <string name="api_keys_check_desc">فحص المفتاح</string>
     <string name="api_keys_rename_desc">إعادة تسمية</string>
     <string name="api_keys_add_new_header">إضافة مفتاح جديد</string>

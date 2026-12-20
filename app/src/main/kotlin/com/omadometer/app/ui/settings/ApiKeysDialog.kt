@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -27,7 +28,6 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -71,14 +71,18 @@ fun ApiKeysDialog(
     onRenameKey: (id: String, newName: String) -> Unit,
     onDeleteKey: (id: String) -> Unit
 ) {
-    var selectedProvider by remember { mutableStateOf(AiProvider.GEMINI) }
-    var newKeyInput by remember { mutableStateOf("") }
-    var newNameInput by remember { mutableStateOf("") }
-    var showSecret by remember { mutableStateOf(false) }
+    var showAddKeyDialog by remember { mutableStateOf(false) }
     var keyBeingRenamed by remember { mutableStateOf<SavedApiKeyUi?>(null) }
 
     val screenHeightDp = LocalConfiguration.current.screenHeightDp
     val maxDialogHeight = (screenHeightDp * 0.64f).dp.coerceIn(280.dp, 540.dp)
+
+    if (showAddKeyDialog) {
+        AddApiKeyDialog(
+            onDismiss = { showAddKeyDialog = false },
+            onAddKey = onAddKey
+        )
+    }
 
     keyBeingRenamed?.let { target ->
         var editedName by remember(target.id) { mutableStateOf(target.friendlyName) }
@@ -249,14 +253,49 @@ fun ApiKeysDialog(
                     }
                 }
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                Spacer(modifier = Modifier.height(2.dp))
 
-                Text(
-                    text = stringResource(R.string.api_keys_add_new_header),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold
-                )
+                Button(
+                    onClick = { showAddKeyDialog = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 46.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.api_keys_add_new_header), fontWeight = FontWeight.SemiBold)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_done))
+            }
+        }
+    )
+}
 
+@Composable
+private fun AddApiKeyDialog(
+    onDismiss: () -> Unit,
+    onAddKey: (plainKey: String, friendlyName: String?, provider: AiProvider) -> Unit
+) {
+    var selectedProvider by remember { mutableStateOf(AiProvider.GEMINI) }
+    var newKeyInput by remember { mutableStateOf("") }
+    var newNameInput by remember { mutableStateOf("") }
+    var showSecret by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.api_keys_add_new_header)) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 Text(
                     text = stringResource(R.string.api_keys_select_provider),
                     style = MaterialTheme.typography.labelMedium,
@@ -322,35 +361,28 @@ fun ApiKeysDialog(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
                 )
-
-                Spacer(modifier = Modifier.height(2.dp))
-
-                Button(
-                    onClick = {
-                        if (newKeyInput.isNotBlank()) {
-                            onAddKey(
-                                newKeyInput.trim(),
-                                newNameInput.trim().ifEmpty { null },
-                                selectedProvider
-                            )
-                            newKeyInput = ""
-                            newNameInput = ""
-                        }
-                    },
-                    enabled = newKeyInput.isNotBlank(),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 46.dp),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(stringResource(R.string.api_keys_add_btn, selectedProvider.displayName), fontWeight = FontWeight.SemiBold)
-                }
             }
         },
         confirmButton = {
+            Button(
+                onClick = {
+                    if (newKeyInput.isNotBlank()) {
+                        onAddKey(
+                            newKeyInput.trim(),
+                            newNameInput.trim().ifEmpty { null },
+                            selectedProvider
+                        )
+                        onDismiss()
+                    }
+                },
+                enabled = newKeyInput.isNotBlank()
+            ) {
+                Text(stringResource(R.string.api_keys_add_btn, selectedProvider.displayName).trim())
+            }
+        },
+        dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_done))
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )
