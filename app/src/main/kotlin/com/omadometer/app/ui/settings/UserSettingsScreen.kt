@@ -10,6 +10,7 @@ import android.provider.Settings as AndroidSettings
 import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,7 +35,9 @@ import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -327,13 +330,6 @@ fun UserSettingsScreen(
         syncTargetsDraftFromSaved()
     }
 
-    val anyFastingAlertsEnabled = when (schedule.mode) {
-        OmadMode.OFF -> false
-        OmadMode.SINGLE_MEAL_TIME -> schedule.notifyBeforeMealEnabled
-        OmadMode.EATING_WINDOW ->
-            schedule.notifyBeforeWindowStartEnabled || schedule.notifyBeforeWindowCloseEnabled
-    }
-
     Scaffold(
         modifier = modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -358,6 +354,12 @@ fun UserSettingsScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !canScheduleExactAlarms) {
+                item {
+                    ExactAlarmsPermissionBanner()
+                }
+            }
+
             // 1. OMAD & Fasting Schedule
             item {
                 SettingsSectionCard(title = stringResource(R.string.settings_omad_section)) {
@@ -530,10 +532,6 @@ fun UserSettingsScreen(
                             )
                         }
                     }
-
-                    if (anyFastingAlertsEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !canScheduleExactAlarms) {
-                        ExactAlarmsPermissionBanner()
-                    }
                 }
             }
 
@@ -579,9 +577,6 @@ fun UserSettingsScreen(
                             ),
                             onClick = { timePickerTarget = ActiveTimePickerTarget.WEIGH_IN_REMINDER }
                         )
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !canScheduleExactAlarms) {
-                            ExactAlarmsPermissionBanner()
-                        }
                     }
                 }
             }
@@ -639,9 +634,6 @@ fun UserSettingsScreen(
                             ),
                             onClick = { timePickerTarget = ActiveTimePickerTarget.DAILY_SUMMARY_REMINDER }
                         )
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !canScheduleExactAlarms) {
-                            ExactAlarmsPermissionBanner()
-                        }
                     }
                 }
             }
@@ -1307,36 +1299,57 @@ private fun TargetNumberField(
 @Composable
 private fun ExactAlarmsPermissionBanner() {
     val context = LocalContext.current
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+    val contentTint = MaterialTheme.colorScheme.onErrorContainer
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.errorContainer,
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Text(
-            text = stringResource(R.string.settings_exact_alarm_notice),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f)
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        OutlinedButton(
-            onClick = {
-                val exactIntent = Intent(
-                    AndroidSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                    Uri.parse("package:${context.packageName}")
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Warning,
+                    contentDescription = null,
+                    tint = contentTint
                 )
-                runCatching { context.startActivity(exactIntent) }.onFailure {
-                    val appDetailsIntent = Intent(
-                        AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = stringResource(R.string.settings_exact_alarm_notice),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = contentTint
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            OutlinedButton(
+                onClick = {
+                    val exactIntent = Intent(
+                        AndroidSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
                         Uri.parse("package:${context.packageName}")
                     )
-                    runCatching { context.startActivity(appDetailsIntent) }
-                }
-            },
-            shape = RoundedCornerShape(12.dp),
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
-        ) {
-            Text(stringResource(R.string.action_allow))
+                    runCatching { context.startActivity(exactIntent) }.onFailure {
+                        val appDetailsIntent = Intent(
+                            AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:${context.packageName}")
+                        )
+                        runCatching { context.startActivity(appDetailsIntent) }
+                    }
+                },
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                border = BorderStroke(1.dp, contentTint.copy(alpha = 0.55f)),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = contentTint)
+            ) {
+                Text(stringResource(R.string.action_allow))
+            }
         }
     }
 }
