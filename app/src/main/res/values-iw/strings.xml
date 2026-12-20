@@ -692,17 +692,18 @@
     <string name="settings_daily_summary_reminder_time">שעת תזכורת</string>
     <string name="settings_daily_summary_picker">בחירת שעת סיכום יומי</string>
     <string name="daily_summary_title">סיכום יומי</string>
-    <string name="daily_summary_home_generate_prompt">הקש ליצירת דוח אימון מבוסס AI להיום.</string>
-    <string name="daily_summary_home_empty_prompt">תעד ארוחה, פעילות או שקילה כדי ליצור דוח.</string>
+    <string name="daily_summary_title_for_date">סיכום יומי לתאריך %s</string>
+    <string name="daily_summary_home_generate_prompt">הקש ליצירת סיכום יומי מבוסס AI להיום.</string>
+    <string name="daily_summary_home_empty_prompt">תעד ארוחה, פעילות או שקילה כדי ליצור את הסיכום היומי של היום.</string>
     <string name="daily_summary_banner_generate">סיכום יומי</string>
     <string name="daily_summary_view_action">צפייה</string>
     <string name="daily_summary_empty_message">טרם תועד דבר בתאריך %s. תעד לפחות ארוחה, פעילות או שקילה אחת לפני יצירת סיכום יומי.</string>
     <string name="daily_summary_confirm_generate_title">ליצור סיכום יומי?</string>
     <string name="daily_summary_confirm_regenerate_title">ליצור סיכום יומי מחדש?</string>
-    <string name="daily_summary_confirm_generate_builtin">ליצור דוח אימון מבוסס AI עבור %s באמצעות 7 הימים האחרונים והשקילות האחרונות שלך? פעולה זו תשתמש בבקשה אחת מתוך מגבלת השימוש ההוגן היומית שלך.</string>
-    <string name="daily_summary_confirm_generate_byok">ליצור דוח אימון מבוסס AI עבור %s באמצעות 7 הימים האחרונים והשקילות האחרונות שלך? פעולה זו תשתמש בבקשת AI אחת עם מפתח ה-API הפעיל שלך.</string>
-    <string name="daily_summary_confirm_regenerate_builtin">להחליף את הסיכום היומי השמור עבור %s בדוח חדש בשפת האפליקציה הנוכחית? פעולה זו תשתמש בבקשה אחת מתוך מגבלת השימוש ההוגן היומית שלך.</string>
-    <string name="daily_summary_confirm_regenerate_byok">להחליף את הסיכום היומי השמור עבור %s בדוח חדש בשפת האפליקציה הנוכחית? פעולה זו תשתמש בבקשת AI אחת עם מפתח ה-API הפעיל שלך.</string>
+    <string name="daily_summary_confirm_generate_builtin">ליצור סיכום יומי עבור %s באמצעות הפרופיל שלך, רשומות 7 הימים האחרונים ו-30 השקילות האחרונות שלך? פעולה זו תשתמש בבקשה אחת מתוך מגבלת השימוש ההוגן היומית שלך.</string>
+    <string name="daily_summary_confirm_generate_byok">ליצור סיכום יומי עבור %s באמצעות הפרופיל שלך, רשומות 7 הימים האחרונים ו-30 השקילות האחרונות שלך? פעולה זו תשתמש בבקשת AI אחת עם מפתח ה-API הפעיל שלך.</string>
+    <string name="daily_summary_confirm_regenerate_builtin">להחליף את הסיכום היומי השמור עבור %s בסיכום חדש? פעולה זו תשתמש בבקשה אחת מתוך מגבלת השימוש ההוגן היומית שלך.</string>
+    <string name="daily_summary_confirm_regenerate_byok">להחליף את הסיכום היומי השמור עבור %s בסיכום חדש? פעולה זו תשתמש בבקשת AI אחת עם מפתח ה-API הפעיל שלך.</string>
     <string name="daily_summary_action_generate">יצירה</string>
     <string name="daily_summary_action_regenerate">יצירה מחדש</string>
     <string name="daily_summary_delete_title">למחוק את הסיכום היומי?</string>
@@ -717,7 +718,7 @@
     <string name="daily_summary_section_activity">פעילות &amp; התאוששות</string>
     <string name="daily_summary_section_weight_goal">משקל &amp; יעד</string>
     <string name="daily_summary_section_tips">מיקוד למחר</string>
-    <string name="help_topic11_title">11. סיכום יומי (דוח אימון מבוסס AI)</string>
-    <string name="help_topic11_summary">צור ושמור דוחות אימון יומיים מבוססי AI להיום או לכל יום קודם.</string>
-    <string name="help_topic11_body">הסיכום היומי סוקר יום נבחר יחד עם ההיסטוריה האחרונה שלך כדי לתת משוב מעשי:\n\n\u2022 איך יוצרים: פתח את כרטיס הסיכום היומי בבית (מתחת למשקל) או את באנר הסיכום היומי בהיום ובכל יום קודם בלוח השנה (מתחת לבאנר לוח הזמנים). יש לתעד לפחות ארוחה, פעילות או שקילה אחת באותו יום.\n\u2022 רק עד לאותו תאריך: יצירה או יצירה מחדש של דוח שולחת רק נתונים מאותו יום ומ-6 הימים שלפניו (ארוחות, פעילויות ללא הערות, לוחות זמנים/יעדים) ועוד עד 30 שקילות עד לאותו תאריך כולל תאריכים ושעות, והגיל המחושב שלך (לעולם לא תאריך הלידה שלך).\n\u2022 נשמר מקומית &amp; יצירה מחדש: דוחות שנוצרו נשמרים במכשירך יחד עם התאריך והשעה שבהם נוצרו. אם תתעד רשומות נוספות לאחר מכן, רמז יזכיר לך שניתן ליצור את הדוח מחדש. אישור יצירה או יצירה מחדש משתמש בבקשת AI אחת.\n\u2022 התראת תזכורת אופציונלית: תחת הגדרות \u2190 הגדרות משתמש \u2190 תזכורת סיכום יומי, הגדר שעת התראה יומית. כיבוי ההתראה לעולם אינו מסתיר את הסיכום היומי בתוך האפליקציה.</string>
+    <string name="help_topic11_title">11. סיכום יומי</string>
+    <string name="help_topic11_summary">צור ושמור סיכומים יומיים מבוססי AI להיום או לכל יום קודם.</string>
+    <string name="help_topic11_body">הסיכום היומי סוקר יום נבחר יחד עם ההיסטוריה האחרונה שלך כדי לתת משוב מעשי:\n\n\u2022 איך יוצרים: פתח את כרטיס הסיכום היומי בבית (מתחת למשקל) או את באנר הסיכום היומי בהיום ובכל יום קודם בלוח השנה (מתחת לבאנר לוח הזמנים). יש לתעד לפחות ארוחה, פעילות או שקילה אחת באותו יום.\n\u2022 רק עד לאותו תאריך: יצירה או יצירה מחדש של סיכום יומי שולחת רק את הפרופיל שלך (הגיל המחושב בלבד, לעולם לא תאריך הלידה שלך), נתונים מאותו יום ומ-6 הימים שלפניו (ארוחות, פעילויות ללא הערות, לוחות זמנים/יעדים), ואת 30 השקילות האחרונות שלך עד לאותו תאריך כולל תאריכים ושעות.\n\u2022 נשמר מקומית &amp; יצירה מחדש: סיכומים שנוצרו נשמרים במכשירך יחד עם התאריך והשעה שבהם נוצרו. אם תתעד רשומות נוספות לאחר מכן, רמז יזכיר לך שניתן ליצור את הסיכום מחדש. אישור יצירה או יצירה מחדש משתמש בבקשת AI אחת.\n\u2022 התראת תזכורת אופציונלית: תחת הגדרות \u2190 הגדרות משתמש \u2190 תזכורת סיכום יומי, הגדר שעת התראה יומית. כיבוי ההתראה לעולם אינו מסתיר את הסיכום היומי בתוך האפליקציה.</string>
 </resources>

@@ -692,17 +692,18 @@
     <string name="settings_daily_summary_reminder_time">Horário do lembrete</string>
     <string name="settings_daily_summary_picker">Selecionar horário do resumo diário</string>
     <string name="daily_summary_title">Resumo diário</string>
-    <string name="daily_summary_home_generate_prompt">Toque para gerar um relatório de orientação com IA para hoje.</string>
-    <string name="daily_summary_home_empty_prompt">Registre uma refeição, atividade ou pesagem para gerar um relatório.</string>
+    <string name="daily_summary_title_for_date">Resumo diário de %s</string>
+    <string name="daily_summary_home_generate_prompt">Toque para gerar o Resumo diário com IA de hoje.</string>
+    <string name="daily_summary_home_empty_prompt">Registre uma refeição, atividade ou pesagem para gerar o Resumo diário de hoje.</string>
     <string name="daily_summary_banner_generate">Resumo diário</string>
     <string name="daily_summary_view_action">Ver</string>
     <string name="daily_summary_empty_message">Nada foi registrado para %s ainda. Registre pelo menos uma refeição, atividade ou pesagem antes de gerar um Resumo diário.</string>
     <string name="daily_summary_confirm_generate_title">Gerar Resumo diário?</string>
     <string name="daily_summary_confirm_regenerate_title">Regenerar Resumo diário?</string>
-    <string name="daily_summary_confirm_generate_builtin">Gerar um relatório de orientação com IA para %s usando seus últimos 7 dias e pesagens recentes? Isso usará 1 solicitação do seu limite diário de uso justo.</string>
-    <string name="daily_summary_confirm_generate_byok">Gerar um relatório de orientação com IA para %s usando seus últimos 7 dias e pesagens recentes? Isso usará 1 solicitação de IA com sua chave API ativa.</string>
-    <string name="daily_summary_confirm_regenerate_builtin">Substituir o Resumo diário salvo de %s por um novo relatório no idioma atual do app? Isso usará 1 solicitação do seu limite diário de uso justo.</string>
-    <string name="daily_summary_confirm_regenerate_byok">Substituir o Resumo diário salvo de %s por um novo relatório no idioma atual do app? Isso usará 1 solicitação de IA com sua chave API ativa.</string>
+    <string name="daily_summary_confirm_generate_builtin">Gerar um Resumo diário para %s usando seu perfil, os últimos 7 dias de registros e suas últimas 30 pesagens? Isso usará 1 solicitação do seu limite diário de uso justo.</string>
+    <string name="daily_summary_confirm_generate_byok">Gerar um Resumo diário para %s usando seu perfil, os últimos 7 dias de registros e suas últimas 30 pesagens? Isso usará 1 solicitação de IA com sua chave API ativa.</string>
+    <string name="daily_summary_confirm_regenerate_builtin">Substituir o Resumo diário salvo de %s por um novo resumo? Isso usará 1 solicitação do seu limite diário de uso justo.</string>
+    <string name="daily_summary_confirm_regenerate_byok">Substituir o Resumo diário salvo de %s por um novo resumo? Isso usará 1 solicitação de IA com sua chave API ativa.</string>
     <string name="daily_summary_action_generate">Gerar</string>
     <string name="daily_summary_action_regenerate">Regenerar</string>
     <string name="daily_summary_delete_title">Excluir Resumo diário?</string>
@@ -717,7 +718,7 @@
     <string name="daily_summary_section_activity">Atividade &amp; recuperação</string>
     <string name="daily_summary_section_weight_goal">Peso &amp; meta</string>
     <string name="daily_summary_section_tips">Foco para amanhã</string>
-    <string name="help_topic11_title">11. Resumo diário (Relatório de orientação com IA)</string>
-    <string name="help_topic11_summary">Gere e salve relatórios diários de orientação com IA para hoje ou qualquer dia passado.</string>
-    <string name="help_topic11_body">O Resumo diário analisa um dia escolhido junto com seu histórico recente para oferecer feedback prático:\n\n\u2022 Como gerar: Abra o cartão Resumo diário em Início (abaixo de Peso) ou o banner Resumo diário em Hoje e em qualquer dia passado do Calendário (abaixo do banner do cronograma). Você precisa ter pelo menos uma refeição, atividade ou pesagem registrada naquele dia.\n\u2022 Estritamente até essa data: Gerar ou regenerar um relatório envia apenas dados daquele dia e dos 6 dias anteriores (refeições, atividades sem observações, cronogramas/metas) mais até 30 pesagens até essa data com datas e horários, e sua idade calculada (nunca sua data de nascimento).\n\u2022 Salvo localmente &amp; regenerar: Os relatórios gerados são salvos no seu dispositivo junto com a data e a hora em que foram criados. Se você registrar mais entradas depois, um aviso lembra que você pode regenerá-lo. Confirmar Gerar ou Regenerar usa 1 solicitação de IA.\n\u2022 Notificação de lembrete opcional: Em Ajustes \u2192 Configurações do usuário \u2192 Lembrete de resumo diário, defina um horário diário de notificação. Desativar a notificação nunca oculta o Resumo diário dentro do app.</string>
+    <string name="help_topic11_title">11. Resumo diário</string>
+    <string name="help_topic11_summary">Gere e salve Resumos diários com IA para hoje ou qualquer dia passado.</string>
+    <string name="help_topic11_body">O Resumo diário analisa um dia escolhido junto com seu histórico recente para oferecer feedback prático:\n\n\u2022 Como gerar: Abra o cartão Resumo diário em Início (abaixo de Peso) ou o banner Resumo diário em Hoje e em qualquer dia passado do Calendário (abaixo do banner do cronograma). Você precisa ter pelo menos uma refeição, atividade ou pesagem registrada naquele dia.\n\u2022 Estritamente até essa data: Gerar ou regenerar um Resumo diário envia apenas seu perfil (apenas sua idade calculada, nunca sua data de nascimento), dados daquele dia e dos 6 dias anteriores (refeições, atividades sem observações, cronogramas/metas) e suas últimas 30 pesagens até essa data com datas e horários.\n\u2022 Salvo localmente &amp; regenerar: Os resumos gerados são salvos no seu dispositivo junto com a data e a hora em que foram criados. Se você registrar mais entradas depois, um aviso lembra que você pode regenerá-lo. Confirmar Gerar ou Regenerar usa 1 solicitação de IA.\n\u2022 Notificação de lembrete opcional: Em Ajustes \u2192 Configurações do usuário \u2192 Lembrete de resumo diário, defina um horário diário de notificação. Desativar a notificação nunca oculta o Resumo diário dentro do app.</string>
 </resources>

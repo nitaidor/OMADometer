@@ -686,17 +686,18 @@
     <string name="settings_daily_summary_reminder_time">알림 시간</string>
     <string name="settings_daily_summary_picker">일일 요약 시간 선택</string>
     <string name="daily_summary_title">일일 요약</string>
-    <string name="daily_summary_home_generate_prompt">탭하여 오늘의 AI 코칭 리포트를 생성하세요.</string>
-    <string name="daily_summary_home_empty_prompt">리포트를 생성하려면 식사, 활동 또는 체중을 기록하세요.</string>
+    <string name="daily_summary_title_for_date">%s 일일 요약</string>
+    <string name="daily_summary_home_generate_prompt">탭하여 오늘의 AI 일일 요약을 생성하세요.</string>
+    <string name="daily_summary_home_empty_prompt">오늘의 일일 요약을 생성하려면 식사, 활동 또는 체중을 기록하세요.</string>
     <string name="daily_summary_banner_generate">일일 요약</string>
     <string name="daily_summary_view_action">보기</string>
     <string name="daily_summary_empty_message">%s에 기록된 항목이 아직 없습니다. 일일 요약을 생성하기 전에 식사, 활동 또는 체중을 하나 이상 기록하세요.</string>
     <string name="daily_summary_confirm_generate_title">일일 요약을 생성할까요?</string>
     <string name="daily_summary_confirm_regenerate_title">일일 요약을 다시 생성할까요?</string>
-    <string name="daily_summary_confirm_generate_builtin">최근 7일 기록과 최근 체중 측정을 바탕으로 %s의 AI 코칭 리포트를 생성할까요? 일일 공정 사용량 한도에서 요청 1회를 사용합니다.</string>
-    <string name="daily_summary_confirm_generate_byok">최근 7일 기록과 최근 체중 측정을 바탕으로 %s의 AI 코칭 리포트를 생성할까요? 활성 API 키로 AI 요청 1회를 사용합니다.</string>
-    <string name="daily_summary_confirm_regenerate_builtin">%s에 저장된 일일 요약을 현재 앱 언어의 새 리포트로 교체할까요? 일일 공정 사용량 한도에서 요청 1회를 사용합니다.</string>
-    <string name="daily_summary_confirm_regenerate_byok">%s에 저장된 일일 요약을 현재 앱 언어의 새 리포트로 교체할까요? 활성 API 키로 AI 요청 1회를 사용합니다.</string>
+    <string name="daily_summary_confirm_generate_builtin">프로필, 최근 7일 기록 및 최근 체중 기록 30건을 바탕으로 %s의 일일 요약을 생성할까요? 일일 공정 사용량 한도에서 요청 1회를 사용합니다.</string>
+    <string name="daily_summary_confirm_generate_byok">프로필, 최근 7일 기록 및 최근 체중 기록 30건을 바탕으로 %s의 일일 요약을 생성할까요? 활성 API 키로 AI 요청 1회를 사용합니다.</string>
+    <string name="daily_summary_confirm_regenerate_builtin">%s에 저장된 일일 요약을 새 요약으로 교체할까요? 일일 공정 사용량 한도에서 요청 1회를 사용합니다.</string>
+    <string name="daily_summary_confirm_regenerate_byok">%s에 저장된 일일 요약을 새 요약으로 교체할까요? 활성 API 키로 AI 요청 1회를 사용합니다.</string>
     <string name="daily_summary_action_generate">생성</string>
     <string name="daily_summary_action_regenerate">다시 생성</string>
     <string name="daily_summary_delete_title">일일 요약을 삭제할까요?</string>
@@ -711,7 +712,7 @@
     <string name="daily_summary_section_activity">활동 &amp; 회복</string>
     <string name="daily_summary_section_weight_goal">체중 &amp; 목표</string>
     <string name="daily_summary_section_tips">내일의 집중 포인트</string>
-    <string name="help_topic11_title">11. 일일 요약 (AI 코칭 리포트)</string>
-    <string name="help_topic11_summary">오늘 또는 과거 날짜의 AI 코칭 리포트를 생성하고 저장하세요.</string>
-    <string name="help_topic11_body">일일 요약은 선택한 날짜와 최근 기록을 함께 검토해 실용적인 피드백을 제공합니다:\n\n\u2022 생성 방법: 홈의 일일 요약 카드(체중 아래) 또는 오늘 탭과 캘린더의 과거 날짜에 표시되는 일일 요약 배너(일정 배너 아래)를 여세요. 해당 날짜에 식사, 활동 또는 체중 기록이 하나 이상 있어야 합니다.\n\u2022 해당 날짜까지만 엄격히 포함: 생성 또는 다시 생성 시 해당 날짜와 직전 6일간의 데이터(식사, 메모를 제외한 활동, 일정/목표), 해당 날짜까지의 체중 기록 최대 30건(날짜 및 시간 포함), 계산된 나이만 전송됩니다(생년월일은 절대 전송되지 않음).\n\u2022 로컬 저장 &amp; 다시 생성: 생성된 리포트는 생성 날짜 및 시간과 함께 기기에 저장됩니다. 이후 새 항목을 기록하면 다시 생성할 수 있음을 알려주는 힌트가 표시됩니다. 생성 또는 다시 생성을 확인하면 AI 요청 1회를 사용합니다.\n\u2022 선택적 알림: 설정 \u2192 사용자 설정 \u2192 일일 요약 알림에서 매일 알림 시간을 설정하세요. 알림을 꺼도 앱 안의 일일 요약은 절대 숨겨지지 않습니다.</string>
+    <string name="help_topic11_title">11. 일일 요약</string>
+    <string name="help_topic11_summary">오늘 또는 과거 날짜의 AI 일일 요약을 생성하고 저장하세요.</string>
+    <string name="help_topic11_body">일일 요약은 선택한 날짜와 최근 기록을 함께 검토해 실용적인 피드백을 제공합니다:\n\n\u2022 생성 방법: 홈의 일일 요약 카드(체중 아래) 또는 오늘 탭과 캘린더의 과거 날짜에 표시되는 일일 요약 배너(일정 배너 아래)를 여세요. 해당 날짜에 식사, 활동 또는 체중 기록이 하나 이상 있어야 합니다.\n\u2022 해당 날짜까지만 엄격히 포함: 일일 요약을 생성하거나 다시 생성할 때 프로필(계산된 나이만 포함, 생년월일은 절대 전송되지 않음), 해당 날짜와 직전 6일간의 데이터(식사, 메모를 제외한 활동, 일정/목표), 그리고 해당 날짜까지의 최근 체중 기록 30건(날짜 및 시간 포함)만 전송됩니다.\n\u2022 로컬 저장 &amp; 다시 생성: 생성된 요약은 생성 날짜 및 시간과 함께 기기에 저장됩니다. 이후 새 항목을 기록하면 다시 생성할 수 있음을 알려주는 힌트가 표시됩니다. 생성 또는 다시 생성을 확인하면 AI 요청 1회를 사용합니다.\n\u2022 선택적 알림: 설정 \u2192 사용자 설정 \u2192 일일 요약 알림에서 매일 알림 시간을 설정하세요. 알림을 꺼도 앱 안의 일일 요약은 절대 숨겨지지 않습니다.</string>
 </resources>

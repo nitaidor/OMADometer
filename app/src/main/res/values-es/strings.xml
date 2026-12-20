@@ -692,17 +692,18 @@
     <string name="settings_daily_summary_reminder_time">Hora del recordatorio</string>
     <string name="settings_daily_summary_picker">Seleccionar hora del resumen diario</string>
     <string name="daily_summary_title">Resumen diario</string>
-    <string name="daily_summary_home_generate_prompt">Toca para generar un informe de coaching con IA para hoy.</string>
-    <string name="daily_summary_home_empty_prompt">Registra una comida, actividad o pesaje para generar un informe.</string>
+    <string name="daily_summary_title_for_date">Resumen diario para %s</string>
+    <string name="daily_summary_home_generate_prompt">Toca para generar el Resumen diario con IA de hoy.</string>
+    <string name="daily_summary_home_empty_prompt">Registra una comida, actividad o pesaje para generar el Resumen diario de hoy.</string>
     <string name="daily_summary_banner_generate">Resumen diario</string>
     <string name="daily_summary_view_action">Ver</string>
     <string name="daily_summary_empty_message">Aún no se ha registrado nada para %s. Registra al menos una comida, actividad o pesaje antes de generar un Resumen diario.</string>
     <string name="daily_summary_confirm_generate_title">¿Generar Resumen diario?</string>
     <string name="daily_summary_confirm_regenerate_title">¿Regenerar Resumen diario?</string>
-    <string name="daily_summary_confirm_generate_builtin">¿Generar un informe de coaching con IA para %s usando tus últimos 7 días y pesajes recientes? Esto usará 1 solicitud de tu límite diario de uso justo.</string>
-    <string name="daily_summary_confirm_generate_byok">¿Generar un informe de coaching con IA para %s usando tus últimos 7 días y pesajes recientes? Esto usará 1 solicitud de IA con tu clave API activa.</string>
-    <string name="daily_summary_confirm_regenerate_builtin">¿Reemplazar el Resumen diario guardado para %s con un informe nuevo en el idioma actual de la app? Esto usará 1 solicitud de tu límite diario de uso justo.</string>
-    <string name="daily_summary_confirm_regenerate_byok">¿Reemplazar el Resumen diario guardado para %s con un informe nuevo en el idioma actual de la app? Esto usará 1 solicitud de IA con tu clave API activa.</string>
+    <string name="daily_summary_confirm_generate_builtin">¿Generar un Resumen diario para %s usando tu perfil, los últimos 7 días de registros y tus últimos 30 pesajes? Esto usará 1 solicitud de tu límite diario de uso justo.</string>
+    <string name="daily_summary_confirm_generate_byok">¿Generar un Resumen diario para %s usando tu perfil, los últimos 7 días de registros y tus últimos 30 pesajes? Esto usará 1 solicitud de IA con tu clave API activa.</string>
+    <string name="daily_summary_confirm_regenerate_builtin">¿Reemplazar el Resumen diario guardado para %s con un resumen nuevo? Esto usará 1 solicitud de tu límite diario de uso justo.</string>
+    <string name="daily_summary_confirm_regenerate_byok">¿Reemplazar el Resumen diario guardado para %s con un resumen nuevo? Esto usará 1 solicitud de IA con tu clave API activa.</string>
     <string name="daily_summary_action_generate">Generar</string>
     <string name="daily_summary_action_regenerate">Regenerar</string>
     <string name="daily_summary_delete_title">¿Eliminar Resumen diario?</string>
@@ -717,7 +718,7 @@
     <string name="daily_summary_section_activity">Actividad &amp; recuperación</string>
     <string name="daily_summary_section_weight_goal">Peso &amp; meta</string>
     <string name="daily_summary_section_tips">Enfoque para mañana</string>
-    <string name="help_topic11_title">11. Resumen diario (Informe de coaching con IA)</string>
-    <string name="help_topic11_summary">Genera y guarda informes diarios de coaching con IA para hoy o cualquier día pasado.</string>
-    <string name="help_topic11_body">Resumen diario analiza un día elegido junto con tu historial reciente para ofrecer recomendaciones prácticas:\n\n\u2022 Cómo generar: Abre la tarjeta Resumen diario en Inicio (debajo de Peso) o el banner Resumen diario en Hoy y en cualquier día pasado del Calendario (debajo del banner del horario). Necesitas al menos una comida, actividad o pesaje registrado en ese día.\n\u2022 Estrictamente hasta esa fecha: Generar o regenerar un informe solo envía datos de ese día y de los 6 días anteriores (comidas, actividades sin notas, horarios/metas) más hasta 30 pesajes hasta esa fecha con fechas y horas, y tu edad calculada (nunca tu fecha de nacimiento).\n\u2022 Guardado local &amp; regeneración: Los informes generados se guardan en tu dispositivo junto con la fecha y hora de creación. Si registras más entradas después, un aviso te recordará que puedes regenerarlo. Confirmar Generar o Regenerar usa 1 solicitud de IA.\n\u2022 Notificación de recordatorio opcional: En Ajustes \u2192 Ajustes de usuario \u2192 Recordatorio de resumen diario, define una hora diaria para la notificación. Desactivar la notificación nunca oculta Resumen diario dentro de la app.</string>
+    <string name="help_topic11_title">11. Resumen diario</string>
+    <string name="help_topic11_summary">Genera y guarda Resúmenes diarios con IA para hoy o cualquier día pasado.</string>
+    <string name="help_topic11_body">Resumen diario analiza un día elegido junto con tu historial reciente para ofrecer recomendaciones prácticas:\n\n\u2022 Cómo generar: Abre la tarjeta Resumen diario en Inicio (debajo de Peso) o el banner Resumen diario en Hoy y en cualquier día pasado del Calendario (debajo del banner del horario). Necesitas al menos una comida, actividad o pesaje registrado en ese día.\n\u2022 Estrictamente hasta esa fecha: Generar o regenerar un Resumen diario solo envía tu perfil (solo tu edad calculada, nunca tu fecha de nacimiento), datos de ese día y de los 6 días anteriores (comidas, actividades sin notas, horarios/metas) y tus últimos 30 pesajes hasta esa fecha con fechas y horas.\n\u2022 Guardado local &amp; regeneración: Los resúmenes generados se guardan en tu dispositivo junto con la fecha y hora de creación. Si registras más entradas después, un aviso te recordará que puedes regenerarlo. Confirmar Generar o Regenerar usa 1 solicitud de IA.\n\u2022 Notificación de recordatorio opcional: En Ajustes \u2192 Ajustes de usuario \u2192 Recordatorio de resumen diario, define una hora diaria para la notificación. Desactivar la notificación nunca oculta Resumen diario dentro de la app.</string>
 </resources>

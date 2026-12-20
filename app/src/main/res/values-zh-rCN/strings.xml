@@ -686,17 +686,18 @@
     <string name="settings_daily_summary_reminder_time">提醒时间</string>
     <string name="settings_daily_summary_picker">选择每日总结时间</string>
     <string name="daily_summary_title">每日总结</string>
-    <string name="daily_summary_home_generate_prompt">点击生成今天的 AI 指导报告。</string>
-    <string name="daily_summary_home_empty_prompt">记录餐食、活动或称重后即可生成报告。</string>
+    <string name="daily_summary_title_for_date">%s 每日总结</string>
+    <string name="daily_summary_home_generate_prompt">点击生成今天的 AI 每日总结。</string>
+    <string name="daily_summary_home_empty_prompt">记录餐食、活动或称重后即可生成今天的每日总结。</string>
     <string name="daily_summary_banner_generate">每日总结</string>
     <string name="daily_summary_view_action">查看</string>
     <string name="daily_summary_empty_message">%s 暂无任何记录。请至少记录一顿餐食、一项活动或一次称重后再生成每日总结。</string>
     <string name="daily_summary_confirm_generate_title">生成每日总结？</string>
     <string name="daily_summary_confirm_regenerate_title">重新生成每日总结？</string>
-    <string name="daily_summary_confirm_generate_builtin">根据您最近 7 天的数据和近期称重记录，为 %s 生成 AI 指导报告吗？这将消耗您每日公平使用额度中的 1 次请求。</string>
-    <string name="daily_summary_confirm_generate_byok">根据您最近 7 天的数据和近期称重记录，为 %s 生成 AI 指导报告吗？这将使用您当前的 API 密钥消耗 1 次 AI 请求。</string>
-    <string name="daily_summary_confirm_regenerate_builtin">用当前应用语言生成的新报告替换 %s 已保存的每日总结吗？这将消耗您每日公平使用额度中的 1 次请求。</string>
-    <string name="daily_summary_confirm_regenerate_byok">用当前应用语言生成的新报告替换 %s 已保存的每日总结吗？这将使用您当前的 API 密钥消耗 1 次 AI 请求。</string>
+    <string name="daily_summary_confirm_generate_builtin">根据您的个人资料、最近 7 天的记录以及最近 30 条称重记录，为 %s 生成每日总结吗？这将消耗您每日公平使用额度中的 1 次请求。</string>
+    <string name="daily_summary_confirm_generate_byok">根据您的个人资料、最近 7 天的记录以及最近 30 条称重记录，为 %s 生成每日总结吗？这将使用您当前的 API 密钥消耗 1 次 AI 请求。</string>
+    <string name="daily_summary_confirm_regenerate_builtin">用新生成的总结替换 %s 已保存的每日总结吗？这将消耗您每日公平使用额度中的 1 次请求。</string>
+    <string name="daily_summary_confirm_regenerate_byok">用新生成的总结替换 %s 已保存的每日总结吗？这将使用您当前的 API 密钥消耗 1 次 AI 请求。</string>
     <string name="daily_summary_action_generate">生成</string>
     <string name="daily_summary_action_regenerate">重新生成</string>
     <string name="daily_summary_delete_title">删除每日总结？</string>
@@ -711,7 +712,7 @@
     <string name="daily_summary_section_activity">活动 &amp; 恢复</string>
     <string name="daily_summary_section_weight_goal">体重 &amp; 目标</string>
     <string name="daily_summary_section_tips">明日重点</string>
-    <string name="help_topic11_title">11. 每日总结（AI 指导报告）</string>
-    <string name="help_topic11_summary">为今天或任意过去日期生成并保存每日 AI 指导报告。</string>
-    <string name="help_topic11_body">每日总结会结合所选日期和您近期的历史记录，提供实用的改进建议：\n\n\u2022 如何生成：打开首页上的每日总结卡片（位于体重下方），或打开今日标签页及日历中任意过去日期的每日总结横幅（位于计划横幅下方）。当天需要至少有一条餐食、活动或称重记录。\n\u2022 严格截止至该日期：生成或重新生成报告时，仅会发送当天及前 6 天的数据（餐食、不含备注的活动、计划/目标）、截至该日期的最多 30 条带日期和时间的称重记录，以及计算得出的年龄（绝不会发送出生日期）。\n\u2022 本地保存 &amp; 重新生成：生成的报告会连同创建日期和时间一起保存在您的设备本地。如果您之后添加了更多记录，系统会提示您可以重新生成。确认生成或重新生成将消耗 1 次 AI 请求。\n\u2022 可选提醒通知：在 设置 \u2192 用户设置 \u2192 每日总结提醒 中设置每日通知时间。关闭通知不会在应用内隐藏每日总结功能。</string>
+    <string name="help_topic11_title">11. 每日总结</string>
+    <string name="help_topic11_summary">为今天或任意过去日期生成并保存 AI 每日总结。</string>
+    <string name="help_topic11_body">每日总结会结合所选日期和您近期的历史记录，提供实用的改进建议：\n\n\u2022 如何生成：打开首页上的每日总结卡片（位于体重下方），或打开今日标签页及日历中任意过去日期的每日总结横幅（位于计划横幅下方）。当天需要至少有一条餐食、活动或称重记录。\n\u2022 严格截止至该日期：生成或重新生成每日总结时，仅会发送您的个人资料（仅包含计算得出的年龄，绝不会发送出生日期）、当天及前 6 天的数据（餐食、不含备注的活动、计划/目标），以及截至该日期的最近 30 条带日期和时间的称重记录。\n\u2022 本地保存 &amp; 重新生成：生成的总结会连同创建日期和时间一起保存在您的设备本地。如果您之后添加了更多记录，系统会提示您可以重新生成。确认生成或重新生成将消耗 1 次 AI 请求。\n\u2022 可选提醒通知：在 设置 \u2192 用户设置 \u2192 每日总结提醒 中设置每日通知时间。关闭通知不会在应用内隐藏每日总结功能。</string>
 </resources>

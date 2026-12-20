@@ -683,7 +683,7 @@
     <string name="help_topic10_summary">Customize languages, themes, formats, dashboard cards, feedback, and updates.</string>
     <string name="help_topic10_body">\u2022 Language &amp; Saved Foods: Under Settings \u2192 Appearance &amp; Display \u2192 Language, pick System Default or any of the 12 supported languages (including full RTL layout for Hebrew and Arabic). Switching to a new language automatically translates your Saved Foods using your active AI provider so new lookups match cleanly, while previously logged meals and activities remain in their original language.\n\u2022 Personalize Display: Choose System / Light / Dark theme, Metric / Imperial / System units, 12-hour or 24-hour clocks, date format (DD/MM/YYYY or MM/DD/YYYY), and toggle which metric cards appear on Home and Day View.\n\u2022 Home Screen Widgets: Add any of the 5 OMADometer widgets to your phone\'s home screen: Nutrition Summary (3\u00D72\u20134\u00D72), Calories &amp; Net (2\u00D71\u20134\u00D71), Fasting Timer (2\u00D71), Calories &amp; Fasting (4\u00D71), or Weight &amp; Goal (2\u00D71\u20134\u00D71). All widgets automatically follow your device\'s Light/Dark theme and active app language.\n\u2022 Local Privacy: All meal logs, photos, weights, saved food conversion ratios, and encrypted credentials stay locally on your device. No cloud nutrition or weight database is used.\n\u2022 Bug Reports &amp; Feature Requests: Open Settings \u2192 Report a Bug / Suggest a Feature (below Help) to send feedback directly from the app, with up to 3 optional screenshots, optional contact info, and opt-in device diagnostics.\n\u2022 Updates: Use Check for Updates in Settings (or the automatic startup check when opening the app) to view in-app release notes, browse View Past Releases when up to date, and download/install new releases directly from GitHub.</string>
 
-    <!-- Daily Summary Reminder & AI Coaching Report -->
+    <!-- Daily Summary & Reminder -->
     <string name="notif_daily_summary_title">Daily Summary Ready</string>
     <string name="notif_daily_summary_body">Open OMADometer to review your day (%s).</string>
     <string name="settings_daily_summary_reminder_section">Daily Summary Reminder</string>
@@ -692,17 +692,18 @@
     <string name="settings_daily_summary_reminder_time">Reminder time</string>
     <string name="settings_daily_summary_picker">Select Daily Summary Time</string>
     <string name="daily_summary_title">Daily Summary</string>
-    <string name="daily_summary_home_generate_prompt">Tap to generate an AI coaching report for today.</string>
-    <string name="daily_summary_home_empty_prompt">Log a meal, activity, or weigh-in to generate a report.</string>
+    <string name="daily_summary_title_for_date">Daily Summary for %s</string>
+    <string name="daily_summary_home_generate_prompt">Tap to generate today\'s AI Daily Summary.</string>
+    <string name="daily_summary_home_empty_prompt">Log a meal, activity, or weigh-in to generate today\'s Daily Summary.</string>
     <string name="daily_summary_banner_generate">Daily Summary</string>
     <string name="daily_summary_view_action">View</string>
     <string name="daily_summary_empty_message">Nothing has been logged on %s yet. Log at least one meal, activity, or weigh-in before generating a Daily Summary.</string>
     <string name="daily_summary_confirm_generate_title">Generate Daily Summary?</string>
     <string name="daily_summary_confirm_regenerate_title">Regenerate Daily Summary?</string>
-    <string name="daily_summary_confirm_generate_builtin">Generate an AI coaching report for %s using your last 7 days and recent weigh-ins? This will use 1 request from your daily fair-use limit.</string>
-    <string name="daily_summary_confirm_generate_byok">Generate an AI coaching report for %s using your last 7 days and recent weigh-ins? This will use 1 AI request with your active API key.</string>
-    <string name="daily_summary_confirm_regenerate_builtin">Replace the saved Daily Summary for %s with a fresh report in the current app language? This will use 1 request from your daily fair-use limit.</string>
-    <string name="daily_summary_confirm_regenerate_byok">Replace the saved Daily Summary for %s with a fresh report in the current app language? This will use 1 AI request with your active API key.</string>
+    <string name="daily_summary_confirm_generate_builtin">Generate a Daily Summary for %s using your profile, the last 7 days of logs, and your last 30 weigh-ins? This will use 1 request from your daily fair-use limit.</string>
+    <string name="daily_summary_confirm_generate_byok">Generate a Daily Summary for %s using your profile, the last 7 days of logs, and your last 30 weigh-ins? This will use 1 AI request with your active API key.</string>
+    <string name="daily_summary_confirm_regenerate_builtin">Replace the saved Daily Summary for %s with a fresh summary? This will use 1 request from your daily fair-use limit.</string>
+    <string name="daily_summary_confirm_regenerate_byok">Replace the saved Daily Summary for %s with a fresh summary? This will use 1 AI request with your active API key.</string>
     <string name="daily_summary_action_generate">Generate</string>
     <string name="daily_summary_action_regenerate">Regenerate</string>
     <string name="daily_summary_delete_title">Delete Daily Summary?</string>
@@ -717,7 +718,7 @@
     <string name="daily_summary_section_activity">Activity &amp; Recovery</string>
     <string name="daily_summary_section_weight_goal">Weight &amp; Goal</string>
     <string name="daily_summary_section_tips">Tomorrow\'s Focus</string>
-    <string name="help_topic11_title">11. Daily Summary (AI Coaching Report)</string>
-    <string name="help_topic11_summary">Generate and save daily AI coaching reports for today or any past day.</string>
-    <string name="help_topic11_body">Daily Summary reviews a chosen day together with your recent history to give practical feedback:\n\n\u2022 How to Generate: Open the Daily Summary card on Home (below Weight) or the Daily Summary banner on Today and any past Calendar day (below the schedule banner). You need at least one meal, activity, or weigh-in logged on that day.\n\u2022 Strictly Up to That Date: Generating or regenerating a report only sends data from that day and the 6 days before it (meals, activities without notes, schedules/targets) plus up to 30 weigh-ins up to that date with dates and times, and your computed age (never your date of birth).\n\u2022 Saved Locally &amp; Regenerate: Generated reports are saved on your device along with the date and time they were created. If you log more entries afterward, a hint reminds you that you can regenerate it. Confirming Generate or Regenerate uses 1 AI request.\n\u2022 Optional Reminder Notification: Under Settings \u2192 User Settings \u2192 Daily Summary Reminder, set a daily notification time. Turning the notification off never hides Daily Summary inside the app.</string>
+    <string name="help_topic11_title">11. Daily Summary</string>
+    <string name="help_topic11_summary">Generate and save AI Daily Summaries for today or any past day.</string>
+    <string name="help_topic11_body">Daily Summary reviews a chosen day together with your recent history to give practical feedback:\n\n\u2022 How to Generate: Open the Daily Summary card on Home (below Weight) or the Daily Summary banner on Today and any past Calendar day (below the schedule banner). You need at least one meal, activity, or weigh-in logged on that day.\n\u2022 Strictly Up to That Date: Generating or regenerating a Daily Summary only sends your profile (computed age only, never your date of birth), data from that day and the 6 days before it (meals, activities without notes, schedules/targets), and your last 30 weigh-ins up to that date with dates and times.\n\u2022 Saved Locally &amp; Regenerate: Generated summaries are saved on your device along with the date and time they were created. If you log more entries afterward, a hint reminds you that you can regenerate it. Confirming Generate or Regenerate uses 1 AI request.\n\u2022 Optional Reminder Notification: Under Settings \u2192 User Settings \u2192 Daily Summary Reminder, set a daily notification time. Turning the notification off never hides Daily Summary inside the app.</string>
 </resources>

@@ -403,8 +403,8 @@ object DailySummaryContextBuilder {
                 val mealsCount = minutesList.size
                 val timingNote = when {
                     kotlin.math.abs(diff) <= 30 -> "within 30 min of scheduled OMAD time (${formatMinutes24(targetMin)})"
-                    diff < 0 -> "${kotlin.math.abs(diff)} min earlier than scheduled OMAD time (${formatMinutes24(targetMin)})"
-                    else -> "$diff min later than scheduled OMAD time (${formatMinutes24(targetMin)})"
+                    diff < 0 -> "${formatDurationHuman(kotlin.math.abs(diff))} earlier than scheduled OMAD time (${formatMinutes24(targetMin)})"
+                    else -> "${formatDurationHuman(diff)} later than scheduled OMAD time (${formatMinutes24(targetMin)})"
                 }
                 if (mealsCount == 1) "1 meal logged, $timingNote" else "$mealsCount meals logged (first meal $timingNote)"
             }
@@ -438,6 +438,19 @@ object DailySummaryContextBuilder {
     private fun formatMinutes24(minutes: Int): String {
         val clamped = ((minutes % 1440) + 1440) % 1440
         return String.format(Locale.US, "%02d:%02d", clamped / 60, clamped % 60)
+    }
+
+    private fun formatDurationHuman(totalMinutes: Int): String {
+        val absMinutes = kotlin.math.abs(totalMinutes)
+        val hours = absMinutes / 60
+        val mins = absMinutes % 60
+        val hourLabel = if (hours == 1) "hour" else "hours"
+        val minLabel = if (mins == 1) "minute" else "minutes"
+        return when {
+            hours == 0 -> "$mins $minLabel"
+            mins == 0 -> "$hours $hourLabel"
+            else -> "$hours $hourLabel $mins $minLabel"
+        }
     }
 
     private fun round1(value: Double): Double {

@@ -692,17 +692,18 @@
     <string name="settings_daily_summary_reminder_time">Erinnerungszeit</string>
     <string name="settings_daily_summary_picker">Uhrzeit für Tageszusammenfassung wählen</string>
     <string name="daily_summary_title">Tageszusammenfassung</string>
-    <string name="daily_summary_home_generate_prompt">Tippen, um einen KI-Coaching-Bericht für heute zu erstellen.</string>
-    <string name="daily_summary_home_empty_prompt">Erfasse eine Mahlzeit, Aktivität oder ein Gewicht, um einen Bericht zu erstellen.</string>
+    <string name="daily_summary_title_for_date">Tageszusammenfassung für %s</string>
+    <string name="daily_summary_home_generate_prompt">Tippen, um die heutige KI-Tageszusammenfassung zu erstellen.</string>
+    <string name="daily_summary_home_empty_prompt">Erfasse eine Mahlzeit, Aktivität oder ein Gewicht, um die heutige Tageszusammenfassung zu erstellen.</string>
     <string name="daily_summary_banner_generate">Tageszusammenfassung</string>
     <string name="daily_summary_view_action">Ansehen</string>
     <string name="daily_summary_empty_message">Am %s wurde noch nichts erfasst. Erfasse mindestens eine Mahlzeit, Aktivität oder ein Gewicht, bevor du eine Tageszusammenfassung erstellst.</string>
     <string name="daily_summary_confirm_generate_title">Tageszusammenfassung erstellen?</string>
     <string name="daily_summary_confirm_regenerate_title">Tageszusammenfassung neu erstellen?</string>
-    <string name="daily_summary_confirm_generate_builtin">Einen KI-Coaching-Bericht für %s anhand deiner letzten 7 Tage und jüngsten Wiegeeinträge erstellen? Dies verbraucht 1 Anfrage aus deinem täglichen Fair-Use-Limit.</string>
-    <string name="daily_summary_confirm_generate_byok">Einen KI-Coaching-Bericht für %s anhand deiner letzten 7 Tage und jüngsten Wiegeeinträge erstellen? Dies verbraucht 1 KI-Anfrage über deinen aktiven API-Schlüssel.</string>
-    <string name="daily_summary_confirm_regenerate_builtin">Die gespeicherte Tageszusammenfassung für %s durch einen neuen Bericht in der aktuellen App-Sprache ersetzen? Dies verbraucht 1 Anfrage aus deinem täglichen Fair-Use-Limit.</string>
-    <string name="daily_summary_confirm_regenerate_byok">Die gespeicherte Tageszusammenfassung für %s durch einen neuen Bericht in der aktuellen App-Sprache ersetzen? Dies verbraucht 1 KI-Anfrage über deinen aktiven API-Schlüssel.</string>
+    <string name="daily_summary_confirm_generate_builtin">Eine Tageszusammenfassung für %s anhand deines Profils, der Einträge der letzten 7 Tage und deiner letzten 30 Wiegeeinträge erstellen? Dies verbraucht 1 Anfrage aus deinem täglichen Fair-Use-Limit.</string>
+    <string name="daily_summary_confirm_generate_byok">Eine Tageszusammenfassung für %s anhand deines Profils, der Einträge der letzten 7 Tage und deiner letzten 30 Wiegeeinträge erstellen? Dies verbraucht 1 KI-Anfrage über deinen aktiven API-Schlüssel.</string>
+    <string name="daily_summary_confirm_regenerate_builtin">Die gespeicherte Tageszusammenfassung für %s durch eine neue Zusammenfassung ersetzen? Dies verbraucht 1 Anfrage aus deinem täglichen Fair-Use-Limit.</string>
+    <string name="daily_summary_confirm_regenerate_byok">Die gespeicherte Tageszusammenfassung für %s durch eine neue Zusammenfassung ersetzen? Dies verbraucht 1 KI-Anfrage über deinen aktiven API-Schlüssel.</string>
     <string name="daily_summary_action_generate">Erstellen</string>
     <string name="daily_summary_action_regenerate">Neu erstellen</string>
     <string name="daily_summary_delete_title">Tageszusammenfassung löschen?</string>
@@ -717,7 +718,7 @@
     <string name="daily_summary_section_activity">Aktivität &amp; Erholung</string>
     <string name="daily_summary_section_weight_goal">Gewicht &amp; Ziel</string>
     <string name="daily_summary_section_tips">Fokus für morgen</string>
-    <string name="help_topic11_title">11. Tageszusammenfassung (KI-Coaching-Bericht)</string>
-    <string name="help_topic11_summary">Erstelle und speichere tägliche KI-Coaching-Berichte für heute oder vergangene Tage.</string>
-    <string name="help_topic11_body">Die Tageszusammenfassung bewertet einen ausgewählten Tag gemeinsam mit deinem jüngsten Verlauf für praxisnahes Feedback:\n\n\u2022 So erstellst du sie: Öffne die Karte Tageszusammenfassung auf Start (unter Gewicht) oder das Banner Tageszusammenfassung auf Heute sowie an jedem vergangenen Kalendertag (unter dem Zeitplan-Banner). An diesem Tag muss mindestens eine Mahlzeit, Aktivität oder ein Wiegeeintrag vorhanden sein.\n\u2022 Strikt bis zu diesem Datum: Beim Erstellen oder Neu erstellen werden nur Daten von diesem Tag und den 6 Tagen davor (Mahlzeiten, Aktivitäten ohne Notizen, Zeitpläne/Ziele) sowie bis zu 30 Wiegeeinträge bis zu diesem Datum mit Datum und Uhrzeit und dein berechnetes Alter (niemals dein Geburtsdatum) gesendet.\n\u2022 Lokal gespeichert &amp; Neu erstellen: Erstellte Berichte werden zusammen mit Datum und Uhrzeit der Erstellung auf deinem Gerät gespeichert. Wenn du danach weitere Einträge erfasst, weist dich ein Hinweis auf die Möglichkeit zur Neuerstellung hin. Das Bestätigen von Erstellen oder Neu erstellen verbraucht 1 KI-Anfrage.\n\u2022 Optionale Erinnerung: Lege unter Einstellungen \u2192 Benutzereinstellungen \u2192 Erinnerung für Tageszusammenfassung eine tägliche Benachrichtigungszeit fest. Das Deaktivieren der Benachrichtigung blendet die Tageszusammenfassung in der App niemals aus.</string>
+    <string name="help_topic11_title">11. Tageszusammenfassung</string>
+    <string name="help_topic11_summary">Erstelle und speichere KI-Tageszusammenfassungen für heute oder vergangene Tage.</string>
+    <string name="help_topic11_body">Die Tageszusammenfassung bewertet einen ausgewählten Tag gemeinsam mit deinem jüngsten Verlauf für praxisnahes Feedback:\n\n\u2022 So erstellst du sie: Öffne die Karte Tageszusammenfassung auf Start (unter Gewicht) oder das Banner Tageszusammenfassung auf Heute sowie an jedem vergangenen Kalendertag (unter dem Zeitplan-Banner). An diesem Tag muss mindestens eine Mahlzeit, Aktivität oder ein Wiegeeintrag vorhanden sein.\n\u2022 Strikt bis zu diesem Datum: Beim Erstellen oder Neu erstellen einer Tageszusammenfassung werden nur dein Profil (nur das berechnete Alter, niemals dein Geburtsdatum), Daten von diesem Tag und den 6 Tagen davor (Mahlzeiten, Aktivitäten ohne Notizen, Zeitpläne/Ziele) sowie deine letzten 30 Wiegeeinträge bis zu diesem Datum mit Datum und Uhrzeit gesendet.\n\u2022 Lokal gespeichert &amp; Neu erstellen: Erstellte Zusammenfassungen werden zusammen mit Datum und Uhrzeit der Erstellung auf deinem Gerät gespeichert. Wenn du danach weitere Einträge erfasst, weist dich ein Hinweis auf die Möglichkeit zur Neuerstellung hin. Das Bestätigen von Erstellen oder Neu erstellen verbraucht 1 KI-Anfrage.\n\u2022 Optionale Erinnerung: Lege unter Einstellungen \u2192 Benutzereinstellungen \u2192 Erinnerung für Tageszusammenfassung eine tägliche Benachrichtigungszeit fest. Das Deaktivieren der Benachrichtigung blendet die Tageszusammenfassung in der App niemals aus.</string>
 </resources>

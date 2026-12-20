@@ -182,4 +182,45 @@ class DailySummaryContextBuilderTest {
         assertEquals(2, sevenDay["logged_meal_days_count"]!!.jsonPrimitive.int)
         assertEquals(1400.0, sevenDay["avg_daily_calories_eaten_on_logged_days"]!!.jsonPrimitive.double, 0.01)
     }
+
+    @Test
+    fun eatingWindowAdherence_formatsOmadTimeDeltaInHoursAndMinutes() {
+        val targetDate = LocalDate.of(2026, 12, 20)
+
+        fun adherenceFor(mealMinutes: Int, omadMinutes: Int): String {
+            val jsonStr = DailySummaryContextBuilder.buildContextJson(
+                DailySummaryContextInput(
+                    targetDate = targetDate,
+                    todayDate = targetDate,
+                    mealsInWindow = listOf(
+                        meal("m1", targetDate.toString(), mealMinutes, "Meal", 1200.0, 100.0, 80.0, 50.0)
+                    ),
+                    lastMealBeforeTargetDate = null,
+                    activitiesInWindow = emptyList(),
+                    recentWeighInsUpToTarget = emptyList(),
+                    snapshotsInWindow = emptyMap(),
+                    liveScheduleForToday = OmadScheduleConfig(
+                        mode = OmadMode.SINGLE_MEAL_TIME,
+                        startMinutesOfDay = omadMinutes
+                    ),
+                    liveTargetsForToday = NutritionTargets(),
+                    userProfile = UserProfileConfig(),
+                    isImperial = false,
+                    targetLanguage = AppLanguage.EN
+                )
+            )
+            return Json.parseToJsonElement(jsonStr).jsonObject["target_day_summary"]!!
+                .jsonObject["eating_window_adherence"]!!.jsonPrimitive.content
+        }
+
+        val morning = adherenceFor(mealMinutes = 8 * 60 + 58, omadMinutes = 17 * 60)
+        assertTrue(morning.contains("8 hours 2 minutes earlier than scheduled OMAD time (17:00)"))
+        assertFalse(morning.contains("482 min"))
+
+        val exactHour = adherenceFor(mealMinutes = 18 * 60, omadMinutes = 17 * 60)
+        assertTrue(exactHour.contains("1 hour later than scheduled OMAD time (17:00)"))
+
+        val subHour = adherenceFor(mealMinutes = 17 * 60 + 45, omadMinutes = 17 * 60)
+        assertTrue(subHour.contains("45 minutes later than scheduled OMAD time (17:00)"))
+    }
 }

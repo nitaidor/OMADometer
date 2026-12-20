@@ -692,17 +692,18 @@
     <string name="settings_daily_summary_reminder_time">Ora del promemoria</string>
     <string name="settings_daily_summary_picker">Seleziona l\'ora del riepilogo giornaliero</string>
     <string name="daily_summary_title">Riepilogo giornaliero</string>
-    <string name="daily_summary_home_generate_prompt">Tocca per generare un report di coaching AI per oggi.</string>
-    <string name="daily_summary_home_empty_prompt">Registra un pasto, un\'attività o una pesata per generare un report.</string>
+    <string name="daily_summary_title_for_date">Riepilogo giornaliero per %s</string>
+    <string name="daily_summary_home_generate_prompt">Tocca per generare il Riepilogo giornaliero AI di oggi.</string>
+    <string name="daily_summary_home_empty_prompt">Registra un pasto, un\'attività o una pesata per generare il Riepilogo giornaliero di oggi.</string>
     <string name="daily_summary_banner_generate">Riepilogo giornaliero</string>
     <string name="daily_summary_view_action">Visualizza</string>
     <string name="daily_summary_empty_message">Non è ancora stato registrato nulla per %s. Registra almeno un pasto, un\'attività o una pesata prima di generare un Riepilogo giornaliero.</string>
     <string name="daily_summary_confirm_generate_title">Generare il Riepilogo giornaliero?</string>
     <string name="daily_summary_confirm_regenerate_title">Rigenerare il Riepilogo giornaliero?</string>
-    <string name="daily_summary_confirm_generate_builtin">Generare un report di coaching AI per %s utilizzando gli ultimi 7 giorni e le pesate recenti? Verrà utilizzata 1 richiesta del tuo limite giornaliero di uso equo.</string>
-    <string name="daily_summary_confirm_generate_byok">Generare un report di coaching AI per %s utilizzando gli ultimi 7 giorni e le pesate recenti? Verrà utilizzata 1 richiesta AI con la tua chiave API attiva.</string>
-    <string name="daily_summary_confirm_regenerate_builtin">Sostituire il Riepilogo giornaliero salvato per %s con un nuovo report nella lingua attuale dell\'app? Verrà utilizzata 1 richiesta del tuo limite giornaliero di uso equo.</string>
-    <string name="daily_summary_confirm_regenerate_byok">Sostituire il Riepilogo giornaliero salvato per %s con un nuovo report nella lingua attuale dell\'app? Verrà utilizzata 1 richiesta AI con la tua chiave API attiva.</string>
+    <string name="daily_summary_confirm_generate_builtin">Generare un Riepilogo giornaliero per %s utilizzando il tuo profilo, gli ultimi 7 giorni di registrazioni e le tue ultime 30 pesate? Verrà utilizzata 1 richiesta del tuo limite giornaliero di uso equo.</string>
+    <string name="daily_summary_confirm_generate_byok">Generare un Riepilogo giornaliero per %s utilizzando il tuo profilo, gli ultimi 7 giorni di registrazioni e le tue ultime 30 pesate? Verrà utilizzata 1 richiesta AI con la tua chiave API attiva.</string>
+    <string name="daily_summary_confirm_regenerate_builtin">Sostituire il Riepilogo giornaliero salvato per %s con un nuovo riepilogo? Verrà utilizzata 1 richiesta del tuo limite giornaliero di uso equo.</string>
+    <string name="daily_summary_confirm_regenerate_byok">Sostituire il Riepilogo giornaliero salvato per %s con un nuovo riepilogo? Verrà utilizzata 1 richiesta AI con la tua chiave API attiva.</string>
     <string name="daily_summary_action_generate">Genera</string>
     <string name="daily_summary_action_regenerate">Rigenera</string>
     <string name="daily_summary_delete_title">Eliminare il Riepilogo giornaliero?</string>
@@ -717,7 +718,7 @@
     <string name="daily_summary_section_activity">Attività &amp; recupero</string>
     <string name="daily_summary_section_weight_goal">Peso &amp; obiettivo</string>
     <string name="daily_summary_section_tips">Focus di domani</string>
-    <string name="help_topic11_title">11. Riepilogo giornaliero (Report di coaching AI)</string>
-    <string name="help_topic11_summary">Genera e salva report giornalieri di coaching AI per oggi o qualsiasi giorno passato.</string>
-    <string name="help_topic11_body">Il Riepilogo giornaliero esamina il giorno scelto insieme alla cronologia recente per offrirti suggerimenti pratici:\n\n\u2022 Come generarlo: Apri la scheda Riepilogo giornaliero su Home (sotto Peso) oppure il banner Riepilogo giornaliero su Oggi e in qualsiasi giorno passato del Calendario (sotto il banner del programma). Devi avere almeno un pasto, un\'attività o una pesata registrati in quel giorno.\n\u2022 Rigorosamente fino a quella data: Generare o rigenerare un report invia solo i dati di quel giorno e dei 6 giorni precedenti (pasti, attività senza note, programmi/obiettivi) più fino a 30 pesate fino a quella data con date e orari, e la tua età calcolata (mai la tua data di nascita).\n\u2022 Salvataggio locale &amp; rigenerazione: I report generati vengono salvati sul dispositivo insieme alla data e all\'ora di creazione. Se registri altre voci in seguito, un avviso ti ricorda che puoi rigenerarlo. Confermando Genera o Rigenera viene utilizzata 1 richiesta AI.\n\u2022 Notifica promemoria facoltativa: In Impostazioni \u2192 Impostazioni utente \u2192 Promemoria riepilogo giornaliero, imposta un orario di notifica quotidiano. Disattivare la notifica non nasconde mai il Riepilogo giornaliero nell\'app.</string>
+    <string name="help_topic11_title">11. Riepilogo giornaliero</string>
+    <string name="help_topic11_summary">Genera e salva Riepiloghi giornalieri AI per oggi o qualsiasi giorno passato.</string>
+    <string name="help_topic11_body">Il Riepilogo giornaliero esamina il giorno scelto insieme alla cronologia recente per offrirti suggerimenti pratici:\n\n\u2022 Come generarlo: Apri la scheda Riepilogo giornaliero su Home (sotto Peso) oppure il banner Riepilogo giornaliero su Oggi e in qualsiasi giorno passato del Calendario (sotto il banner del programma). Devi avere almeno un pasto, un\'attività o una pesata registrati in quel giorno.\n\u2022 Rigorosamente fino a quella data: Generare o rigenerare un Riepilogo giornaliero invia solo il tuo profilo (solo la tua età calcolata, mai la tua data di nascita), i dati di quel giorno e dei 6 giorni precedenti (pasti, attività senza note, programmi/obiettivi) e le tue ultime 30 pesate fino a quella data con date e orari.\n\u2022 Salvataggio locale &amp; rigenerazione: I riepiloghi generati vengono salvati sul dispositivo insieme alla data e all\'ora di creazione. Se registri altre voci in seguito, un avviso ti ricorda che puoi rigenerarlo. Confermando Genera o Rigenera viene utilizzata 1 richiesta AI.\n\u2022 Notifica promemoria facoltativa: In Impostazioni \u2192 Impostazioni utente \u2192 Promemoria riepilogo giornaliero, imposta un orario di notifica quotidiano. Disattivare la notifica non nasconde mai il Riepilogo giornaliero nell\'app.</string>
 </resources>

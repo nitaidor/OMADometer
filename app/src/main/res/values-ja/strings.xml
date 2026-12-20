@@ -686,17 +686,18 @@
     <string name="settings_daily_summary_reminder_time">リマインダー時刻</string>
     <string name="settings_daily_summary_picker">1日のまとめの時刻を選択</string>
     <string name="daily_summary_title">1日のまとめ</string>
-    <string name="daily_summary_home_generate_prompt">タップして今日の AI コーチングレポートを作成します。</string>
-    <string name="daily_summary_home_empty_prompt">食事、運動、または体重を記録するとレポートを作成できます。</string>
+    <string name="daily_summary_title_for_date">%s の1日のまとめ</string>
+    <string name="daily_summary_home_generate_prompt">タップして今日の AI 1日のまとめを作成します。</string>
+    <string name="daily_summary_home_empty_prompt">食事、運動、または体重を記録すると、今日の1日のまとめを作成できます。</string>
     <string name="daily_summary_banner_generate">1日のまとめ</string>
     <string name="daily_summary_view_action">表示</string>
     <string name="daily_summary_empty_message">%s にはまだ記録がありません。1日のまとめを作成する前に、食事、運動、または体重を1件以上記録してください。</string>
     <string name="daily_summary_confirm_generate_title">1日のまとめを作成しますか？</string>
     <string name="daily_summary_confirm_regenerate_title">1日のまとめを再生成しますか？</string>
-    <string name="daily_summary_confirm_generate_builtin">直近7日間と最近の体重記録をもとに、%s の AI コーチングレポートを作成しますか？1日のフェアユース枠を1回分使用します。</string>
-    <string name="daily_summary_confirm_generate_byok">直近7日間と最近の体重記録をもとに、%s の AI コーチングレポートを作成しますか？有効な API キーで AI リクエストを1回使用します。</string>
-    <string name="daily_summary_confirm_regenerate_builtin">%s の保存済み1日のまとめを、現在のアプリ言語で新しく作成したレポートに置き換えますか？1日のフェアユース枠を1回分使用します。</string>
-    <string name="daily_summary_confirm_regenerate_byok">%s の保存済み1日のまとめを、現在のアプリ言語で新しく作成したレポートに置き換えますか？有効な API キーで AI リクエストを1回使用します。</string>
+    <string name="daily_summary_confirm_generate_builtin">プロフィール、直近7日間の記録、および直近30件の体重記録をもとに、%s の1日のまとめを作成しますか？1日のフェアユース枠を1回分使用します。</string>
+    <string name="daily_summary_confirm_generate_byok">プロフィール、直近7日間の記録、および直近30件の体重記録をもとに、%s の1日のまとめを作成しますか？有効な API キーで AI リクエストを1回使用します。</string>
+    <string name="daily_summary_confirm_regenerate_builtin">%s の保存済み1日のまとめを、新しく作成したまとめに置き換えますか？1日のフェアユース枠を1回分使用します。</string>
+    <string name="daily_summary_confirm_regenerate_byok">%s の保存済み1日のまとめを、新しく作成したまとめに置き換えますか？有効な API キーで AI リクエストを1回使用します。</string>
     <string name="daily_summary_action_generate">作成</string>
     <string name="daily_summary_action_regenerate">再生成</string>
     <string name="daily_summary_delete_title">1日のまとめを削除しますか？</string>
@@ -711,7 +712,7 @@
     <string name="daily_summary_section_activity">活動 &amp; 回復</string>
     <string name="daily_summary_section_weight_goal">体重 &amp; 目標</string>
     <string name="daily_summary_section_tips">明日のフォーカス</string>
-    <string name="help_topic11_title">11. 1日のまとめ（AI コーチングレポート）</string>
-    <string name="help_topic11_summary">今日や過去の日の AI コーチングレポートを作成して保存できます。</string>
-    <string name="help_topic11_body">1日のまとめは、指定した1日と直近の履歴をもとに実用的なフィードバックを提供します:\n\n\u2022 作成方法: ホームの「1日のまとめ」カード（体重の下）、または「今日」タブとカレンダーの過去日の「1日のまとめ」バナー（スケジュールバナーの下）を開きます。その日に食事、運動、または体重の記録が1件以上必要です。\n\u2022 その日付までのデータのみ使用: 作成・再生成時に送信されるのは、その日と直前6日間のデータ（食事、メモを除く運動、スケジュール/目標）、その日付までの最大30件の体重記録（日時付き）、および算出された年齢のみです（生年月日は送信されません）。\n\u2022 ローカル保存 &amp; 再生成: 作成されたレポートは作成日時とともに端末内に保存されます。後から記録を追加した場合は、再生成できる旨のヒントが表示されます。「作成」または「再生成」を確定すると AI リクエストを1回使用します。\n\u2022 任意のリマインダー通知: 設定 \u2192 ユーザー設定 \u2192 1日のまとめリマインダー から毎日の通知時刻を設定できます。通知をオフにしても、アプリ内の1日のまとめが非表示になることはありません。</string>
+    <string name="help_topic11_title">11. 1日のまとめ</string>
+    <string name="help_topic11_summary">今日や過去の日の AI 1日のまとめを作成して保存できます。</string>
+    <string name="help_topic11_body">1日のまとめは、指定した1日と直近の履歴をもとに実用的なフィードバックを提供します:\n\n\u2022 作成方法: ホームの「1日のまとめ」カード（体重の下）、または「今日」タブとカレンダーの過去日の「1日のまとめ」バナー（スケジュールバナーの下）を開きます。その日に食事、運動、または体重の記録が1件以上必要です。\n\u2022 その日付までのデータのみ使用: 1日のまとめを作成・再生成する際に送信されるのは、プロフィール（算出された年齢のみ、生年月日は送信されません）、その日と直前6日間のデータ（食事、メモを除く運動、スケジュール/目標）、およびその日付までの直近30件の体重記録（日時付き）のみです。\n\u2022 ローカル保存 &amp; 再生成: 作成されたまとめは作成日時とともに端末内に保存されます。後から記録を追加した場合は、再生成できる旨のヒントが表示されます。「作成」または「再生成」を確定すると AI リクエストを1回使用します。\n\u2022 任意のリマインダー通知: 設定 \u2192 ユーザー設定 \u2192 1日のまとめリマインダー から毎日の通知時刻を設定できます。通知をオフにしても、アプリ内の1日のまとめが非表示になることはありません。</string>
 </resources>
