@@ -98,6 +98,17 @@ class FoodTranslationRepositoryTest {
             provider: AiProvider
         ): DailySummaryDto = error("Unused in test")
 
+        override suspend fun askDailySummaryFollowUp(
+            apiKey: String,
+            summaryContextJson: String,
+            summaryJson: String,
+            previousFollowUpsJson: String,
+            question: String,
+            targetLanguage: AppLanguage,
+            isImperial: Boolean,
+            provider: AiProvider
+        ): com.omadometer.app.data.remote.DailySummaryFollowUpDto = error("Unused in test")
+
         override suspend fun translateFoodTerms(
             apiKey: String,
             englishTerms: List<String>,

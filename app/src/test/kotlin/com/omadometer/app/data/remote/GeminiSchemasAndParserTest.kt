@@ -397,4 +397,35 @@ class GeminiSchemasAndParserTest {
         assertEquals("Weight trend is moving down steadily.", dto.weightAndGoal)
         assertEquals(2, dto.actionableTips.size)
     }
+
+    @Test
+    fun dailySummaryFollowUp_promptAvoidsRecapSchemaIsStrictAndParsesAnswer() = runTest {
+        val sysPrompt = AiPrompts.dailySummarySystem(AppLanguage.EN, isImperial = false)
+        assertTrue(sysPrompt.contains("do NOT recite or list out every food item"))
+
+        val rawSchema = GeminiSchemas.dailySummaryFollowUpSchema(AppLanguage.HE)
+        val strictSchema = GeminiSchemas.stripConstraintsForOpenAi(rawSchema).jsonObject
+        val props = strictSchema["properties"]!!.jsonObject.keys
+        val required = strictSchema["required"]!!.jsonArray.map { it.jsonPrimitive.content }.toSet()
+        assertEquals(props, required)
+        assertEquals("false", strictSchema["additionalProperties"]!!.jsonPrimitive.content)
+
+        val innerJson = """{"answer":"Add leafy greens and berries tomorrow for more fiber."}"""
+            .replace("\"", "\\\"")
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"id":"fu_1","status":"completed","outputs":[{"type":"text","text":"$innerJson"}]}"""
+            )
+        )
+        val dto = client.askDailySummaryFollowUp(
+            apiKey = "test-key",
+            summaryContextJson = """{"target_date":"2026-12-20"}""",
+            summaryJson = """{"headline":"Strong Protein Day"}""",
+            previousFollowUpsJson = "[]",
+            question = "How can I increase fiber tomorrow?",
+            targetLanguage = AppLanguage.EN,
+            isImperial = false
+        )
+        assertEquals("Add leafy greens and berries tomorrow for more fiber.", dto.answer)
+    }
 }

@@ -299,4 +299,48 @@ class CloudProxyFoodAiClientTest {
         assertEquals("Steady OMAD Progress", dto.headline)
         assertEquals(9 to 30, recordedQuota)
     }
+
+    @Test
+    fun dailySummaryFollowUpEndpoint_sendsAllContextFieldsAndUpdatesQuota() = runTest {
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                {
+                  "data": {
+                    "answer": "Adding 25g of protein at your meal will bring you to target."
+                  },
+                  "quota": {"used": 10, "limit": 30}
+                }
+                """.trimIndent()
+            )
+        )
+
+        var recordedQuota: Pair<Int, Int>? = null
+        val client = CloudProxyFoodAiClient(
+            baseUrl = server.url("/").toString(),
+            onQuotaUpdated = { u, l -> recordedQuota = u to l }
+        )
+        val dto = client.askDailySummaryFollowUp(
+            apiKey = "cred",
+            summaryContextJson = """{"target_date":"2026-12-20"}""",
+            summaryJson = """{"headline":"Steady"}""",
+            previousFollowUpsJson = """[{"question":"Q1","answer":"A1"}]""",
+            question = "How much more protein do I need?",
+            targetLanguage = AppLanguage.HE,
+            isImperial = true,
+            provider = AiProvider.BUILT_IN
+        )
+        val req = server.takeRequest()
+        assertEquals("/ai/daily-summary-followup", req.path)
+        assertEquals("Basic cred", req.getHeader("Authorization"))
+        val body = req.body.readUtf8()
+        assertTrue(body.contains("\"summary_context_json\""))
+        assertTrue(body.contains("\"summary_json\""))
+        assertTrue(body.contains("\"previous_followups_json\""))
+        assertTrue(body.contains("\"question\":\"How much more protein do I need?\""))
+        assertTrue(body.contains("\"language\":\"he\""))
+        assertTrue(body.contains("\"units\":\"imperial\""))
+        assertEquals("Adding 25g of protein at your meal will bring you to target.", dto.answer)
+        assertEquals(10 to 30, recordedQuota)
+    }
 }

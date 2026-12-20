@@ -135,5 +135,6 @@ data class DailySummaryEntity(
     val weightAndGoal: String?,
     val actionableTipsJson: String,  // JSON array of strings
     val generatedAtEpochMs: Long,
-    val languageCode: String
+    val languageCode: String,
+    val followUpsJson: String = "[]"
 )

@@ -8,6 +8,7 @@ import com.omadometer.app.data.local.DailySummaryEntity
 import com.omadometer.app.data.local.MealDao
 import com.omadometer.app.data.local.OmadDatabase
 import com.omadometer.app.data.local.WeighInDao
+import com.omadometer.app.data.preferences.AppSettings
 import com.omadometer.app.data.preferences.SettingsRepository
 import com.omadometer.app.data.remote.FoodAiClient
 import com.omadometer.app.data.remote.GeminiApiException
@@ -19,9 +20,25 @@ import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.AppLanguage
 import java.time.LocalDate
+import java.util.UUID
 import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+@Serializable
+data class DailySummaryFollowUp(
+    val id: String,
+    val question: String,
+    val answer: String,
+    val createdAtEpochMs: Long
+)
 
 class DailySummaryRepository(
     database: OmadDatabase,
@@ -65,38 +82,16 @@ class DailySummaryRepository(
                 message = "No active AI credentials configured."
             )
         val (provider, apiKey) = activeKeyPair
-
-        val windowStartIso = targetDate.minusDays((DailySummaryContextBuilder.WINDOW_DAYS - 1).toLong()).toString()
         val targetIso = targetDate.toString()
-
-        val mealsInWindow = mealDao.getMealsWithItemsInRange(windowStartIso, targetIso)
-        val lastMealBeforeTarget = mealDao.getLastMealBeforeDate(targetIso)
-        val activitiesInWindow = activityDao.getActivitiesInRange(windowStartIso, targetIso)
-        val recentWeighIns = weighInDao.getLastWeighInsUpToDate(
-            endDateIso = targetIso,
-            limit = DailySummaryContextBuilder.MAX_WEIGH_INS
-        )
-        val snapshots = snapshotDao.getSnapshotsInRange(windowStartIso, targetIso)
-            .associate { it.dateIso to it.toDomain() }
-
         val effectiveLang = settings.languagePreference.resolveEffective()
         val isImperial = UnitConverter.isImperial(settings.measurementUnit)
 
-        val contextJson = DailySummaryContextBuilder.buildContextJson(
-            DailySummaryContextInput(
-                targetDate = targetDate,
-                todayDate = todayDate,
-                mealsInWindow = mealsInWindow,
-                lastMealBeforeTargetDate = lastMealBeforeTarget,
-                activitiesInWindow = activitiesInWindow,
-                recentWeighInsUpToTarget = recentWeighIns,
-                snapshotsInWindow = snapshots,
-                liveScheduleForToday = settings.omadSchedule,
-                liveTargetsForToday = settings.targets,
-                userProfile = settings.userProfile,
-                isImperial = isImperial,
-                targetLanguage = effectiveLang
-            )
+        val contextJson = buildContextJson(
+            targetDate = targetDate,
+            todayDate = todayDate,
+            settings = settings,
+            effectiveLang = effectiveLang,
+            isImperial = isImperial
         )
 
         val dto = try {
@@ -128,10 +123,142 @@ class DailySummaryRepository(
             weightAndGoal = dto.weightAndGoal?.trim()?.takeIf { it.isNotEmpty() },
             actionableTipsJson = json.encodeToString(tipsCleaned),
             generatedAtEpochMs = System.currentTimeMillis(),
-            languageCode = effectiveLang.code.ifBlank { AppLanguage.EN.code }
+            languageCode = effectiveLang.code.ifBlank { AppLanguage.EN.code },
+            followUpsJson = "[]"
         )
         dailySummaryDao.upsertSummary(entity)
         return entity
+    }
+
+    suspend fun askFollowUpQuestion(
+        dateIso: String,
+        question: String,
+        todayDate: LocalDate = LocalDate.now()
+    ): DailySummaryEntity {
+        val trimmedQuestion = question.trim()
+        require(trimmedQuestion.isNotEmpty()) { "Question cannot be empty." }
+
+        val existing = dailySummaryDao.getSummary(dateIso)
+            ?: throw IllegalStateException("No saved Daily Summary found for $dateIso.")
+
+        val targetDate = LocalDate.parse(dateIso)
+        val settings = settingsRepository.getCurrentSettings()
+        val activeKeyPair = settingsRepository.getActiveApiKeyWithProvider()
+            ?: throw GeminiApiException(
+                kind = GeminiErrorKind.MISSING_API_KEY,
+                message = "No active AI credentials configured."
+            )
+        val (provider, apiKey) = activeKeyPair
+
+        val effectiveLang = settings.languagePreference.resolveEffective()
+        val isImperial = UnitConverter.isImperial(settings.measurementUnit)
+
+        val contextJson = buildContextJson(
+            targetDate = targetDate,
+            todayDate = todayDate,
+            settings = settings,
+            effectiveLang = effectiveLang,
+            isImperial = isImperial
+        )
+
+        val existingFollowUps = parseFollowUps(existing)
+        val summaryJson = buildJsonObject {
+            put("headline", existing.headline)
+            put("overview", existing.overview)
+            put("daily_meals", existing.dailyMeals)
+            put("schedule_and_targets", existing.scheduleAndTargets)
+            if (existing.activity != null) put("activity", existing.activity) else put("activity", JsonNull)
+            if (existing.weightAndGoal != null) put("weight_and_goal", existing.weightAndGoal) else put("weight_and_goal", JsonNull)
+            put(
+                "actionable_tips",
+                JsonArray(parseActionableTips(existing).map { JsonPrimitive(it) })
+            )
+        }.toString()
+
+        val previousFollowUpsJson = buildJsonArray {
+            existingFollowUps.forEach { item ->
+                add(buildJsonObject {
+                    put("question", item.question)
+                    put("answer", item.answer)
+                })
+            }
+        }.toString()
+
+        val dto = try {
+            foodAiClient.askDailySummaryFollowUp(
+                apiKey = apiKey,
+                summaryContextJson = contextJson,
+                summaryJson = summaryJson,
+                previousFollowUpsJson = previousFollowUpsJson,
+                question = trimmedQuestion,
+                targetLanguage = effectiveLang,
+                isImperial = isImperial,
+                provider = provider
+            )
+        } catch (e: GeminiApiException) {
+            syncActiveKeyStatus(e.kind, e.message)
+            throw e
+        }
+
+        syncActiveKeyStatus(null, null)
+
+        val newEntry = DailySummaryFollowUp(
+            id = UUID.randomUUID().toString(),
+            question = trimmedQuestion,
+            answer = dto.answer.trim(),
+            createdAtEpochMs = System.currentTimeMillis()
+        )
+        val updated = existing.copy(
+            followUpsJson = json.encodeToString(existingFollowUps + newEntry)
+        )
+        dailySummaryDao.upsertSummary(updated)
+        return updated
+    }
+
+    suspend fun deleteFollowUp(dateIso: String, followUpId: String) {
+        val existing = dailySummaryDao.getSummary(dateIso) ?: return
+        val remaining = parseFollowUps(existing).filterNot { it.id == followUpId }
+        dailySummaryDao.upsertSummary(
+            existing.copy(followUpsJson = json.encodeToString(remaining))
+        )
+    }
+
+    private suspend fun buildContextJson(
+        targetDate: LocalDate,
+        todayDate: LocalDate,
+        settings: AppSettings,
+        effectiveLang: AppLanguage,
+        isImperial: Boolean
+    ): String {
+        val windowStartIso = targetDate.minusDays((DailySummaryContextBuilder.WINDOW_DAYS - 1).toLong()).toString()
+        val targetIso = targetDate.toString()
+
+        val mealsInWindow = mealDao.getMealsWithItemsInRange(windowStartIso, targetIso)
+        val lastMealBeforeTarget = mealDao.getLastMealBeforeDate(targetIso)
+        val activitiesInWindow = activityDao.getActivitiesInRange(windowStartIso, targetIso)
+        val recentWeighIns = weighInDao.getLastWeighInsUpToDate(
+            endDateIso = targetIso,
+            limit = DailySummaryContextBuilder.MAX_WEIGH_INS
+        )
+        val snapshots = snapshotDao.getSnapshotsInRange(windowStartIso, targetIso)
+            .associate { it.dateIso to it.toDomain() }
+
+        return DailySummaryContextBuilder.buildContextJson(
+            DailySummaryContextInput(
+                targetDate = targetDate,
+                todayDate = todayDate,
+                mealsInWindow = mealsInWindow,
+                lastMealBeforeTargetDate = lastMealBeforeTarget,
+                activitiesInWindow = activitiesInWindow,
+                recentWeighInsUpToTarget = recentWeighIns,
+                snapshotsInWindow = snapshots,
+                liveScheduleForToday = settings.omadSchedule,
+                liveTargetsForToday = settings.targets,
+                userProfile = settings.userProfile,
+                isImperial = isImperial,
+                targetLanguage = effectiveLang
+            )
+        )
     }
 
     private suspend fun syncActiveKeyStatus(kind: GeminiErrorKind?, message: String?) {
@@ -184,6 +311,12 @@ class DailySummaryRepository(
                 tipsJson.decodeFromString<List<String>>(entity.actionableTipsJson)
                     .map { it.trim() }
                     .filter { it.isNotEmpty() }
+            }.getOrDefault(emptyList())
+
+        fun parseFollowUps(entity: DailySummaryEntity): List<DailySummaryFollowUp> =
+            runCatching {
+                tipsJson.decodeFromString<List<DailySummaryFollowUp>>(entity.followUpsJson)
+                    .filter { it.question.isNotBlank() && it.answer.isNotBlank() }
             }.getOrDefault(emptyList())
     }
 }

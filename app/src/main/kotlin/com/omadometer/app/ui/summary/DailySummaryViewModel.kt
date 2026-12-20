@@ -13,6 +13,7 @@ import com.omadometer.app.data.preferences.SettingsRepository
 import com.omadometer.app.data.remote.GeminiApiException
 import com.omadometer.app.data.remote.GeminiErrorKind
 import com.omadometer.app.data.repository.ActivityRepository
+import com.omadometer.app.data.repository.DailySummaryFollowUp
 import com.omadometer.app.data.repository.DailySummaryRepository
 import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.data.repository.WeighInRepository
@@ -32,12 +33,16 @@ data class DailySummaryUiState(
     val settings: AppSettings = AppSettings(),
     val summary: DailySummaryEntity? = null,
     val actionableTips: List<String> = emptyList(),
+    val followUps: List<DailySummaryFollowUp> = emptyList(),
     val hasEntriesForDate: Boolean = false,
     val hasNewerEntriesSinceSummary: Boolean = false,
     val isLoaded: Boolean = false,
     val isGenerating: Boolean = false,
     val errorMessage: String? = null,
-    val errorNeedsAiSettings: Boolean = false
+    val errorNeedsAiSettings: Boolean = false,
+    val isAskingFollowUp: Boolean = false,
+    val followUpErrorMessage: String? = null,
+    val followUpErrorNeedsAiSettings: Boolean = false
 )
 
 private data class SummaryDayEntries(
@@ -49,7 +54,10 @@ private data class SummaryDayEntries(
 private data class SummaryTransientState(
     val isGenerating: Boolean = false,
     val errorMessage: String? = null,
-    val errorNeedsAiSettings: Boolean = false
+    val errorNeedsAiSettings: Boolean = false,
+    val isAskingFollowUp: Boolean = false,
+    val followUpErrorMessage: String? = null,
+    val followUpErrorNeedsAiSettings: Boolean = false
 )
 
 class DailySummaryViewModel(
@@ -91,6 +99,7 @@ class DailySummaryViewModel(
         ).maxOrNull() ?: 0L
         val hasNewer = summary != null && latestTimestamp > summary.generatedAtEpochMs
         val tips = summary?.let { DailySummaryRepository.parseActionableTips(it) }.orEmpty()
+        val followUps = summary?.let { DailySummaryRepository.parseFollowUps(it) }.orEmpty()
 
         DailySummaryUiState(
             dateIso = dateIso,
@@ -98,12 +107,16 @@ class DailySummaryViewModel(
             settings = settings,
             summary = summary,
             actionableTips = tips,
+            followUps = followUps,
             hasEntriesForDate = hasEntries,
             hasNewerEntriesSinceSummary = hasNewer,
             isLoaded = true,
             isGenerating = transient.isGenerating,
             errorMessage = transient.errorMessage,
-            errorNeedsAiSettings = transient.errorNeedsAiSettings
+            errorNeedsAiSettings = transient.errorNeedsAiSettings,
+            isAskingFollowUp = transient.isAskingFollowUp,
+            followUpErrorMessage = transient.followUpErrorMessage,
+            followUpErrorNeedsAiSettings = transient.followUpErrorNeedsAiSettings
         )
     }.stateIn(
         scope = viewModelScope,
@@ -160,6 +173,65 @@ class DailySummaryViewModel(
 
     fun dismissError() {
         transientFlow.value = transientFlow.value.copy(errorMessage = null, errorNeedsAiSettings = false)
+    }
+
+    fun askFollowUpQuestion(question: String, onSuccess: () -> Unit) {
+        val trimmed = question.trim()
+        if (trimmed.isEmpty() || transientFlow.value.isAskingFollowUp) return
+        transientFlow.value = transientFlow.value.copy(
+            isAskingFollowUp = true,
+            followUpErrorMessage = null,
+            followUpErrorNeedsAiSettings = false
+        )
+        viewModelScope.launch {
+            val settings = settingsRepository.getCurrentSettings()
+            val ctx = settingsRepository.currentLocalizedContext()
+            try {
+                dailySummaryRepository.askFollowUpQuestion(
+                    dateIso = dateIso,
+                    question = trimmed
+                )
+                transientFlow.value = transientFlow.value.copy(
+                    isAskingFollowUp = false,
+                    followUpErrorMessage = null,
+                    followUpErrorNeedsAiSettings = false
+                )
+                onSuccess()
+            } catch (e: GeminiApiException) {
+                val localized = AiErrorLocalizer.localizeException(
+                    context = ctx,
+                    error = e,
+                    isBuiltInMode = settings.aiAccessMode == AiAccessMode.BUILT_IN
+                )
+                val needsSettings = e.kind == GeminiErrorKind.MISSING_API_KEY ||
+                    e.kind == GeminiErrorKind.UNAUTHORIZED ||
+                    e.kind == GeminiErrorKind.RATE_LIMITED
+                transientFlow.value = transientFlow.value.copy(
+                    isAskingFollowUp = false,
+                    followUpErrorMessage = localized,
+                    followUpErrorNeedsAiSettings = needsSettings
+                )
+            } catch (e: Exception) {
+                transientFlow.value = transientFlow.value.copy(
+                    isAskingFollowUp = false,
+                    followUpErrorMessage = e.localizedMessage ?: ctx.getString(R.string.ai_error_request_failed),
+                    followUpErrorNeedsAiSettings = false
+                )
+            }
+        }
+    }
+
+    fun dismissFollowUpError() {
+        transientFlow.value = transientFlow.value.copy(
+            followUpErrorMessage = null,
+            followUpErrorNeedsAiSettings = false
+        )
+    }
+
+    fun deleteFollowUp(followUpId: String) {
+        viewModelScope.launch {
+            dailySummaryRepository.deleteFollowUp(dateIso = dateIso, followUpId = followUpId)
+        }
     }
 
     fun deleteSummary(onDeleted: () -> Unit) {

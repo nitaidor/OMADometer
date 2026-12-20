@@ -252,6 +252,28 @@ class CloudProxyFoodAiClient(
         return executeTask("/ai/daily-summary", apiKey, payload)
     }
 
+    override suspend fun askDailySummaryFollowUp(
+        apiKey: String,
+        summaryContextJson: String,
+        summaryJson: String,
+        previousFollowUpsJson: String,
+        question: String,
+        targetLanguage: AppLanguage,
+        isImperial: Boolean,
+        provider: AiProvider
+    ): DailySummaryFollowUpDto {
+        val effectiveLang = targetLanguage.resolveEffective()
+        val payload = buildJsonObject {
+            put("summary_context_json", summaryContextJson)
+            put("summary_json", summaryJson)
+            put("previous_followups_json", previousFollowUpsJson)
+            put("question", question)
+            put("language", effectiveLang.code)
+            put("units", if (isImperial) "imperial" else "metric")
+        }
+        return executeTask("/ai/daily-summary-followup", apiKey, payload)
+    }
+
     private suspend inline fun <reified T> executeTask(
         path: String,
         encodedCredentials: String,

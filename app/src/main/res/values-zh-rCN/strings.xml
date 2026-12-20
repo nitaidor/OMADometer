@@ -712,7 +712,15 @@
     <string name="daily_summary_section_activity">活动 &amp; 恢复</string>
     <string name="daily_summary_section_weight_goal">体重 &amp; 目标</string>
     <string name="daily_summary_section_tips">明日重点</string>
+    <string name="daily_summary_followup_title">追问</string>
+    <string name="daily_summary_followup_placeholder">针对今天的总结、餐食、断食或体重提问...</string>
+    <string name="daily_summary_followup_ask_btn">提问</string>
+    <string name="daily_summary_followup_asking">思考中...</string>
+    <string name="daily_summary_followup_usage_builtin">每个问题将消耗您每日公平使用额度中的 1 次请求。</string>
+    <string name="daily_summary_followup_usage_byok">每个问题将使用您当前的 API 密钥消耗 1 次 AI 请求。</string>
+    <string name="daily_summary_followup_delete_desc">删除问答</string>
+    <string name="daily_summary_confirm_regenerate_clear_followups">此总结下已保存的追问记录也将被清除。</string>
     <string name="help_topic11_title">11. 每日总结</string>
     <string name="help_topic11_summary">为今天或任意过去日期生成并保存 AI 每日总结。</string>
-    <string name="help_topic11_body">每日总结会结合所选日期和您近期的历史记录，提供实用的改进建议：\n\n\u2022 如何生成：打开首页上的每日总结卡片（位于体重下方），或打开今日标签页及日历中任意过去日期的每日总结横幅（位于计划横幅下方）。当天需要至少有一条餐食、活动或称重记录。\n\u2022 严格截止至该日期：生成或重新生成每日总结时，仅会发送您的个人资料（仅包含计算得出的年龄，绝不会发送出生日期）、当天及前 6 天的数据（餐食、不含备注的活动、计划/目标），以及截至该日期的最近最多 30 条带日期和时间的称重记录。\n\u2022 本地保存 &amp; 重新生成：生成的总结会连同创建日期和时间一起保存在您的设备本地。如果您之后添加了更多记录，系统会提示您可以重新生成。确认生成或重新生成将消耗 1 次 AI 请求。\n\u2022 可选提醒通知：在 设置 \u2192 用户设置 \u2192 每日总结提醒 中设置每日通知时间。关闭通知不会在应用内隐藏每日总结功能。</string>
+    <string name="help_topic11_body">每日总结会结合所选日期和您近期的历史记录，提供实用的改进建议：\n\n\u2022 如何生成：打开首页上的每日总结卡片（位于体重下方），或打开今日标签页及日历中任意过去日期的每日总结横幅（位于计划横幅下方）。当天需要至少有一条餐食、活动或称重记录。\n\u2022 严格截止至该日期：生成或重新生成每日总结时，仅会发送您的个人资料（仅包含计算得出的年龄，绝不会发送出生日期）、当天及前 6 天的数据（餐食、不含备注的活动、计划/目标），以及截至该日期的最近最多 30 条带日期和时间的称重记录。\n\u2022 追问：在任意已保存的每日总结底部提出您自己的问题。每个问题都会连同相同的数据、总结本身以及当天先前的问答一并发送，并作为单独卡片保存在总结下方。每个问题消耗 1 次 AI 请求（来自 OMADometer AI 的每日公平使用额度或您当前的 API 密钥）。\n\u2022 本地保存 &amp; 重新生成：生成的总结会连同创建日期和时间一起保存在您的设备本地。如果您之后添加了更多记录，系统会提示您可以重新生成。确认生成或重新生成将消耗 1 次 AI 请求（重新生成会清除此总结下已保存的追问问答）。\n\u2022 可选提醒通知：在 设置 \u2192 用户设置 \u2192 每日总结提醒 中设置每日通知时间。关闭通知不会在应用内隐藏每日总结功能。</string>
 </resources>

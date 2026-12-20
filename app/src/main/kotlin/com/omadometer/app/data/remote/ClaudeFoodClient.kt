@@ -278,6 +278,40 @@ class ClaudeFoodClient(
         return decodeJson(jsonText)
     }
 
+    override suspend fun askDailySummaryFollowUp(
+        apiKey: String,
+        summaryContextJson: String,
+        summaryJson: String,
+        previousFollowUpsJson: String,
+        question: String,
+        targetLanguage: AppLanguage,
+        isImperial: Boolean,
+        provider: AiProvider
+    ): DailySummaryFollowUpDto {
+        val content = buildJsonArray {
+            add(buildJsonObject {
+                put("type", "text")
+                put(
+                    "text",
+                    AiPrompts.dailySummaryFollowUpUser(
+                        summaryContextJson = summaryContextJson,
+                        summaryJson = summaryJson,
+                        previousFollowUpsJson = previousFollowUpsJson,
+                        question = question
+                    )
+                )
+            })
+        }
+        val jsonText = executeStructuredToolCall(
+            apiKey = apiKey,
+            systemInstruction = AiPrompts.dailySummaryFollowUpSystem(targetLanguage, isImperial),
+            userContent = content,
+            schema = GeminiSchemas.dailySummaryFollowUpSchema(targetLanguage),
+            maxTokens = 2048
+        )
+        return decodeJson(jsonText)
+    }
+
     private suspend fun executeStructuredToolCall(
         apiKey: String,
         systemInstruction: String,

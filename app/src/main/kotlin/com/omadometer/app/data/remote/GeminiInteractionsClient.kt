@@ -121,6 +121,17 @@ interface FoodAiClient {
         isImperial: Boolean = false,
         provider: AiProvider = AiProvider.GEMINI
     ): DailySummaryDto
+
+    suspend fun askDailySummaryFollowUp(
+        apiKey: String,
+        summaryContextJson: String,
+        summaryJson: String,
+        previousFollowUpsJson: String,
+        question: String,
+        targetLanguage: AppLanguage = AppLanguage.EN,
+        isImperial: Boolean = false,
+        provider: AiProvider = AiProvider.GEMINI
+    ): DailySummaryFollowUpDto
 }
 
 internal object AiPrompts {
@@ -281,7 +292,7 @@ internal object AiPrompts {
             1. Write EVERY text field naturally and idiomatically in $langName.
             2. Express weights, heights, and portion sizes in $unitsLabel (matching the user's preferred units).
             3. Analyze ONLY the facts present in the JSON. Never invent missing meals, activities, weigh-ins, or targets. If the target day is missing one data category (for example, no meals logged today, only a weigh-in or activity), acknowledge it briefly and focus on what IS logged and the recent 7-day / weigh-in context.
-            4. In 'daily_meals', dive into the specific foods, portion balance, protein/carb/fat quality, and meal timing (comparing to the 7-day meal pattern when available).
+            4. In 'daily_meals', do NOT recite or list out every food item, gram weight, or macro total the user already logged and sees on their timeline. Go straight into nutritional takeaways: protein density, carb/fat quality, fiber and micronutrient gaps, satiety, meal spacing/timing, and how today compares to their 7-day eating pattern (mentioning a specific food only when making a concrete point about it).
             5. In 'schedule_and_targets', evaluate how the target day stacked up against calorie, macro, and burn targets, fasting duration before the first meal, and OMAD/eating-window adherence (note plainly if targets or schedule are not set).
             6. In 'activity', connect today's and recent days' workouts/activities to today's nutrition and recovery. Return null ONLY when there are zero activities across the entire 7-day window.
             7. In 'weight_and_goal', evaluate the dated weigh-in trend, BMI if present, and realistic adjustments toward the desired weight goal. Return null ONLY when there are zero weigh-ins AND no desired weight.
@@ -292,6 +303,48 @@ internal object AiPrompts {
 
     fun dailySummaryUser(summaryContextJson: String): String =
         "Analyze the following user nutrition, fasting, activity, and weight JSON for target_date and generate the daily coaching summary:\n$summaryContextJson"
+
+    fun dailySummaryFollowUpSystem(
+        targetLanguage: AppLanguage = AppLanguage.EN,
+        isImperial: Boolean = false
+    ): String {
+        val langName = targetLanguage.resolveEffective().englishName
+        val unitsLabel = if (isImperial) "Imperial (lbs, oz, fl oz, ft/in)" else "Metric (kg, g, ml, cm)"
+        return """
+            You are an encouraging, evidence-based nutrition, intermittent fasting (OMAD), and fitness coach answering a follow-up question about a user's saved Daily Summary.
+            You will receive:
+            1. Structured JSON strictly up to target_date (profile with age only, 7-day meals and activities without notes, schedules/targets, up to 30 dated weigh-ins, pre-computed totals and averages).
+            2. The previously generated Daily Summary JSON for target_date.
+            3. Any previous follow-up questions and answers on this summary.
+            4. The user's new follow-up question.
+
+            Rules:
+            1. Write the entire 'answer' naturally and idiomatically in $langName.
+            2. Express weights, heights, and portion sizes in $unitsLabel (matching the user's preferred units).
+            3. Ground your answer strictly in the provided data, summary, and prior Q&As. Never invent missing meals, activities, weigh-ins, or targets.
+            4. Be direct, practical, concise, and avoid unnecessarily repeating the whole meal list or summary back to the user.
+            5. Do NOT use em dashes.
+        """.trimIndent()
+    }
+
+    fun dailySummaryFollowUpUser(
+        summaryContextJson: String,
+        summaryJson: String,
+        previousFollowUpsJson: String,
+        question: String
+    ): String = """
+        USER DATA (strictly up to target_date):
+        $summaryContextJson
+
+        GENERATED DAILY SUMMARY:
+        $summaryJson
+
+        PREVIOUS FOLLOW-UP Q&A:
+        $previousFollowUpsJson
+
+        USER'S NEW QUESTION:
+        $question
+    """.trimIndent()
 }
 
 @Serializable
@@ -558,6 +611,39 @@ class GeminiInteractionsClient(
             systemInstruction = AiPrompts.dailySummarySystem(targetLanguage, isImperial),
             input = input,
             schema = GeminiSchemas.dailySummarySchema(targetLanguage)
+        )
+        return decodeJson(rawOutput)
+    }
+
+    override suspend fun askDailySummaryFollowUp(
+        apiKey: String,
+        summaryContextJson: String,
+        summaryJson: String,
+        previousFollowUpsJson: String,
+        question: String,
+        targetLanguage: AppLanguage,
+        isImperial: Boolean,
+        provider: AiProvider
+    ): DailySummaryFollowUpDto {
+        val input = buildJsonArray {
+            add(buildJsonObject {
+                put("type", "text")
+                put(
+                    "text",
+                    AiPrompts.dailySummaryFollowUpUser(
+                        summaryContextJson = summaryContextJson,
+                        summaryJson = summaryJson,
+                        previousFollowUpsJson = previousFollowUpsJson,
+                        question = question
+                    )
+                )
+            })
+        }
+        val rawOutput = executeInteraction(
+            apiKey = apiKey,
+            systemInstruction = AiPrompts.dailySummaryFollowUpSystem(targetLanguage, isImperial),
+            input = input,
+            schema = GeminiSchemas.dailySummaryFollowUpSchema(targetLanguage)
         )
         return decodeJson(rawOutput)
     }

@@ -18,7 +18,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         TextTranslationEntity::class,
         DailySummaryEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class OmadDatabase : RoomDatabase() {
@@ -112,13 +112,21 @@ abstract class OmadDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_4_5: Migration = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE `daily_summaries` ADD COLUMN `followUpsJson` TEXT NOT NULL DEFAULT '[]'"
+                )
+            }
+        }
+
         fun create(context: Context): OmadDatabase {
             return Room.databaseBuilder(
                 context.applicationContext,
                 OmadDatabase::class.java,
                 "omadometer.db"
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .build()
         }
     }

@@ -282,6 +282,40 @@ class OpenAiFoodClient(
         return decodeJson(rawOutput)
     }
 
+    override suspend fun askDailySummaryFollowUp(
+        apiKey: String,
+        summaryContextJson: String,
+        summaryJson: String,
+        previousFollowUpsJson: String,
+        question: String,
+        targetLanguage: AppLanguage,
+        isImperial: Boolean,
+        provider: AiProvider
+    ): DailySummaryFollowUpDto {
+        val userContent = buildJsonArray {
+            add(buildJsonObject {
+                put("type", "text")
+                put(
+                    "text",
+                    AiPrompts.dailySummaryFollowUpUser(
+                        summaryContextJson = summaryContextJson,
+                        summaryJson = summaryJson,
+                        previousFollowUpsJson = previousFollowUpsJson,
+                        question = question
+                    )
+                )
+            })
+        }
+        val rawOutput = executeChatCompletion(
+            apiKey = apiKey,
+            systemInstruction = AiPrompts.dailySummaryFollowUpSystem(targetLanguage, isImperial),
+            userContent = userContent,
+            schemaName = "daily_summary_followup",
+            schema = GeminiSchemas.dailySummaryFollowUpSchema(targetLanguage)
+        )
+        return decodeJson(rawOutput)
+    }
+
     private suspend fun executeChatCompletion(
         apiKey: String,
         systemInstruction: String,

@@ -125,6 +125,11 @@ data class DailySummaryDto(
     @SerialName("actionable_tips") val actionableTips: List<String> = emptyList()
 )
 
+@Serializable
+data class DailySummaryFollowUpDto(
+    val answer: String
+)
+
 object GeminiSchemas {
 
     private fun positiveNumberProp(description: String): JsonObject = buildJsonObject {
@@ -325,7 +330,7 @@ object GeminiSchemas {
             put("properties", buildJsonObject {
                 put("headline", stringProp("Short, punchy 4-8 word headline summarizing the day, written in $langName."))
                 put("overview", stringProp("Concise 1-2 sentence overall takeaway for the target day in $langName."))
-                put("daily_meals", stringProp("Insightful analysis of the meals eaten on the target day (foods, protein/macro balance, meal timing, portions, and 7-day meal context), written in $langName."))
+                put("daily_meals", stringProp("Nutritional takeaways for the target day in $langName (protein density, carb/fat quality, fiber/micronutrient gaps, satiety, meal spacing, and 7-day pattern). Do NOT list back every food item, gram weight, or macro total the user already logged."))
                 put("schedule_and_targets", stringProp("Analysis of how the target day stacked up against calorie/macro/burn targets, fasting duration, and OMAD/eating-window adherence, written in $langName."))
                 put("activity", buildJsonObject {
                     put("type", JsonArray(listOf(JsonPrimitive("string"), JsonPrimitive("null"))))
@@ -355,6 +360,18 @@ object GeminiSchemas {
                     ).map { JsonPrimitive(it) }
                 )
             )
+        }
+    }
+
+    fun dailySummaryFollowUpSchema(targetLanguage: AppLanguage = AppLanguage.EN): JsonObject {
+        val langName = targetLanguage.resolveEffective().englishName
+        return buildJsonObject {
+            put("type", "object")
+            put("additionalProperties", false)
+            put("properties", buildJsonObject {
+                put("answer", stringProp("Clear, direct, practical, supportive answer to the user's follow-up question, grounded strictly in the provided data and summary, written in $langName."))
+            })
+            put("required", JsonArray(listOf(JsonPrimitive("answer"))))
         }
     }
 

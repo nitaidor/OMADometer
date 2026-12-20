@@ -42,7 +42,8 @@ fun DailySummaryConfirmDialog(
     isRegenerate: Boolean,
     isBuiltInMode: Boolean,
     onDismiss: () -> Unit,
-    onConfirm: () -> Unit
+    onConfirm: () -> Unit,
+    hasFollowUps: Boolean = false
 ) {
     val titleRes = if (isRegenerate) {
         R.string.daily_summary_confirm_regenerate_title
@@ -55,6 +56,12 @@ fun DailySummaryConfirmDialog(
         !isRegenerate && isBuiltInMode -> R.string.daily_summary_confirm_generate_builtin
         else -> R.string.daily_summary_confirm_generate_byok
     }
+    val baseBodyText = stringResource(bodyRes, dateLabel)
+    val bodyText = if (isRegenerate && hasFollowUps) {
+        "$baseBodyText\n\n${stringResource(R.string.daily_summary_confirm_regenerate_clear_followups)}"
+    } else {
+        baseBodyText
+    }
     val confirmRes = if (isRegenerate) {
         R.string.daily_summary_action_regenerate
     } else {
@@ -64,7 +71,7 @@ fun DailySummaryConfirmDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(titleRes)) },
-        text = { Text(stringResource(bodyRes, dateLabel)) },
+        text = { Text(bodyText) },
         confirmButton = {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

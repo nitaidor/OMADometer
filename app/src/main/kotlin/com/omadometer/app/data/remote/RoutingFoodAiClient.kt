@@ -112,4 +112,24 @@ class RoutingFoodAiClient(
         isImperial = isImperial,
         provider = provider
     )
+
+    override suspend fun askDailySummaryFollowUp(
+        apiKey: String,
+        summaryContextJson: String,
+        summaryJson: String,
+        previousFollowUpsJson: String,
+        question: String,
+        targetLanguage: AppLanguage,
+        isImperial: Boolean,
+        provider: AiProvider
+    ): DailySummaryFollowUpDto = delegateFor(provider).askDailySummaryFollowUp(
+        apiKey = apiKey,
+        summaryContextJson = summaryContextJson,
+        summaryJson = summaryJson,
+        previousFollowUpsJson = previousFollowUpsJson,
+        question = question,
+        targetLanguage = targetLanguage,
+        isImperial = isImperial,
+        provider = provider
+    )
 }

@@ -712,7 +712,15 @@
     <string name="daily_summary_section_activity">活動 &amp; 回復</string>
     <string name="daily_summary_section_weight_goal">体重 &amp; 目標</string>
     <string name="daily_summary_section_tips">明日のフォーカス</string>
+    <string name="daily_summary_followup_title">追加の質問をする</string>
+    <string name="daily_summary_followup_placeholder">今日のまとめ、食事、ファスティング、体重について質問...</string>
+    <string name="daily_summary_followup_ask_btn">質問</string>
+    <string name="daily_summary_followup_asking">考え中...</string>
+    <string name="daily_summary_followup_usage_builtin">各質問で1日のフェアユース枠を1回分使用します。</string>
+    <string name="daily_summary_followup_usage_byok">各質問で有効な API キーの AI リクエストを1回使用します。</string>
+    <string name="daily_summary_followup_delete_desc">質問と回答を削除</string>
+    <string name="daily_summary_confirm_regenerate_clear_followups">このまとめに保存された追加の質問も削除されます。</string>
     <string name="help_topic11_title">11. 1日のまとめ</string>
     <string name="help_topic11_summary">今日や過去の日の AI 1日のまとめを作成して保存できます。</string>
-    <string name="help_topic11_body">1日のまとめは、指定した1日と直近の履歴をもとに実用的なフィードバックを提供します:\n\n\u2022 作成方法: ホームの「1日のまとめ」カード（体重の下）、または「今日」タブとカレンダーの過去日の「1日のまとめ」バナー（スケジュールバナーの下）を開きます。その日に食事、運動、または体重の記録が1件以上必要です。\n\u2022 その日付までのデータのみ使用: 1日のまとめを作成・再生成する際に送信されるのは、プロフィール（算出された年齢のみ、生年月日は送信されません）、その日と直前6日間のデータ（食事、メモを除く運動、スケジュール/目標）、およびその日付までの直近最大30件の体重記録（日時付き）のみです。\n\u2022 ローカル保存 &amp; 再生成: 作成されたまとめは作成日時とともに端末内に保存されます。後から記録を追加した場合は、再生成できる旨のヒントが表示されます。「作成」または「再生成」を確定すると AI リクエストを1回使用します。\n\u2022 任意のリマインダー通知: 設定 \u2192 ユーザー設定 \u2192 1日のまとめリマインダー から毎日の通知時刻を設定できます。通知をオフにしても、アプリ内の1日のまとめが非表示になることはありません。</string>
+    <string name="help_topic11_body">1日のまとめは、指定した1日と直近の履歴をもとに実用的なフィードバックを提供します:\n\n\u2022 作成方法: ホームの「1日のまとめ」カード（体重の下）、または「今日」タブとカレンダーの過去日の「1日のまとめ」バナー（スケジュールバナーの下）を開きます。その日に食事、運動、または体重の記録が1件以上必要です。\n\u2022 その日付までのデータのみ使用: 1日のまとめを作成・再生成する際に送信されるのは、プロフィール（算出された年齢のみ、生年月日は送信されません）、その日と直前6日間のデータ（食事、メモを除く運動、スケジュール/目標）、およびその日付までの直近最大30件の体重記録（日時付き）のみです。\n\u2022 追加の質問: 保存済みの1日のまとめの下部から自由に質問できます。各質問は同じデータ、まとめ本文、およびその日のこれまでの質問と回答とともに送信され、まとめの下に別カードとして保存されます。各質問で AI リクエストを1回使用します（OMADometer AI の1日のフェアユース枠または有効な API キーから消費）。\n\u2022 ローカル保存 &amp; 再生成: 作成されたまとめは作成日時とともに端末内に保存されます。後から記録を追加した場合は、再生成できる旨のヒントが表示されます。「作成」または「再生成」を確定すると AI リクエストを1回使用します（再生成すると、このまとめに保存された追加の質問と回答は削除されます）。\n\u2022 任意のリマインダー通知: 設定 \u2192 ユーザー設定 \u2192 1日のまとめリマインダー から毎日の通知時刻を設定できます。通知をオフにしても、アプリ内の1日のまとめが非表示になることはありません。</string>
 </resources>
