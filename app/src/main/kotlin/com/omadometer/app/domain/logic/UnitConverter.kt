@@ -7,6 +7,7 @@ import android.os.Build
 import com.omadometer.app.R
 import com.omadometer.app.domain.model.FoodBaseline
 import com.omadometer.app.domain.model.MeasurementUnitPreference
+import com.omadometer.app.util.AppLocaleHelper
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
@@ -25,7 +26,7 @@ object UnitConverter {
     const val GRAMS_PER_LB = 453.59237
     const val ML_PER_FL_OZ = 29.5735295625
 
-    fun isSystemImperial(formatLocale: Locale = Locale.getDefault(Locale.Category.FORMAT)): Boolean {
+    fun isSystemImperial(formatLocale: Locale = AppLocaleHelper.systemLocale()): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             LocaleData.getMeasurementSystem(ULocale.forLocale(formatLocale)) ==
                 LocaleData.MeasurementSystem.US

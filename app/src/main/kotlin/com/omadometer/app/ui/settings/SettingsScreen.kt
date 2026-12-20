@@ -220,7 +220,7 @@ fun SettingsScreen(
                 val dateLabel = when (
                     DateTimeFormatters.effectiveDateFormatPattern(
                         preference = settings.dateFormat,
-                        locale = AppLocaleHelper.localeOf(context)
+                        locale = AppLocaleHelper.systemLocale()
                     )
                 ) {
                     "MM/DD/YYYY" -> stringResource(R.string.settings_date_summary_month_day)

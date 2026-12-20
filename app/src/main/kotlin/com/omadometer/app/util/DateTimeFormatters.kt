@@ -150,13 +150,13 @@ object DateTimeFormatters {
         date: LocalDate,
         preference: DateFormatPreference,
         context: Context
-    ): String = formatDate(date, preference, AppLocaleHelper.localeOf(context))
+    ): String = formatDate(date, preference, AppLocaleHelper.systemLocale())
 
     fun formatDate(
         dateIso: String,
         preference: DateFormatPreference,
         context: Context
-    ): String = formatDate(dateIso, preference, AppLocaleHelper.localeOf(context))
+    ): String = formatDate(dateIso, preference, AppLocaleHelper.systemLocale())
 
     fun formatDateTime(
         dateIso: String,
@@ -165,14 +165,11 @@ object DateTimeFormatters {
         timePreference: TimeFormatPreference,
         isSystem24Hour: Boolean,
         context: Context
-    ): String = formatDateTime(
-        dateIso = dateIso,
-        minutesOfDay = minutesOfDay,
-        datePreference = datePreference,
-        timePreference = timePreference,
-        isSystem24Hour = isSystem24Hour,
-        locale = AppLocaleHelper.localeOf(context)
-    )
+    ): String {
+        val dateStr = formatDate(dateIso, datePreference, AppLocaleHelper.systemLocale())
+        val timeStr = formatTime(minutesOfDay, timePreference, isSystem24Hour, AppLocaleHelper.localeOf(context))
+        return "$dateStr \u00B7 $timeStr"
+    }
 
     fun formatMonthYear(yearMonth: YearMonth, context: Context): String {
         val locale = AppLocaleHelper.localeOf(context)
