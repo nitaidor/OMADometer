@@ -3,6 +3,8 @@ package com.omadometer.app.ui.components
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -60,6 +62,7 @@ import com.omadometer.app.util.DateTimeFormatters
 import java.time.LocalDate
 import java.time.LocalTime
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WeighInDialog(
     existingProfile: UserProfileConfig,
@@ -442,72 +445,76 @@ fun WeighInDialog(
             }
         },
         confirmButton = {
-            Button(
-                onClick = {
-                    val parsedDisplayWeight = weightText.replace(',', '.').trim().toDoubleOrNull()
-                    if (parsedDisplayWeight == null || !parsedDisplayWeight.isFinite() || parsedDisplayWeight <= 0.0) {
-                        validationError = context.getString(R.string.error_invalid_weight)
-                        return@Button
-                    }
-
-                    if (UnitConverter.isFutureLogDateTime(selectedDate, selectedMinutes)) {
-                        validationError = context.getString(R.string.error_future_weighin)
-                        return@Button
-                    }
-
-                    val weightKg = UnitConverter.displayWeightToKg(parsedDisplayWeight, isImperial)
-
-                    val resolvedHeightCm = if (showProfileFields) {
-                        if (!isImperial) {
-                            val parsedCm = heightCmText.replace(',', '.').trim().toDoubleOrNull()
-                            if (heightCmText.isNotBlank() && (parsedCm == null || parsedCm <= 0.0)) {
-                                validationError = context.getString(R.string.error_invalid_height_cm)
-                                return@Button
-                            }
-                            parsedCm ?: existingProfile.heightCm
-                        } else {
-                            val ft = heightFeetText.trim().toIntOrNull()
-                            val inc = heightInchesText.trim().toIntOrNull() ?: 0
-                            if ((heightFeetText.isNotBlank() || heightInchesText.isNotBlank()) &&
-                                (ft == null || ft < 0 || inc < 0 || inc > 11 || (ft == 0 && inc == 0))
-                            ) {
-                                validationError = context.getString(R.string.error_invalid_height_imperial)
-                                return@Button
-                            }
-                            if (ft != null) UnitConverter.feetAndInchesToCm(ft, inc) else existingProfile.heightCm
-                        }
-                    } else {
-                        existingProfile.heightCm
-                    }
-
-                    if (birthDateIso != null) {
-                        val dobAge = UnitConverter.computeAgeYears(birthDateIso)
-                        if (dobAge == null) {
-                            validationError = context.getString(R.string.error_future_dob)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedButton(
+                    onClick = onDismiss,
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+                Button(
+                    onClick = {
+                        val parsedDisplayWeight = weightText.replace(',', '.').trim().toDoubleOrNull()
+                        if (parsedDisplayWeight == null || !parsedDisplayWeight.isFinite() || parsedDisplayWeight <= 0.0) {
+                            validationError = context.getString(R.string.error_invalid_weight)
                             return@Button
                         }
-                    }
 
-                    val updatedProfile = existingProfile.copy(
-                        heightCm = resolvedHeightCm,
-                        birthDateIso = birthDateIso,
-                        sex = selectedSex
-                    )
-                    onSave(weightKg, selectedDate, selectedMinutes, updatedProfile)
-                },
-                shape = RoundedCornerShape(12.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                Text(stringResource(R.string.action_save), fontWeight = FontWeight.Bold)
-            }
-        },
-        dismissButton = {
-            OutlinedButton(
-                onClick = onDismiss,
-                shape = RoundedCornerShape(12.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                Text(stringResource(R.string.action_cancel))
+                        if (UnitConverter.isFutureLogDateTime(selectedDate, selectedMinutes)) {
+                            validationError = context.getString(R.string.error_future_weighin)
+                            return@Button
+                        }
+
+                        val weightKg = UnitConverter.displayWeightToKg(parsedDisplayWeight, isImperial)
+
+                        val resolvedHeightCm = if (showProfileFields) {
+                            if (!isImperial) {
+                                val parsedCm = heightCmText.replace(',', '.').trim().toDoubleOrNull()
+                                if (heightCmText.isNotBlank() && (parsedCm == null || parsedCm <= 0.0)) {
+                                    validationError = context.getString(R.string.error_invalid_height_cm)
+                                    return@Button
+                                }
+                                parsedCm ?: existingProfile.heightCm
+                            } else {
+                                val ft = heightFeetText.trim().toIntOrNull()
+                                val inc = heightInchesText.trim().toIntOrNull() ?: 0
+                                if ((heightFeetText.isNotBlank() || heightInchesText.isNotBlank()) &&
+                                    (ft == null || ft < 0 || inc < 0 || inc > 11 || (ft == 0 && inc == 0))
+                                ) {
+                                    validationError = context.getString(R.string.error_invalid_height_imperial)
+                                    return@Button
+                                }
+                                if (ft != null) UnitConverter.feetAndInchesToCm(ft, inc) else existingProfile.heightCm
+                            }
+                        } else {
+                            existingProfile.heightCm
+                        }
+
+                        if (birthDateIso != null) {
+                            val dobAge = UnitConverter.computeAgeYears(birthDateIso)
+                            if (dobAge == null) {
+                                validationError = context.getString(R.string.error_future_dob)
+                                return@Button
+                            }
+                        }
+
+                        val updatedProfile = existingProfile.copy(
+                            heightCm = resolvedHeightCm,
+                            birthDateIso = birthDateIso,
+                            sex = selectedSex
+                        )
+                        onSave(weightKg, selectedDate, selectedMinutes, updatedProfile)
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text(stringResource(R.string.action_save), fontWeight = FontWeight.Bold)
+                }
             }
         }
     )

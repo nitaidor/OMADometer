@@ -574,6 +574,12 @@
     <string name="key_status_invalid">Invalid API key</string>
     <string name="key_status_rate_limited">Rate limited / quota reached</string>
     <string name="key_status_network_error">Network error checking key</string>
+    <string name="error_no_internet">No internet connection.</string>
+    <string name="error_server_http">Server error (HTTP %d).</string>
+    <string name="ai_error_key_rejected">API key rejected. Verify or switch your active key in Settings.</string>
+    <string name="ai_error_account_rejected">OMADometer account rejected. Verify your login in Settings.</string>
+    <string name="ai_error_server_generic">AI service is temporarily unavailable. Please try again.</string>
+    <string name="ai_error_request_failed">AI request failed. Please try again.</string>
 
     <!-- Built-in AI Account Dialog -->
     <string name="builtin_account_title">OMADometer Account</string>

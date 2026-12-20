@@ -72,6 +72,7 @@ import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.DashboardVisibilityConfig
 import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.NutritionTotals
+import com.omadometer.app.util.AiErrorLocalizer
 import com.omadometer.app.domain.model.OmadMode
 import com.omadometer.app.domain.model.OmadPhase
 import com.omadometer.app.domain.model.OmadScheduleConfig
@@ -115,8 +116,7 @@ fun TodayScreen(
     onOpenWeightTab: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
-    onOpenApiKeysDialog: () -> Unit = onOpenSettings,
-    onOpenBuiltInAccountDialog: () -> Unit = onOpenSettings
+    onOpenAiSettings: () -> Unit = onOpenSettings
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -175,8 +175,7 @@ fun TodayScreen(
             onMealClick = { mealId -> onMealClick(state.todayDate.toString(), mealId) },
             onActivityClick = { activityId -> onActivityClick(state.todayDate.toString(), activityId) },
             onOpenSettings = onOpenSettings,
-            onOpenApiKeysDialog = onOpenApiKeysDialog,
-            onOpenBuiltInAccountDialog = onOpenBuiltInAccountDialog,
+            onOpenAiSettings = onOpenAiSettings,
             modifier = Modifier.fillMaxSize()
         )
 
@@ -204,8 +203,7 @@ fun TodayContent(
     onActivityClick: (String) -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
-    onOpenApiKeysDialog: () -> Unit = onOpenSettings,
-    onOpenBuiltInAccountDialog: () -> Unit = onOpenSettings
+    onOpenAiSettings: () -> Unit = onOpenSettings
 ) {
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     LaunchedEffect(Unit) {
@@ -283,7 +281,7 @@ fun TodayContent(
                         Spacer(modifier = Modifier.width(8.dp))
                         val setupTint = MaterialTheme.colorScheme.onTertiaryContainer
                         OutlinedButton(
-                            onClick = onOpenApiKeysDialog,
+                            onClick = onOpenAiSettings,
                             shape = RoundedCornerShape(12.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                             border = BorderStroke(1.dp, setupTint.copy(alpha = 0.55f)),
@@ -335,7 +333,12 @@ fun TodayContent(
                                 Text(
                                     text = stringResource(
                                         R.string.home_builtin_issue_prefix,
-                                        builtIn.validationMessage ?: stringResource(R.string.home_check_account_settings)
+                                        AiErrorLocalizer.localizeStatus(
+                                            context = LocalContext.current,
+                                            status = builtIn.validationStatus,
+                                            rawMessage = builtIn.validationMessage,
+                                            isAccount = true
+                                        )
                                     ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = contentTint
@@ -343,7 +346,7 @@ fun TodayContent(
                             }
                             Spacer(modifier = Modifier.width(8.dp))
                             OutlinedButton(
-                                onClick = onOpenBuiltInAccountDialog,
+                                onClick = onOpenAiSettings,
                                 shape = RoundedCornerShape(12.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                                 border = BorderStroke(1.dp, contentTint.copy(alpha = 0.55f)),
@@ -396,7 +399,12 @@ fun TodayContent(
                                 text = stringResource(
                                     R.string.home_key_issue_format,
                                     activeKey.friendlyName,
-                                    activeKey.validationMessage ?: stringResource(R.string.home_check_key_settings)
+                                    AiErrorLocalizer.localizeStatus(
+                                        context = LocalContext.current,
+                                        status = activeKey.validationStatus,
+                                        rawMessage = activeKey.validationMessage,
+                                        isAccount = false
+                                    )
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = contentTint
@@ -404,7 +412,7 @@ fun TodayContent(
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                         OutlinedButton(
-                            onClick = onOpenApiKeysDialog,
+                            onClick = onOpenAiSettings,
                             shape = RoundedCornerShape(12.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                             border = BorderStroke(1.dp, contentTint.copy(alpha = 0.55f)),

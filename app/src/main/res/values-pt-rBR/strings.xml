@@ -574,6 +574,12 @@
     <string name="key_status_invalid">Chave API inválida</string>
     <string name="key_status_rate_limited">Limite de taxa / cota atingida</string>
     <string name="key_status_network_error">Erro de rede ao verificar a chave</string>
+    <string name="error_no_internet">Sem conexão com a internet.</string>
+    <string name="error_server_http">Erro no servidor (HTTP %d).</string>
+    <string name="ai_error_key_rejected">Chave API rejeitada. Verifique ou troque sua chave ativa em Configurações.</string>
+    <string name="ai_error_account_rejected">Conta OMADometer rejeitada. Verifique seu login em Configurações.</string>
+    <string name="ai_error_server_generic">O serviço de IA está temporariamente indisponível. Tente novamente.</string>
+    <string name="ai_error_request_failed">Falha na solicitação de IA. Tente novamente.</string>
 
     <!-- Built-in AI Account Dialog -->
     <string name="builtin_account_title">Conta OMADometer</string>

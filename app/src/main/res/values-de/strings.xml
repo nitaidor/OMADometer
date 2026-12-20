@@ -574,6 +574,12 @@
     <string name="key_status_invalid">Ungültiger API-Schlüssel</string>
     <string name="key_status_rate_limited">Ratenlimit / Kontingent erreicht</string>
     <string name="key_status_network_error">Netzwerkfehler beim Prüfen des Schlüssels</string>
+    <string name="error_no_internet">Keine Internetverbindung.</string>
+    <string name="error_server_http">Serverfehler (HTTP %d).</string>
+    <string name="ai_error_key_rejected">API-Schlüssel abgelehnt. Überprüfe oder wechsle deinen aktiven Schlüssel in den Einstellungen.</string>
+    <string name="ai_error_account_rejected">OMADometer-Konto abgelehnt. Überprüfe deine Anmeldung in den Einstellungen.</string>
+    <string name="ai_error_server_generic">Der KI-Dienst ist vorübergehend nicht verfügbar. Bitte versuche es erneut.</string>
+    <string name="ai_error_request_failed">KI-Anfrage fehlgeschlagen. Bitte versuche es erneut.</string>
 
     <!-- Built-in AI Account Dialog -->
     <string name="builtin_account_title">OMADometer-Konto</string>

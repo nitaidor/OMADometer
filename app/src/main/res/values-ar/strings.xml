@@ -592,6 +592,12 @@
     <string name="key_status_invalid">مفتاح API غير صالح</string>
     <string name="key_status_rate_limited">تجاوز حد المعدل / الحصة</string>
     <string name="key_status_network_error">خطأ في الشبكة أثناء فحص المفتاح</string>
+    <string name="error_no_internet">لا يوجد اتصال بالإنترنت.</string>
+    <string name="error_server_http">خطأ في الخادم (HTTP %d).</string>
+    <string name="ai_error_key_rejected">تم رفض مفتاح API. تحقق من مفتاحك النشط أو بدّله في الإعدادات.</string>
+    <string name="ai_error_account_rejected">تم رفض حساب OMADometer. تحقق من تسجيل الدخول في الإعدادات.</string>
+    <string name="ai_error_server_generic">خدمة الذكاء الاصطناعي غير متاحة مؤقتاً. يرجى المحاولة مرة أخرى.</string>
+    <string name="ai_error_request_failed">فشل طلب الذكاء الاصطناعي. يرجى المحاولة مرة أخرى.</string>
 
     <!-- Built-in AI Account Dialog -->
     <string name="builtin_account_title">حساب OMADometer</string>

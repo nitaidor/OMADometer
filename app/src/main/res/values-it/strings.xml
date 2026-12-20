@@ -574,6 +574,12 @@
     <string name="key_status_invalid">Chiave API non valida</string>
     <string name="key_status_rate_limited">Limite raggiunto / quota esaurita</string>
     <string name="key_status_network_error">Errore di rete durante la verifica</string>
+    <string name="error_no_internet">Nessuna connessione Internet.</string>
+    <string name="error_server_http">Errore del server (HTTP %d).</string>
+    <string name="ai_error_key_rejected">Chiave API rifiutata. Verifica o cambia la chiave attiva nelle Impostazioni.</string>
+    <string name="ai_error_account_rejected">Account OMADometer rifiutato. Verifica l\'accesso nelle Impostazioni.</string>
+    <string name="ai_error_server_generic">Il servizio AI non è temporaneamente disponibile. Riprova.</string>
+    <string name="ai_error_request_failed">Richiesta AI non riuscita. Riprova.</string>
 
     <!-- Built-in AI Account Dialog -->
     <string name="builtin_account_title">Account OMADometer</string>

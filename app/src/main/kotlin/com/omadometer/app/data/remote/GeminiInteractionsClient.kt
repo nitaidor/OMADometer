@@ -45,11 +45,11 @@ internal fun friendlyNetworkErrorMessage(io: IOException): String {
             msg.contains("Unable to resolve host", ignoreCase = true) ||
             msg.contains("No address associated with hostname", ignoreCase = true) ||
             msg.contains("Failed to connect", ignoreCase = true) ->
-            "No internet connection. Please check your connection and try again."
+            "No internet connection."
         io is SocketTimeoutException ->
-            "Connection timed out. Please check your internet connection and try again."
+            "Connection timed out."
         else ->
-            "No internet connection (${io.localizedMessage ?: "connection failed"})."
+            "No internet connection."
     }
 }
 

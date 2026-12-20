@@ -574,6 +574,12 @@
     <string name="key_status_invalid">מפתח API לא תקין</string>
     <string name="key_status_rate_limited">חריגה ממגבלת קצב / מכסה</string>
     <string name="key_status_network_error">שגיאת רשת בבדיקת המפתח</string>
+    <string name="error_no_internet">אין חיבור לאינטרנט.</string>
+    <string name="error_server_http">שגיאת שרת (HTTP %d).</string>
+    <string name="ai_error_key_rejected">מפתח ה-API נדחה. אמת או החלף את המפתח הפעיל בהגדרות.</string>
+    <string name="ai_error_account_rejected">חשבון OMADometer נדחה. אמת את פרטי ההתחברות בהגדרות.</string>
+    <string name="ai_error_server_generic">שירות ה-AI אינו זמין כרגע. אנא נסה שוב.</string>
+    <string name="ai_error_request_failed">בקשת ה-AI נכשלה. אנא נסה שוב.</string>
 
     <!-- Built-in AI Account Dialog -->
     <string name="builtin_account_title">חשבון OMADometer</string>

@@ -568,6 +568,12 @@
     <string name="key_status_invalid">无效的 API 密钥</string>
     <string name="key_status_rate_limited">已达速率限制 / 配额用尽</string>
     <string name="key_status_network_error">检查密钥时出现网络错误</string>
+    <string name="error_no_internet">无网络连接。</string>
+    <string name="error_server_http">服务器错误 (HTTP %d)。</string>
+    <string name="ai_error_key_rejected">API 密钥被拒绝。请在设置中验证或切换有效密钥。</string>
+    <string name="ai_error_account_rejected">OMADometer 账号被拒绝。请在设置中验证登录信息。</string>
+    <string name="ai_error_server_generic">AI 服务暂时不可用，请重试。</string>
+    <string name="ai_error_request_failed">AI 请求失败，请重试。</string>
 
     <!-- Built-in AI Account Dialog -->
     <string name="builtin_account_title">OMADometer 账号</string>

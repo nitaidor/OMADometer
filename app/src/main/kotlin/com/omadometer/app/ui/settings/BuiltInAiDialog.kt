@@ -109,7 +109,8 @@ fun BuiltInAiDialog(
                             )
                             ApiKeyStatusRow(
                                 status = config.validationStatus,
-                                message = config.validationMessage
+                                message = config.validationMessage,
+                                isAccount = true
                             )
                             val used = config.dailyUsed
                             val limit = config.dailyLimit

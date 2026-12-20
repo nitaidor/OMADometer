@@ -5,6 +5,8 @@ import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -65,7 +67,7 @@ import com.omadometer.app.domain.model.ThemePreference
 import com.omadometer.app.domain.model.TimeFormatPreference
 import com.omadometer.app.util.AppLocaleHelper
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun AppearanceSettingsScreen(
     viewModel: SettingsViewModel,
@@ -131,7 +133,7 @@ fun AppearanceSettingsScreen(
                                 if (lang == AppLanguage.SYSTEM) {
                                     val resolved = AppLanguage.SYSTEM.resolveEffective(AppLocaleHelper.systemLocale())
                                     Text(
-                                        text = stringResource(R.string.settings_language_active_system, resolved.nativeName),
+                                        text = resolved.nativeName,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -177,21 +179,25 @@ fun AppearanceSettingsScreen(
                 title = { Text(stringResource(R.string.lang_switch_confirm_title, langName)) },
                 text = { Text(detail) },
                 confirmButton = {
-                    Button(
-                        onClick = viewModel::confirmLanguageSwitch,
-                        shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(stringResource(R.string.lang_switch_confirm_btn))
-                    }
-                },
-                dismissButton = {
-                    OutlinedButton(
-                        onClick = viewModel::dismissLanguageDialog,
-                        shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-                    ) {
-                        Text(stringResource(R.string.action_cancel))
+                        OutlinedButton(
+                            onClick = viewModel::dismissLanguageDialog,
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                        ) {
+                            Text(stringResource(R.string.action_cancel))
+                        }
+                        Button(
+                            onClick = viewModel::confirmLanguageSwitch,
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                        ) {
+                            Text(stringResource(R.string.lang_switch_confirm_btn))
+                        }
                     }
                 }
             )

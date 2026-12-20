@@ -32,6 +32,7 @@ import com.omadometer.app.domain.model.ItemLoadState
 import com.omadometer.app.domain.model.NutritionTotals
 import com.omadometer.app.domain.model.PortionViewMode
 import com.omadometer.app.domain.model.TimeFormatPreference
+import com.omadometer.app.util.AiErrorLocalizer
 import com.omadometer.app.util.AppLocaleHelper
 import com.omadometer.app.util.ImageStorageHelper
 import com.omadometer.app.util.ProcessedMealImage
@@ -239,6 +240,15 @@ class MealEditorViewModel(
     private fun str(resId: Int, vararg formatArgs: Any): String {
         val ctx = settingsRepository.currentLocalizedContext()
         return if (formatArgs.isEmpty()) ctx.getString(resId) else ctx.getString(resId, *formatArgs)
+    }
+
+    private suspend fun localizeAiError(e: GeminiApiException): String {
+        val isBuiltIn = settingsRepository.getCurrentSettings().aiAccessMode == AiAccessMode.BUILT_IN
+        return AiErrorLocalizer.localizeException(
+            context = settingsRepository.currentLocalizedContext(),
+            error = e,
+            isBuiltInMode = isBuiltIn
+        )
     }
 
     private suspend fun syncActiveKeyStatusFromAiResult(kind: GeminiErrorKind?, message: String?) {
@@ -476,10 +486,11 @@ class MealEditorViewModel(
             }
         } catch (e: GeminiApiException) {
             syncActiveKeyStatusFromAiResult(e.kind, e.message)
+            val localizedMsg = localizeAiError(e)
             _uiState.update {
                 it.copy(
                     initialLoadState = InitialLoadState.Error(
-                        message = e.message,
+                        message = localizedMsg,
                         canOpenSettings = e.kind == GeminiErrorKind.MISSING_API_KEY ||
                             e.kind == GeminiErrorKind.UNAUTHORIZED ||
                             e.kind == GeminiErrorKind.RATE_LIMITED
@@ -705,10 +716,11 @@ class MealEditorViewModel(
             }
         } catch (e: GeminiApiException) {
             syncActiveKeyStatusFromAiResult(e.kind, e.message)
+            val localizedMsg = localizeAiError(e)
             _uiState.update {
                 it.copy(
                     initialLoadState = InitialLoadState.Error(
-                        message = e.message,
+                        message = localizedMsg,
                         canOpenSettings = e.kind == GeminiErrorKind.MISSING_API_KEY ||
                             e.kind == GeminiErrorKind.UNAUTHORIZED ||
                             e.kind == GeminiErrorKind.RATE_LIMITED
@@ -992,7 +1004,7 @@ class MealEditorViewModel(
             }
         } catch (e: GeminiApiException) {
             syncActiveKeyStatusFromAiResult(e.kind, e.message)
-            markAddRowError(rowId, e.message)
+            markAddRowError(rowId, localizeAiError(e))
         } catch (e: Exception) {
             markAddRowError(rowId, e.localizedMessage ?: str(R.string.meal_error_fetch_ratio))
         }
@@ -1252,10 +1264,11 @@ class MealEditorViewModel(
                 }
             } catch (e: GeminiApiException) {
                 syncActiveKeyStatusFromAiResult(e.kind, e.message)
+                val localizedMsg = localizeAiError(e)
                 _uiState.update {
                     it.copy(
                         isRetryingAnalysis = false,
-                        bannerMessage = e.message
+                        bannerMessage = localizedMsg
                     )
                 }
             } catch (e: Exception) {

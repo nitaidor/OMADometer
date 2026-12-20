@@ -160,11 +160,8 @@ fun MainNavigation() {
                         onOpenSettings = {
                             navigateTopLevel(SettingsRoute)
                         },
-                        onOpenApiKeysDialog = {
-                            backStack.add(AiSettingsRoute(AiSettingsInitialDialog.API_KEYS))
-                        },
-                        onOpenBuiltInAccountDialog = {
-                            backStack.add(AiSettingsRoute(AiSettingsInitialDialog.BUILT_IN_ACCOUNT))
+                        onOpenAiSettings = {
+                            backStack.add(AiSettingsRoute)
                         }
                     )
                 }
@@ -462,7 +459,7 @@ fun MainNavigation() {
                         targetDateLabel = formattedDate,
                         hasActiveApiKey = settings.hasActiveAiCredential,
                         onBack = { backStack.removeLastOrNull() },
-                        onOpenSettings = { backStack.add(AiSettingsRoute()) },
+                        onOpenSettings = { backStack.add(AiSettingsRoute) },
                         onProceed = { newFoodsText, preSelectedSavedNames ->
                             backStack.removeLastOrNull()
                             backStack.add(
@@ -496,7 +493,7 @@ fun MainNavigation() {
                     MealEditorScreen(
                         viewModel = vm,
                         onBack = { backStack.removeLastOrNull() },
-                        onOpenSettings = { backStack.add(AiSettingsRoute()) }
+                        onOpenSettings = { backStack.add(AiSettingsRoute) }
                     )
                 }
             }
@@ -518,7 +515,7 @@ fun MainNavigation() {
                 val renderSettings: @Composable () -> Unit = {
                     SettingsScreen(
                         viewModel = vm,
-                        onOpenAiSettings = { backStack.add(AiSettingsRoute()) },
+                        onOpenAiSettings = { backStack.add(AiSettingsRoute) },
                         onOpenUserSettings = { backStack.add(UserSettingsRoute) },
                         onOpenAppearanceSettings = { backStack.add(AppearanceSettingsRoute) },
                         onOpenSavedChart = { backStack.add(SavedChartRoute) },
@@ -544,7 +541,7 @@ fun MainNavigation() {
                 }
             }
 
-            entry<AiSettingsRoute> { route ->
+            entry<AiSettingsRoute> {
                 SubRouteScaffold {
                     val vm: SettingsViewModel = viewModel(
                         factory = SettingsViewModel.Factory(
@@ -560,8 +557,7 @@ fun MainNavigation() {
                     )
                     AiSettingsScreen(
                         viewModel = vm,
-                        onBack = { backStack.removeLastOrNull() },
-                        initialDialog = route.initialDialog
+                        onBack = { backStack.removeLastOrNull() }
                     )
                 }
             }

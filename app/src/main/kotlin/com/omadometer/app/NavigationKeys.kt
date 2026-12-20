@@ -70,16 +70,7 @@ data class ActivityEditorRoute(
 ) : NavKey
 
 @Serializable
-enum class AiSettingsInitialDialog {
-    NONE,
-    API_KEYS,
-    BUILT_IN_ACCOUNT
-}
-
-@Serializable
-data class AiSettingsRoute(
-    val initialDialog: AiSettingsInitialDialog = AiSettingsInitialDialog.NONE
-) : NavKey
+data object AiSettingsRoute : NavKey
 
 @Serializable
 data object UserSettingsRoute : NavKey

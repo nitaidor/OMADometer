@@ -574,6 +574,12 @@
     <string name="key_status_invalid">Clé API invalide</string>
     <string name="key_status_rate_limited">Limite atteinte / quota épuisé</string>
     <string name="key_status_network_error">Erreur réseau lors de la vérification</string>
+    <string name="error_no_internet">Pas de connexion Internet.</string>
+    <string name="error_server_http">Erreur du serveur (HTTP %d).</string>
+    <string name="ai_error_key_rejected">Clé API refusée. Vérifiez ou changez votre clé active dans les Paramètres.</string>
+    <string name="ai_error_account_rejected">Compte OMADometer refusé. Vérifiez votre connexion dans les Paramètres.</string>
+    <string name="ai_error_server_generic">Le service IA est temporairement indisponible. Veuillez réessayer.</string>
+    <string name="ai_error_request_failed">La requête IA a échoué. Veuillez réessayer.</string>
 
     <!-- Built-in AI Account Dialog -->
     <string name="builtin_account_title">Compte OMADometer</string>

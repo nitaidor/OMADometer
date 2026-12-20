@@ -3,6 +3,8 @@ package com.omadometer.app.ui.settings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -49,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -60,7 +63,9 @@ import com.omadometer.app.R
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.SavedApiKeyUi
+import com.omadometer.app.util.AiErrorLocalizer
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ApiKeysDialog(
     keys: List<SavedApiKeyUi>,
@@ -99,26 +104,30 @@ fun ApiKeysDialog(
                 )
             },
             confirmButton = {
-                Button(
-                    onClick = {
-                        if (editedName.isNotBlank()) {
-                            onRenameKey(target.id, editedName.trim())
-                        }
-                        keyBeingRenamed = null
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(stringResource(R.string.action_save))
-                }
-            },
-            dismissButton = {
-                OutlinedButton(
-                    onClick = { keyBeingRenamed = null },
-                    shape = RoundedCornerShape(12.dp),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-                ) {
-                    Text(stringResource(R.string.action_cancel))
+                    OutlinedButton(
+                        onClick = { keyBeingRenamed = null },
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
+                    Button(
+                        onClick = {
+                            if (editedName.isNotBlank()) {
+                                onRenameKey(target.id, editedName.trim())
+                            }
+                            keyBeingRenamed = null
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
+                        Text(stringResource(R.string.action_save))
+                    }
                 }
             }
         )
@@ -261,29 +270,34 @@ fun ApiKeysDialog(
 
             }
         },
-        dismissButton = {
-            Button(
-                onClick = { showAddKeyDialog = true },
-                shape = RoundedCornerShape(12.dp),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
-            ) {
-                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(stringResource(R.string.api_keys_add_new_header))
-            }
-        },
         confirmButton = {
-            OutlinedButton(
-                onClick = onDismiss,
-                shape = RoundedCornerShape(12.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(stringResource(R.string.action_done))
+                Button(
+                    onClick = { showAddKeyDialog = true },
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(stringResource(R.string.api_keys_add_new_header))
+                }
+                OutlinedButton(
+                    onClick = onDismiss,
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text(stringResource(R.string.action_done))
+                }
             }
         }
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AddApiKeyDialog(
     onDismiss: () -> Unit,
@@ -372,31 +386,35 @@ private fun AddApiKeyDialog(
             }
         },
         confirmButton = {
-            Button(
-                onClick = {
-                    if (newKeyInput.isNotBlank()) {
-                        onAddKey(
-                            newKeyInput.trim(),
-                            newNameInput.trim().ifEmpty { null },
-                            selectedProvider
-                        )
-                        onDismiss()
-                    }
-                },
-                enabled = newKeyInput.isNotBlank(),
-                shape = RoundedCornerShape(12.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(stringResource(R.string.api_keys_add_btn, selectedProvider.displayName).trim())
-            }
-        },
-        dismissButton = {
-            OutlinedButton(
-                onClick = onDismiss,
-                shape = RoundedCornerShape(12.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                Text(stringResource(R.string.action_cancel))
+                OutlinedButton(
+                    onClick = onDismiss,
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+                Button(
+                    onClick = {
+                        if (newKeyInput.isNotBlank()) {
+                            onAddKey(
+                                newKeyInput.trim(),
+                                newNameInput.trim().ifEmpty { null },
+                                selectedProvider
+                            )
+                            onDismiss()
+                        }
+                    },
+                    enabled = newKeyInput.isNotBlank(),
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text(stringResource(R.string.api_keys_add_btn, selectedProvider.displayName).trim())
+                }
             }
         }
     )
@@ -433,23 +451,16 @@ fun ProviderBadge(
 fun ApiKeyStatusRow(
     status: ApiKeyValidationStatus,
     message: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isAccount: Boolean = false
 ) {
-    val label = when (status) {
-        ApiKeyValidationStatus.UNCHECKED -> stringResource(R.string.key_status_unchecked)
-        ApiKeyValidationStatus.CHECKING -> stringResource(R.string.key_status_checking)
-        ApiKeyValidationStatus.VALID -> stringResource(R.string.key_status_valid)
-        ApiKeyValidationStatus.INVALID ->
-            message
-                ?.replace(Regex("\\s*Please pass a valid API key\\.?", RegexOption.IGNORE_CASE), "")
-                ?.trim()
-                ?.takeIf { it.isNotBlank() }
-                ?: stringResource(R.string.key_status_invalid)
-        ApiKeyValidationStatus.RATE_LIMITED ->
-            message?.takeIf { it.isNotBlank() } ?: stringResource(R.string.key_status_rate_limited)
-        ApiKeyValidationStatus.NETWORK_ERROR ->
-            message?.takeIf { it.isNotBlank() } ?: stringResource(R.string.key_status_network_error)
-    }
+    val context = LocalContext.current
+    val label = AiErrorLocalizer.localizeStatus(
+        context = context,
+        status = status,
+        rawMessage = message,
+        isAccount = isAccount
+    )
 
     val tint = when (status) {
         ApiKeyValidationStatus.VALID -> Color(0xFF1B873F)

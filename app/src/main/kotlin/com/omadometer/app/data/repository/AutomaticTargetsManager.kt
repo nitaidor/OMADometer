@@ -11,6 +11,7 @@ import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.UserProfileConfig
+import com.omadometer.app.util.AiErrorLocalizer
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -87,7 +88,13 @@ class AutomaticTargetsManager(
             AutoTargetsResult.Updated(newTargets)
         } catch (e: GeminiApiException) {
             syncActiveKeyStatus(e.kind, e.message)
-            AutoTargetsResult.Failed(e.message)
+            AutoTargetsResult.Failed(
+                AiErrorLocalizer.localizeException(
+                    context = ctx,
+                    error = e,
+                    isBuiltInMode = settings.aiAccessMode == AiAccessMode.BUILT_IN
+                )
+            )
         } catch (e: Exception) {
             AutoTargetsResult.Failed(
                 e.localizedMessage ?: ctx.getString(R.string.auto_targets_failed)

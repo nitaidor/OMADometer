@@ -33,7 +33,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,7 +41,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.omadometer.app.AiSettingsInitialDialog
 import com.omadometer.app.R
 import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.AiProvider
@@ -52,19 +50,14 @@ import com.omadometer.app.domain.model.AiProvider
 fun AiSettingsScreen(
     viewModel: SettingsViewModel,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-    initialDialog: AiSettingsInitialDialog = AiSettingsInitialDialog.NONE
+    modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val settings = state.settings
     val snackbarHostState = remember { SnackbarHostState() }
 
-    var showApiKeysDialog by rememberSaveable {
-        mutableStateOf(initialDialog == AiSettingsInitialDialog.API_KEYS)
-    }
-    var showBuiltInAiDialog by rememberSaveable {
-        mutableStateOf(initialDialog == AiSettingsInitialDialog.BUILT_IN_ACCOUNT)
-    }
+    var showApiKeysDialog by remember { mutableStateOf(false) }
+    var showBuiltInAiDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.statusMessage) {
         val msg = state.statusMessage
@@ -236,7 +229,8 @@ fun AiSettingsScreen(
                                         )
                                         ApiKeyStatusRow(
                                             status = builtIn.validationStatus,
-                                            message = builtIn.validationMessage
+                                            message = builtIn.validationMessage,
+                                            isAccount = true
                                         )
                                     } else {
                                         Text(

@@ -586,6 +586,12 @@
     <string name="key_status_invalid">Недействительный API-ключ</string>
     <string name="key_status_rate_limited">Превышен лимит запросов / квота</string>
     <string name="key_status_network_error">Ошибка сети при проверке ключа</string>
+    <string name="error_no_internet">Нет подключения к интернету.</string>
+    <string name="error_server_http">Ошибка сервера (HTTP %d).</string>
+    <string name="ai_error_key_rejected">API-ключ отклонён. Проверьте или смените активный ключ в Настройках.</string>
+    <string name="ai_error_account_rejected">Аккаунт OMADometer отклонён. Проверьте данные входа в Настройках.</string>
+    <string name="ai_error_server_generic">Сервис ИИ временно недоступен. Попробуйте снова.</string>
+    <string name="ai_error_request_failed">Ошибка запроса к ИИ. Попробуйте снова.</string>
 
     <!-- Built-in AI Account Dialog -->
     <string name="builtin_account_title">Аккаунт OMADometer</string>

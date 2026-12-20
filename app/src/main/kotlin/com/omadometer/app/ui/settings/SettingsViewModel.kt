@@ -31,6 +31,7 @@ import com.omadometer.app.domain.model.ThemePreference
 import com.omadometer.app.domain.model.TimeFormatPreference
 import com.omadometer.app.domain.model.UserProfileConfig
 import com.omadometer.app.notifications.OmadReminderScheduler
+import com.omadometer.app.util.AiErrorLocalizer
 import com.omadometer.app.util.AppLocaleHelper
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
@@ -205,9 +206,20 @@ class SettingsViewModel(
                     builtInSignInErrorFlow.value = err.localizedMessage ?: str(R.string.vm_error_save_creds)
                 }
             } else {
-                val errMsg = result?.message?.takeIf { it.isNotBlank() }
-                    ?: checkOutcome.exceptionOrNull()?.localizedMessage?.takeIf { it.isNotBlank() }
-                    ?: str(R.string.vm_invalid_credentials)
+                val localizedCtx = settingsRepository.currentLocalizedContext()
+                val errMsg = if (result != null) {
+                    AiErrorLocalizer.localizeStatus(
+                        context = localizedCtx,
+                        status = result.status,
+                        rawMessage = result.message,
+                        isAccount = true
+                    )
+                } else {
+                    AiErrorLocalizer.localizeNetworkOrServerMessage(
+                        context = localizedCtx,
+                        rawMessage = checkOutcome.exceptionOrNull()?.localizedMessage
+                    ) ?: str(R.string.vm_invalid_credentials)
+                }
                 builtInSigningInFlow.value = false
                 builtInSignInErrorFlow.value = errMsg
             }
@@ -249,10 +261,14 @@ class SettingsViewModel(
             message = result.message
         )
         if (emitStatusSnackbar &&
-            result.status != ApiKeyValidationStatus.VALID &&
-            result.message.isNotBlank()
+            result.status != ApiKeyValidationStatus.VALID
         ) {
-            statusMessageFlow.value = result.message
+            statusMessageFlow.value = AiErrorLocalizer.localizeStatus(
+                context = settingsRepository.currentLocalizedContext(),
+                status = result.status,
+                rawMessage = result.message,
+                isAccount = true
+            )
         }
     }
 
@@ -578,7 +594,11 @@ class SettingsViewModel(
                 syncKeyStatusAfterLanguageError(settings, e.kind, e.message)
                 languageSwitchStateFlow.value = LanguageSwitchState.Error(
                     targetLanguage = confirm.targetLanguage,
-                    message = e.message
+                    message = AiErrorLocalizer.localizeException(
+                        context = settingsRepository.currentLocalizedContext(),
+                        error = e,
+                        isBuiltInMode = settings.aiAccessMode == AiAccessMode.BUILT_IN
+                    )
                 )
             } catch (e: Exception) {
                 languageSwitchStateFlow.value = LanguageSwitchState.Error(
