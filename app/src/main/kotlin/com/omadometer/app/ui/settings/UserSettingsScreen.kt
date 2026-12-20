@@ -19,14 +19,19 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -67,11 +72,17 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -350,7 +361,8 @@ fun UserSettingsScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
+                .padding(innerPadding)
+                .imePadding(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -1006,7 +1018,9 @@ fun UserSettingsScreen(
                                 suffix = { Text(stringResource(R.string.unit_cm)) },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .bringIntoViewAboveIme(),
                                 shape = RoundedCornerShape(12.dp)
                             )
                         } else {
@@ -1022,7 +1036,9 @@ fun UserSettingsScreen(
                                     suffix = { Text(stringResource(R.string.unit_ft)) },
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .bringIntoViewAboveIme(),
                                     shape = RoundedCornerShape(12.dp)
                                 )
                                 OutlinedTextField(
@@ -1033,7 +1049,9 @@ fun UserSettingsScreen(
                                     suffix = { Text(stringResource(R.string.unit_in)) },
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .bringIntoViewAboveIme(),
                                     shape = RoundedCornerShape(12.dp)
                                 )
                             }
@@ -1099,7 +1117,9 @@ fun UserSettingsScreen(
                             suffix = { Text(weightUnitStr) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .bringIntoViewAboveIme(),
                             shape = RoundedCornerShape(12.dp)
                         )
 
@@ -1294,9 +1314,40 @@ private fun TargetNumberField(
         enabled = enabled,
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = modifier,
+        modifier = modifier.bringIntoViewAboveIme(),
         shape = RoundedCornerShape(12.dp)
     )
+}
+
+private fun Modifier.bringIntoViewAboveIme(): Modifier = composed {
+    val requester = remember { BringIntoViewRequester() }
+    val density = LocalDensity.current
+    val imeBottom = WindowInsets.ime.getBottom(density)
+    val extraBottomPx = with(density) { 24.dp.toPx() }
+    var isFocused by remember { mutableStateOf(false) }
+    var fieldSize by remember { mutableStateOf(IntSize.Zero) }
+
+    LaunchedEffect(isFocused, imeBottom) {
+        if (isFocused && imeBottom > 0) {
+            if (fieldSize.width > 0 && fieldSize.height > 0) {
+                requester.bringIntoView(
+                    Rect(
+                        left = 0f,
+                        top = 0f,
+                        right = fieldSize.width.toFloat(),
+                        bottom = fieldSize.height.toFloat() + extraBottomPx
+                    )
+                )
+            } else {
+                requester.bringIntoView()
+            }
+        }
+    }
+
+    this
+        .bringIntoViewRequester(requester)
+        .onSizeChanged { fieldSize = it }
+        .onFocusChanged { isFocused = it.isFocused }
 }
 
 @Composable

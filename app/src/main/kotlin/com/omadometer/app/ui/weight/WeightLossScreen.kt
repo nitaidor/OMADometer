@@ -110,18 +110,14 @@ internal fun computeWeightAxisScale(
     var intervals = 2
 
     for (step in candidateSteps) {
-        var lo = (floor(rawMin / step) * step).coerceAtLeast(0.0)
-        var hi = ceil(rawMax / step) * step
-        if (hi <= lo) {
-            lo = (lo - step).coerceAtLeast(0.0)
-            hi = lo + step * 2.0
-        }
+        val lo = ((floor(rawMin / step) * step) - step).coerceAtLeast(0.0)
+        val hi = (ceil(rawMax / step) * step) + step
         val count = ((hi - lo) / step).roundToInt().coerceAtLeast(1)
         chosenStep = step
         minVal = lo
         maxVal = hi
         intervals = count
-        if (count <= 6) break
+        if (count <= 7) break
     }
 
     val ticksDescending = (0..intervals).map { i -> maxVal - i * chosenStep }
