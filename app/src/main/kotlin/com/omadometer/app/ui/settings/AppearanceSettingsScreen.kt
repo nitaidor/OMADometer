@@ -30,6 +30,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -39,7 +40,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -142,7 +142,11 @@ fun AppearanceSettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showLanguageDialog = false }) {
+                OutlinedButton(
+                    onClick = { showLanguageDialog = false },
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                ) {
                     Text(stringResource(R.string.action_close))
                 }
             }
@@ -173,12 +177,20 @@ fun AppearanceSettingsScreen(
                 title = { Text(stringResource(R.string.lang_switch_confirm_title, langName)) },
                 text = { Text(detail) },
                 confirmButton = {
-                    Button(onClick = viewModel::confirmLanguageSwitch) {
+                    Button(
+                        onClick = viewModel::confirmLanguageSwitch,
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
                         Text(stringResource(R.string.lang_switch_confirm_btn))
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = viewModel::dismissLanguageDialog) {
+                    OutlinedButton(
+                        onClick = viewModel::dismissLanguageDialog,
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
                         Text(stringResource(R.string.action_cancel))
                     }
                 }
@@ -229,7 +241,11 @@ fun AppearanceSettingsScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.End
                         ) {
-                            TextButton(onClick = viewModel::cancelLanguageSwitch) {
+                            OutlinedButton(
+                                onClick = viewModel::cancelLanguageSwitch,
+                                shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                            ) {
                                 Text(stringResource(R.string.action_cancel))
                             }
                         }
@@ -251,7 +267,11 @@ fun AppearanceSettingsScreen(
                     Text(stringResource(R.string.lang_switch_blocked_body, foodWord, langName))
                 },
                 confirmButton = {
-                    TextButton(onClick = viewModel::dismissLanguageDialog) {
+                    OutlinedButton(
+                        onClick = viewModel::dismissLanguageDialog,
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
                         Text(stringResource(R.string.action_ok))
                     }
                 }
@@ -263,7 +283,11 @@ fun AppearanceSettingsScreen(
                 title = { Text(stringResource(R.string.lang_switch_error_title)) },
                 text = { Text(langState.message) },
                 confirmButton = {
-                    TextButton(onClick = viewModel::dismissLanguageDialog) {
+                    OutlinedButton(
+                        onClick = viewModel::dismissLanguageDialog,
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
                         Text(stringResource(R.string.action_ok))
                     }
                 }

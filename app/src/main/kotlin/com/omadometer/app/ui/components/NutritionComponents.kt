@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
@@ -37,7 +38,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
@@ -833,20 +833,28 @@ fun OmadTimePickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                val picked = state.hour * 60 + state.minute
-                if (maxMinutesOfDay != null && picked > maxMinutesOfDay) {
-                    errorMessage = context.getString(R.string.error_future_time_select)
-                } else {
-                    errorMessage = null
-                    onConfirm(picked)
-                }
-            }) {
+            Button(
+                onClick = {
+                    val picked = state.hour * 60 + state.minute
+                    if (maxMinutesOfDay != null && picked > maxMinutesOfDay) {
+                        errorMessage = context.getString(R.string.error_future_time_select)
+                    } else {
+                        errorMessage = null
+                        onConfirm(picked)
+                    }
+                },
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+            ) {
                 Text(stringResource(R.string.action_ok))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            OutlinedButton(
+                onClick = onDismiss,
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+            ) {
                 Text(stringResource(R.string.action_cancel))
             }
         }
@@ -908,18 +916,26 @@ fun OmadDatePickerDialog(
         DatePickerDialog(
             onDismissRequest = onDismiss,
             confirmButton = {
-                TextButton(onClick = {
-                    val selected = state.selectedDateMillis?.let {
-                        Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
-                    } ?: clampedInitial
-                    val finalDate = if (maxDate != null && selected.isAfter(maxDate)) maxDate else selected
-                    onConfirm(finalDate)
-                }) {
+                Button(
+                    onClick = {
+                        val selected = state.selectedDateMillis?.let {
+                            Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
+                        } ?: clampedInitial
+                        val finalDate = if (maxDate != null && selected.isAfter(maxDate)) maxDate else selected
+                        onConfirm(finalDate)
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                ) {
                     Text(stringResource(R.string.action_ok))
                 }
             },
             dismissButton = {
-                TextButton(onClick = onDismiss) {
+                OutlinedButton(
+                    onClick = onDismiss,
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                ) {
                     Text(stringResource(R.string.action_cancel))
                 }
             }
