@@ -700,4 +700,42 @@
     <string name="help_topic10_title">10. العرض واللغات والخصوصية والملاحظات والتحديثات</string>
     <string name="help_topic10_summary">خصّص اللغات والسمات والتنسيقات وبطاقات اللوحة والملاحظات والتحديثات.</string>
     <string name="help_topic10_body">\u2022 اللغة والأطعمة المحفوظة: تحت الإعدادات \u2190 المظهر والعرض \u2190 اللغة، اختر لغة النظام الافتراضية أو أيًا من اللغات الـ 12 المدعومة (بما في ذلك تخطيط RTL كامل للعربية والعبرية). يؤدي التبديل إلى لغة جديدة إلى ترجمة الأطعمة المحفوظة تلقائيًا باستخدام مزود الذكاء الاصطناعي النشط لتتطابق عمليات البحث الجديدة بسلاسة، بينما تبقى الوجبات والأنشطة المسجلة سابقًا بلغتها الأصلية.\n\u2022 تخصيص العرض: اختر سمة النظام / فاتح / داكن، ووحدات متري / إمبراطوري / النظام، وساعة 12 أو 24 ساعة، وتنسيق التاريخ (يوم/شهر/سنة DD/MM/YYYY أو شهر/يوم/سنة MM/DD/YYYY)، وتحكم في بطاقات المقاييس التي تظهر في الرئيسية وعرض اليوم.\n\u2022 ودجات الشاشة الرئيسية: أضف أيًا من ودجات OMADometer الخمس إلى شاشة هاتفك الرئيسية: ملخص التغذية (3\u00D72\u20134\u00D72)، السعرات والصافي (2\u00D71\u20134\u00D71)، مؤقت الصيام (2\u00D71)، السعرات والصيام (4\u00D71)، أو الوزن والهدف (2\u00D71\u20134\u00D71). تتبع جميع الودجات تلقائيًا السمة الفاتحة/الداكنة لجهازك ولغة التطبيق النشطة.\n\u2022 الخصوصية المحلية: تبقى جميع سجلات الوجبات والصور والأوزان ونسب تحويل الأطعمة المحفوظة وبيانات الاعتماد المشفرة محليًا على جهازك. لا يتم استخدام أي قاعدة بيانات سحابية للتغذية أو الوزن.\n\u2022 بلاغات الأخطاء وطلبات الميزات: افتح الإعدادات \u2190 الإبلاغ عن خطأ / اقتراح ميزة (أسفل المساعدة) لإرسال ملاحظاتك مباشرة من التطبيق، مع ما يصل إلى 3 لقطات شاشة اختيارية ومعلومات تواصل اختيارية وتشخيصات الجهاز بموافقتك.\n\u2022 التحديثات: استخدم التحقق من التحديثات في الإعدادات (أو الفحص التلقائي عند فتح التطبيق) لعرض ملاحظات الإصدار داخل التطبيق، وتصفح عرض الإصدارات السابقة عندما يكون التطبيق محدثًا، وتنزيل/تثبيت الإصدارات الجديدة مباشرة من GitHub.</string>
+
+    <!-- Daily Summary Reminder & AI Coaching Report -->
+    <string name="notif_daily_summary_title">الملخص اليومي جاهز</string>
+    <string name="notif_daily_summary_body">افتح OMADometer لمراجعة يومك (%s).</string>
+    <string name="settings_daily_summary_reminder_section">تذكير الملخص اليومي</string>
+    <string name="settings_daily_summary_reminder_title">إشعار الملخص اليومي</string>
+    <string name="settings_daily_summary_reminder_desc">يتحكم فقط في التذكير المجدول. يبقى الملخص اليومي متاحًا في الرئيسية واليوم والتقويم.</string>
+    <string name="settings_daily_summary_reminder_time">وقت التذكير</string>
+    <string name="settings_daily_summary_picker">اختر وقت الملخص اليومي</string>
+    <string name="daily_summary_title">الملخص اليومي</string>
+    <string name="daily_summary_home_generate_prompt">اضغط لإنشاء تقرير تدريبي بالذكاء الاصطناعي لليوم.</string>
+    <string name="daily_summary_home_empty_prompt">سجّل وجبة أو نشاطًا أو وزنًا لإنشاء تقرير.</string>
+    <string name="daily_summary_banner_generate">الملخص اليومي</string>
+    <string name="daily_summary_view_action">عرض</string>
+    <string name="daily_summary_empty_message">لم يتم تسجيل أي شيء في %s بعد. سجّل وجبة أو نشاطًا أو وزنًا واحدًا على الأقل قبل إنشاء الملخص اليومي.</string>
+    <string name="daily_summary_confirm_generate_title">إنشاء الملخص اليومي؟</string>
+    <string name="daily_summary_confirm_regenerate_title">إعادة إنشاء الملخص اليومي؟</string>
+    <string name="daily_summary_confirm_generate_builtin">هل تريد إنشاء تقرير تدريبي بالذكاء الاصطناعي ليوم %s باستخدام آخر 7 أيام وآخر تسجيلات الوزن؟ سيستخدم هذا طلبًا واحدًا من حد الاستخدام العادل اليومي.</string>
+    <string name="daily_summary_confirm_generate_byok">هل تريد إنشاء تقرير تدريبي بالذكاء الاصطناعي ليوم %s باستخدام آخر 7 أيام وآخر تسجيلات الوزن؟ سيستخدم هذا طلب ذكاء اصطناعي واحدًا عبر مفتاح API النشط.</string>
+    <string name="daily_summary_confirm_regenerate_builtin">هل تريد استبدال الملخص اليومي المحفوظ ليوم %s بتقرير جديد بلغة التطبيق الحالية؟ سيستخدم هذا طلبًا واحدًا من حد الاستخدام العادل اليومي.</string>
+    <string name="daily_summary_confirm_regenerate_byok">هل تريد استبدال الملخص اليومي المحفوظ ليوم %s بتقرير جديد بلغة التطبيق الحالية؟ سيستخدم هذا طلب ذكاء اصطناعي واحدًا عبر مفتاح API النشط.</string>
+    <string name="daily_summary_action_generate">إنشاء</string>
+    <string name="daily_summary_action_regenerate">إعادة الإنشاء</string>
+    <string name="daily_summary_delete_title">حذف الملخص اليومي؟</string>
+    <string name="daily_summary_delete_message">هل تريد إزالة الملخص اليومي المحفوظ ليوم %s؟ لن تتأثر وجباتك وأنشطتك وتسجيلات وزنك المسجلة.</string>
+    <string name="daily_summary_generating_title">جاري إنشاء الملخص اليومي...</string>
+    <string name="daily_summary_generating_subtitle">جاري مراجعة وجباتك وجدولك وأنشطتك ومؤشر تغير الوزن.</string>
+    <string name="daily_summary_generated_at">تم الإنشاء: %s</string>
+    <string name="daily_summary_stale_hint">تم تسجيل إدخالات جديدة بعد إنشاء هذا الملخص. اضغط على إعادة الإنشاء لتحديثه.</string>
+    <string name="daily_summary_section_overview">نظرة سريعة</string>
+    <string name="daily_summary_section_meals">وجبات اليوم</string>
+    <string name="daily_summary_section_schedule_targets">الجدول &amp; الأهداف</string>
+    <string name="daily_summary_section_activity">النشاط &amp; التعافي</string>
+    <string name="daily_summary_section_weight_goal">الوزن &amp; الهدف</string>
+    <string name="daily_summary_section_tips">تركيز الغد</string>
+    <string name="help_topic11_title">11. الملخص اليومي (تقرير تدريبي بالذكاء الاصطناعي)</string>
+    <string name="help_topic11_summary">أنشئ تقارير تدريبية يومية بالذكاء الاصطناعي واحفظها لليوم أو لأي يوم سابق.</string>
+    <string name="help_topic11_body">يراجع الملخص اليومي يومًا محددًا مع سجلك الأخير لتقديم ملاحظات عملية:\n\n\u2022 كيفية الإنشاء: افتح بطاقة الملخص اليومي في الرئيسية (أسفل الوزن) أو شريط الملخص اليومي في اليوم وأي يوم سابق في التقويم (أسفل شريط الجدول). يجب تسجيل وجبة أو نشاط أو وزن واحد على الأقل في ذلك اليوم.\n\u2022 حتى ذلك التاريخ فقط: يؤدي إنشاء التقرير أو إعادة إنشائه إلى إرسال بيانات ذلك اليوم والأيام الـ 6 السابقة له فقط (الوجبات، الأنشطة بدون ملاحظات، الجداول/الأهداف) بالإضافة إلى ما يصل إلى 30 تسجيل وزن حتى ذلك التاريخ مع التواريخ والأوقات، وعمرك المحسوب (دون إرسال تاريخ ميلادك مطلقًا).\n\u2022 الحفظ محليًا &amp; إعادة الإنشاء: تُحفظ التقارير المنشأة على جهازك مع تاريخ ووقت إنشائها. إذا سجلت إدخالات إضافية بعد ذلك، يذكّرك تلميح بإمكانية إعادة إنشائه. يستهلك تأكيد الإنشاء أو إعادة الإنشاء طلب ذكاء اصطناعي واحدًا.\n\u2022 إشعار تذكير اختياري: تحت الإعدادات \u2190 إعدادات المستخدم \u2190 تذكير الملخص اليومي، اضبط وقت إشعار يومي. لا يؤدي إيقاف الإشعار أبدًا إلى إخفاء الملخص اليومي داخل التطبيق.</string>
 </resources>

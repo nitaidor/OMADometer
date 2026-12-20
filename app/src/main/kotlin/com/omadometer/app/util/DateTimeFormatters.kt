@@ -5,9 +5,11 @@ import android.text.format.DateFormat
 import com.omadometer.app.domain.model.DateFormatPreference
 import com.omadometer.app.domain.model.TimeFormatPreference
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
+import java.time.ZoneId
 import java.time.chrono.IsoChronology
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeFormatterBuilder
@@ -169,6 +171,24 @@ object DateTimeFormatters {
         val dateStr = formatDate(dateIso, datePreference, AppLocaleHelper.systemLocale())
         val timeStr = formatTime(minutesOfDay, timePreference, isSystem24Hour, AppLocaleHelper.localeOf(context))
         return "$dateStr \u00B7 $timeStr"
+    }
+
+    fun formatEpochDateTime(
+        epochMs: Long,
+        datePreference: DateFormatPreference,
+        timePreference: TimeFormatPreference,
+        isSystem24Hour: Boolean,
+        context: Context
+    ): String {
+        val zoned = Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault())
+        return formatDateTime(
+            dateIso = zoned.toLocalDate().toString(),
+            minutesOfDay = zoned.hour * 60 + zoned.minute,
+            datePreference = datePreference,
+            timePreference = timePreference,
+            isSystem24Hour = isSystem24Hour,
+            context = context
+        )
     }
 
     fun formatMonthYear(yearMonth: YearMonth, context: Context): String {

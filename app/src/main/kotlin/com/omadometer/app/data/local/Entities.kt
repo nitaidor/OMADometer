@@ -123,3 +123,17 @@ data class TextTranslationEntity(
     val translatedText: String,
     val updatedAtEpochMs: Long
 )
+
+@Entity(tableName = "daily_summaries")
+data class DailySummaryEntity(
+    @PrimaryKey val dateIso: String, // "yyyy-MM-dd"
+    val headline: String,
+    val overview: String,
+    val dailyMeals: String,
+    val scheduleAndTargets: String,
+    val activity: String?,
+    val weightAndGoal: String?,
+    val actionableTipsJson: String,  // JSON array of strings
+    val generatedAtEpochMs: Long,
+    val languageCode: String
+)

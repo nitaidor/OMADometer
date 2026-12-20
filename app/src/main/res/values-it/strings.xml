@@ -682,4 +682,42 @@
     <string name="help_topic10_title">10. Visualizzazione, lingue, privacy, feedback e aggiornamenti</string>
     <string name="help_topic10_summary">Personalizza lingue, temi, formati, schede della dashboard, feedback e aggiornamenti.</string>
     <string name="help_topic10_body">\u2022 Lingua e alimenti salvati: In Impostazioni \u2192 Aspetto e visualizzazione \u2192 Lingua, scegli Predefinita di sistema o una qualsiasi delle 12 lingue supportate (incluso layout RTL completo per ebraico e arabo). Passando a una nuova lingua, i tuoi Alimenti salvati vengono tradotti automaticamente tramite il provider AI attivo affinché le nuove ricerche corrispondano al meglio, mentre i pasti e le attività già registrati restano nella lingua originale.\n\u2022 Personalizza visualizzazione: Scegli il tema Sistema / Chiaro / Scuro, unità Metrico / Imperiale / Sistema, orologio a 12 o 24 ore, formato data (GG/MM/AAAA o MM/GG/AAAA) e scegli quali schede metriche mostrare su Home e Vista Giorno.\n\u2022 Widget della schermata Home: Aggiungi uno qualsiasi dei 5 widget di OMADometer alla schermata Home del telefono: Riepilogo nutrizionale (3\u00D72\u20134\u00D72), Calorie e netto (2\u00D71\u20134\u00D71), Timer digiuno (2\u00D71), Calorie e digiuno (4\u00D71) o Peso e obiettivo (2\u00D71\u20134\u00D71). Tutti i widget seguono automaticamente il tema Chiaro/Scuro e la lingua attiva dell\'app.\n\u2022 Privacy locale: Tutti i registri dei pasti, le foto, i pesi, i rapporti salvati degli alimenti e le credenziali crittografate restano localmente sul tuo dispositivo. Nessun database cloud per nutrizione o peso viene utilizzato.\n\u2022 Segnalazioni di bug e suggerimenti: Apri Impostazioni \u2192 Segnala un bug / Suggerisci funzione (sotto Guida) per inviare feedback direttamente dall\'app, con fino a 3 screenshot facoltativi, recapito facoltativo e diagnostica del dispositivo su consenso.\n\u2022 Aggiornamenti: Usa Controlla aggiornamenti nelle Impostazioni (o il controllo automatico all\'apertura dell\'app) per leggere le note di rilascio in-app, consultare Vedi versioni precedenti quando sei aggiornato e scaricare/installare nuove versioni direttamente da GitHub.</string>
+
+    <!-- Promemoria riepilogo giornaliero e report di coaching AI -->
+    <string name="notif_daily_summary_title">Riepilogo giornaliero pronto</string>
+    <string name="notif_daily_summary_body">Apri OMADometer per rivedere la tua giornata (%s).</string>
+    <string name="settings_daily_summary_reminder_section">Promemoria riepilogo giornaliero</string>
+    <string name="settings_daily_summary_reminder_title">Notifica riepilogo giornaliero</string>
+    <string name="settings_daily_summary_reminder_desc">Controlla solo il promemoria programmato. Il Riepilogo giornaliero resta disponibile su Home, Oggi e Calendario.</string>
+    <string name="settings_daily_summary_reminder_time">Ora del promemoria</string>
+    <string name="settings_daily_summary_picker">Seleziona l\'ora del riepilogo giornaliero</string>
+    <string name="daily_summary_title">Riepilogo giornaliero</string>
+    <string name="daily_summary_home_generate_prompt">Tocca per generare un report di coaching AI per oggi.</string>
+    <string name="daily_summary_home_empty_prompt">Registra un pasto, un\'attività o una pesata per generare un report.</string>
+    <string name="daily_summary_banner_generate">Riepilogo giornaliero</string>
+    <string name="daily_summary_view_action">Visualizza</string>
+    <string name="daily_summary_empty_message">Non è ancora stato registrato nulla per %s. Registra almeno un pasto, un\'attività o una pesata prima di generare un Riepilogo giornaliero.</string>
+    <string name="daily_summary_confirm_generate_title">Generare il Riepilogo giornaliero?</string>
+    <string name="daily_summary_confirm_regenerate_title">Rigenerare il Riepilogo giornaliero?</string>
+    <string name="daily_summary_confirm_generate_builtin">Generare un report di coaching AI per %s utilizzando gli ultimi 7 giorni e le pesate recenti? Verrà utilizzata 1 richiesta del tuo limite giornaliero di uso equo.</string>
+    <string name="daily_summary_confirm_generate_byok">Generare un report di coaching AI per %s utilizzando gli ultimi 7 giorni e le pesate recenti? Verrà utilizzata 1 richiesta AI con la tua chiave API attiva.</string>
+    <string name="daily_summary_confirm_regenerate_builtin">Sostituire il Riepilogo giornaliero salvato per %s con un nuovo report nella lingua attuale dell\'app? Verrà utilizzata 1 richiesta del tuo limite giornaliero di uso equo.</string>
+    <string name="daily_summary_confirm_regenerate_byok">Sostituire il Riepilogo giornaliero salvato per %s con un nuovo report nella lingua attuale dell\'app? Verrà utilizzata 1 richiesta AI con la tua chiave API attiva.</string>
+    <string name="daily_summary_action_generate">Genera</string>
+    <string name="daily_summary_action_regenerate">Rigenera</string>
+    <string name="daily_summary_delete_title">Eliminare il Riepilogo giornaliero?</string>
+    <string name="daily_summary_delete_message">Rimuovere il Riepilogo giornaliero salvato per %s? I tuoi pasti, le attività e le pesate registrate non saranno interessati.</string>
+    <string name="daily_summary_generating_title">Generazione del Riepilogo giornaliero...</string>
+    <string name="daily_summary_generating_subtitle">Analisi dei pasti, del programma, delle attività e dell\'andamento del peso.</string>
+    <string name="daily_summary_generated_at">Generato: %s</string>
+    <string name="daily_summary_stale_hint">Nuove voci sono state registrate dopo la generazione di questo riepilogo. Tocca Rigenera per aggiornarlo.</string>
+    <string name="daily_summary_section_overview">Panoramica rapida</string>
+    <string name="daily_summary_section_meals">Pasti giornalieri</string>
+    <string name="daily_summary_section_schedule_targets">Programma &amp; obiettivi</string>
+    <string name="daily_summary_section_activity">Attività &amp; recupero</string>
+    <string name="daily_summary_section_weight_goal">Peso &amp; obiettivo</string>
+    <string name="daily_summary_section_tips">Focus di domani</string>
+    <string name="help_topic11_title">11. Riepilogo giornaliero (Report di coaching AI)</string>
+    <string name="help_topic11_summary">Genera e salva report giornalieri di coaching AI per oggi o qualsiasi giorno passato.</string>
+    <string name="help_topic11_body">Il Riepilogo giornaliero esamina il giorno scelto insieme alla cronologia recente per offrirti suggerimenti pratici:\n\n\u2022 Come generarlo: Apri la scheda Riepilogo giornaliero su Home (sotto Peso) oppure il banner Riepilogo giornaliero su Oggi e in qualsiasi giorno passato del Calendario (sotto il banner del programma). Devi avere almeno un pasto, un\'attività o una pesata registrati in quel giorno.\n\u2022 Rigorosamente fino a quella data: Generare o rigenerare un report invia solo i dati di quel giorno e dei 6 giorni precedenti (pasti, attività senza note, programmi/obiettivi) più fino a 30 pesate fino a quella data con date e orari, e la tua età calcolata (mai la tua data di nascita).\n\u2022 Salvataggio locale &amp; rigenerazione: I report generati vengono salvati sul dispositivo insieme alla data e all\'ora di creazione. Se registri altre voci in seguito, un avviso ti ricorda che puoi rigenerarlo. Confermando Genera o Rigenera viene utilizzata 1 richiesta AI.\n\u2022 Notifica promemoria facoltativa: In Impostazioni \u2192 Impostazioni utente \u2192 Promemoria riepilogo giornaliero, imposta un orario di notifica quotidiano. Disattivare la notifica non nasconde mai il Riepilogo giornaliero nell\'app.</string>
 </resources>

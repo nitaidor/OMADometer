@@ -227,7 +227,9 @@ data class OmadScheduleConfig(
     val notifyBeforeWindowCloseEnabled: Boolean = false,
     val windowCloseLeadMinutes: List<Int> = listOf(15),
     val notifyWeighInEnabled: Boolean = false,
-    val weighInReminderMinutesOfDay: Int = 8 * 60
+    val weighInReminderMinutesOfDay: Int = 8 * 60,
+    val notifyDailySummaryEnabled: Boolean = false,
+    val dailySummaryReminderMinutesOfDay: Int = 21 * 60
 )
 
 data class DayScheduleAndTargets(

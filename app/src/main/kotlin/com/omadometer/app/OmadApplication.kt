@@ -15,6 +15,7 @@ import com.omadometer.app.data.remote.GitHubUpdateManager
 import com.omadometer.app.data.remote.RoutingFoodAiClient
 import com.omadometer.app.data.repository.ActivityRepository
 import com.omadometer.app.data.repository.AutomaticTargetsManager
+import com.omadometer.app.data.repository.DailySummaryRepository
 import com.omadometer.app.data.repository.FoodConversionRepository
 import com.omadometer.app.data.repository.FoodConversionStore
 import com.omadometer.app.data.repository.FoodTranslationRepository
@@ -53,6 +54,11 @@ class AppContainer(application: Application) {
         settingsRepository = settingsRepository,
         mealRepository = mealRepository,
         weighInRepository = weighInRepository,
+        foodAiClient = foodAiClient
+    )
+    val dailySummaryRepository: DailySummaryRepository = DailySummaryRepository(
+        database = database,
+        settingsRepository = settingsRepository,
         foodAiClient = foodAiClient
     )
     val imageStorageHelper: ImageStorageHelper = ImageStorageHelper(application)

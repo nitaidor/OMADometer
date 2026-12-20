@@ -28,7 +28,9 @@ data class ReminderStrings(
     val windowCloseNowPattern: String = "Your eating window (%s) has closed.",
     val windowCloseSoonPattern: String = "Your eating window closes in %1\$d min (at %2\$s).",
     val weighInTitle: String = "Daily Weigh-In Reminder",
-    val weighInBodyPattern: String = "Time to log your daily weight (%s)."
+    val weighInBodyPattern: String = "Time to log your daily weight (%s).",
+    val dailySummaryTitle: String = "Daily Summary Ready",
+    val dailySummaryBodyPattern: String = "Open OMADometer to review your day (%s)."
 ) {
     companion object {
         fun fromContext(context: Context) = ReminderStrings(
@@ -42,7 +44,9 @@ data class ReminderStrings(
             windowCloseNowPattern = context.getString(R.string.notif_window_close_now),
             windowCloseSoonPattern = context.getString(R.string.notif_window_close_soon),
             weighInTitle = context.getString(R.string.notif_weighin_title),
-            weighInBodyPattern = context.getString(R.string.notif_weighin_body)
+            weighInBodyPattern = context.getString(R.string.notif_weighin_body),
+            dailySummaryTitle = context.getString(R.string.notif_daily_summary_title),
+            dailySummaryBodyPattern = context.getString(R.string.notif_daily_summary_body)
         )
     }
 }
@@ -51,7 +55,8 @@ enum class ReminderKind(val baseRequestCode: Int) {
     OMAD_MEAL(10_000),
     WINDOW_START(20_000),
     WINDOW_CLOSE(30_000),
-    WEIGH_IN(40_000)
+    WEIGH_IN(40_000),
+    DAILY_SUMMARY(50_000)
 }
 
 data class PlannedReminder(
@@ -261,6 +266,25 @@ class OmadReminderScheduler(private val context: Context) {
                     triggerAt = triggerAt,
                     title = strings.weighInTitle,
                     body = String.format(locale, strings.weighInBodyPattern, weighInLabel)
+                )
+            }
+
+            if (config.notifyDailySummaryEnabled) {
+                val summaryMin = config.dailySummaryReminderMinutesOfDay.coerceIn(0, 1439)
+                val summaryLabel = DateTimeFormatters.formatTime(
+                    summaryMin,
+                    timeFormat,
+                    isSystem24Hour,
+                    locale
+                )
+                val triggerAt = nextOccurrence(summaryMin, 0, now)
+                result += PlannedReminder(
+                    requestCode = ReminderKind.DAILY_SUMMARY.baseRequestCode,
+                    kind = ReminderKind.DAILY_SUMMARY,
+                    leadMinutes = 0,
+                    triggerAt = triggerAt,
+                    title = strings.dailySummaryTitle,
+                    body = String.format(locale, strings.dailySummaryBodyPattern, summaryLabel)
                 )
             }
 

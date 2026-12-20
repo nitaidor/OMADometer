@@ -6,6 +6,7 @@ import com.omadometer.app.data.local.TextTranslationEntity
 import com.omadometer.app.data.remote.AiFoodRatioDto
 import com.omadometer.app.data.remote.ApiKeyCheckResult
 import com.omadometer.app.data.remote.AutoTargetsDto
+import com.omadometer.app.data.remote.DailySummaryDto
 import com.omadometer.app.data.remote.FoodAiClient
 import com.omadometer.app.data.remote.GeminiApiException
 import com.omadometer.app.data.remote.GeminiErrorKind
@@ -88,6 +89,14 @@ class FoodTranslationRepositoryTest {
             desiredWeightKg: Double?,
             provider: AiProvider
         ): AutoTargetsDto = error("Unused in test")
+
+        override suspend fun generateDailySummary(
+            apiKey: String,
+            summaryContextJson: String,
+            targetLanguage: AppLanguage,
+            isImperial: Boolean,
+            provider: AiProvider
+        ): DailySummaryDto = error("Unused in test")
 
         override suspend fun translateFoodTerms(
             apiKey: String,

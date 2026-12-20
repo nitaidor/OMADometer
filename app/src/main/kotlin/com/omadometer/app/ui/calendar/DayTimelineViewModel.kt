@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.omadometer.app.R
 import com.omadometer.app.data.local.ActivityEntity
+import com.omadometer.app.data.local.DailySummaryEntity
 import com.omadometer.app.data.local.MealWithItems
 import com.omadometer.app.data.local.WeighInEntity
 import com.omadometer.app.data.preferences.AppSettings
@@ -12,6 +13,7 @@ import com.omadometer.app.data.preferences.SettingsRepository
 import com.omadometer.app.data.repository.ActivityRepository
 import com.omadometer.app.data.repository.AutoTargetsResult
 import com.omadometer.app.data.repository.AutomaticTargetsManager
+import com.omadometer.app.data.repository.DailySummaryRepository
 import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.data.repository.WeighInRepository
 import com.omadometer.app.domain.model.DayScheduleAndTargets
@@ -25,6 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -36,6 +39,7 @@ data class DayTimelineUiState(
     val consumedTotals: NutritionTotals = NutritionTotals.ZERO,
     val caloriesBurned: Double = 0.0,
     val latestWeighInForDay: WeighInEntity? = null,
+    val dailySummary: DailySummaryEntity? = null,
     val dayScheduleAndTargets: DayScheduleAndTargets? = null,
     val hasFrozenSnapshot: Boolean = false,
     val settings: AppSettings = AppSettings(),
@@ -46,7 +50,8 @@ data class DayTimelineUiState(
 private data class DayTimelineRecords(
     val meals: List<MealWithItems>,
     val activities: List<ActivityEntity>,
-    val latestWeighIn: WeighInEntity?
+    val latestWeighIn: WeighInEntity?,
+    val dailySummary: DailySummaryEntity?
 )
 
 class DayTimelineViewModel(
@@ -55,7 +60,8 @@ class DayTimelineViewModel(
     activityRepository: ActivityRepository,
     private val weighInRepository: WeighInRepository,
     private val settingsRepository: SettingsRepository,
-    private val automaticTargetsManager: AutomaticTargetsManager
+    private val automaticTargetsManager: AutomaticTargetsManager,
+    dailySummaryRepository: DailySummaryRepository? = null
 ) : ViewModel() {
 
     private val parsedDate: LocalDate =
@@ -63,12 +69,15 @@ class DayTimelineViewModel(
 
     private val statusMessageFlow = MutableStateFlow<String?>(null)
 
+    private val summaryFlow = dailySummaryRepository?.observeSummary(dateIso) ?: flow { emit(null) }
+
     private val recordsFlow = combine(
         mealRepository.observeMealsForDate(dateIso),
         activityRepository.observeActivitiesForDate(dateIso),
-        weighInRepository.observeLatestWeighInForDate(dateIso)
-    ) { meals, activities, latestWeighIn ->
-        DayTimelineRecords(meals, activities, latestWeighIn)
+        weighInRepository.observeLatestWeighInForDate(dateIso),
+        summaryFlow
+    ) { meals, activities, latestWeighIn, dailySummary ->
+        DayTimelineRecords(meals, activities, latestWeighIn, dailySummary)
     }
 
     val uiState: StateFlow<DayTimelineUiState> = combine(
@@ -105,6 +114,7 @@ class DayTimelineViewModel(
             consumedTotals = MealRepository.computeTotals(records.meals),
             caloriesBurned = ActivityRepository.computeTotalBurned(records.activities),
             latestWeighInForDay = records.latestWeighIn,
+            dailySummary = records.dailySummary,
             dayScheduleAndTargets = resolvedSchedule,
             hasFrozenSnapshot = !isFutureDate && snapshot != null,
             settings = settings,
@@ -169,7 +179,8 @@ class DayTimelineViewModel(
         private val activityRepository: ActivityRepository,
         private val weighInRepository: WeighInRepository,
         private val settingsRepository: SettingsRepository,
-        private val automaticTargetsManager: AutomaticTargetsManager
+        private val automaticTargetsManager: AutomaticTargetsManager,
+        private val dailySummaryRepository: DailySummaryRepository? = null
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -179,7 +190,8 @@ class DayTimelineViewModel(
                 activityRepository = activityRepository,
                 weighInRepository = weighInRepository,
                 settingsRepository = settingsRepository,
-                automaticTargetsManager = automaticTargetsManager
+                automaticTargetsManager = automaticTargetsManager,
+                dailySummaryRepository = dailySummaryRepository
             ) as T
         }
     }

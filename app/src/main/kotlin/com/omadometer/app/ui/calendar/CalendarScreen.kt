@@ -251,17 +251,6 @@ private fun CalendarDayCell(
             )
 
             if (hasMeals && summary != null) {
-                if (!hasBurn) {
-                    Box(
-                        modifier = Modifier
-                            .size(5.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (overTarget) MaterialTheme.colorScheme.error
-                                else MaterialTheme.colorScheme.primary
-                            )
-                    )
-                }
                 Text(
                     text = PortionRatioEngine.formatCalories(summary.totalCalories),
                     fontSize = 10.sp,

@@ -682,4 +682,42 @@
     <string name="help_topic10_title">10. Exibição, idiomas, privacidade, feedback e atualizações</string>
     <string name="help_topic10_summary">Personalize idiomas, temas, formatos, cartões do painel, feedback e atualizações.</string>
     <string name="help_topic10_body">\u2022 Idioma e alimentos salvos: Em Ajustes \u2192 Aparência e exibição \u2192 Idioma, escolha Padrão do sistema ou qualquer um dos 12 idiomas suportados (incluindo layout RTL completo para hebraico e árabe). Ao mudar para um novo idioma, seus Alimentos salvos são traduzidos automaticamente usando seu provedor de IA ativo para que novas consultas correspondam perfeitamente, enquanto refeições e atividades registradas anteriormente permanecem no idioma original.\n\u2022 Personalizar exibição: Escolha tema Sistema / Claro / Escuro, unidades Métrico / Imperial / Sistema, relógio de 12 ou 24 horas, formato de data (DD/MM/AAAA ou MM/DD/AAAA) e ative ou desative quais cartões de métricas aparecem em Início e Visualização do dia.\n\u2022 Widgets da tela inicial: Adicione qualquer um dos 5 widgets do OMADometer à tela inicial do seu celular: Resumo nutricional (3\u00D72\u20134\u00D72), Calorias e líquido (2\u00D71\u20134\u00D71), Timer de jejum (2\u00D71), Calorias e jejum (4\u00D71) ou Peso e meta (2\u00D71\u20134\u00D71). Todos os widgets acompanham automaticamente o tema Claro/Escuro e o idioma ativo do app.\n\u2022 Privacidade local: Todos os registros de refeições, fotos, pesos, proporções salvas de alimentos e credenciais criptografadas ficam localmente no seu dispositivo. Nenhum banco de dados nutricional ou de peso na nuvem é usado.\n\u2022 Relatos de bugs e sugestões de recursos: Abra Ajustes \u2192 Relatar um bug / Sugerir recurso (abaixo de Ajuda) para enviar feedback diretamente pelo app, com até 3 capturas de tela opcionais, contato opcional e diagnósticos opcionais do dispositivo.\n\u2022 Atualizações: Use Verificar atualizações em Ajustes (ou a verificação automática ao abrir o app) para ver notas de lançamento no app, navegar em Ver versões anteriores quando estiver atualizado e baixar/instalar novas versões diretamente do GitHub.</string>
+
+    <!-- Lembrete de resumo diário e relatório de orientação com IA -->
+    <string name="notif_daily_summary_title">Resumo diário pronto</string>
+    <string name="notif_daily_summary_body">Abra o OMADometer para revisar seu dia (%s).</string>
+    <string name="settings_daily_summary_reminder_section">Lembrete de resumo diário</string>
+    <string name="settings_daily_summary_reminder_title">Notificação de resumo diário</string>
+    <string name="settings_daily_summary_reminder_desc">Controla apenas o lembrete agendado. O Resumo diário continua disponível em Início, Hoje e Calendário.</string>
+    <string name="settings_daily_summary_reminder_time">Horário do lembrete</string>
+    <string name="settings_daily_summary_picker">Selecionar horário do resumo diário</string>
+    <string name="daily_summary_title">Resumo diário</string>
+    <string name="daily_summary_home_generate_prompt">Toque para gerar um relatório de orientação com IA para hoje.</string>
+    <string name="daily_summary_home_empty_prompt">Registre uma refeição, atividade ou pesagem para gerar um relatório.</string>
+    <string name="daily_summary_banner_generate">Resumo diário</string>
+    <string name="daily_summary_view_action">Ver</string>
+    <string name="daily_summary_empty_message">Nada foi registrado para %s ainda. Registre pelo menos uma refeição, atividade ou pesagem antes de gerar um Resumo diário.</string>
+    <string name="daily_summary_confirm_generate_title">Gerar Resumo diário?</string>
+    <string name="daily_summary_confirm_regenerate_title">Regenerar Resumo diário?</string>
+    <string name="daily_summary_confirm_generate_builtin">Gerar um relatório de orientação com IA para %s usando seus últimos 7 dias e pesagens recentes? Isso usará 1 solicitação do seu limite diário de uso justo.</string>
+    <string name="daily_summary_confirm_generate_byok">Gerar um relatório de orientação com IA para %s usando seus últimos 7 dias e pesagens recentes? Isso usará 1 solicitação de IA com sua chave API ativa.</string>
+    <string name="daily_summary_confirm_regenerate_builtin">Substituir o Resumo diário salvo de %s por um novo relatório no idioma atual do app? Isso usará 1 solicitação do seu limite diário de uso justo.</string>
+    <string name="daily_summary_confirm_regenerate_byok">Substituir o Resumo diário salvo de %s por um novo relatório no idioma atual do app? Isso usará 1 solicitação de IA com sua chave API ativa.</string>
+    <string name="daily_summary_action_generate">Gerar</string>
+    <string name="daily_summary_action_regenerate">Regenerar</string>
+    <string name="daily_summary_delete_title">Excluir Resumo diário?</string>
+    <string name="daily_summary_delete_message">Remover o Resumo diário salvo de %s? Suas refeições, atividades e pesagens registradas não serão afetadas.</string>
+    <string name="daily_summary_generating_title">Gerando Resumo diário...</string>
+    <string name="daily_summary_generating_subtitle">Revisando suas refeições, cronograma, atividades e tendência de peso.</string>
+    <string name="daily_summary_generated_at">Gerado: %s</string>
+    <string name="daily_summary_stale_hint">Novos registros foram adicionados depois que este resumo foi gerado. Toque em Regenerar para atualizá-lo.</string>
+    <string name="daily_summary_section_overview">Visão rápida</string>
+    <string name="daily_summary_section_meals">Refeições do dia</string>
+    <string name="daily_summary_section_schedule_targets">Cronograma &amp; metas</string>
+    <string name="daily_summary_section_activity">Atividade &amp; recuperação</string>
+    <string name="daily_summary_section_weight_goal">Peso &amp; meta</string>
+    <string name="daily_summary_section_tips">Foco para amanhã</string>
+    <string name="help_topic11_title">11. Resumo diário (Relatório de orientação com IA)</string>
+    <string name="help_topic11_summary">Gere e salve relatórios diários de orientação com IA para hoje ou qualquer dia passado.</string>
+    <string name="help_topic11_body">O Resumo diário analisa um dia escolhido junto com seu histórico recente para oferecer feedback prático:\n\n\u2022 Como gerar: Abra o cartão Resumo diário em Início (abaixo de Peso) ou o banner Resumo diário em Hoje e em qualquer dia passado do Calendário (abaixo do banner do cronograma). Você precisa ter pelo menos uma refeição, atividade ou pesagem registrada naquele dia.\n\u2022 Estritamente até essa data: Gerar ou regenerar um relatório envia apenas dados daquele dia e dos 6 dias anteriores (refeições, atividades sem observações, cronogramas/metas) mais até 30 pesagens até essa data com datas e horários, e sua idade calculada (nunca sua data de nascimento).\n\u2022 Salvo localmente &amp; regenerar: Os relatórios gerados são salvos no seu dispositivo junto com a data e a hora em que foram criados. Se você registrar mais entradas depois, um aviso lembra que você pode regenerá-lo. Confirmar Gerar ou Regenerar usa 1 solicitação de IA.\n\u2022 Notificação de lembrete opcional: Em Ajustes \u2192 Configurações do usuário \u2192 Lembrete de resumo diário, defina um horário diário de notificação. Desativar a notificação nunca oculta o Resumo diário dentro do app.</string>
 </resources>

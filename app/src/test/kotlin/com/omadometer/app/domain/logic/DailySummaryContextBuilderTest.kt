@@ -1,0 +1,185 @@
+package com.omadometer.app.domain.logic
+
+import com.omadometer.app.data.local.ActivityEntity
+import com.omadometer.app.data.local.MealEntity
+import com.omadometer.app.data.local.MealItemEntity
+import com.omadometer.app.data.local.MealWithItems
+import com.omadometer.app.data.local.WeighInEntity
+import com.omadometer.app.domain.model.AppLanguage
+import com.omadometer.app.domain.model.BiologicalSex
+import com.omadometer.app.domain.model.DayScheduleAndTargets
+import com.omadometer.app.domain.model.NutritionTargets
+import com.omadometer.app.domain.model.OmadMode
+import com.omadometer.app.domain.model.OmadScheduleConfig
+import com.omadometer.app.domain.model.UserProfileConfig
+import java.time.LocalDate
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.double
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class DailySummaryContextBuilderTest {
+
+    private fun meal(
+        id: String,
+        dateIso: String,
+        minutes: Int,
+        title: String,
+        calories: Double,
+        protein: Double,
+        carbs: Double,
+        fat: Double
+    ) = MealWithItems(
+        meal = MealEntity(
+            id = id,
+            dateIso = dateIso,
+            timestampEpochMs = 1_000L,
+            minutesOfDay = minutes,
+            title = title,
+            thumbnailPath = null,
+            sourceType = "TEXT_BATCH"
+        ),
+        items = listOf(
+            MealItemEntity(
+                id = "${id}_i1",
+                mealId = id,
+                sortOrder = 0,
+                name = "Grilled Beef",
+                friendlyUnit = "serving",
+                baselineFriendlyAmount = 1.0,
+                detailedUnit = "g",
+                baselineDetailedAmount = 200.0,
+                baselineCalories = calories,
+                baselineProteinGrams = protein,
+                baselineCarbsGrams = carbs,
+                baselineFatGrams = fat,
+                scaleFactor = 1.0
+            )
+        )
+    )
+
+    @Test
+    fun buildContextJson_slicesStrictlyToTargetDateAndOmitsDobAndActivityNotes() {
+        val targetDate = LocalDate.of(2026, 12, 10)
+        val weighIns = (1..35).map { day ->
+            val d = targetDate.minusDays((35 - day).toLong())
+            WeighInEntity(
+                id = "w$day",
+                dateIso = d.toString(),
+                timestampEpochMs = day.toLong(),
+                minutesOfDay = 8 * 60,
+                weightKg = 90.0 - day * 0.1
+            )
+        } + WeighInEntity(
+            id = "w_future",
+            dateIso = "2026-12-11",
+            timestampEpochMs = 999L,
+            minutesOfDay = 8 * 60,
+            weightKg = 70.0
+        )
+
+        val jsonStr = DailySummaryContextBuilder.buildContextJson(
+            DailySummaryContextInput(
+                targetDate = targetDate,
+                todayDate = LocalDate.of(2026, 12, 15),
+                mealsInWindow = listOf(
+                    meal("m_prev", "2026-12-09", 18 * 60, "Yesterday Dinner", 1200.0, 100.0, 80.0, 50.0),
+                    meal("m_today", "2026-12-10", 17 * 60, "Today OMAD", 1600.0, 140.0, 100.0, 60.0),
+                    meal("m_future", "2026-12-11", 17 * 60, "FUTURE_MEAL_SECRET", 9999.0, 9.0, 9.0, 9.0)
+                ),
+                lastMealBeforeTargetDate = MealEntity(
+                    id = "m_prev",
+                    dateIso = "2026-12-09",
+                    timestampEpochMs = 1_000L,
+                    minutesOfDay = 18 * 60,
+                    title = "Yesterday Dinner",
+                    thumbnailPath = null,
+                    sourceType = "TEXT_BATCH"
+                ),
+                activitiesInWindow = listOf(
+                    ActivityEntity(
+                        id = "a1",
+                        dateIso = "2026-12-10",
+                        timestampEpochMs = 2_000L,
+                        minutesOfDay = 10 * 60,
+                        title = "Morning Run",
+                        caloriesBurned = 350.0,
+                        notes = "SECRET_LONG_ACTIVITY_NOTE"
+                    ),
+                    ActivityEntity(
+                        id = "a_future",
+                        dateIso = "2026-12-12",
+                        timestampEpochMs = 3_000L,
+                        minutesOfDay = 10 * 60,
+                        title = "FUTURE_RUN_SECRET",
+                        caloriesBurned = 999.0,
+                        notes = "FUTURE_NOTE"
+                    )
+                ),
+                recentWeighInsUpToTarget = weighIns,
+                snapshotsInWindow = mapOf(
+                    "2026-12-10" to DayScheduleAndTargets(
+                        dateIso = "2026-12-10",
+                        mode = OmadMode.EATING_WINDOW,
+                        startMinutesOfDay = 16 * 60,
+                        endMinutesOfDay = 19 * 60,
+                        targets = NutritionTargets(
+                            calories = 1800,
+                            proteinGrams = 150,
+                            carbsGrams = 150,
+                            fatGrams = 60,
+                            caloriesBurned = 300
+                        )
+                    )
+                ),
+                liveScheduleForToday = OmadScheduleConfig(mode = OmadMode.OFF),
+                liveTargetsForToday = NutritionTargets(calories = 5000),
+                userProfile = UserProfileConfig(
+                    heightCm = 180.0,
+                    birthDateIso = "1996-05-01",
+                    sex = BiologicalSex.MALE,
+                    desiredWeightKg = 80.0
+                ),
+                isImperial = false,
+                targetLanguage = AppLanguage.EN
+            )
+        )
+
+        // Privacy & strict date-slicing assertions
+        assertFalse("birthDateIso must never be sent", jsonStr.contains("1996-05-01"))
+        assertFalse("birth_date key must never be sent", jsonStr.contains("birth_date"))
+        assertFalse("activity notes must never be sent", jsonStr.contains("SECRET_LONG_ACTIVITY_NOTE"))
+        assertFalse("activity notes key must never be sent", jsonStr.contains("\"notes\""))
+        assertFalse("future meal must be excluded", jsonStr.contains("FUTURE_MEAL_SECRET"))
+        assertFalse("future activity must be excluded", jsonStr.contains("FUTURE_RUN_SECRET"))
+        assertFalse("future weigh-in must be excluded", jsonStr.contains("2026-12-11"))
+        assertFalse("live today targets must not leak into past date", jsonStr.contains("5000"))
+
+        val root = Json.parseToJsonElement(jsonStr).jsonObject
+        assertEquals("2026-12-10", root["target_date"]!!.jsonPrimitive.content)
+        assertEquals(30, root["profile"]!!.jsonObject["age_years"]!!.jsonPrimitive.int)
+
+        val targetSummary = root["target_day_summary"]!!.jsonObject
+        assertEquals(23.0, targetSummary["fast_hours_before_first_meal"]!!.jsonPrimitive.double, 0.01)
+        assertEquals(1600.0, targetSummary["totals"]!!.jsonObject["calories_eaten"]!!.jsonPrimitive.double, 0.01)
+        assertEquals(350.0, targetSummary["totals"]!!.jsonObject["calories_burned"]!!.jsonPrimitive.double, 0.01)
+        assertEquals(1250.0, targetSummary["totals"]!!.jsonObject["net_calories"]!!.jsonPrimitive.double, 0.01)
+        assertEquals(-200.0, targetSummary["target_deltas"]!!.jsonObject["calories_diff"]!!.jsonPrimitive.double, 0.01)
+        assertTrue(targetSummary["eating_window_adherence"]!!.jsonPrimitive.content.contains("inside eating window"))
+
+        val weighInHistory = root["weigh_in_history_up_to_target"]!!.jsonArray
+        assertEquals(30, weighInHistory.size)
+        assertEquals("2026-12-10", weighInHistory.last().jsonObject["date"]!!.jsonPrimitive.content)
+        assertEquals("08:00", weighInHistory.last().jsonObject["time"]!!.jsonPrimitive.content)
+
+        val sevenDay = root["seven_day_context"]!!.jsonObject
+        assertEquals(2, sevenDay["logged_meal_days_count"]!!.jsonPrimitive.int)
+        assertEquals(1400.0, sevenDay["avg_daily_calories_eaten_on_logged_days"]!!.jsonPrimitive.double, 0.01)
+    }
+}

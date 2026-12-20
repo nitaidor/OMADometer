@@ -119,6 +119,12 @@ private fun rememberHelpTopics(): List<HelpTopic> = listOf(
         summary = stringResource(R.string.help_topic10_summary),
         icon = Icons.Default.Settings,
         body = stringResource(R.string.help_topic10_body)
+    ),
+    HelpTopic(
+        title = stringResource(R.string.help_topic11_title),
+        summary = stringResource(R.string.help_topic11_summary),
+        icon = Icons.Default.AutoAwesome,
+        body = stringResource(R.string.help_topic11_body)
     )
 )
 

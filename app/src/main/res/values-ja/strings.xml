@@ -676,4 +676,42 @@
     <string name="help_topic10_title">10. 表示、言語、プライバシー、フィードバック &amp; アップデート</string>
     <string name="help_topic10_summary">言語、テーマ、表示形式、ダッシュボードカード、フィードバック、アップデートをカスタマイズ。</string>
     <string name="help_topic10_body">\u2022 言語と保存済み食品: 設定 \u2192 外観と表示 \u2192 言語 から「システムのデフォルト」または対応する12言語（ヘブライ語・アラビア語の完全 RTL レイアウト含む）を選べます。新しい言語に切り替えると、保存済み食品が有効な AI プロバイダーによって自動翻訳され、新しい検索も自然に一致します。過去に記録された食事や運動は元の言語のまま残ります。\n\u2022 表示のカスタマイズ: テーマ（システム / ライト / ダーク）、単位系（メートル法 / ヤード・ポンド法 / システム）、12時間・24時間表示、日付形式（DD/MM/YYYY または MM/DD/YYYY）、ホームと日別ビューに表示するカードを選択できます。\n\u2022 ホーム画面ウィジェット: 5種類の OMADometer ウィジェットをホーム画面に追加できます: 栄養サマリー（3\u00D72\u20134\u00D72）、摂取・正味カロリー（2\u00D71\u20134\u00D71）、断食タイマー（2\u00D71）、カロリーと断食（4\u00D71）、体重と目標（2\u00D71\u20134\u00D71）。すべてのウィジェットは端末のライト/ダークテーマとアプリの言語設定に自動追従します。\n\u2022 ローカルプライバシー: すべての食事記録、写真、体重、保存済み食品換算比、暗号化された認証情報は端末内にローカル保存されます。栄養や体重のクラウドデータベースは使用しません。\n\u2022 不具合報告と機能提案: 設定 \u2192 不具合の報告 / 機能の提案（ヘルプの下）からアプリ内で直接フィードバックを送信できます。最大3枚のスクリーンショット、任意の連絡先、任意で端末診断情報を含められます。\n\u2022 アップデート: 設定の「アップデートを確認」（またはアプリ起動時の自動チェック）からアプリ内のリリースノートを確認でき、最新の場合は「過去のリリースを見る」を閲覧し、GitHub から新しいリリースを直接ダウンロード・インストールできます。</string>
+
+    <!-- Daily Summary Reminder & AI Coaching Report -->
+    <string name="notif_daily_summary_title">1日のまとめが完成しました</string>
+    <string name="notif_daily_summary_body">OMADometer を開いて %s の記録を振り返りましょう。</string>
+    <string name="settings_daily_summary_reminder_section">1日のまとめリマインダー</string>
+    <string name="settings_daily_summary_reminder_title">1日のまとめ通知</string>
+    <string name="settings_daily_summary_reminder_desc">スケジュール通知のみを制御します。1日のまとめはホーム、今日、カレンダーからいつでも利用できます。</string>
+    <string name="settings_daily_summary_reminder_time">リマインダー時刻</string>
+    <string name="settings_daily_summary_picker">1日のまとめの時刻を選択</string>
+    <string name="daily_summary_title">1日のまとめ</string>
+    <string name="daily_summary_home_generate_prompt">タップして今日の AI コーチングレポートを作成します。</string>
+    <string name="daily_summary_home_empty_prompt">食事、運動、または体重を記録するとレポートを作成できます。</string>
+    <string name="daily_summary_banner_generate">1日のまとめ</string>
+    <string name="daily_summary_view_action">表示</string>
+    <string name="daily_summary_empty_message">%s にはまだ記録がありません。1日のまとめを作成する前に、食事、運動、または体重を1件以上記録してください。</string>
+    <string name="daily_summary_confirm_generate_title">1日のまとめを作成しますか？</string>
+    <string name="daily_summary_confirm_regenerate_title">1日のまとめを再生成しますか？</string>
+    <string name="daily_summary_confirm_generate_builtin">直近7日間と最近の体重記録をもとに、%s の AI コーチングレポートを作成しますか？1日のフェアユース枠を1回分使用します。</string>
+    <string name="daily_summary_confirm_generate_byok">直近7日間と最近の体重記録をもとに、%s の AI コーチングレポートを作成しますか？有効な API キーで AI リクエストを1回使用します。</string>
+    <string name="daily_summary_confirm_regenerate_builtin">%s の保存済み1日のまとめを、現在のアプリ言語で新しく作成したレポートに置き換えますか？1日のフェアユース枠を1回分使用します。</string>
+    <string name="daily_summary_confirm_regenerate_byok">%s の保存済み1日のまとめを、現在のアプリ言語で新しく作成したレポートに置き換えますか？有効な API キーで AI リクエストを1回使用します。</string>
+    <string name="daily_summary_action_generate">作成</string>
+    <string name="daily_summary_action_regenerate">再生成</string>
+    <string name="daily_summary_delete_title">1日のまとめを削除しますか？</string>
+    <string name="daily_summary_delete_message">%s の保存済み1日のまとめを削除しますか？記録済みの食事、運動、体重には影響しません。</string>
+    <string name="daily_summary_generating_title">1日のまとめを作成中...</string>
+    <string name="daily_summary_generating_subtitle">食事、スケジュール、運動、体重の推移を確認しています。</string>
+    <string name="daily_summary_generated_at">作成日時: %s</string>
+    <string name="daily_summary_stale_hint">このまとめの作成後に新しい記録が追加されました。再生成をタップして更新してください。</string>
+    <string name="daily_summary_section_overview">クイック概要</string>
+    <string name="daily_summary_section_meals">1日の食事</string>
+    <string name="daily_summary_section_schedule_targets">スケジュール &amp; 目標</string>
+    <string name="daily_summary_section_activity">活動 &amp; 回復</string>
+    <string name="daily_summary_section_weight_goal">体重 &amp; 目標</string>
+    <string name="daily_summary_section_tips">明日のフォーカス</string>
+    <string name="help_topic11_title">11. 1日のまとめ（AI コーチングレポート）</string>
+    <string name="help_topic11_summary">今日や過去の日の AI コーチングレポートを作成して保存できます。</string>
+    <string name="help_topic11_body">1日のまとめは、指定した1日と直近の履歴をもとに実用的なフィードバックを提供します:\n\n\u2022 作成方法: ホームの「1日のまとめ」カード（体重の下）、または「今日」タブとカレンダーの過去日の「1日のまとめ」バナー（スケジュールバナーの下）を開きます。その日に食事、運動、または体重の記録が1件以上必要です。\n\u2022 その日付までのデータのみ使用: 作成・再生成時に送信されるのは、その日と直前6日間のデータ（食事、メモを除く運動、スケジュール/目標）、その日付までの最大30件の体重記録（日時付き）、および算出された年齢のみです（生年月日は送信されません）。\n\u2022 ローカル保存 &amp; 再生成: 作成されたレポートは作成日時とともに端末内に保存されます。後から記録を追加した場合は、再生成できる旨のヒントが表示されます。「作成」または「再生成」を確定すると AI リクエストを1回使用します。\n\u2022 任意のリマインダー通知: 設定 \u2192 ユーザー設定 \u2192 1日のまとめリマインダー から毎日の通知時刻を設定できます。通知をオフにしても、アプリ内の1日のまとめが非表示になることはありません。</string>
 </resources>

@@ -255,11 +255,35 @@ class ClaudeFoodClient(
         return decodeJson(jsonText)
     }
 
+    override suspend fun generateDailySummary(
+        apiKey: String,
+        summaryContextJson: String,
+        targetLanguage: AppLanguage,
+        isImperial: Boolean,
+        provider: AiProvider
+    ): DailySummaryDto {
+        val content = buildJsonArray {
+            add(buildJsonObject {
+                put("type", "text")
+                put("text", AiPrompts.dailySummaryUser(summaryContextJson))
+            })
+        }
+        val jsonText = executeStructuredToolCall(
+            apiKey = apiKey,
+            systemInstruction = AiPrompts.dailySummarySystem(targetLanguage, isImperial),
+            userContent = content,
+            schema = GeminiSchemas.dailySummarySchema(targetLanguage),
+            maxTokens = 4096
+        )
+        return decodeJson(jsonText)
+    }
+
     private suspend fun executeStructuredToolCall(
         apiKey: String,
         systemInstruction: String,
         userContent: JsonArray,
-        schema: JsonObject
+        schema: JsonObject,
+        maxTokens: Int = 2048
     ): String = withContext(Dispatchers.IO) {
         val trimmedKey = apiKey.trim()
         if (trimmedKey.isEmpty()) {
@@ -276,7 +300,7 @@ class ClaudeFoodClient(
         for (candidateModel in modelsToTry) {
             val payload = buildJsonObject {
                 put("model", candidateModel)
-                put("max_tokens", 2048)
+                put("max_tokens", maxTokens)
                 put("temperature", 0.2)
                 put("system", systemInstruction)
                 put("messages", buildJsonArray {

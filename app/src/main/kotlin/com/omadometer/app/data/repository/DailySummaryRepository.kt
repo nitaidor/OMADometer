@@ -1,0 +1,189 @@
+package com.omadometer.app.data.repository
+
+import com.omadometer.app.R
+import com.omadometer.app.data.local.ActivityDao
+import com.omadometer.app.data.local.DailyDaySnapshotDao
+import com.omadometer.app.data.local.DailySummaryDao
+import com.omadometer.app.data.local.DailySummaryEntity
+import com.omadometer.app.data.local.MealDao
+import com.omadometer.app.data.local.OmadDatabase
+import com.omadometer.app.data.local.WeighInDao
+import com.omadometer.app.data.preferences.SettingsRepository
+import com.omadometer.app.data.remote.FoodAiClient
+import com.omadometer.app.data.remote.GeminiApiException
+import com.omadometer.app.data.remote.GeminiErrorKind
+import com.omadometer.app.domain.logic.DailySummaryContextBuilder
+import com.omadometer.app.domain.logic.DailySummaryContextInput
+import com.omadometer.app.domain.logic.UnitConverter
+import com.omadometer.app.domain.model.AiAccessMode
+import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.AppLanguage
+import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+class DailySummaryRepository(
+    database: OmadDatabase,
+    private val settingsRepository: SettingsRepository,
+    private val foodAiClient: FoodAiClient,
+    private val dailySummaryDao: DailySummaryDao = database.dailySummaryDao(),
+    private val mealDao: MealDao = database.mealDao(),
+    private val activityDao: ActivityDao = database.activityDao(),
+    private val weighInDao: WeighInDao = database.weighInDao(),
+    private val snapshotDao: DailyDaySnapshotDao = database.dailyDaySnapshotDao()
+) {
+    private val json = Json { ignoreUnknownKeys = true }
+
+    fun observeSummary(dateIso: String): Flow<DailySummaryEntity?> =
+        dailySummaryDao.observeSummary(dateIso)
+
+    suspend fun getSummary(dateIso: String): DailySummaryEntity? =
+        dailySummaryDao.getSummary(dateIso)
+
+    suspend fun deleteSummary(dateIso: String) {
+        dailySummaryDao.deleteSummary(dateIso)
+    }
+
+    suspend fun hasAnyEntriesForDate(dateIso: String): Boolean {
+        return mealDao.countMealsForDate(dateIso) > 0 ||
+            activityDao.countActivitiesForDate(dateIso) > 0 ||
+            weighInDao.countWeighInsForDate(dateIso) > 0
+    }
+
+    suspend fun generateAndSaveSummary(
+        dateIso: String,
+        todayDate: LocalDate = LocalDate.now()
+    ): DailySummaryEntity {
+        val targetDate = LocalDate.parse(dateIso)
+        require(!targetDate.isAfter(todayDate)) { "Cannot generate Daily Summary for a future date." }
+
+        val settings = settingsRepository.getCurrentSettings()
+        val activeKeyPair = settingsRepository.getActiveApiKeyWithProvider()
+            ?: throw GeminiApiException(
+                kind = GeminiErrorKind.MISSING_API_KEY,
+                message = "No active AI credentials configured."
+            )
+        val (provider, apiKey) = activeKeyPair
+
+        val windowStartIso = targetDate.minusDays((DailySummaryContextBuilder.WINDOW_DAYS - 1).toLong()).toString()
+        val targetIso = targetDate.toString()
+
+        val mealsInWindow = mealDao.getMealsWithItemsInRange(windowStartIso, targetIso)
+        val lastMealBeforeTarget = mealDao.getLastMealBeforeDate(targetIso)
+        val activitiesInWindow = activityDao.getActivitiesInRange(windowStartIso, targetIso)
+        val recentWeighIns = weighInDao.getLastWeighInsUpToDate(
+            endDateIso = targetIso,
+            limit = DailySummaryContextBuilder.MAX_WEIGH_INS
+        )
+        val snapshots = snapshotDao.getSnapshotsInRange(windowStartIso, targetIso)
+            .associate { it.dateIso to it.toDomain() }
+
+        val effectiveLang = settings.languagePreference.resolveEffective()
+        val isImperial = UnitConverter.isImperial(settings.measurementUnit)
+
+        val contextJson = DailySummaryContextBuilder.buildContextJson(
+            DailySummaryContextInput(
+                targetDate = targetDate,
+                todayDate = todayDate,
+                mealsInWindow = mealsInWindow,
+                lastMealBeforeTargetDate = lastMealBeforeTarget,
+                activitiesInWindow = activitiesInWindow,
+                recentWeighInsUpToTarget = recentWeighIns,
+                snapshotsInWindow = snapshots,
+                liveScheduleForToday = settings.omadSchedule,
+                liveTargetsForToday = settings.targets,
+                userProfile = settings.userProfile,
+                isImperial = isImperial,
+                targetLanguage = effectiveLang
+            )
+        )
+
+        val dto = try {
+            foodAiClient.generateDailySummary(
+                apiKey = apiKey,
+                summaryContextJson = contextJson,
+                targetLanguage = effectiveLang,
+                isImperial = isImperial,
+                provider = provider
+            )
+        } catch (e: GeminiApiException) {
+            syncActiveKeyStatus(e.kind, e.message)
+            throw e
+        }
+
+        syncActiveKeyStatus(null, null)
+
+        val tipsCleaned = dto.actionableTips
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+
+        val entity = DailySummaryEntity(
+            dateIso = targetIso,
+            headline = dto.headline.trim(),
+            overview = dto.overview.trim(),
+            dailyMeals = dto.dailyMeals.trim(),
+            scheduleAndTargets = dto.scheduleAndTargets.trim(),
+            activity = dto.activity?.trim()?.takeIf { it.isNotEmpty() },
+            weightAndGoal = dto.weightAndGoal?.trim()?.takeIf { it.isNotEmpty() },
+            actionableTipsJson = json.encodeToString(tipsCleaned),
+            generatedAtEpochMs = System.currentTimeMillis(),
+            languageCode = effectiveLang.code.ifBlank { AppLanguage.EN.code }
+        )
+        dailySummaryDao.upsertSummary(entity)
+        return entity
+    }
+
+    private suspend fun syncActiveKeyStatus(kind: GeminiErrorKind?, message: String?) {
+        val currentSettings = settingsRepository.getCurrentSettings()
+        val ctx = settingsRepository.currentLocalizedContext()
+        if (currentSettings.aiAccessMode == AiAccessMode.BUILT_IN) {
+            when (kind) {
+                null -> settingsRepository.updateBuiltInAiStatus(
+                    status = ApiKeyValidationStatus.VALID,
+                    message = ctx.getString(R.string.vm_account_verified)
+                )
+                GeminiErrorKind.UNAUTHORIZED -> settingsRepository.updateBuiltInAiStatus(
+                    status = ApiKeyValidationStatus.INVALID,
+                    message = message ?: ctx.getString(R.string.vm_invalid_credentials)
+                )
+                GeminiErrorKind.RATE_LIMITED -> settingsRepository.updateBuiltInAiStatus(
+                    status = ApiKeyValidationStatus.RATE_LIMITED,
+                    message = message ?: ctx.getString(R.string.vm_daily_fair_use_reached)
+                )
+                else -> Unit
+            }
+            return
+        }
+        val activeId = currentSettings.activeApiKeyId ?: return
+        when (kind) {
+            null -> settingsRepository.updateApiKeyStatus(
+                id = activeId,
+                status = ApiKeyValidationStatus.VALID,
+                message = ctx.getString(R.string.vm_key_valid_working)
+            )
+            GeminiErrorKind.UNAUTHORIZED -> settingsRepository.updateApiKeyStatus(
+                id = activeId,
+                status = ApiKeyValidationStatus.INVALID,
+                message = message ?: ctx.getString(R.string.vm_key_rejected)
+            )
+            GeminiErrorKind.RATE_LIMITED -> settingsRepository.updateApiKeyStatus(
+                id = activeId,
+                status = ApiKeyValidationStatus.RATE_LIMITED,
+                message = message ?: ctx.getString(R.string.vm_rate_limit_reached)
+            )
+            else -> Unit
+        }
+    }
+
+    companion object {
+        private val tipsJson = Json { ignoreUnknownKeys = true }
+
+        fun parseActionableTips(entity: DailySummaryEntity): List<String> =
+            runCatching {
+                tipsJson.decodeFromString<List<String>>(entity.actionableTipsJson)
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+            }.getOrDefault(emptyList())
+    }
+}

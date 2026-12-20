@@ -255,4 +255,48 @@ class CloudProxyFoodAiClientTest {
         assertEquals(404, thrown?.httpStatus)
         assertEquals("OMADometer AI server error (HTTP 404): Unknown AI route.", thrown?.message)
     }
+
+    @Test
+    fun dailySummaryEndpoint_sendsContextLanguageUnitsAndUpdatesQuota() = runTest {
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                {
+                  "data": {
+                    "headline": "Steady OMAD Progress",
+                    "overview": "Great discipline today.",
+                    "daily_meals": "Balanced meal with high protein.",
+                    "schedule_and_targets": "Inside your 2-hour window.",
+                    "activity": "Morning run paired well with dinner.",
+                    "weight_and_goal": null,
+                    "actionable_tips": ["Keep protein high", "Walk after dinner"]
+                  },
+                  "quota": {"used": 9, "limit": 30}
+                }
+                """.trimIndent()
+            )
+        )
+
+        var recordedQuota: Pair<Int, Int>? = null
+        val client = CloudProxyFoodAiClient(
+            baseUrl = server.url("/").toString(),
+            onQuotaUpdated = { u, l -> recordedQuota = u to l }
+        )
+        val dto = client.generateDailySummary(
+            apiKey = "cred",
+            summaryContextJson = """{"target_date":"2026-12-10"}""",
+            targetLanguage = AppLanguage.HE,
+            isImperial = true,
+            provider = AiProvider.BUILT_IN
+        )
+        val req = server.takeRequest()
+        assertEquals("/ai/daily-summary", req.path)
+        assertEquals("Basic cred", req.getHeader("Authorization"))
+        val body = req.body.readUtf8()
+        assertTrue(body.contains("\"summary_context_json\""))
+        assertTrue(body.contains("\"language\":\"he\""))
+        assertTrue(body.contains("\"units\":\"imperial\""))
+        assertEquals("Steady OMAD Progress", dto.headline)
+        assertEquals(9 to 30, recordedQuota)
+    }
 }

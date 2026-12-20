@@ -70,7 +70,9 @@ private data class OmadSchedulePayload(
     val notifyBeforeWindowCloseEnabled: Boolean = false,
     val windowCloseLeadMinutes: List<Int> = listOf(15),
     val notifyWeighInEnabled: Boolean = false,
-    val weighInReminderMinutesOfDay: Int = 8 * 60
+    val weighInReminderMinutesOfDay: Int = 8 * 60,
+    val notifyDailySummaryEnabled: Boolean = false,
+    val dailySummaryReminderMinutesOfDay: Int = 21 * 60
 ) {
     fun toDomain() = OmadScheduleConfig(
         mode = mode,
@@ -83,7 +85,9 @@ private data class OmadSchedulePayload(
         notifyBeforeWindowCloseEnabled = notifyBeforeWindowCloseEnabled,
         windowCloseLeadMinutes = windowCloseLeadMinutes,
         notifyWeighInEnabled = notifyWeighInEnabled,
-        weighInReminderMinutesOfDay = weighInReminderMinutesOfDay
+        weighInReminderMinutesOfDay = weighInReminderMinutesOfDay,
+        notifyDailySummaryEnabled = notifyDailySummaryEnabled,
+        dailySummaryReminderMinutesOfDay = dailySummaryReminderMinutesOfDay
     )
 
     companion object {
@@ -98,7 +102,9 @@ private data class OmadSchedulePayload(
             notifyBeforeWindowCloseEnabled = config.notifyBeforeWindowCloseEnabled,
             windowCloseLeadMinutes = config.windowCloseLeadMinutes,
             notifyWeighInEnabled = config.notifyWeighInEnabled,
-            weighInReminderMinutesOfDay = config.weighInReminderMinutesOfDay
+            weighInReminderMinutesOfDay = config.weighInReminderMinutesOfDay,
+            notifyDailySummaryEnabled = config.notifyDailySummaryEnabled,
+            dailySummaryReminderMinutesOfDay = config.dailySummaryReminderMinutesOfDay
         )
     }
 }

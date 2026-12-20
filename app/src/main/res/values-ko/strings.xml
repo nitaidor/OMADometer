@@ -64,8 +64,8 @@
 
     <!-- Fasting Timer -->
     <string name="timer_off_headline">단식 일정 꺼짐</string>
-    <string name="timer_off_countdown">활성화된 시간 창 없음</string>
-    <string name="timer_off_subtitle">설정에서 OMAD 또는 식사 시간 창을 켜세요</string>
+    <string name="timer_off_countdown">활성화된 식사 시간 없음</string>
+    <string name="timer_off_subtitle">설정에서 OMAD 또는 식사 가능 시간을 켜세요</string>
     <string name="timer_meal_now_headline">OMAD 식사 시간</string>
     <string name="timer_meal_now_countdown">현재 OMAD 진행 중</string>
     <string name="timer_scheduled_at">%s 예정</string>
@@ -74,24 +74,24 @@
     <string name="timer_fasting_headline">단식 중</string>
     <string name="timer_meal_in">식사까지 %s</string>
     <string name="timer_daily_omad_at">매일 OMAD: %s</string>
-    <string name="timer_eating_window_range">식사 시간 창: %1$s \u2013 %2$s</string>
-    <string name="timer_window_open_headline">식사 시간 창 열림</string>
+    <string name="timer_eating_window_range">식사 가능 시간: %1$s \u2013 %2$s</string>
+    <string name="timer_window_open_headline">식사 가능 시간 진행 중</string>
     <string name="timer_closes_in">종료까지 %s</string>
     <string name="timer_window_opens_in">시작까지 %s</string>
 
     <!-- Notifications -->
     <string name="notif_channel_name">OMAD 및 체중 측정 알림</string>
-    <string name="notif_channel_desc">OMAD 식사 전, 식사 시간 창 시작/종료, 매일 체중 측정 알림을 보냅니다</string>
+    <string name="notif_channel_desc">OMAD 식사 전, 식사 가능 시간 시작/종료, 매일 체중 측정 알림을 보냅니다</string>
     <string name="notif_default_body">일정 알림</string>
     <string name="notif_omad_title">OMAD 식사 알림</string>
     <string name="notif_omad_now">OMAD 식사 시간(%s)입니다.</string>
     <string name="notif_omad_soon">OMAD 식사(%1$s)까지 %2$d분 남았습니다.</string>
-    <string name="notif_window_open_title">식사 시간 창 시작</string>
-    <string name="notif_window_open_now">식사 시간 창(%s)이 열렸습니다.</string>
-    <string name="notif_window_open_soon">식사 시간 창이 %1$d분 후(%2$s)에 열립니다.</string>
-    <string name="notif_window_close_title">식사 시간 창 종료</string>
-    <string name="notif_window_close_now">식사 시간 창(%s)이 닫혔습니다.</string>
-    <string name="notif_window_close_soon">식사 시간 창이 %1$d분 후(%2$s)에 닫힙니다.</string>
+    <string name="notif_window_open_title">식사 가능 시간 시작</string>
+    <string name="notif_window_open_now">식사 가능 시간(%s)이 시작되었습니다.</string>
+    <string name="notif_window_open_soon">식사 가능 시간이 %1$d분 후(%2$s)에 시작됩니다.</string>
+    <string name="notif_window_close_title">식사 가능 시간 종료</string>
+    <string name="notif_window_close_now">식사 가능 시간(%s)이 종료되었습니다.</string>
+    <string name="notif_window_close_soon">식사 가능 시간이 %1$d분 후(%2$s)에 종료됩니다.</string>
     <string name="notif_weighin_title">매일 체중 측정 알림</string>
     <string name="notif_weighin_body">오늘의 체중을 기록할 시간입니다(%s).</string>
 
@@ -253,8 +253,8 @@
     <string name="timeline_add_weigh_in">+ 체중 기록</string>
     <string name="timeline_fasting_off">단식 일정: 꺼짐</string>
     <string name="timeline_omad_meal_at">OMAD 식사 시간: %s</string>
-    <string name="timeline_eating_window_at">식사 시간 창: %1$s \u2013 %2$s</string>
-    <string name="timeline_band_eating_window">식사 시간 창</string>
+    <string name="timeline_eating_window_at">식사 가능 시간: %1$s \u2013 %2$s</string>
+    <string name="timeline_band_eating_window">식사 가능 시간</string>
     <string name="timeline_band_omad">OMAD</string>
 
     <!-- Camera & Photo Review -->
@@ -451,17 +451,17 @@
     <string name="settings_omad_section">OMAD 및 단식 일정</string>
     <string name="settings_omad_off">꺼짐</string>
     <string name="settings_omad_single">OMAD</string>
-    <string name="settings_omad_window">시간 창</string>
-    <string name="settings_omad_off_desc">단식 타이머와 식사/시간 창 알림이 꺼져 있습니다.</string>
+    <string name="settings_omad_window">식사 시간</string>
+    <string name="settings_omad_off_desc">단식 타이머와 식사/식사 가능 시간 알림이 꺼져 있습니다.</string>
     <string name="settings_daily_omad_time">매일 OMAD 식사 시간</string>
     <string name="settings_notify_before_meal">식사 전 알림</string>
-    <string name="settings_window_starts">시간 창 시작</string>
-    <string name="settings_window_closes">시간 창 종료</string>
-    <string name="settings_notify_before_window_start">시간 창 시작 전 알림</string>
-    <string name="settings_notify_before_window_close">시간 창 종료 전 알림</string>
+    <string name="settings_window_starts">식사 시작 시간</string>
+    <string name="settings_window_closes">식사 종료 시간</string>
+    <string name="settings_notify_before_window_start">식사 시작 전 알림</string>
+    <string name="settings_notify_before_window_close">식사 종료 전 알림</string>
     <string name="settings_omad_meal_picker">OMAD 식사 시간</string>
-    <string name="settings_window_start_picker">식사 시간 창 시작</string>
-    <string name="settings_window_close_picker">식사 시간 창 종료</string>
+    <string name="settings_window_start_picker">식사 가능 시간 시작</string>
+    <string name="settings_window_close_picker">식사 가능 시간 종료</string>
     <string name="settings_weighin_picker">매일 체중 측정 알림</string>
     <string name="settings_lead_minutes_chip">%d분 전</string>
     <string name="settings_unset">미설정</string>
@@ -665,15 +665,53 @@
     <string name="help_topic7_summary">수동으로 목표를 설정하거나 신체 정보로 AI가 목표를 다시 계산하도록 하세요.</string>
     <string name="help_topic7_body">설정 \u2192 사용자 설정 \u2192 일일 영양 목표에서 섭취 칼로리, 단백질, 탄수화물, 지방 및 소모 칼로리 목표를 설정할 수 있습니다. 추적하지 않을 항목은 비워 두세요.\n\n\u2022 자동 목표 (AI): 자동 목표를 선택하면 활성 AI 제공업체가 체중, 키, 나이(생년월일), 성별 및 목표 체중을 바탕으로 권장 일일 섭취량 및 활동 소모 목표를 계산합니다.\n\u2022 자동 업데이트: 자동 목표가 켜진 상태에서 새 체중을 기록하거나 키, 생년월일, 성별 또는 목표 체중을 수정하면 백그라운드에서 목표가 자동으로 업데이트됩니다.\n\u2022 과거 기록 보존: 오늘 목표를 업데이트해도 지난 날짜는 절대 변경되지 않으며, 과거의 모든 날짜는 당시 적용되었던 목표와 단식 일정을 그대로 유지합니다.</string>
 
-    <string name="help_topic8_title">8. OMAD 타이머, 식사 시간 창 및 알림</string>
-    <string name="help_topic8_summary">OMAD 식사 시간, 식사 시간 창 및 체중 측정 알림을 설정하세요.</string>
-    <string name="help_topic8_body">설정 \u2192 사용자 설정 \u2192 OMAD 및 단식 일정에서 단식 방식을 선택하세요:\n\n\u2022 OMAD 식사: 매일 식사 시간을 하나 지정하면 홈에 실시간 카운트다운이 표시되고 선택적으로 사전 알림(5~60분 전)을 받을 수 있습니다.\n\u2022 식사 시간 창: 시작 및 종료 시간(자정을 넘기는 야간 시간 창 포함)을 설정하고 시작 전과 종료 전에 각각 별도의 알림을 설정하세요.\n\u2022 매일 체중 측정 알림: 체중 측정 알림에서 원하는 시간에 매일 알림을 받도록 설정할 수 있습니다.\n\u2022 정확한 알람 권한: 최신 Android / Samsung 기기에서 알람 및 리마인더 허용 안내가 표시되면 허용을 탭하여 화면이 잠겨 있을 때도 제시간에 알림이 울리도록 하세요.</string>
+    <string name="help_topic8_title">8. OMAD 타이머, 식사 가능 시간 및 알림</string>
+    <string name="help_topic8_summary">OMAD 식사 시간, 식사 가능 시간 및 체중 측정 알림을 설정하세요.</string>
+    <string name="help_topic8_body">설정 \u2192 사용자 설정 \u2192 OMAD 및 단식 일정에서 단식 방식을 선택하세요:\n\n\u2022 OMAD 식사: 매일 식사 시간을 하나 지정하면 홈에 실시간 카운트다운이 표시되고 선택적으로 사전 알림(5~60분 전)을 받을 수 있습니다.\n\u2022 식사 가능 시간: 시작 및 종료 시간(자정을 넘기는 야간 식사 시간 포함)을 설정하고 시작 전과 종료 전에 각각 별도의 알림을 설정하세요.\n\u2022 매일 체중 측정 알림: 체중 측정 알림에서 원하는 시간에 매일 알림을 받도록 설정할 수 있습니다.\n\u2022 정확한 알람 권한: 최신 Android / Samsung 기기에서 알람 및 리마인더 허용 안내가 표시되면 허용을 탭하여 화면이 잠겨 있을 때도 제시간에 알림이 울리도록 하세요.</string>
 
     <string name="help_topic9_title">9. 캘린더 및 24시간 타임라인</string>
     <string name="help_topic9_summary">과거와 미래의 날짜를 시간대별로 살펴보세요.</string>
-    <string name="help_topic9_body">\u2022 캘린더 탭: 한 달 전체를 한눈에 봅니다. 각 날짜에는 섭취 칼로리(해당 날짜의 목표 대비 색상 표시)와 활동이 기록된 경우 그 아래에 소모 칼로리가 표시됩니다.\n\u2022 24시간 타임라인 (오늘 탭 및 캘린더 일별 보기): 식사, 활동, 체중 및 해당 날짜의 식사 시간 창 또는 OMAD 표시를 시간순 24시간 격자에 보여줍니다. 현재 시간 또는 과거 날짜/시간에 식사, 활동 및 체중을 기록하거나 소급 입력할 수 있습니다(미래 시간 기록은 차단됨).\n\u2022 미래 날짜: 오늘 이후의 모든 날짜는 현재 활성 목표와 단식 일정을 이어받습니다.</string>
+    <string name="help_topic9_body">\u2022 캘린더 탭: 한 달 전체를 한눈에 봅니다. 각 날짜에는 섭취 칼로리(해당 날짜의 목표 대비 색상 표시)와 활동이 기록된 경우 그 아래에 소모 칼로리가 표시됩니다.\n\u2022 24시간 타임라인 (오늘 탭 및 캘린더 일별 보기): 식사, 활동, 체중 및 해당 날짜의 식사 가능 시간 또는 OMAD 표시를 시간순 24시간 격자에 보여줍니다. 현재 시간 또는 과거 날짜/시간에 식사, 활동 및 체중을 기록하거나 소급 입력할 수 있습니다(미래 시간 기록은 차단됨).\n\u2022 미래 날짜: 오늘 이후의 모든 날짜는 현재 활성 목표와 단식 일정을 이어받습니다.</string>
 
     <string name="help_topic10_title">10. 화면 표시, 언어, 개인정보, 피드백 및 업데이트</string>
     <string name="help_topic10_summary">언어, 테마, 형식, 대시보드 카드, 피드백 및 업데이트를 맞춤 설정하세요.</string>
     <string name="help_topic10_body">\u2022 언어 및 저장된 음식: 설정 \u2192 화면 및 표시 \u2192 언어에서 시스템 기본값 또는 지원되는 12개 언어(히브리어 및 아랍어의 완전한 RTL 레이아웃 포함) 중 하나를 선택하세요. 새 언어로 전환하면 활성 AI 제공업체를 통해 저장된 음식이 자동 번역되어 새 조회와 깔끔하게 일치하며, 이전에 기록된 식사와 활동은 원래 언어로 유지됩니다.\n\u2022 화면 맞춤 설정: 시스템 / 라이트 / 다크 테마, 미터법 / 야드파운드법 / 시스템 단위, 12시간제 또는 24시간제 시계, 날짜 형식(DD/MM/YYYY 또는 MM/DD/YYYY)을 선택하고 홈 및 일별 보기에 표시할 지표 카드를 켜고 끌 수 있습니다.\n\u2022 홈 화면 위젯: 휴대폰 홈 화면에 5가지 OMADometer 위젯 중 원하는 것을 추가하세요: 영양 요약 (3\u00D72\u20134\u00D72), 섭취 및 순 칼로리 (2\u00D71\u20134\u00D71), 단식 타이머 (2\u00D71), 칼로리 및 단식 (4\u00D71), 또는 체중 및 목표 (2\u00D71\u20134\u00D71). 모든 위젯은 기기의 라이트/다크 테마와 활성 앱 언어를 자동으로 따릅니다.\n\u2022 로컬 개인정보 보호: 모든 식사 기록, 사진, 체중, 저장된 음식 변환 비율 및 암호화된 자격 증명은 기기 내 로컬에만 저장됩니다. 클라우드 영양 또는 체중 데이터베이스는 사용하지 않습니다.\n\u2022 버그 신고 및 기능 제안: 설정 \u2192 버그 신고 / 기능 제안(도움말 아래)을 열어 앱에서 바로 피드백을 보내세요. 최대 3장의 선택적 스크린샷, 선택적 연락처 및 선택적 기기 진단 정보를 첨부할 수 있습니다.\n\u2022 업데이트: 설정의 업데이트 확인(또는 앱 실행 시 자동 확인)을 사용하여 앱 내 릴리스 노트를 확인하고, 최신 상태일 때 이전 릴리스 보기를 탐색하며, GitHub에서 새 릴리스를 직접 다운로드하고 설치할 수 있습니다.</string>
+
+    <!-- Daily Summary Reminder & AI Coaching Report -->
+    <string name="notif_daily_summary_title">일일 요약 준비 완료</string>
+    <string name="notif_daily_summary_body">OMADometer를 열어 하루 기록(%s)을 확인하세요.</string>
+    <string name="settings_daily_summary_reminder_section">일일 요약 알림</string>
+    <string name="settings_daily_summary_reminder_title">일일 요약 알림 받기</string>
+    <string name="settings_daily_summary_reminder_desc">예약된 알림만 제어합니다. 일일 요약은 홈, 오늘 및 캘린더에서 계속 이용할 수 있습니다.</string>
+    <string name="settings_daily_summary_reminder_time">알림 시간</string>
+    <string name="settings_daily_summary_picker">일일 요약 시간 선택</string>
+    <string name="daily_summary_title">일일 요약</string>
+    <string name="daily_summary_home_generate_prompt">탭하여 오늘의 AI 코칭 리포트를 생성하세요.</string>
+    <string name="daily_summary_home_empty_prompt">리포트를 생성하려면 식사, 활동 또는 체중을 기록하세요.</string>
+    <string name="daily_summary_banner_generate">일일 요약</string>
+    <string name="daily_summary_view_action">보기</string>
+    <string name="daily_summary_empty_message">%s에 기록된 항목이 아직 없습니다. 일일 요약을 생성하기 전에 식사, 활동 또는 체중을 하나 이상 기록하세요.</string>
+    <string name="daily_summary_confirm_generate_title">일일 요약을 생성할까요?</string>
+    <string name="daily_summary_confirm_regenerate_title">일일 요약을 다시 생성할까요?</string>
+    <string name="daily_summary_confirm_generate_builtin">최근 7일 기록과 최근 체중 측정을 바탕으로 %s의 AI 코칭 리포트를 생성할까요? 일일 공정 사용량 한도에서 요청 1회를 사용합니다.</string>
+    <string name="daily_summary_confirm_generate_byok">최근 7일 기록과 최근 체중 측정을 바탕으로 %s의 AI 코칭 리포트를 생성할까요? 활성 API 키로 AI 요청 1회를 사용합니다.</string>
+    <string name="daily_summary_confirm_regenerate_builtin">%s에 저장된 일일 요약을 현재 앱 언어의 새 리포트로 교체할까요? 일일 공정 사용량 한도에서 요청 1회를 사용합니다.</string>
+    <string name="daily_summary_confirm_regenerate_byok">%s에 저장된 일일 요약을 현재 앱 언어의 새 리포트로 교체할까요? 활성 API 키로 AI 요청 1회를 사용합니다.</string>
+    <string name="daily_summary_action_generate">생성</string>
+    <string name="daily_summary_action_regenerate">다시 생성</string>
+    <string name="daily_summary_delete_title">일일 요약을 삭제할까요?</string>
+    <string name="daily_summary_delete_message">%s에 저장된 일일 요약을 삭제할까요? 기록된 식사, 활동 및 체중에는 영향을 주지 않습니다.</string>
+    <string name="daily_summary_generating_title">일일 요약 생성 중...</string>
+    <string name="daily_summary_generating_subtitle">식사, 일정, 활동 및 체중 추이를 분석하고 있습니다.</string>
+    <string name="daily_summary_generated_at">생성됨: %s</string>
+    <string name="daily_summary_stale_hint">이 요약을 생성한 이후 새 항목이 기록되었습니다. 업데이트하려면 다시 생성을 탭하세요.</string>
+    <string name="daily_summary_section_overview">한눈에 보기</string>
+    <string name="daily_summary_section_meals">하루 식사</string>
+    <string name="daily_summary_section_schedule_targets">일정 &amp; 목표</string>
+    <string name="daily_summary_section_activity">활동 &amp; 회복</string>
+    <string name="daily_summary_section_weight_goal">체중 &amp; 목표</string>
+    <string name="daily_summary_section_tips">내일의 집중 포인트</string>
+    <string name="help_topic11_title">11. 일일 요약 (AI 코칭 리포트)</string>
+    <string name="help_topic11_summary">오늘 또는 과거 날짜의 AI 코칭 리포트를 생성하고 저장하세요.</string>
+    <string name="help_topic11_body">일일 요약은 선택한 날짜와 최근 기록을 함께 검토해 실용적인 피드백을 제공합니다:\n\n\u2022 생성 방법: 홈의 일일 요약 카드(체중 아래) 또는 오늘 탭과 캘린더의 과거 날짜에 표시되는 일일 요약 배너(일정 배너 아래)를 여세요. 해당 날짜에 식사, 활동 또는 체중 기록이 하나 이상 있어야 합니다.\n\u2022 해당 날짜까지만 엄격히 포함: 생성 또는 다시 생성 시 해당 날짜와 직전 6일간의 데이터(식사, 메모를 제외한 활동, 일정/목표), 해당 날짜까지의 체중 기록 최대 30건(날짜 및 시간 포함), 계산된 나이만 전송됩니다(생년월일은 절대 전송되지 않음).\n\u2022 로컬 저장 &amp; 다시 생성: 생성된 리포트는 생성 날짜 및 시간과 함께 기기에 저장됩니다. 이후 새 항목을 기록하면 다시 생성할 수 있음을 알려주는 힌트가 표시됩니다. 생성 또는 다시 생성을 확인하면 AI 요청 1회를 사용합니다.\n\u2022 선택적 알림: 설정 \u2192 사용자 설정 \u2192 일일 요약 알림에서 매일 알림 시간을 설정하세요. 알림을 꺼도 앱 안의 일일 요약은 절대 숨겨지지 않습니다.</string>
 </resources>

@@ -23,6 +23,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Key
@@ -81,6 +83,8 @@ import com.omadometer.app.ui.components.BurnAccent
 import com.omadometer.app.ui.components.DailyNutritionSummaryCard
 import com.omadometer.app.ui.components.MealSummaryCard
 import com.omadometer.app.ui.components.WeighInDialog
+import com.omadometer.app.ui.summary.DailySummaryConfirmDialog
+import com.omadometer.app.ui.summary.DailySummaryEmptyDayDialog
 import com.omadometer.app.ui.theme.OMADometerTheme
 import com.omadometer.app.util.DateTimeFormatters
 import java.time.LocalDateTime
@@ -116,7 +120,8 @@ fun TodayScreen(
     onOpenWeightTab: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
-    onOpenAiSettings: () -> Unit = onOpenSettings
+    onOpenAiSettings: () -> Unit = onOpenSettings,
+    onOpenDailySummary: (dateIso: String, autoGenerate: Boolean) -> Unit = { _, _ -> }
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -124,6 +129,8 @@ fun TodayScreen(
     val isImperial = UnitConverter.isImperial(state.settings.measurementUnit)
     val snackbarHostState = remember { SnackbarHostState() }
     var showWeighInDialog by remember { mutableStateOf(false) }
+    var showSummaryEmptyDialog by remember { mutableStateOf(false) }
+    var showSummaryConfirmDialog by remember { mutableStateOf(false) }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -157,6 +164,32 @@ fun TodayScreen(
         )
     }
 
+    val todayDateIso = state.todayDate.toString()
+    val todayDateLabel = DateTimeFormatters.formatDate(state.todayDate, state.settings.dateFormat, context)
+    val hasEntriesToday = state.meals.isNotEmpty() ||
+        state.activities.isNotEmpty() ||
+        state.todayLatestWeighIn != null
+
+    if (showSummaryEmptyDialog) {
+        DailySummaryEmptyDayDialog(
+            dateLabel = todayDateLabel,
+            onDismiss = { showSummaryEmptyDialog = false }
+        )
+    }
+
+    if (showSummaryConfirmDialog) {
+        DailySummaryConfirmDialog(
+            dateLabel = todayDateLabel,
+            isRegenerate = false,
+            isBuiltInMode = state.settings.aiAccessMode == AiAccessMode.BUILT_IN,
+            onDismiss = { showSummaryConfirmDialog = false },
+            onConfirm = {
+                showSummaryConfirmDialog = false
+                onOpenDailySummary(todayDateIso, true)
+            }
+        )
+    }
+
     Box(modifier = modifier.fillMaxSize()) {
         TodayContent(
             state = state,
@@ -176,6 +209,13 @@ fun TodayScreen(
             onActivityClick = { activityId -> onActivityClick(state.todayDate.toString(), activityId) },
             onOpenSettings = onOpenSettings,
             onOpenAiSettings = onOpenAiSettings,
+            onDailySummaryClick = {
+                when {
+                    state.todayDailySummary != null -> onOpenDailySummary(todayDateIso, false)
+                    !hasEntriesToday -> showSummaryEmptyDialog = true
+                    else -> showSummaryConfirmDialog = true
+                }
+            },
             modifier = Modifier.fillMaxSize()
         )
 
@@ -203,7 +243,8 @@ fun TodayContent(
     onActivityClick: (String) -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
-    onOpenAiSettings: () -> Unit = onOpenSettings
+    onOpenAiSettings: () -> Unit = onOpenSettings,
+    onDailySummaryClick: () -> Unit = {}
 ) {
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     LaunchedEffect(Unit) {
@@ -626,6 +667,81 @@ fun TodayContent(
                             Text(stringResource(R.string.action_weigh_in), maxLines = 1, softWrap = false)
                         }
                     }
+                }
+            }
+        }
+
+        // Daily Summary card below Weight card, above Log a Meal or Activity
+        item {
+            val savedSummary = state.todayDailySummary
+            val hasAnyTodayEntry = state.meals.isNotEmpty() ||
+                state.activities.isNotEmpty() ||
+                state.todayLatestWeighIn != null
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = if (savedSummary != null) {
+                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
+                } else {
+                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+                },
+                onClick = onDailySummaryClick
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.AutoAwesome,
+                        contentDescription = null,
+                        tint = if (savedSummary != null) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.primary
+                        }
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.daily_summary_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (savedSummary != null) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            }
+                        )
+                        Text(
+                            text = when {
+                                savedSummary != null -> savedSummary.headline
+                                hasAnyTodayEntry -> stringResource(R.string.daily_summary_home_generate_prompt)
+                                else -> stringResource(R.string.daily_summary_home_empty_prompt)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (savedSummary != null) {
+                                MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = if (savedSummary != null) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
                 }
             }
         }

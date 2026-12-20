@@ -676,4 +676,42 @@
     <string name="help_topic10_title">10. 显示、语言、隐私、反馈与更新</string>
     <string name="help_topic10_summary">自定义语言、主题、格式、仪表盘卡片、反馈与更新。</string>
     <string name="help_topic10_body">\u2022 语言与已保存食物：在 设置 \u2192 外观与显示 \u2192 语言 中选择系统默认或 12 种支持语言中的任意一种（包括对希伯来语和阿拉伯语的完整 RTL 布局）。切换到新语言时，系统会通过您当前的 AI 服务商自动翻译您的已保存食物，使后续查询精准匹配，而此前已记录的餐食和活动仍保留原语言。\n\u2022 个性化显示：选择系统 / 浅色 / 深色主题、公制 / 英制 / 系统单位、12 小时或 24 小时制时钟、日期格式（DD/MM/YYYY 或 MM/DD/YYYY），并自由开关首页和单日视图中显示的指标卡片。\n\u2022 主屏幕小组件：可将 5 款 OMADometer 小组件中的任意一款添加到手机主屏幕：营养摘要（3\u00D72\u20134\u00D72）、摄入与净热量（2\u00D71\u20134\u00D71）、断食计时器（2\u00D71）、热量与断食（4\u00D71）或体重与目标（2\u00D71\u20134\u00D71）。所有小组件都会自动适配设备的浅色/深色主题与当前应用语言。\n\u2022 本地隐私：所有餐食记录、照片、体重、已保存食物换算比例以及加密凭据均仅保存在您的设备本地，不使用任何云端营养或体重数据库。\n\u2022 问题反馈与功能建议：打开 设置 \u2192 报告问题 / 建议功能（位于帮助下方），即可直接从应用内发送反馈，最多可附带 3 张可选截图、可选联系方式以及可选的设备诊断信息。\n\u2022 更新：使用设置中的检查更新（或打开应用时的自动启动检查）可在应用内查看更新日志；处于最新版本时可浏览查看历史版本，并直接从 GitHub 下载和安装新版本。</string>
+
+    <!-- Daily Summary Reminder & AI Coaching Report -->
+    <string name="notif_daily_summary_title">每日总结已就绪</string>
+    <string name="notif_daily_summary_body">打开 OMADometer 回顾您的一天（%s）。</string>
+    <string name="settings_daily_summary_reminder_section">每日总结提醒</string>
+    <string name="settings_daily_summary_reminder_title">每日总结通知</string>
+    <string name="settings_daily_summary_reminder_desc">仅控制定时提醒。每日总结始终可在首页、今日和日历中查看。</string>
+    <string name="settings_daily_summary_reminder_time">提醒时间</string>
+    <string name="settings_daily_summary_picker">选择每日总结时间</string>
+    <string name="daily_summary_title">每日总结</string>
+    <string name="daily_summary_home_generate_prompt">点击生成今天的 AI 指导报告。</string>
+    <string name="daily_summary_home_empty_prompt">记录餐食、活动或称重后即可生成报告。</string>
+    <string name="daily_summary_banner_generate">每日总结</string>
+    <string name="daily_summary_view_action">查看</string>
+    <string name="daily_summary_empty_message">%s 暂无任何记录。请至少记录一顿餐食、一项活动或一次称重后再生成每日总结。</string>
+    <string name="daily_summary_confirm_generate_title">生成每日总结？</string>
+    <string name="daily_summary_confirm_regenerate_title">重新生成每日总结？</string>
+    <string name="daily_summary_confirm_generate_builtin">根据您最近 7 天的数据和近期称重记录，为 %s 生成 AI 指导报告吗？这将消耗您每日公平使用额度中的 1 次请求。</string>
+    <string name="daily_summary_confirm_generate_byok">根据您最近 7 天的数据和近期称重记录，为 %s 生成 AI 指导报告吗？这将使用您当前的 API 密钥消耗 1 次 AI 请求。</string>
+    <string name="daily_summary_confirm_regenerate_builtin">用当前应用语言生成的新报告替换 %s 已保存的每日总结吗？这将消耗您每日公平使用额度中的 1 次请求。</string>
+    <string name="daily_summary_confirm_regenerate_byok">用当前应用语言生成的新报告替换 %s 已保存的每日总结吗？这将使用您当前的 API 密钥消耗 1 次 AI 请求。</string>
+    <string name="daily_summary_action_generate">生成</string>
+    <string name="daily_summary_action_regenerate">重新生成</string>
+    <string name="daily_summary_delete_title">删除每日总结？</string>
+    <string name="daily_summary_delete_message">移除 %s 已保存的每日总结吗？您已记录的餐食、活动和称重数据不受影响。</string>
+    <string name="daily_summary_generating_title">正在生成每日总结...</string>
+    <string name="daily_summary_generating_subtitle">正在分析您的餐食、计划、活动和体重趋势。</string>
+    <string name="daily_summary_generated_at">生成时间：%s</string>
+    <string name="daily_summary_stale_hint">此总结生成后有新记录添加。点击重新生成以刷新内容。</string>
+    <string name="daily_summary_section_overview">快速概览</string>
+    <string name="daily_summary_section_meals">今日餐食</string>
+    <string name="daily_summary_section_schedule_targets">计划 &amp; 目标</string>
+    <string name="daily_summary_section_activity">活动 &amp; 恢复</string>
+    <string name="daily_summary_section_weight_goal">体重 &amp; 目标</string>
+    <string name="daily_summary_section_tips">明日重点</string>
+    <string name="help_topic11_title">11. 每日总结（AI 指导报告）</string>
+    <string name="help_topic11_summary">为今天或任意过去日期生成并保存每日 AI 指导报告。</string>
+    <string name="help_topic11_body">每日总结会结合所选日期和您近期的历史记录，提供实用的改进建议：\n\n\u2022 如何生成：打开首页上的每日总结卡片（位于体重下方），或打开今日标签页及日历中任意过去日期的每日总结横幅（位于计划横幅下方）。当天需要至少有一条餐食、活动或称重记录。\n\u2022 严格截止至该日期：生成或重新生成报告时，仅会发送当天及前 6 天的数据（餐食、不含备注的活动、计划/目标）、截至该日期的最多 30 条带日期和时间的称重记录，以及计算得出的年龄（绝不会发送出生日期）。\n\u2022 本地保存 &amp; 重新生成：生成的报告会连同创建日期和时间一起保存在您的设备本地。如果您之后添加了更多记录，系统会提示您可以重新生成。确认生成或重新生成将消耗 1 次 AI 请求。\n\u2022 可选提醒通知：在 设置 \u2192 用户设置 \u2192 每日总结提醒 中设置每日通知时间。关闭通知不会在应用内隐藏每日总结功能。</string>
 </resources>

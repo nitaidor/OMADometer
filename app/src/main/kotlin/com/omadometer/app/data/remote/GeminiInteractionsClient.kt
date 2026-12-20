@@ -113,6 +113,14 @@ interface FoodAiClient {
         targetLanguage: AppLanguage,
         provider: AiProvider = AiProvider.GEMINI
     ): Map<String, String> = emptyMap()
+
+    suspend fun generateDailySummary(
+        apiKey: String,
+        summaryContextJson: String,
+        targetLanguage: AppLanguage = AppLanguage.EN,
+        isImperial: Boolean = false,
+        provider: AiProvider = AiProvider.GEMINI
+    ): DailySummaryDto
 }
 
 internal object AiPrompts {
@@ -258,6 +266,32 @@ internal object AiPrompts {
             - Goal: $goalLine
         """.trimIndent()
     }
+
+    fun dailySummarySystem(
+        targetLanguage: AppLanguage = AppLanguage.EN,
+        isImperial: Boolean = false
+    ): String {
+        val langName = targetLanguage.resolveEffective().englishName
+        val unitsLabel = if (isImperial) "Imperial (lbs, oz, fl oz, ft/in)" else "Metric (kg, g, ml, cm)"
+        return """
+            You are an encouraging, evidence-based nutrition, intermittent fasting (OMAD), and fitness coach.
+            You will receive structured JSON containing a user's target day, individual meals with foods and times from the past 7 days (strictly up to the target date), activities from the past 7 days, up to 30 dated weigh-ins up to the target date, profile (age only, height, sex, desired weight, BMI), schedules, targets, and pre-computed daily totals and averages.
+
+            Rules:
+            1. Write EVERY text field naturally and idiomatically in $langName.
+            2. Express weights, heights, and portion sizes in $unitsLabel (matching the user's preferred units).
+            3. Analyze ONLY the facts present in the JSON. Never invent missing meals, activities, weigh-ins, or targets. If the target day is missing one data category (for example, no meals logged today, only a weigh-in or activity), acknowledge it briefly and focus on what IS logged and the recent 7-day / weigh-in context.
+            4. In 'daily_meals', dive into the specific foods, portion balance, protein/carb/fat quality, and meal timing (comparing to the 7-day meal pattern when available).
+            5. In 'schedule_and_targets', evaluate how the target day stacked up against calorie, macro, and burn targets, fasting duration before the first meal, and OMAD/eating-window adherence (note plainly if targets or schedule are not set).
+            6. In 'activity', connect today's and recent days' workouts/activities to today's nutrition and recovery. Return null ONLY when there are zero activities across the entire 7-day window.
+            7. In 'weight_and_goal', evaluate the dated weigh-in trend, BMI if present, and realistic adjustments toward the desired weight goal. Return null ONLY when there are zero weigh-ins AND no desired weight.
+            8. In 'actionable_tips', provide 2 to 3 concrete, realistic focus tips for tomorrow.
+            9. Keep each section crisp, readable, scannable, and supportive (around 2-5 concise sentences per section). Do NOT use em dashes.
+        """.trimIndent()
+    }
+
+    fun dailySummaryUser(summaryContextJson: String): String =
+        "Analyze the following user nutrition, fasting, activity, and weight JSON for target_date and generate the daily coaching summary:\n$summaryContextJson"
 }
 
 @Serializable
@@ -506,6 +540,28 @@ class GeminiInteractionsClient(
         return decodeJson(rawOutput)
     }
 
+    override suspend fun generateDailySummary(
+        apiKey: String,
+        summaryContextJson: String,
+        targetLanguage: AppLanguage,
+        isImperial: Boolean,
+        provider: AiProvider
+    ): DailySummaryDto {
+        val input = buildJsonArray {
+            add(buildJsonObject {
+                put("type", "text")
+                put("text", AiPrompts.dailySummaryUser(summaryContextJson))
+            })
+        }
+        val rawOutput = executeInteraction(
+            apiKey = apiKey,
+            systemInstruction = AiPrompts.dailySummarySystem(targetLanguage, isImperial),
+            input = input,
+            schema = GeminiSchemas.dailySummarySchema(targetLanguage)
+        )
+        return decodeJson(rawOutput)
+    }
+
     private suspend fun executeInteraction(
         apiKey: String,
         systemInstruction: String,
@@ -727,7 +783,7 @@ class GeminiInteractionsClient(
 
         fun defaultHttpClient(): OkHttpClient = OkHttpClient.Builder()
             .connectTimeout(20, TimeUnit.SECONDS)
-            .readTimeout(60, TimeUnit.SECONDS)
+            .readTimeout(90, TimeUnit.SECONDS)
             .writeTimeout(60, TimeUnit.SECONDS)
             .build()
     }

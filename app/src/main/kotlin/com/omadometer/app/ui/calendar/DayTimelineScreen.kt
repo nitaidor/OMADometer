@@ -27,7 +27,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.DirectionsRun
 import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Restaurant
@@ -66,11 +68,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.omadometer.app.R
 import com.omadometer.app.data.local.ActivityEntity
+import com.omadometer.app.data.local.DailySummaryEntity
 import com.omadometer.app.data.local.MealWithItems
 import com.omadometer.app.data.local.WeighInEntity
 import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.domain.logic.UnitConverter
+import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.DayScheduleAndTargets
 import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.OmadMode
@@ -79,6 +83,8 @@ import com.omadometer.app.ui.components.BurnAccent
 import com.omadometer.app.ui.components.DailyNutritionSummaryCard
 import com.omadometer.app.ui.components.LogMealSourceSheet
 import com.omadometer.app.ui.components.WeighInDialog
+import com.omadometer.app.ui.summary.DailySummaryConfirmDialog
+import com.omadometer.app.ui.summary.DailySummaryEmptyDayDialog
 import com.omadometer.app.ui.theme.WindowBandBorder
 import com.omadometer.app.ui.theme.WindowBandLight
 import com.omadometer.app.util.AppLocaleHelper
@@ -108,7 +114,8 @@ fun DayTimelineScreen(
     onLogWithoutPhotoClick: (dateIso: String) -> Unit,
     onLogActivityClick: (dateIso: String) -> Unit,
     onOpenSettings: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenDailySummary: (dateIso: String, autoGenerate: Boolean) -> Unit = { _, _ -> }
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -119,6 +126,8 @@ fun DayTimelineScreen(
 
     var showLogSourceSheet by remember { mutableStateOf(false) }
     var showWeighInDialog by remember { mutableStateOf(false) }
+    var showSummaryEmptyDialog by remember { mutableStateOf(false) }
+    var showSummaryConfirmDialog by remember { mutableStateOf(false) }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -177,6 +186,30 @@ fun DayTimelineScreen(
     }
 
     val dateLabel = DateTimeFormatters.formatDate(state.date, state.settings.dateFormat, context)
+    val hasAnyEntriesForDay = state.meals.isNotEmpty() ||
+        state.activities.isNotEmpty() ||
+        state.latestWeighInForDay != null
+
+    if (showSummaryEmptyDialog) {
+        DailySummaryEmptyDayDialog(
+            dateLabel = dateLabel,
+            onDismiss = { showSummaryEmptyDialog = false }
+        )
+    }
+
+    if (showSummaryConfirmDialog) {
+        DailySummaryConfirmDialog(
+            dateLabel = dateLabel,
+            isRegenerate = false,
+            isBuiltInMode = state.settings.aiAccessMode == AiAccessMode.BUILT_IN,
+            onDismiss = { showSummaryConfirmDialog = false },
+            onConfirm = {
+                showSummaryConfirmDialog = false
+                onOpenDailySummary(state.dateIso, true)
+            }
+        )
+    }
+
     val schedule = state.dayScheduleAndTargets
     val scrollState = rememberScrollState()
     val density = LocalDensity.current
@@ -283,6 +316,19 @@ fun DayTimelineScreen(
                     timeFormat = state.settings.timeFormat,
                     isSystem24Hour = isSystem24Hour
                 )
+
+                if (!isFutureDate) {
+                    DaySummaryBanner(
+                        summary = state.dailySummary,
+                        onClick = {
+                            when {
+                                state.dailySummary != null -> onOpenDailySummary(state.dateIso, false)
+                                !hasAnyEntriesForDay -> showSummaryEmptyDialog = true
+                                else -> showSummaryConfirmDialog = true
+                            }
+                        }
+                    )
+                }
             }
 
             // SCROLLABLE 24-HOUR TIMELINE
@@ -399,6 +445,84 @@ private fun computeZeroDurationTimelineLayout(
         totalHeight = totalHeight,
         positionedEntries = positionedEntries
     )
+}
+
+@Composable
+private fun DaySummaryBanner(
+    summary: DailySummaryEntity?,
+    onClick: () -> Unit
+) {
+    val bgColor = if (summary != null) {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+    }
+    val tint = if (summary != null) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.primary
+    }
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = bgColor,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.AutoAwesome,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = tint
+                )
+                Text(
+                    text = summary?.headline ?: stringResource(R.string.daily_summary_banner_generate),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                    color = if (summary != null) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = if (summary != null) {
+                        stringResource(R.string.daily_summary_view_action)
+                    } else {
+                        stringResource(R.string.daily_summary_action_generate)
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = tint,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1
+                )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = tint
+                )
+            }
+        }
+    }
 }
 
 @Composable

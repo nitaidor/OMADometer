@@ -98,4 +98,18 @@ class RoutingFoodAiClient(
         targetLanguage = targetLanguage,
         provider = provider
     )
+
+    override suspend fun generateDailySummary(
+        apiKey: String,
+        summaryContextJson: String,
+        targetLanguage: AppLanguage,
+        isImperial: Boolean,
+        provider: AiProvider
+    ): DailySummaryDto = delegateFor(provider).generateDailySummary(
+        apiKey = apiKey,
+        summaryContextJson = summaryContextJson,
+        targetLanguage = targetLanguage,
+        isImperial = isImperial,
+        provider = provider
+    )
 }

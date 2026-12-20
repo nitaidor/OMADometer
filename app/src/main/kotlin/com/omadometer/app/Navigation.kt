@@ -52,6 +52,8 @@ import com.omadometer.app.ui.settings.SettingsScreen
 import com.omadometer.app.ui.settings.SettingsViewModel
 import com.omadometer.app.ui.settings.UpdateStatusDialog
 import com.omadometer.app.ui.settings.UserSettingsScreen
+import com.omadometer.app.ui.summary.DailySummaryScreen
+import com.omadometer.app.ui.summary.DailySummaryViewModel
 import com.omadometer.app.ui.today.TodayScreen
 import com.omadometer.app.ui.today.TodayViewModel
 import com.omadometer.app.ui.weight.WeightLossScreen
@@ -76,6 +78,7 @@ fun MainNavigation() {
             it is ActivityDetailsRoute ||
             it is TextBatchEntryRoute ||
             it is DayTimelineRoute ||
+            it is DailySummaryRoute ||
             it is CameraCaptureRoute ||
             it is PhotoReviewRoute
     }
@@ -116,7 +119,8 @@ fun MainNavigation() {
                             mealRepository = container.mealRepository,
                             activityRepository = container.activityRepository,
                             weighInRepository = container.weighInRepository,
-                            automaticTargetsManager = container.automaticTargetsManager
+                            automaticTargetsManager = container.automaticTargetsManager,
+                            dailySummaryRepository = container.dailySummaryRepository
                         )
                     )
                     TodayScreen(
@@ -162,6 +166,9 @@ fun MainNavigation() {
                         },
                         onOpenAiSettings = {
                             backStack.add(AiSettingsRoute)
+                        },
+                        onOpenDailySummary = { dateIso, autoGenerate ->
+                            backStack.add(DailySummaryRoute(dateIso = dateIso, autoGenerate = autoGenerate))
                         }
                     )
                 }
@@ -182,7 +189,8 @@ fun MainNavigation() {
                             activityRepository = container.activityRepository,
                             weighInRepository = container.weighInRepository,
                             settingsRepository = container.settingsRepository,
-                            automaticTargetsManager = container.automaticTargetsManager
+                            automaticTargetsManager = container.automaticTargetsManager,
+                            dailySummaryRepository = container.dailySummaryRepository
                         )
                     )
                     DayTimelineScreen(
@@ -223,6 +231,9 @@ fun MainNavigation() {
                         },
                         onOpenSettings = {
                             navigateTopLevel(SettingsRoute)
+                        },
+                        onOpenDailySummary = { dateIso, autoGenerate ->
+                            backStack.add(DailySummaryRoute(dateIso = dateIso, autoGenerate = autoGenerate))
                         }
                     )
                 }
@@ -283,7 +294,8 @@ fun MainNavigation() {
                             activityRepository = container.activityRepository,
                             weighInRepository = container.weighInRepository,
                             settingsRepository = container.settingsRepository,
-                            automaticTargetsManager = container.automaticTargetsManager
+                            automaticTargetsManager = container.automaticTargetsManager,
+                            dailySummaryRepository = container.dailySummaryRepository
                         )
                     )
                     DayTimelineScreen(
@@ -324,7 +336,33 @@ fun MainNavigation() {
                         },
                         onOpenSettings = {
                             backStack.add(SettingsRoute)
+                        },
+                        onOpenDailySummary = { dateIso, autoGenerate ->
+                            backStack.add(DailySummaryRoute(dateIso = dateIso, autoGenerate = autoGenerate))
                         }
+                    )
+                }
+            }
+
+            entry<DailySummaryRoute> { route ->
+                SubRouteScaffold {
+                    val instanceKey = rememberSaveable { UUID.randomUUID().toString() }
+                    val vm: DailySummaryViewModel = viewModel(
+                        key = "daily_summary_${route.dateIso}_$instanceKey",
+                        factory = DailySummaryViewModel.Factory(
+                            dateIso = route.dateIso,
+                            dailySummaryRepository = container.dailySummaryRepository,
+                            settingsRepository = container.settingsRepository,
+                            mealRepository = container.mealRepository,
+                            activityRepository = container.activityRepository,
+                            weighInRepository = container.weighInRepository
+                        )
+                    )
+                    DailySummaryScreen(
+                        viewModel = vm,
+                        autoGenerate = route.autoGenerate,
+                        onBack = { backStack.removeLastOrNull() },
+                        onOpenAiSettings = { backStack.add(AiSettingsRoute) }
                     )
                 }
             }

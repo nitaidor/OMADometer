@@ -83,3 +83,9 @@ data object SavedChartRoute : NavKey
 
 @Serializable
 data object HelpRoute : NavKey
+
+@Serializable
+data class DailySummaryRoute(
+    val dateIso: String,
+    val autoGenerate: Boolean = false
+) : NavKey

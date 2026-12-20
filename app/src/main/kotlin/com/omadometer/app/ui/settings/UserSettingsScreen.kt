@@ -93,7 +93,8 @@ private enum class ActiveTimePickerTarget {
     OMAD_MEAL,
     WINDOW_START,
     WINDOW_CLOSE,
-    WEIGH_IN_REMINDER
+    WEIGH_IN_REMINDER,
+    DAILY_SUMMARY_REMINDER
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -259,12 +260,14 @@ fun UserSettingsScreen(
             ActiveTimePickerTarget.WINDOW_CLOSE ->
                 schedule.endMinutesOfDay ?: ((schedule.startMinutesOfDay + 120) % 1440)
             ActiveTimePickerTarget.WEIGH_IN_REMINDER -> schedule.weighInReminderMinutesOfDay
+            ActiveTimePickerTarget.DAILY_SUMMARY_REMINDER -> schedule.dailySummaryReminderMinutesOfDay
         }
         val dialogTitle = when (target) {
             ActiveTimePickerTarget.OMAD_MEAL -> stringResource(R.string.settings_omad_meal_picker)
             ActiveTimePickerTarget.WINDOW_START -> stringResource(R.string.settings_window_start_picker)
             ActiveTimePickerTarget.WINDOW_CLOSE -> stringResource(R.string.settings_window_close_picker)
             ActiveTimePickerTarget.WEIGH_IN_REMINDER -> stringResource(R.string.settings_weighin_picker)
+            ActiveTimePickerTarget.DAILY_SUMMARY_REMINDER -> stringResource(R.string.settings_daily_summary_picker)
         }
         OmadTimePickerDialog(
             initialMinutesOfDay = initialMinutes,
@@ -282,6 +285,8 @@ fun UserSettingsScreen(
                         schedule.copy(endMinutesOfDay = pickedMinutes)
                     ActiveTimePickerTarget.WEIGH_IN_REMINDER ->
                         schedule.copy(weighInReminderMinutesOfDay = pickedMinutes)
+                    ActiveTimePickerTarget.DAILY_SUMMARY_REMINDER ->
+                        schedule.copy(dailySummaryReminderMinutesOfDay = pickedMinutes)
                 }
                 viewModel.updateOmadSchedule(updated)
             }
@@ -573,6 +578,66 @@ fun UserSettingsScreen(
                                 context
                             ),
                             onClick = { timePickerTarget = ActiveTimePickerTarget.WEIGH_IN_REMINDER }
+                        )
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !canScheduleExactAlarms) {
+                            ExactAlarmsPermissionBanner()
+                        }
+                    }
+                }
+            }
+
+            // 3. Daily Summary Reminder
+            item {
+                SettingsSectionCard(title = stringResource(R.string.settings_daily_summary_reminder_section)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.settings_daily_summary_reminder_title),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_daily_summary_reminder_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = schedule.notifyDailySummaryEnabled,
+                            onCheckedChange = { enable ->
+                                if (enable) {
+                                    runWithNotificationPermission {
+                                        viewModel.updateOmadSchedule(
+                                            schedule.copy(notifyDailySummaryEnabled = true)
+                                        )
+                                    }
+                                } else {
+                                    viewModel.updateOmadSchedule(
+                                        schedule.copy(notifyDailySummaryEnabled = false)
+                                    )
+                                }
+                            }
+                        )
+                    }
+
+                    if (schedule.notifyDailySummaryEnabled) {
+                        ScheduleTimeRow(
+                            label = stringResource(R.string.settings_daily_summary_reminder_time),
+                            value = DateTimeFormatters.formatTime(
+                                schedule.dailySummaryReminderMinutesOfDay,
+                                settings.timeFormat,
+                                isSystem24Hour,
+                                context
+                            ),
+                            onClick = { timePickerTarget = ActiveTimePickerTarget.DAILY_SUMMARY_REMINDER }
                         )
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !canScheduleExactAlarms) {
                             ExactAlarmsPermissionBanner()

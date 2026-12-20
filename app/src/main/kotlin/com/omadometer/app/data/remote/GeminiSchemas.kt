@@ -114,6 +114,17 @@ data class FoodTermsTranslationDto(
     val translations: List<TranslatedTermDto> = emptyList()
 )
 
+@Serializable
+data class DailySummaryDto(
+    val headline: String,
+    val overview: String,
+    @SerialName("daily_meals") val dailyMeals: String,
+    @SerialName("schedule_and_targets") val scheduleAndTargets: String,
+    val activity: String? = null,
+    @SerialName("weight_and_goal") val weightAndGoal: String? = null,
+    @SerialName("actionable_tips") val actionableTips: List<String> = emptyList()
+)
+
 object GeminiSchemas {
 
     private fun positiveNumberProp(description: String): JsonObject = buildJsonObject {
@@ -304,6 +315,47 @@ object GeminiSchemas {
                     .map { JsonPrimitive(it) }
             )
         )
+    }
+
+    fun dailySummarySchema(targetLanguage: AppLanguage = AppLanguage.EN): JsonObject {
+        val langName = targetLanguage.resolveEffective().englishName
+        return buildJsonObject {
+            put("type", "object")
+            put("additionalProperties", false)
+            put("properties", buildJsonObject {
+                put("headline", stringProp("Short, punchy 4-8 word headline summarizing the day, written in $langName."))
+                put("overview", stringProp("Concise 1-2 sentence overall takeaway for the target day in $langName."))
+                put("daily_meals", stringProp("Insightful analysis of the meals eaten on the target day (foods, protein/macro balance, meal timing, portions, and 7-day meal context), written in $langName."))
+                put("schedule_and_targets", stringProp("Analysis of how the target day stacked up against calorie/macro/burn targets, fasting duration, and OMAD/eating-window adherence, written in $langName."))
+                put("activity", buildJsonObject {
+                    put("type", JsonArray(listOf(JsonPrimitive("string"), JsonPrimitive("null"))))
+                    put("description", "Analysis of today's and recent days' activities and how nutrition supports recovery/performance, written in $langName. Return null ONLY if there are zero activities in the entire 7-day window.")
+                })
+                put("weight_and_goal", buildJsonObject {
+                    put("type", JsonArray(listOf(JsonPrimitive("string"), JsonPrimitive("null"))))
+                    put("description", "Analysis of the weight trend (using the dated weigh-in history), BMI if available, and realistic adjustments toward the desired weight goal, written in $langName. Return null ONLY if there are zero weigh-ins AND no desired weight.")
+                })
+                put("actionable_tips", buildJsonObject {
+                    put("type", "array")
+                    put("items", stringProp("One concrete, practical focus tip for tomorrow in $langName."))
+                    put("description", "2 to 3 specific, practical, actionable bullet points for tomorrow in $langName.")
+                })
+            })
+            put(
+                "required",
+                JsonArray(
+                    listOf(
+                        "headline",
+                        "overview",
+                        "daily_meals",
+                        "schedule_and_targets",
+                        "activity",
+                        "weight_and_goal",
+                        "actionable_tips"
+                    ).map { JsonPrimitive(it) }
+                )
+            )
+        }
     }
 
     /**

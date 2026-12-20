@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.omadometer.app.R
 import com.omadometer.app.data.local.ActivityEntity
+import com.omadometer.app.data.local.DailySummaryEntity
 import com.omadometer.app.data.local.MealWithItems
 import com.omadometer.app.data.preferences.AppSettings
 import com.omadometer.app.data.preferences.SettingsRepository
@@ -12,6 +13,7 @@ import com.omadometer.app.data.local.WeighInEntity
 import com.omadometer.app.data.repository.ActivityRepository
 import com.omadometer.app.data.repository.AutoTargetsResult
 import com.omadometer.app.data.repository.AutomaticTargetsManager
+import com.omadometer.app.data.repository.DailySummaryRepository
 import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.data.repository.WeighInRepository
 import com.omadometer.app.domain.model.NutritionTotals
@@ -38,6 +40,7 @@ data class TodayUiState(
     val caloriesBurned: Double = 0.0,
     val todayLatestWeighIn: WeighInEntity? = null,
     val latestWeighInOverall: WeighInEntity? = null,
+    val todayDailySummary: DailySummaryEntity? = null,
     val hasActiveApiKey: Boolean = false,
     val isAutoTargetsUpdating: Boolean = false,
     val statusMessage: String? = null
@@ -47,7 +50,8 @@ private data class TodayDayRecords(
     val date: LocalDate,
     val meals: List<MealWithItems>,
     val activities: List<ActivityEntity>,
-    val todayLatestWeighIn: WeighInEntity?
+    val todayLatestWeighIn: WeighInEntity?,
+    val todayDailySummary: DailySummaryEntity?
 )
 
 private data class TodayMetaState(
@@ -63,7 +67,8 @@ class TodayViewModel(
     private val mealRepository: MealRepository,
     private val activityRepository: ActivityRepository,
     private val weighInRepository: WeighInRepository,
-    private val automaticTargetsManager: AutomaticTargetsManager
+    private val automaticTargetsManager: AutomaticTargetsManager,
+    private val dailySummaryRepository: DailySummaryRepository? = null
 ) : ViewModel() {
 
     private val statusMessageFlow = MutableStateFlow<String?>(null)
@@ -89,16 +94,19 @@ class TodayViewModel(
 
     private val dayRecordsFlow = currentDateFlow.flatMapLatest { date ->
         val dateIso = date.toString()
+        val summaryFlow = dailySummaryRepository?.observeSummary(dateIso) ?: flow { emit(null) }
         combine(
             mealRepository.observeMealsForDate(dateIso),
             activityRepository.observeActivitiesForDate(dateIso),
-            weighInRepository.observeLatestWeighInForDate(dateIso)
-        ) { meals, activities, todayWeighIn ->
+            weighInRepository.observeLatestWeighInForDate(dateIso),
+            summaryFlow
+        ) { meals, activities, todayWeighIn, summary ->
             TodayDayRecords(
                 date = date,
                 meals = meals,
                 activities = activities,
-                todayLatestWeighIn = todayWeighIn
+                todayLatestWeighIn = todayWeighIn,
+                todayDailySummary = summary
             )
         }
     }
@@ -130,6 +138,7 @@ class TodayViewModel(
             caloriesBurned = ActivityRepository.computeTotalBurned(records.activities),
             todayLatestWeighIn = records.todayLatestWeighIn,
             latestWeighInOverall = meta.latestWeighInOverall,
+            todayDailySummary = records.todayDailySummary,
             hasActiveApiKey = meta.settings.hasActiveAiCredential,
             isAutoTargetsUpdating = meta.isAutoTargetsUpdating,
             statusMessage = meta.statusMessage
@@ -183,7 +192,8 @@ class TodayViewModel(
         private val mealRepository: MealRepository,
         private val activityRepository: ActivityRepository,
         private val weighInRepository: WeighInRepository,
-        private val automaticTargetsManager: AutomaticTargetsManager
+        private val automaticTargetsManager: AutomaticTargetsManager,
+        private val dailySummaryRepository: DailySummaryRepository? = null
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -192,7 +202,8 @@ class TodayViewModel(
                 mealRepository = mealRepository,
                 activityRepository = activityRepository,
                 weighInRepository = weighInRepository,
-                automaticTargetsManager = automaticTargetsManager
+                automaticTargetsManager = automaticTargetsManager,
+                dailySummaryRepository = dailySummaryRepository
             ) as T
         }
     }

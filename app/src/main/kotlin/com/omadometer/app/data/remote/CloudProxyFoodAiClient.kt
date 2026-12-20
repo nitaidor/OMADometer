@@ -236,6 +236,22 @@ class CloudProxyFoodAiClient(
         return executeTask("/ai/auto-targets", apiKey, payload)
     }
 
+    override suspend fun generateDailySummary(
+        apiKey: String,
+        summaryContextJson: String,
+        targetLanguage: AppLanguage,
+        isImperial: Boolean,
+        provider: AiProvider
+    ): DailySummaryDto {
+        val effectiveLang = targetLanguage.resolveEffective()
+        val payload = buildJsonObject {
+            put("summary_context_json", summaryContextJson)
+            put("language", effectiveLang.code)
+            put("units", if (isImperial) "imperial" else "metric")
+        }
+        return executeTask("/ai/daily-summary", apiKey, payload)
+    }
+
     private suspend inline fun <reified T> executeTask(
         path: String,
         encodedCredentials: String,
@@ -326,6 +342,15 @@ class CloudProxyFoodAiClient(
                 kind = GeminiErrorKind.INVALID_REQUEST,
                 httpStatus = code,
                 message = msg ?: "Invalid request ($code)."
+            )
+            404 -> GeminiApiException(
+                kind = GeminiErrorKind.SERVER_ERROR,
+                httpStatus = code,
+                message = if (msg != null) {
+                    "OMADometer AI server error (HTTP $code): $msg"
+                } else {
+                    "OMADometer AI server endpoint is not available yet (HTTP 404). Please update the server worker."
+                }
             )
             else -> GeminiApiException(
                 kind = GeminiErrorKind.SERVER_ERROR,

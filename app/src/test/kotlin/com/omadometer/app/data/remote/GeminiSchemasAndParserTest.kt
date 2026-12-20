@@ -360,4 +360,41 @@ class GeminiSchemasAndParserTest {
         assertEquals("Huevo cocido", translated["Boiled Egg"])
         assertEquals("huevo", translated["egg"])
     }
+
+    @Test
+    fun dailySummarySchema_isOpenAiStrictCompatibleAndParsesNullableSections() = runTest {
+        val rawSchema = GeminiSchemas.dailySummarySchema(AppLanguage.HE)
+        val strictSchema = GeminiSchemas.stripConstraintsForOpenAi(rawSchema).jsonObject
+        val props = strictSchema["properties"]!!.jsonObject.keys
+        val required = strictSchema["required"]!!.jsonArray.map { it.jsonPrimitive.content }.toSet()
+        assertEquals(props, required)
+        assertEquals("false", strictSchema["additionalProperties"]!!.jsonPrimitive.content)
+
+        val innerJson = """
+            {
+              "headline": "Strong Protein Day",
+              "overview": "Solid adherence to your window with high protein.",
+              "daily_meals": "Your beef and eggs kept protein high.",
+              "schedule_and_targets": "You ate inside your window and hit protein.",
+              "activity": null,
+              "weight_and_goal": "Weight trend is moving down steadily.",
+              "actionable_tips": ["Add veggies tomorrow", "Stay hydrated"]
+            }
+        """.trimIndent().replace("\"", "\\\"").replace("\n", "")
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"id":"ds_1","status":"completed","outputs":[{"type":"text","text":"$innerJson"}]}"""
+            )
+        )
+        val dto = client.generateDailySummary(
+            apiKey = "test-key",
+            summaryContextJson = """{"target_date":"2026-12-10"}""",
+            targetLanguage = AppLanguage.EN,
+            isImperial = false
+        )
+        assertEquals("Strong Protein Day", dto.headline)
+        assertNull(dto.activity)
+        assertEquals("Weight trend is moving down steadily.", dto.weightAndGoal)
+        assertEquals(2, dto.actionableTips.size)
+    }
 }

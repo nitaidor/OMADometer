@@ -87,4 +87,33 @@ class OmadReminderSchedulerTest {
         assertEquals(15, triggers.first().triggerAt.minute)
         assertTrue(triggers.first().body.contains("08:15"))
     }
+
+    @Test
+    fun dailySummaryReminder_schedulesWhenEnabledAndOmittedWhenDisabled() {
+        val now = ZonedDateTime.of(2026, 11, 30, 19, 0, 0, 0, ZoneId.of("UTC"))
+        val enabledConfig = OmadScheduleConfig(
+            mode = OmadMode.OFF,
+            notifyDailySummaryEnabled = true,
+            dailySummaryReminderMinutesOfDay = 21 * 60 + 30
+        )
+        val enabledTriggers = OmadReminderScheduler.computeNextTriggers(
+            config = enabledConfig,
+            now = now,
+            timeFormat = TimeFormatPreference.HOUR_24,
+            isSystem24Hour = true
+        )
+        assertEquals(1, enabledTriggers.size)
+        assertEquals(ReminderKind.DAILY_SUMMARY, enabledTriggers.first().kind)
+        assertEquals(21, enabledTriggers.first().triggerAt.hour)
+        assertEquals(30, enabledTriggers.first().triggerAt.minute)
+        assertTrue(enabledTriggers.first().body.contains("21:30"))
+
+        val disabledTriggers = OmadReminderScheduler.computeNextTriggers(
+            config = enabledConfig.copy(notifyDailySummaryEnabled = false),
+            now = now,
+            timeFormat = TimeFormatPreference.HOUR_24,
+            isSystem24Hour = true
+        )
+        assertTrue(disabledTriggers.isEmpty())
+    }
 }

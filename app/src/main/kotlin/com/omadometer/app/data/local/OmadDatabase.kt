@@ -15,9 +15,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         SavedFoodConversionEntity::class,
         ActivityEntity::class,
         WeighInEntity::class,
-        TextTranslationEntity::class
+        TextTranslationEntity::class,
+        DailySummaryEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class OmadDatabase : RoomDatabase() {
@@ -27,6 +28,7 @@ abstract class OmadDatabase : RoomDatabase() {
     abstract fun dailyDaySnapshotDao(): DailyDaySnapshotDao
     abstract fun foodConversionDao(): FoodConversionDao
     abstract fun textTranslationDao(): TextTranslationDao
+    abstract fun dailySummaryDao(): DailySummaryDao
 
     companion object {
         val MIGRATION_1_2: Migration = object : Migration(1, 2) {
@@ -88,13 +90,35 @@ abstract class OmadDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_3_4: Migration = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `daily_summaries` (
+                        `dateIso` TEXT NOT NULL,
+                        `headline` TEXT NOT NULL,
+                        `overview` TEXT NOT NULL,
+                        `dailyMeals` TEXT NOT NULL,
+                        `scheduleAndTargets` TEXT NOT NULL,
+                        `activity` TEXT,
+                        `weightAndGoal` TEXT,
+                        `actionableTipsJson` TEXT NOT NULL,
+                        `generatedAtEpochMs` INTEGER NOT NULL,
+                        `languageCode` TEXT NOT NULL,
+                        PRIMARY KEY(`dateIso`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         fun create(context: Context): OmadDatabase {
             return Room.databaseBuilder(
                 context.applicationContext,
                 OmadDatabase::class.java,
                 "omadometer.db"
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .build()
         }
     }

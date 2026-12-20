@@ -19,6 +19,16 @@ interface MealDao {
     fun observeMealsWithItemsInRange(startDateIso: String, endDateIso: String): Flow<List<MealWithItems>>
 
     @Transaction
+    @Query("SELECT * FROM meals WHERE dateIso BETWEEN :startDateIso AND :endDateIso ORDER BY dateIso ASC, minutesOfDay ASC, timestampEpochMs ASC")
+    suspend fun getMealsWithItemsInRange(startDateIso: String, endDateIso: String): List<MealWithItems>
+
+    @Query("SELECT * FROM meals WHERE dateIso < :targetDateIso ORDER BY dateIso DESC, minutesOfDay DESC, timestampEpochMs DESC LIMIT 1")
+    suspend fun getLastMealBeforeDate(targetDateIso: String): MealEntity?
+
+    @Query("SELECT COUNT(*) FROM meals WHERE dateIso = :dateIso")
+    suspend fun countMealsForDate(dateIso: String): Int
+
+    @Transaction
     @Query("SELECT * FROM meals WHERE id = :mealId LIMIT 1")
     fun observeMealWithItems(mealId: String): Flow<MealWithItems?>
 
@@ -62,6 +72,12 @@ interface ActivityDao {
 
     @Query("SELECT * FROM activities WHERE dateIso BETWEEN :startDateIso AND :endDateIso ORDER BY dateIso ASC, minutesOfDay ASC, timestampEpochMs ASC")
     fun observeActivitiesInRange(startDateIso: String, endDateIso: String): Flow<List<ActivityEntity>>
+
+    @Query("SELECT * FROM activities WHERE dateIso BETWEEN :startDateIso AND :endDateIso ORDER BY dateIso ASC, minutesOfDay ASC, timestampEpochMs ASC")
+    suspend fun getActivitiesInRange(startDateIso: String, endDateIso: String): List<ActivityEntity>
+
+    @Query("SELECT COUNT(*) FROM activities WHERE dateIso = :dateIso")
+    suspend fun countActivitiesForDate(dateIso: String): Int
 
     @Query("SELECT * FROM activities WHERE id = :activityId LIMIT 1")
     fun observeActivity(activityId: String): Flow<ActivityEntity?>
@@ -107,6 +123,12 @@ interface WeighInDao {
     @Query("SELECT * FROM weigh_ins ORDER BY dateIso DESC, minutesOfDay DESC, timestampEpochMs DESC LIMIT 1")
     suspend fun getLatestWeighInOverall(): WeighInEntity?
 
+    @Query("SELECT * FROM weigh_ins WHERE dateIso <= :endDateIso ORDER BY dateIso DESC, minutesOfDay DESC, timestampEpochMs DESC LIMIT :limit")
+    suspend fun getLastWeighInsUpToDate(endDateIso: String, limit: Int = 30): List<WeighInEntity>
+
+    @Query("SELECT COUNT(*) FROM weigh_ins WHERE dateIso = :dateIso")
+    suspend fun countWeighInsForDate(dateIso: String): Int
+
     @Query("SELECT * FROM weigh_ins WHERE id = :id LIMIT 1")
     suspend fun getWeighIn(id: String): WeighInEntity?
 
@@ -128,6 +150,9 @@ interface DailyDaySnapshotDao {
 
     @Query("SELECT * FROM daily_day_snapshots WHERE dateIso BETWEEN :startDateIso AND :endDateIso")
     fun observeSnapshotsInRange(startDateIso: String, endDateIso: String): Flow<List<DailyDaySnapshotEntity>>
+
+    @Query("SELECT * FROM daily_day_snapshots WHERE dateIso BETWEEN :startDateIso AND :endDateIso ORDER BY dateIso ASC")
+    suspend fun getSnapshotsInRange(startDateIso: String, endDateIso: String): List<DailyDaySnapshotEntity>
 
     @Query("SELECT * FROM daily_day_snapshots WHERE dateIso = :dateIso LIMIT 1")
     suspend fun getSnapshot(dateIso: String): DailyDaySnapshotEntity?
@@ -181,4 +206,20 @@ interface TextTranslationDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(entities: List<TextTranslationEntity>)
+}
+
+@Dao
+interface DailySummaryDao {
+
+    @Query("SELECT * FROM daily_summaries WHERE dateIso = :dateIso LIMIT 1")
+    fun observeSummary(dateIso: String): Flow<DailySummaryEntity?>
+
+    @Query("SELECT * FROM daily_summaries WHERE dateIso = :dateIso LIMIT 1")
+    suspend fun getSummary(dateIso: String): DailySummaryEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertSummary(summary: DailySummaryEntity)
+
+    @Query("DELETE FROM daily_summaries WHERE dateIso = :dateIso")
+    suspend fun deleteSummary(dateIso: String)
 }

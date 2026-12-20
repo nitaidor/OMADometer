@@ -259,6 +259,29 @@ class OpenAiFoodClient(
         return decodeJson(rawOutput)
     }
 
+    override suspend fun generateDailySummary(
+        apiKey: String,
+        summaryContextJson: String,
+        targetLanguage: AppLanguage,
+        isImperial: Boolean,
+        provider: AiProvider
+    ): DailySummaryDto {
+        val userContent = buildJsonArray {
+            add(buildJsonObject {
+                put("type", "text")
+                put("text", AiPrompts.dailySummaryUser(summaryContextJson))
+            })
+        }
+        val rawOutput = executeChatCompletion(
+            apiKey = apiKey,
+            systemInstruction = AiPrompts.dailySummarySystem(targetLanguage, isImperial),
+            userContent = userContent,
+            schemaName = "daily_summary",
+            schema = GeminiSchemas.dailySummarySchema(targetLanguage)
+        )
+        return decodeJson(rawOutput)
+    }
+
     private suspend fun executeChatCompletion(
         apiKey: String,
         systemInstruction: String,
