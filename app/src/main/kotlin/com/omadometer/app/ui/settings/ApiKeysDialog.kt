@@ -222,7 +222,7 @@ fun ApiKeysDialog(
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(start = 12.dp),
+                                            .padding(start = 6.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         ApiKeyStatusRow(
@@ -233,7 +233,7 @@ fun ApiKeysDialog(
                                         IconButton(
                                             onClick = { onCheckKey(keyItem.id) },
                                             enabled = keyItem.validationStatus != ApiKeyValidationStatus.CHECKING,
-                                            modifier = Modifier.size(34.dp)
+                                            modifier = Modifier.size(30.dp)
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Refresh,
@@ -243,7 +243,7 @@ fun ApiKeysDialog(
                                         }
                                         IconButton(
                                             onClick = { keyBeingRenamed = keyItem },
-                                            modifier = Modifier.size(34.dp)
+                                            modifier = Modifier.size(30.dp)
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Edit,
@@ -253,7 +253,7 @@ fun ApiKeysDialog(
                                         }
                                         IconButton(
                                             onClick = { onDeleteKey(keyItem.id) },
-                                            modifier = Modifier.size(34.dp)
+                                            modifier = Modifier.size(30.dp)
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Delete,
@@ -474,7 +474,7 @@ fun ApiKeyStatusRow(
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         when (status) {
             ApiKeyValidationStatus.CHECKING -> {

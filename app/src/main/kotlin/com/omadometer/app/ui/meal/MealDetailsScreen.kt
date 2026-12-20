@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -546,38 +545,23 @@ private fun ReadOnlyFoodItemCard(
         tonalElevation = 1.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
                     text = item.name,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
                 )
-                Text(
-                    text = "${PortionRatioEngine.formatQuantity(primaryAmount)} $primaryUnit" +
-                        if (otherAmount != null) " (\u2248 ${PortionRatioEngine.formatQuantity(otherAmount)} $otherUnit)" else "",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            Column(
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-                modifier = Modifier.widthIn(max = 170.dp)
-            ) {
                 Text(
                     text = stringResource(
                         R.string.metric_calories_value,
@@ -589,20 +573,28 @@ private fun ReadOnlyFoodItemCard(
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(
-                    text = stringResource(
-                        R.string.macro_summary_line,
-                        PortionRatioEngine.formatMacro(nutrition.proteinGrams),
-                        PortionRatioEngine.formatMacro(nutrition.carbsGrams),
-                        PortionRatioEngine.formatMacro(nutrition.fatGrams)
-                    ),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis
-                )
             }
+            Text(
+                text = "${PortionRatioEngine.formatQuantity(primaryAmount)} $primaryUnit" +
+                    if (otherAmount != null) " (\u2248 ${PortionRatioEngine.formatQuantity(otherAmount)} $otherUnit)" else "",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Medium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = stringResource(
+                    R.string.macro_summary_line,
+                    PortionRatioEngine.formatMacro(nutrition.proteinGrams),
+                    PortionRatioEngine.formatMacro(nutrition.carbsGrams),
+                    PortionRatioEngine.formatMacro(nutrition.fatGrams)
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
