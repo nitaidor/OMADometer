@@ -199,7 +199,7 @@
     <string name="profile_dob_button">Data di nascita: %s</string>
     <string name="profile_biological_sex">Sesso biologico</string>
     <string name="profile_activity_level">Attività quotidiana</string>
-    <string name="profile_activity_level_hint">Movimento quotidiano al di fuori degli allenamenti registrati (evita il doppio conteggio).</string>
+    <string name="profile_activity_level_hint">Movimento quotidiano al di fuori degli allenamenti registrati.</string>
     <string name="activity_level_sedentary">Sedentario</string>
     <string name="activity_level_sedentary_desc">Lavoro d\'ufficio, per lo più seduto (&lt; 5.000 passi/giorno)</string>
     <string name="activity_level_lightly_active">Leggermente attivo</string>
@@ -296,7 +296,6 @@
     <string name="batch_target_date">Data selezionata: %s</string>
     <string name="batch_no_ai_warning">Accedi o aggiungi una chiave API AI nelle Impostazioni prima di analizzare nuovi alimenti.</string>
     <string name="batch_intro_title">Scegli alimenti salvati o inserisci nuovi elementi</string>
-    <string name="batch_intro_body">\u2022 Se scegli solo alimenti dalla tua tabella salvata qui sotto, NON viene fatta alcuna chiamata AI (0 token, istantaneo!).\n\u2022 Se inserisci nuovi alimenti nel campo di testo, il tuo provider AI attivo recupererà i loro rapporti in un solo blocco.</string>
     <string name="batch_new_foods_label">Nuovi alimenti (chiederà all\'AI):</string>
     <string name="batch_new_foods_field_label">Nuovi alimenti non salvati (facoltativo se usi i salvati)</string>
     <string name="batch_new_foods_placeholder">es., \"bistecca, due cucchiai di riso bianco cotto, quattro uova sode\"</string>
@@ -463,7 +462,7 @@
     <string name="settings_weighin_reminder_time">Ora promemoria pesata</string>
     <string name="settings_targets_section">Obiettivi nutrizionali giornalieri</string>
     <string name="settings_auto_targets_title">Obiettivi automatici (AI)</string>
-    <string name="settings_auto_targets_desc">Prende automaticamente l\'ultima pesata, l\'altezza, l\'età (dalla data di nascita), il sesso biologico, l\'attività quotidiana e il peso desiderato (se impostato) per stimare il consumo basale, l\'obiettivo giornaliero di deficit (o mantenimento) e i macro.</string>
+    <string name="settings_auto_targets_desc">Prende automaticamente l\'ultima pesata, l\'altezza, l\'età, il sesso biologico, l\'attività quotidiana e il peso desiderato (se impostato) per stimare il consumo basale, l\'obiettivo giornaliero di deficit (o mantenimento) e i macro.</string>
     <string name="settings_auto_targets_missing">Mancante per gli obiettivi automatici: %s.</string>
     <string name="settings_calculating_ai_targets">Calcolo obiettivi AI in corso...</string>
     <string name="settings_recalculate_now">Ricalcola ora</string>
@@ -704,7 +703,7 @@
 
     <string name="help_topic7_title">7. Obiettivi giornalieri e obiettivi automatici AI</string>
     <string name="help_topic7_summary">Imposta consumo basale stimato, obiettivo di deficit giornaliero e macro manualmente o con AI.</string>
-    <string name="help_topic7_body">In Impostazioni \u2192 Impostazioni utente \u2192 Obiettivi nutrizionali giornalieri, configura il tuo bilancio energetico giornaliero:\n\n\u2022 Consumo basale stimato: È una stima (non un obiettivo) che combina il metabolismo basale (BMR) e il movimento quotidiano non sportivo (NEAT + TEF, come camminare e digerire), escludendo rigorosamente gli allenamenti intenzionali che registri separatamente.\n\u2022 Obiettivo deficit giornaliero: Imposta il deficit calorico giornaliero desiderato (inserisci 0 per la modalità Mantenimento). Gli allenamenti registrati si sommano automaticamente al tuo budget calorico giornaliero oltre a Basale - Deficit.\n\u2022 Obiettivi automatici (AI): Spunta Obiettivi automatici per consentire al tuo provider AI attivo di stimare Consumo basale, Obiettivo deficit giornaliero (0 quando sei pari o sotto il peso desiderato o senza un peso obiettivo impostato) e obiettivi macro in base a Peso, Altezza, Età (Data di nascita), Sesso, Attività quotidiana e Peso desiderato.\n\u2022 Storico preservato: Aggiornare gli obiettivi oggi non modifica mai i giorni passati: ogni data passata conserva gli obiettivi e il programma di digiuno attivi quel giorno.</string>
+    <string name="help_topic7_body">In Impostazioni \u2192 Impostazioni utente \u2192 Obiettivi nutrizionali giornalieri, configura il tuo bilancio energetico giornaliero:\n\n\u2022 Consumo basale stimato: È una stima (non un obiettivo) che combina il metabolismo basale (BMR) e il movimento quotidiano non sportivo (NEAT + TEF, come camminare e digerire), escludendo rigorosamente gli allenamenti intenzionali che registri separatamente.\n\u2022 Obiettivo deficit giornaliero: Imposta il deficit calorico giornaliero desiderato (inserisci 0 per la modalità Mantenimento). Gli allenamenti registrati si sommano automaticamente al tuo budget calorico giornaliero oltre a Basale - Deficit.\n\u2022 Obiettivi automatici (AI): Spunta Obiettivi automatici per consentire al tuo provider AI attivo di stimare Consumo basale, Obiettivo deficit giornaliero (0 quando sei pari o sotto il peso desiderato o senza un peso obiettivo impostato) e obiettivi macro in base a Peso, Altezza, Età, Sesso, Attività quotidiana e Peso desiderato.\n\u2022 Storico preservato: Aggiornare gli obiettivi oggi non modifica mai i giorni passati: ogni data passata conserva gli obiettivi e il programma di digiuno attivi quel giorno.</string>
 
     <string name="help_topic8_title">8. Timer OMAD, finestre di digiuno e promemoria</string>
     <string name="help_topic8_summary">Configura orario del pasto OMAD, finestre alimentari e avvisi di pesata.</string>

@@ -198,7 +198,7 @@
     <string name="profile_dob_button">생년월일: %s</string>
     <string name="profile_biological_sex">생물학적 성별</string>
     <string name="profile_activity_level">일상 활동 수준</string>
-    <string name="profile_activity_level_hint">기록된 운동 외의 일상적인 움직임 (중복 계산 방지).</string>
+    <string name="profile_activity_level_hint">기록된 운동 외의 일상적인 움직임.</string>
     <string name="activity_level_sedentary">좌식 생활</string>
     <string name="activity_level_sedentary_desc">사무직, 주로 앉아 있음 (하루 5,000보 미만)</string>
     <string name="activity_level_lightly_active">가벼운 활동</string>
@@ -294,7 +294,6 @@
     <string name="batch_target_date">대상 날짜: %s</string>
     <string name="batch_no_ai_warning">새 음식을 분석하기 전에 설정에서 로그인하거나 AI API 키를 추가하세요.</string>
     <string name="batch_intro_title">저장된 음식 선택 또는 새 항목 입력</string>
-    <string name="batch_intro_body">\u2022 아래의 저장된 표에서 음식만 고르면 AI 호출이 전혀 발생하지 않습니다 (토큰 0, 즉시 반영).\n\u2022 텍스트 상자에 새 음식을 입력하면 활성화된 AI 제공업체가 한 번에 비율을 조회합니다.</string>
     <string name="batch_new_foods_label">새 음식 (AI에 요청):</string>
     <string name="batch_new_foods_field_label">저장되지 않은 새 음식 (저장된 음식만 사용할 경우 선택 사항)</string>
     <string name="batch_new_foods_placeholder">예: \"스테이크, 삶은 백미 두 숟가락, 삶은 달걀 4개\"</string>
@@ -460,7 +459,7 @@
     <string name="settings_weighin_reminder_time">체중 측정 알림 시간</string>
     <string name="settings_targets_section">일일 영양 목표</string>
     <string name="settings_auto_targets_title">자동 목표 (AI)</string>
-    <string name="settings_auto_targets_desc">최근 체중, 키, 나이(생년월일 기준), 생물학적 성별, 일상 활동 수준, 목표 체중(설정된 경우)을 자동으로 가져와 기초 소모량, 일일 결손 목표(또는 유지), 영양소 목표를 추정합니다.</string>
+    <string name="settings_auto_targets_desc">최근 체중, 키, 나이, 생물학적 성별, 일상 활동 수준, 목표 체중(설정된 경우)을 자동으로 가져와 기초 소모량, 일일 결손 목표(또는 유지), 영양소 목표를 추정합니다.</string>
     <string name="settings_auto_targets_missing">자동 목표 계산에 부족한 항목: %s.</string>
     <string name="settings_calculating_ai_targets">AI 목표 계산 중...</string>
     <string name="settings_recalculate_now">지금 다시 계산</string>
@@ -698,7 +697,7 @@
 
     <string name="help_topic7_title">7. 일일 목표 및 자동 AI 목표</string>
     <string name="help_topic7_summary">추정 기초 소모량, 일일 결손 목표, 영양소 목표를 수동 또는 AI로 설정하세요.</string>
-    <string name="help_topic7_body">설정 \u2192 사용자 설정 \u2192 일일 영양 목표에서 일일 에너지 균형을 구성하세요:\n\n\u2022 추정 기초 소모량: 기초대사량(BMR)과 운동 외 일상 움직임(NEAT + TEF, 걷기나 소화 등)을 합한 추정치(목표 아님)이며, 따로 기록하는 운동은 제외됩니다.\n\u2022 일일 결손 목표: 원하는 일일 칼로리 결손량을 설정하세요(유지 모드는 0). 기록된 운동은 기초 - 결손 위에 자동으로 추가됩니다.\n\u2022 자동 목표 (AI): 자동 목표를 선택하면 활성 AI 제공업체가 체중, 키, 나이(생년월일), 성별, 일상 활동 수준 및 목표 체중을 바탕으로 기초 소모량, 일일 결손 목표(목표 이하이거나 미설정 시 0) 및 영양소 목표를 추정합니다.\n\u2022 과거 기록 보존: 오늘 목표를 업데이트해도 지난 날짜는 절대 변경되지 않으며, 과거의 모든 날짜는 당시 적용되었던 목표와 단식 일정을 그대로 유지합니다.</string>
+    <string name="help_topic7_body">설정 \u2192 사용자 설정 \u2192 일일 영양 목표에서 일일 에너지 균형을 구성하세요:\n\n\u2022 추정 기초 소모량: 기초대사량(BMR)과 운동 외 일상 움직임(NEAT + TEF, 걷기나 소화 등)을 합한 추정치(목표 아님)이며, 따로 기록하는 운동은 제외됩니다.\n\u2022 일일 결손 목표: 원하는 일일 칼로리 결손량을 설정하세요(유지 모드는 0). 기록된 운동은 기초 - 결손 위에 자동으로 추가됩니다.\n\u2022 자동 목표 (AI): 자동 목표를 선택하면 활성 AI 제공업체가 체중, 키, 나이, 성별, 일상 활동 수준 및 목표 체중을 바탕으로 기초 소모량, 일일 결손 목표(목표 이하이거나 미설정 시 0) 및 영양소 목표를 추정합니다.\n\u2022 과거 기록 보존: 오늘 목표를 업데이트해도 지난 날짜는 절대 변경되지 않으며, 과거의 모든 날짜는 당시 적용되었던 목표와 단식 일정을 그대로 유지합니다.</string>
 
     <string name="help_topic8_title">8. OMAD 타이머, 식사 가능 시간 및 알림</string>
     <string name="help_topic8_summary">OMAD 식사 시간, 식사 가능 시간 및 체중 측정 알림을 설정하세요.</string>

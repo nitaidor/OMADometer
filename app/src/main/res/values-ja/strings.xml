@@ -198,7 +198,7 @@
     <string name="profile_dob_button">生年月日: %s</string>
     <string name="profile_biological_sex">生物学的性別</string>
     <string name="profile_activity_level">日常の活動レベル</string>
-    <string name="profile_activity_level_hint">記録する運動以外の日常的な動き（二重計上を防ぎます）。</string>
+    <string name="profile_activity_level_hint">記録する運動以外の日常的な動き。</string>
     <string name="activity_level_sedentary">座りがち</string>
     <string name="activity_level_sedentary_desc">デスクワーク中心（1日5,000歩未満）</string>
     <string name="activity_level_lightly_active">やや活動的</string>
@@ -294,7 +294,6 @@
     <string name="batch_target_date">対象日: %s</string>
     <string name="batch_no_ai_warning">新しい食品を解析する前に、設定でサインインするか AI API キーを追加してください。</string>
     <string name="batch_intro_title">保存済みを選択または新しい食品を入力</string>
-    <string name="batch_intro_body">\u2022 下の保存済み換算表から選ぶだけなら、AI は呼び出されません（トークン消費ゼロ・即時反映）。\n\u2022 テキスト欄に新しい食品を入力すると、有効な AI プロバイダーがまとめて換算比を取得します。</string>
     <string name="batch_new_foods_label">新しい食品（AI に問い合わせ）:</string>
     <string name="batch_new_foods_field_label">未保存の新しい食品（保存済みのみ使う場合は任意）</string>
     <string name="batch_new_foods_placeholder">例: \"ステーキ、炊いた白米スプーン2杯、ゆで卵4個\"</string>
@@ -460,7 +459,7 @@
     <string name="settings_weighin_reminder_time">体重測定リマインダー時刻</string>
     <string name="settings_targets_section">1日の栄養目標</string>
     <string name="settings_auto_targets_title">自動目標（AI）</string>
-    <string name="settings_auto_targets_desc">最新の体重、身長、年齢（生年月日から計算）、生物学的性別、日常の活動レベル、目標体重（設定時）を自動的に取得し、基礎消費カロリー、1日の減量幅目標（または維持）、マクロ栄養素を推定します。</string>
+    <string name="settings_auto_targets_desc">最新の体重、身長、年齢、生物学的性別、日常の活動レベル、目標体重（設定時）を自動的に取得し、基礎消費カロリー、1日の減量幅目標（または維持）、マクロ栄養素を推定します。</string>
     <string name="settings_auto_targets_missing">自動目標に不足している項目: %s。</string>
     <string name="settings_calculating_ai_targets">AI 目標を計算中...</string>
     <string name="settings_recalculate_now">今すぐ再計算</string>
@@ -698,7 +697,7 @@
 
     <string name="help_topic7_title">7. 1日の目標 &amp; 自動 AI 目標</string>
     <string name="help_topic7_summary">推定基礎消費、1日の減量幅目標、マクロ栄養素を手動または AI で設定。</string>
-    <string name="help_topic7_body">設定 \u2192 ユーザー設定 \u2192 1日の栄養目標 で1日のエネルギー収支を設定します:\n\n\u2022 推定基礎消費カロリー: 基礎代謝（BMR）と運動以外の日常活動（NEAT + TEF、歩行や消化など）を合わせた推定値（目標ではありません）で、別途記録する運動は含みません。\n\u2022 1日の減量幅目標: 希望する1日のカロリー不足量を設定します（維持モードは 0）。記録した運動は「基礎消費 - 目標」に自動で加算されます。\n\u2022 自動目標（AI）: 「自動目標」を有効にすると、体重、身長、年齢（生年月日）、性別、日常の活動レベル、目標体重をもとに、現在の AI プロバイダーが基礎消費、減量幅目標（目標達成時・未設定時は 0）、マクロ目標を推定します。\n\u2022 履歴スナップショット: 今日目標を更新しても過去の記録は変わりません。過去の日付にはそれぞれ当時有効だった目標と断食スケジュールが保持されます。</string>
+    <string name="help_topic7_body">設定 \u2192 ユーザー設定 \u2192 1日の栄養目標 で1日のエネルギー収支を設定します:\n\n\u2022 推定基礎消費カロリー: 基礎代謝（BMR）と運動以外の日常活動（NEAT + TEF、歩行や消化など）を合わせた推定値（目標ではありません）で、別途記録する運動は含みません。\n\u2022 1日の減量幅目標: 希望する1日のカロリー不足量を設定します（維持モードは 0）。記録した運動は「基礎消費 - 目標」に自動で加算されます。\n\u2022 自動目標（AI）: 「自動目標」を有効にすると、体重、身長、年齢、性別、日常の活動レベル、目標体重をもとに、現在の AI プロバイダーが基礎消費、減量幅目標（目標達成時・未設定時は 0）、マクロ目標を推定します。\n\u2022 履歴スナップショット: 今日目標を更新しても過去の記録は変わりません。過去の日付にはそれぞれ当時有効だった目標と断食スケジュールが保持されます。</string>
 
     <string name="help_topic8_title">8. OMAD タイマー、食事時間枠 &amp; リマインダー</string>
     <string name="help_topic8_summary">OMAD の食事時刻、食事時間枠、体重測定アラートを設定。</string>

@@ -199,7 +199,7 @@
     <string name="profile_dob_button">Date de naissance : %s</string>
     <string name="profile_biological_sex">Sexe biologique</string>
     <string name="profile_activity_level">Activité quotidienne</string>
-    <string name="profile_activity_level_hint">Mouvements du quotidien hors entraînements enregistrés (évite le double comptage).</string>
+    <string name="profile_activity_level_hint">Mouvements du quotidien hors entraînements enregistrés.</string>
     <string name="activity_level_sedentary">Sédentaire</string>
     <string name="activity_level_sedentary_desc">Travail de bureau, surtout assis (&lt; 5 000 pas/jour)</string>
     <string name="activity_level_lightly_active">Légèrement actif</string>
@@ -296,7 +296,6 @@
     <string name="batch_target_date">Date cible : %s</string>
     <string name="batch_no_ai_warning">Connectez-vous ou ajoutez une clé API d\'IA dans les Paramètres avant d\'analyser de nouveaux aliments.</string>
     <string name="batch_intro_title">Choisissez des aliments enregistrés ou saisissez-en de nouveaux</string>
-    <string name="batch_intro_body">\u2022 Si vous choisissez uniquement des aliments de votre tableau enregistré ci-dessous, AUCUN appel IA n\'est effectué (0 jeton, instantané !).\n\u2022 Si vous saisissez de nouveaux aliments dans le champ texte, votre fournisseur d\'IA actif récupérera leurs ratios en un seul lot.</string>
     <string name="batch_new_foods_label">Nouveaux aliments (interrogera l\'IA) :</string>
     <string name="batch_new_foods_field_label">Nouveaux aliments non enregistrés (facultatif si vous utilisez les enregistrés)</string>
     <string name="batch_new_foods_placeholder">ex., \"steak, deux cuillères de riz blanc cuit, quatre œufs durs\"</string>
@@ -463,7 +462,7 @@
     <string name="settings_weighin_reminder_time">Heure du rappel de pesée</string>
     <string name="settings_targets_section">Objectifs nutritionnels quotidiens</string>
     <string name="settings_auto_targets_title">Objectifs automatiques (IA)</string>
-    <string name="settings_auto_targets_desc">Récupère automatiquement votre dernière pesée, taille, âge (d\'après la date de naissance), sexe biologique, activité quotidienne et poids souhaité (s\'il est défini) pour estimer votre dépense de base, objectif quotidien de déficit (ou maintien) et macros.</string>
+    <string name="settings_auto_targets_desc">Récupère automatiquement votre dernière pesée, taille, âge, sexe biologique, activité quotidienne et poids souhaité (s\'il est défini) pour estimer votre dépense de base, objectif quotidien de déficit (ou maintien) et macros.</string>
     <string name="settings_auto_targets_missing">Manquant pour les objectifs automatiques : %s.</string>
     <string name="settings_calculating_ai_targets">Calcul des objectifs IA...</string>
     <string name="settings_recalculate_now">Recalculer maintenant</string>
@@ -704,7 +703,7 @@
 
     <string name="help_topic7_title">7. Objectifs quotidiens et objectifs automatiques IA</string>
     <string name="help_topic7_summary">Définissez la dépense de base estimée, l\'objectif de déficit quotidien et les macros manuellement ou avec l\'IA.</string>
-    <string name="help_topic7_body">Dans Paramètres \u2192 Paramètres utilisateur \u2192 Objectifs nutritionnels quotidiens, configurez votre balance énergétique quotidienne :\n\n\u2022 Dépense de base estimée : C\'est une estimation (et non un objectif) combinant votre métabolisme de base (MB) et vos mouvements quotidiens hors sport (NEAT + TEF, comme marcher et digérer), en excluant strictement les entraînements intentionnels enregistrés séparément.\n\u2022 Objectif de déficit quotidien : Définissez le déficit calorique quotidien souhaité (saisissez 0 pour le mode Maintien). Les entraînements enregistrés s\'ajoutent automatiquement à votre budget calorique quotidien au-dessus de Base - Déficit.\n\u2022 Objectifs automatiques (IA) : Cochez Objectifs automatiques pour laisser votre fournisseur d\'IA actif estimer la Dépense de base, l\'Objectif de déficit quotidien (0 lorsque vous êtes au poids souhaité ou en dessous, ou sans poids cible défini) et les objectifs de macros à partir de votre Poids, Taille, Âge (Date de naissance), Sexe, Activité quotidienne et Poids souhaité.\n\u2022 Historique préservé : Mettre à jour les objectifs aujourd\'hui ne modifie jamais les jours passés : chaque date passée conserve les objectifs et le programme de jeûne qui étaient actifs ce jour-là.</string>
+    <string name="help_topic7_body">Dans Paramètres \u2192 Paramètres utilisateur \u2192 Objectifs nutritionnels quotidiens, configurez votre balance énergétique quotidienne :\n\n\u2022 Dépense de base estimée : C\'est une estimation (et non un objectif) combinant votre métabolisme de base (MB) et vos mouvements quotidiens hors sport (NEAT + TEF, comme marcher et digérer), en excluant strictement les entraînements intentionnels enregistrés séparément.\n\u2022 Objectif de déficit quotidien : Définissez le déficit calorique quotidien souhaité (saisissez 0 pour le mode Maintien). Les entraînements enregistrés s\'ajoutent automatiquement à votre budget calorique quotidien au-dessus de Base - Déficit.\n\u2022 Objectifs automatiques (IA) : Cochez Objectifs automatiques pour laisser votre fournisseur d\'IA actif estimer la Dépense de base, l\'Objectif de déficit quotidien (0 lorsque vous êtes au poids souhaité ou en dessous, ou sans poids cible défini) et les objectifs de macros à partir de votre Poids, Taille, Âge, Sexe, Activité quotidienne et Poids souhaité.\n\u2022 Historique préservé : Mettre à jour les objectifs aujourd\'hui ne modifie jamais les jours passés : chaque date passée conserve les objectifs et le programme de jeûne qui étaient actifs ce jour-là.</string>
 
     <string name="help_topic8_title">8. Minuteur OMAD, fenêtres de jeûne et rappels</string>
     <string name="help_topic8_summary">Configurez l\'heure du repas OMAD, les fenêtres alimentaires et les alertes de pesée.</string>

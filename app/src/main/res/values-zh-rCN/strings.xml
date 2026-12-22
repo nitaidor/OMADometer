@@ -198,7 +198,7 @@
     <string name="profile_dob_button">出生日期：%s</string>
     <string name="profile_biological_sex">生理性别</string>
     <string name="profile_activity_level">日常活动水平</string>
-    <string name="profile_activity_level_hint">已记录运动之外的日常活动（避免重复计算）。</string>
+    <string name="profile_activity_level_hint">已记录运动之外的日常活动。</string>
     <string name="activity_level_sedentary">久坐</string>
     <string name="activity_level_sedentary_desc">办公室工作，多数时间久坐（每天 &lt; 5,000 步）</string>
     <string name="activity_level_lightly_active">轻度活动</string>
@@ -294,7 +294,6 @@
     <string name="batch_target_date">目标日期：%s</string>
     <string name="batch_no_ai_warning">分析新食物前，请先在设置中登录或添加 AI API 密钥。</string>
     <string name="batch_intro_title">选择已保存食物或输入新食物</string>
-    <string name="batch_intro_body">\u2022 如果仅从下方的已保存换算表中挑选食物，不会触发 AI 调用（0 消耗，即时完成！）。\n\u2022 如果在文本框中输入新食物，您当前的 AI 服务将一次性批量获取其换算比例。</string>
     <string name="batch_new_foods_label">新食物（将询问 AI）：</string>
     <string name="batch_new_foods_field_label">未保存的新食物（若仅用已保存食物则留空）</string>
     <string name="batch_new_foods_placeholder">例如：\"牛排、两勺熟白米饭、四个水煮蛋\"</string>
@@ -460,7 +459,7 @@
     <string name="settings_weighin_reminder_time">称重提醒时间</string>
     <string name="settings_targets_section">每日营养目标</string>
     <string name="settings_auto_targets_title">自动目标（AI）</string>
-    <string name="settings_auto_targets_desc">自动读取您最新的称重、身高、年龄（根据出生日期计算）、生理性别、日常活动水平与目标体重（如有设置），估算您的基础消耗、每日缺口目标（或维持）以及三大营养素。</string>
+    <string name="settings_auto_targets_desc">自动读取您最新的称重、身高、年龄、生理性别、日常活动水平与目标体重（如有设置），估算您的基础消耗、每日缺口目标（或维持）以及三大营养素。</string>
     <string name="settings_auto_targets_missing">自动目标缺少以下信息：%s。</string>
     <string name="settings_calculating_ai_targets">正在计算 AI 目标...</string>
     <string name="settings_recalculate_now">立即重新计算</string>
@@ -698,7 +697,7 @@
 
     <string name="help_topic7_title">7. 每日目标与自动 AI 目标</string>
     <string name="help_topic7_summary">手动或通过 AI 设置估算基础消耗、每日缺口目标及三大营养素。</string>
-    <string name="help_topic7_body">在 设置 \u2192 用户设置 \u2192 每日营养目标 中配置您的每日能量平衡：\n\n\u2022 估算基础消耗：这是估算值（非目标），包含基础代谢率（BMR）和日常非运动活动（NEAT + TEF，如步行和消化），不包含您单独记录的运动。\n\u2022 每日缺口目标：设定理想的每日热量缺口（输入 0 进入维持模式）。已记录的运动会自动叠加在基础消耗减去缺口目标之上。\n\u2022 自动目标（AI）：勾选自动目标，即可让当前 AI 服务商根据您的体重、身高、年龄（出生日期）、性别、日常活动水平与目标体重，估算基础消耗、每日缺口目标（达到/低于目标体重或未设目标时为 0）和营养素目标。\n\u2022 历史快照：今天更新目标绝不会影响过去日期，每个过往日期都会保留当天生效的目标与断食计划。</string>
+    <string name="help_topic7_body">在 设置 \u2192 用户设置 \u2192 每日营养目标 中配置您的每日能量平衡：\n\n\u2022 估算基础消耗：这是估算值（非目标），包含基础代谢率（BMR）和日常非运动活动（NEAT + TEF，如步行和消化），不包含您单独记录的运动。\n\u2022 每日缺口目标：设定理想的每日热量缺口（输入 0 进入维持模式）。已记录的运动会自动叠加在基础消耗减去缺口目标之上。\n\u2022 自动目标（AI）：勾选自动目标，即可让当前 AI 服务商根据您的体重、身高、年龄、性别、日常活动水平与目标体重，估算基础消耗、每日缺口目标（达到/低于目标体重或未设目标时为 0）和营养素目标。\n\u2022 历史快照：今天更新目标绝不会影响过去日期，每个过往日期都会保留当天生效的目标与断食计划。</string>
 
     <string name="help_topic8_title">8. OMAD 计时器、进食窗口与提醒</string>
     <string name="help_topic8_summary">配置 OMAD 用餐时间、进食窗口与称重提醒。</string>

@@ -199,7 +199,7 @@
     <string name="profile_dob_button">Fecha de nacimiento: %s</string>
     <string name="profile_biological_sex">Sexo biológico</string>
     <string name="profile_activity_level">Actividad física diaria</string>
-    <string name="profile_activity_level_hint">Movimiento diario fuera de los entrenamientos registrados (evita duplicar el conteo).</string>
+    <string name="profile_activity_level_hint">Movimiento diario fuera de los entrenamientos registrados.</string>
     <string name="activity_level_sedentary">Sedentario</string>
     <string name="activity_level_sedentary_desc">Trabajo de oficina, casi siempre sentado (&lt; 5,000 pasos/día)</string>
     <string name="activity_level_lightly_active">Ligeramente activo</string>
@@ -296,7 +296,6 @@
     <string name="batch_target_date">Fecha objetivo: %s</string>
     <string name="batch_no_ai_warning">Inicia sesión o añade una clave API de IA en Ajustes antes de analizar nuevos alimentos.</string>
     <string name="batch_intro_title">Elige alimentos guardados o ingresa nuevos</string>
-    <string name="batch_intro_body">\u2022 Si solo eliges alimentos de tu tabla guardada abajo, NO se realiza ninguna llamada a la IA (0 tokens, ¡al instante!).\n\u2022 Si ingresas alimentos nuevos en el cuadro de texto, tu proveedor de IA activo obtendrá sus proporciones en un solo lote.</string>
     <string name="batch_new_foods_label">Alimentos nuevos (consultará a la IA):</string>
     <string name="batch_new_foods_field_label">Alimentos nuevos sin guardar (opcional si usas guardados)</string>
     <string name="batch_new_foods_placeholder">ej., \"bife, dos cucharadas de arroz blanco cocido, cuatro huevos duros\"</string>
@@ -463,7 +462,7 @@
     <string name="settings_weighin_reminder_time">Hora del recordatorio de pesaje</string>
     <string name="settings_targets_section">Metas nutricionales diarias</string>
     <string name="settings_auto_targets_title">Metas automáticas (IA)</string>
-    <string name="settings_auto_targets_desc">Toma automáticamente tu último pesaje, estatura, edad (según tu fecha de nacimiento), sexo biológico, actividad física diaria y peso deseado (si está configurado) para estimar tu gasto base, meta diaria de déficit (o mantenimiento) y macros.</string>
+    <string name="settings_auto_targets_desc">Toma automáticamente tu último pesaje, estatura, edad, sexo biológico, actividad física diaria y peso deseado (si está configurado) para estimar tu gasto base, meta diaria de déficit (o mantenimiento) y macros.</string>
     <string name="settings_auto_targets_missing">Falta para metas automáticas: %s.</string>
     <string name="settings_calculating_ai_targets">Calculando metas con IA...</string>
     <string name="settings_recalculate_now">Recalcular ahora</string>
@@ -704,7 +703,7 @@
 
     <string name="help_topic7_title">7. Metas diarias y metas automáticas con IA</string>
     <string name="help_topic7_summary">Define el gasto base estimado, la meta diaria de déficit y macros de forma manual o con IA.</string>
-    <string name="help_topic7_body">En Ajustes \u2192 Ajustes de usuario \u2192 Metas nutricionales diarias, configura tu balance energético diario:\n\n\u2022 Gasto base estimado: Es una estimación (no una meta) que combina tu tasa metabólica basal (TMB) y el movimiento cotidiano sin ejercicio (NEAT + TEF, como caminar y digerir alimentos), excluyendo estrictamente los entrenamientos intencionales que registras por separado.\n\u2022 Meta diaria de déficit: Define tu déficit calórico diario deseado (ingresa 0 para modo Mantenimiento). Los entrenamientos registrados se suman automáticamente a tu presupuesto calórico diario por encima de Gasto base - Déficit.\n\u2022 Metas automáticas (IA): Marca Metas automáticas para que tu proveedor de IA activo estime el Gasto base, la Meta diaria de déficit (0 cuando estás en o por debajo de tu peso deseado o sin peso meta definido) y las metas de macros a partir de tu Peso, Estatura, Edad (Fecha de nacimiento), Sexo, Actividad física diaria y Peso deseado.\n\u2022 Instantáneas históricas: Actualizar metas hoy nunca cambia los días pasados: cada fecha pasada conserva las metas y el horario de ayuno que estaban activos ese día.</string>
+    <string name="help_topic7_body">En Ajustes \u2192 Ajustes de usuario \u2192 Metas nutricionales diarias, configura tu balance energético diario:\n\n\u2022 Gasto base estimado: Es una estimación (no una meta) que combina tu tasa metabólica basal (TMB) y el movimiento cotidiano sin ejercicio (NEAT + TEF, como caminar y digerir alimentos), excluyendo estrictamente los entrenamientos intencionales que registras por separado.\n\u2022 Meta diaria de déficit: Define tu déficit calórico diario deseado (ingresa 0 para modo Mantenimiento). Los entrenamientos registrados se suman automáticamente a tu presupuesto calórico diario por encima de Gasto base - Déficit.\n\u2022 Metas automáticas (IA): Marca Metas automáticas para que tu proveedor de IA activo estime el Gasto base, la Meta diaria de déficit (0 cuando estás en o por debajo de tu peso deseado o sin peso meta definido) y las metas de macros a partir de tu Peso, Estatura, Edad, Sexo, Actividad física diaria y Peso deseado.\n\u2022 Instantáneas históricas: Actualizar metas hoy nunca cambia los días pasados: cada fecha pasada conserva las metas y el horario de ayuno que estaban activos ese día.</string>
 
     <string name="help_topic8_title">8. Temporizador OMAD, ventanas de ayuno y recordatorios</string>
     <string name="help_topic8_summary">Configura la hora de comida OMAD, ventanas de alimentación y alertas de pesaje.</string>

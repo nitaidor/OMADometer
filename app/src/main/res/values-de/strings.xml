@@ -199,7 +199,7 @@
     <string name="profile_dob_button">Geburtsdatum: %s</string>
     <string name="profile_biological_sex">Biologisches Geschlecht</string>
     <string name="profile_activity_level">Tägliche Alltagsaktivität</string>
-    <string name="profile_activity_level_hint">Alltägliche Bewegung außerhalb erfasster Workouts (verhindert Doppelzählung).</string>
+    <string name="profile_activity_level_hint">Alltägliche Bewegung außerhalb erfasster Workouts.</string>
     <string name="activity_level_sedentary">Sitzend</string>
     <string name="activity_level_sedentary_desc">Bürojob, meist sitzend (&lt; 5.000 Schritte/Tag)</string>
     <string name="activity_level_lightly_active">Leicht aktiv</string>
@@ -296,7 +296,6 @@
     <string name="batch_target_date">Zieldatum: %s</string>
     <string name="batch_no_ai_warning">Melde dich an oder füge einen KI-API-Schlüssel in den Einstellungen hinzu, bevor du neue Lebensmittel analysierst.</string>
     <string name="batch_intro_title">Gespeicherte wählen oder neue eingeben</string>
-    <string name="batch_intro_body">\u2022 Wenn du unten nur Lebensmittel aus deiner gespeicherten Tabelle wählst, erfolgt KEIN KI-Aufruf (0 Tokens, sofort!).\n\u2022 Wenn du neue Lebensmittel ins Textfeld eingibst, ruft dein aktiver KI-Anbieter deren Verhältnisse gesammelt ab.</string>
     <string name="batch_new_foods_label">Neue Lebensmittel (KI-Abfrage):</string>
     <string name="batch_new_foods_field_label">Nicht gespeicherte neue Lebensmittel (optional bei gespeicherten)</string>
     <string name="batch_new_foods_placeholder">z. B. \"Steak, zwei Löffel gekochter weißer Reis, vier gekochte Eier\"</string>
@@ -463,7 +462,7 @@
     <string name="settings_weighin_reminder_time">Uhrzeit der Wiege-Erinnerung</string>
     <string name="settings_targets_section">Tägliche Nährwertziele</string>
     <string name="settings_auto_targets_title">Automatische Ziele (KI)</string>
-    <string name="settings_auto_targets_desc">Verwendet automatisch dein letztes Gewicht, Größe, Alter (aus dem Geburtsdatum), biologisches Geschlecht, tägliche Alltagsaktivität und Wunschgewicht (falls gesetzt), um deinen Grundumsatz, dein tägliches Defizitziel (oder Erhaltung) und deine Makros zu schätzen.</string>
+    <string name="settings_auto_targets_desc">Verwendet automatisch dein letztes Gewicht, Größe, Alter, biologisches Geschlecht, tägliche Alltagsaktivität und Wunschgewicht (falls gesetzt), um deinen Grundumsatz, dein tägliches Defizitziel (oder Erhaltung) und deine Makros zu schätzen.</string>
     <string name="settings_auto_targets_missing">Fehlt für automatische Ziele: %s.</string>
     <string name="settings_calculating_ai_targets">KI-Ziele werden berechnet...</string>
     <string name="settings_recalculate_now">Jetzt neu berechnen</string>
@@ -704,7 +703,7 @@
 
     <string name="help_topic7_title">7. Tagesziele &amp; Automatische KI-Ziele</string>
     <string name="help_topic7_summary">Lege den geschätzten Grundverbrauch, das tägliche Defizitziel und Makros manuell oder per KI fest.</string>
-    <string name="help_topic7_body">Unter Einstellungen \u2192 Benutzereinstellungen \u2192 Tägliche Nährwertziele konfigurierst du deine tägliche Energiebilanz:\n\n\u2022 Geschätzter Grundverbrauch: Dies ist ein Schätzwert (kein Ziel) aus deinem Grundumsatz (BMR) und alltäglicher Bewegung außerhalb des Sports (NEAT + TEF, z. B. Gehen und Verdauung), strikt ohne separat erfasste Workouts.\n\u2022 Tägliches Defizitziel: Lege dein gewünschtes tägliches Kaloriendefizit fest (0 für den Erhaltungsmodus). Erfasste Workouts erhöhen dein tägliches Kalorienbudget automatisch zusätzlich zu Grundverbrauch - Defizit.\n\u2022 Automatische Ziele (KI): Aktiviere Automatische Ziele, damit dein aktiver KI-Anbieter Grundverbrauch, tägliches Defizitziel (0 bei erreichtem/unterschrittenem Wunschgewicht oder ohne Zielgewicht) und Makroziele anhand von Gewicht, Größe, Alter (Geburtsdatum), Geschlecht, täglicher Alltagsaktivität und Wunschgewicht schätzt.\n\u2022 Historische Momentaufnahmen: Eine Aktualisierung der Ziele heute verändert niemals vergangene Tage: Jedes frühere Datum behält die Ziele und den Fastenplan, die an diesem Tag aktiv waren.</string>
+    <string name="help_topic7_body">Unter Einstellungen \u2192 Benutzereinstellungen \u2192 Tägliche Nährwertziele konfigurierst du deine tägliche Energiebilanz:\n\n\u2022 Geschätzter Grundverbrauch: Dies ist ein Schätzwert (kein Ziel) aus deinem Grundumsatz (BMR) und alltäglicher Bewegung außerhalb des Sports (NEAT + TEF, z. B. Gehen und Verdauung), strikt ohne separat erfasste Workouts.\n\u2022 Tägliches Defizitziel: Lege dein gewünschtes tägliches Kaloriendefizit fest (0 für den Erhaltungsmodus). Erfasste Workouts erhöhen dein tägliches Kalorienbudget automatisch zusätzlich zu Grundverbrauch - Defizit.\n\u2022 Automatische Ziele (KI): Aktiviere Automatische Ziele, damit dein aktiver KI-Anbieter Grundverbrauch, tägliches Defizitziel (0 bei erreichtem/unterschrittenem Wunschgewicht oder ohne Zielgewicht) und Makroziele anhand von Gewicht, Größe, Alter, Geschlecht, täglicher Alltagsaktivität und Wunschgewicht schätzt.\n\u2022 Historische Momentaufnahmen: Eine Aktualisierung der Ziele heute verändert niemals vergangene Tage: Jedes frühere Datum behält die Ziele und den Fastenplan, die an diesem Tag aktiv waren.</string>
 
     <string name="help_topic8_title">8. OMAD-Timer, Fastenfenster &amp; Erinnerungen</string>
     <string name="help_topic8_summary">Richte OMAD-Mahlzeit, Essensfenster und Wiege-Erinnerungen ein.</string>

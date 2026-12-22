@@ -199,7 +199,7 @@
     <string name="profile_dob_button">Data de nascimento: %s</string>
     <string name="profile_biological_sex">Sexo biológico</string>
     <string name="profile_activity_level">Atividade física diária</string>
-    <string name="profile_activity_level_hint">Movimento do dia a dia fora dos treinos registrados (evita contagem duplicada).</string>
+    <string name="profile_activity_level_hint">Movimento do dia a dia fora dos treinos registrados.</string>
     <string name="activity_level_sedentary">Sedentário</string>
     <string name="activity_level_sedentary_desc">Trabalho sentado, pouca movimentação (&lt; 5.000 passos/dia)</string>
     <string name="activity_level_lightly_active">Levemente ativo</string>
@@ -296,7 +296,6 @@
     <string name="batch_target_date">Data de destino: %s</string>
     <string name="batch_no_ai_warning">Faça login ou adicione uma chave API de IA em Ajustes antes de analisar novos alimentos.</string>
     <string name="batch_intro_title">Escolha alimentos salvos ou digite novos itens</string>
-    <string name="batch_intro_body">\u2022 Se você escolher apenas alimentos da sua tabela salva abaixo, NENHUMA chamada de IA é feita (0 tokens, instantâneo!).\n\u2022 Se você digitar novos alimentos na caixa de texto, seu provedor de IA ativo buscará as proporções deles em um único lote.</string>
     <string name="batch_new_foods_label">Novos alimentos (consultará a IA):</string>
     <string name="batch_new_foods_field_label">Novos alimentos não salvos (opcional se usar salvos)</string>
     <string name="batch_new_foods_placeholder">ex.: \"bife, duas colheres de arroz branco cozido, quatro ovos cozidos\"</string>
@@ -463,7 +462,7 @@
     <string name="settings_weighin_reminder_time">Horário do lembrete de pesagem</string>
     <string name="settings_targets_section">Metas nutricionais diárias</string>
     <string name="settings_auto_targets_title">Metas automáticas (IA)</string>
-    <string name="settings_auto_targets_desc">Usa automaticamente sua última pesagem, altura, idade (pela data de nascimento), sexo biológico, atividade física diária e peso desejado (se definido) para estimar seu gasto basal, meta diária de déficit (ou manutenção) e macros.</string>
+    <string name="settings_auto_targets_desc">Usa automaticamente sua última pesagem, altura, idade, sexo biológico, atividade física diária e peso desejado (se definido) para estimar seu gasto basal, meta diária de déficit (ou manutenção) e macros.</string>
     <string name="settings_auto_targets_missing">Falta para metas automáticas: %s.</string>
     <string name="settings_calculating_ai_targets">Calculando metas com IA...</string>
     <string name="settings_recalculate_now">Recalcular agora</string>
@@ -704,7 +703,7 @@
 
     <string name="help_topic7_title">7. Metas diárias e metas automáticas com IA</string>
     <string name="help_topic7_summary">Defina o gasto basal estimado, meta diária de déficit e macros manualmente ou com IA.</string>
-    <string name="help_topic7_body">Em Ajustes \u2192 Configurações do usuário \u2192 Metas nutricionais diárias, configure seu balanço energético diário:\n\n\u2022 Gasto basal estimado: É uma estimativa (não uma meta) que combina sua taxa metabólica basal (TMB) e o movimento cotidiano fora de exercícios (NEAT + TEF, como caminhar e digerir alimentos), excluindo estritamente os treinos intencionais que você registra separadamente.\n\u2022 Meta diária de déficit: Defina seu déficit calórico diário desejado (digite 0 para o modo Manutenção). Os treinos registrados são adicionados automaticamente ao seu orçamento calórico diário acima de Gasto basal - Déficit.\n\u2022 Metas automáticas (IA): Marque Metas automáticas para permitir que seu provedor de IA ativo estime o Gasto basal, a Meta diária de déficit (0 quando estiver no ou abaixo do seu peso desejado ou quando nenhuma meta de peso estiver definida) e as metas de macros com base em Peso, Altura, Idade (Data de nascimento), Sexo, Atividade física diária e Peso desejado.\n\u2022 Histórico preservado: Atualizar metas hoje nunca altera dias passados: cada data anterior mantém as metas e o cronograma de jejum que estavam ativos naquele dia.</string>
+    <string name="help_topic7_body">Em Ajustes \u2192 Configurações do usuário \u2192 Metas nutricionais diárias, configure seu balanço energético diário:\n\n\u2022 Gasto basal estimado: É uma estimativa (não uma meta) que combina sua taxa metabólica basal (TMB) e o movimento cotidiano fora de exercícios (NEAT + TEF, como caminhar e digerir alimentos), excluindo estritamente os treinos intencionais que você registra separadamente.\n\u2022 Meta diária de déficit: Defina seu déficit calórico diário desejado (digite 0 para o modo Manutenção). Os treinos registrados são adicionados automaticamente ao seu orçamento calórico diário acima de Gasto basal - Déficit.\n\u2022 Metas automáticas (IA): Marque Metas automáticas para permitir que seu provedor de IA ativo estime o Gasto basal, a Meta diária de déficit (0 quando estiver no ou abaixo do seu peso desejado ou quando nenhuma meta de peso estiver definida) e as metas de macros com base em Peso, Altura, Idade, Sexo, Atividade física diária e Peso desejado.\n\u2022 Histórico preservado: Atualizar metas hoje nunca altera dias passados: cada data anterior mantém as metas e o cronograma de jejum que estavam ativos naquele dia.</string>
 
     <string name="help_topic8_title">8. Timer OMAD, janelas de jejum e lembretes</string>
     <string name="help_topic8_summary">Configure o horário da refeição OMAD, janelas alimentares e alertas de pesagem.</string>

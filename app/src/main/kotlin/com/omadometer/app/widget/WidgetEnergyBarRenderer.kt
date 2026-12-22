@@ -87,6 +87,16 @@ internal object WidgetEnergyBarRenderer {
             }
         }
 
+        val eatenFraction = ((segments.blueFraction + segments.orangeFraction) / totalFraction).coerceIn(0f, 1f)
+        if (eatenFraction > 0f) {
+            val lineW = (h * 0.25f).coerceAtLeast(2f)
+            val edgeInset = (h * 0.35f).coerceAtLeast(lineW / 2f)
+            val rawCenterX = if (!isRtl) w * eatenFraction else w * (1f - eatenFraction)
+            val cx = rawCenterX.coerceIn(edgeInset, (w - edgeInset).coerceAtLeast(edgeInset))
+            paint.color = Color.BLACK
+            canvas.drawRect(cx - lineW / 2f, 0f, cx + lineW / 2f, h.toFloat(), paint)
+        }
+
         return bitmap
     }
 }

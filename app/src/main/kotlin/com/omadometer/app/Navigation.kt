@@ -184,7 +184,7 @@ fun MainNavigation() {
                             }
                         },
                         onOpenSettings = {
-                            navigateTopLevel(SettingsRoute)
+                            backStack.add(UserSettingsRoute)
                         },
                         onOpenAiSettings = {
                             backStack.add(AiSettingsRoute)
@@ -255,7 +255,7 @@ fun MainNavigation() {
                             backStack.add(ActivityEditorRoute(targetDateIso = dateIso))
                         },
                         onOpenSettings = {
-                            navigateTopLevel(SettingsRoute)
+                            backStack.add(UserSettingsRoute)
                         },
                         onOpenDailySummary = { dateIso, autoGenerate ->
                             backStack.add(DailySummaryRoute(dateIso = dateIso, autoGenerate = autoGenerate))
@@ -283,7 +283,7 @@ fun MainNavigation() {
                     WeightLossScreen(
                         viewModel = vm,
                         onOpenSettings = {
-                            navigateTopLevel(SettingsRoute)
+                            backStack.add(UserSettingsRoute)
                         }
                     )
                 }
@@ -385,7 +385,7 @@ fun MainNavigation() {
                             backStack.add(ActivityEditorRoute(targetDateIso = dateIso))
                         },
                         onOpenSettings = {
-                            backStack.add(SettingsRoute)
+                            backStack.add(UserSettingsRoute)
                         },
                         onOpenDailySummary = { dateIso, autoGenerate ->
                             backStack.add(DailySummaryRoute(dateIso = dateIso, autoGenerate = autoGenerate))

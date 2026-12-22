@@ -199,7 +199,7 @@
     <string name="profile_dob_button">Date of Birth: %s</string>
     <string name="profile_biological_sex">Biological Sex</string>
     <string name="profile_activity_level">Daily Lifestyle Activity</string>
-    <string name="profile_activity_level_hint">Everyday movement outside of logged workouts (prevents double-counting).</string>
+    <string name="profile_activity_level_hint">Everyday movement outside of logged workouts.</string>
     <string name="activity_level_sedentary">Sedentary</string>
     <string name="activity_level_sedentary_desc">Desk job, mostly sitting (&lt; 5,000 steps/day)</string>
     <string name="activity_level_lightly_active">Lightly Active</string>
@@ -296,7 +296,6 @@
     <string name="batch_target_date">Target date: %s</string>
     <string name="batch_no_ai_warning">Sign in or add an AI API key in Settings before analyzing new foods.</string>
     <string name="batch_intro_title">Pick saved foods or enter new items</string>
-    <string name="batch_intro_body">\u2022 If you only pick foods from your saved chart below, NO AI call is made (0 tokens, instant!).\n\u2022 If you enter new foods in the text box, your active AI provider will fetch their ratios in one batch.</string>
     <string name="batch_new_foods_label">New foods (will ask AI):</string>
     <string name="batch_new_foods_field_label">Unsaved new foods (optional if using saved foods)</string>
     <string name="batch_new_foods_placeholder">e.g., \"steak, two spoons of cooked white rice, four boiled eggs\"</string>
@@ -463,7 +462,7 @@
     <string name="settings_weighin_reminder_time">Weigh-In Reminder Time</string>
     <string name="settings_targets_section">Daily Nutrition Targets</string>
     <string name="settings_auto_targets_title">Automatic Targets (AI)</string>
-    <string name="settings_auto_targets_desc">Automatically pulls your latest weigh-in, height, age (from date of birth), biological sex, daily lifestyle activity, and desired weight (if set) to estimate your baseline burn, daily deficit target (or maintenance), and macros.</string>
+    <string name="settings_auto_targets_desc">Automatically pulls your latest weigh-in, height, age, biological sex, daily lifestyle activity, and desired weight (if set) to estimate your baseline burn, daily deficit target (or maintenance), and macros.</string>
     <string name="settings_auto_targets_missing">Missing for automatic targets: %s.</string>
     <string name="settings_calculating_ai_targets">Calculating AI targets...</string>
     <string name="settings_recalculate_now">Recalculate Now</string>
@@ -704,7 +703,7 @@
 
     <string name="help_topic7_title">7. Daily Targets &amp; Automatic AI Targets</string>
     <string name="help_topic7_summary">Set Estimated Baseline Burn, Daily Deficit Target, and macros manually or with AI.</string>
-    <string name="help_topic7_body">In Settings \u2192 User Settings \u2192 Daily Nutrition Targets, configure your daily energy balance:\n\n\u2022 Estimated Baseline Burn: This is an estimate (not a target) combining your resting metabolic rate (BMR) and everyday non-exercise lifestyle movement (NEAT + TEF, such as walking and digesting food), strictly excluding intentional workouts you log separately.\n\u2022 Daily Deficit Target: Set your desired daily caloric deficit (enter 0 for Maintenance mode). Logged workouts automatically add to your daily calorie budget on top of Baseline - Deficit.\n\u2022 Automatic Targets (AI): Check Automatic Targets to let your active AI provider estimate Baseline Burn, Daily Deficit Target (0 when at/below your desired weight or when no goal weight is set), and macro targets from your Weight, Height, Age (Date of Birth), Sex, Daily Lifestyle Activity, and Desired Weight.\n\u2022 Historical Snapshots: Updating targets today never changes past days: every past logged date keeps the targets and fasting schedule that were active on that day.</string>
+    <string name="help_topic7_body">In Settings \u2192 User Settings \u2192 Daily Nutrition Targets, configure your daily energy balance:\n\n\u2022 Estimated Baseline Burn: This is an estimate (not a target) combining your resting metabolic rate (BMR) and everyday non-exercise lifestyle movement (NEAT + TEF, such as walking and digesting food), strictly excluding intentional workouts you log separately.\n\u2022 Daily Deficit Target: Set your desired daily caloric deficit (enter 0 for Maintenance mode). Logged workouts automatically add to your daily calorie budget on top of Baseline - Deficit.\n\u2022 Automatic Targets (AI): Check Automatic Targets to let your active AI provider estimate Baseline Burn, Daily Deficit Target (0 when at/below your desired weight or when no goal weight is set), and macro targets from your Weight, Height, Age, Sex, Daily Lifestyle Activity, and Desired Weight.\n\u2022 Historical Snapshots: Updating targets today never changes past days: every past logged date keeps the targets and fasting schedule that were active on that day.</string>
 
     <string name="help_topic8_title">8. OMAD Timer, Fasting Windows &amp; Reminders</string>
     <string name="help_topic8_summary">Configure OMAD meal time, eating windows, and weigh-in alerts.</string>

@@ -166,6 +166,19 @@ fun EnergyBalanceBar(
                 rightX = leftX
             }
         }
+
+        val eatenFraction = ((segments.blueFraction + segments.orangeFraction) / totalFraction).coerceIn(0f, 1f)
+        if (eatenFraction > 0f) {
+            val lineW = 2.dp.toPx()
+            val edgeInset = (h * 0.35f).coerceAtLeast(lineW / 2f)
+            val rawCenterX = if (!isRtl) w * eatenFraction else w * (1f - eatenFraction)
+            val cx = rawCenterX.coerceIn(edgeInset, (w - edgeInset).coerceAtLeast(edgeInset))
+            drawRect(
+                color = Color.Black,
+                topLeft = Offset(cx - lineW / 2f, 0f),
+                size = Size(lineW, h)
+            )
+        }
     }
 }
 
