@@ -1,6 +1,8 @@
 package com.omadometer.app.ui.weight
 
+import com.omadometer.app.data.local.WeighInEntity
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class WeightAxisScaleTest {
@@ -54,5 +56,67 @@ class WeightAxisScaleTest {
         // Zoomed 2x, pan 50px: linearPos = 0.5 * 200 - 50 = 50 -> same center in both directions
         assertEquals(50f, dayFractionToX(dayFraction = 0.5f, w = 100f, zoom = 2f, pan = 50f, rtl = false), 1e-4f)
         assertEquals(50f, dayFractionToX(dayFraction = 0.5f, w = 100f, zoom = 2f, pan = 50f, rtl = true), 1e-4f)
+    }
+
+    @Test
+    fun computeVisibleAxisValues_ignoresEdgeWeightsWhenPeriodHasPoints() {
+        val values = computeVisibleAxisValues(
+            pointDisplayWeights = listOf(80.0, 79.2),
+            edgeDisplayWeights = listOf(95.0, 62.0),
+            desiredDisplayWeight = 75.0
+        )
+        assertEquals(listOf(80.0, 79.2, 75.0), values)
+    }
+
+    @Test
+    fun computeVisibleAxisValues_fallsBackToEdgesWhenPeriodEmpty() {
+        val values = computeVisibleAxisValues(
+            pointDisplayWeights = emptyList(),
+            edgeDisplayWeights = listOf(84.0, 82.0),
+            desiredDisplayWeight = 75.0
+        )
+        assertEquals(listOf(84.0, 82.0, 75.0), values)
+    }
+
+    @Test
+    fun computePeriodWeightLossStats_handlesZeroAndOneWeighIn() {
+        val earliest = WeighInEntity(id = "w0", dateIso = "2026-11-01", timestampEpochMs = 1L, minutesOfDay = 480, weightKg = 90.0)
+        val emptyStats = computePeriodWeightLossStats(emptyList(), earliest)
+        assertNull(emptyStats.periodLossKg)
+        assertNull(emptyStats.avgDailyLossKg)
+        assertNull(emptyStats.sinceStartLossKg)
+
+        val singleInPeriod = WeighInEntity(id = "w1", dateIso = "2026-12-05", timestampEpochMs = 2L, minutesOfDay = 480, weightKg = 85.0)
+        val oneStats = computePeriodWeightLossStats(listOf(singleInPeriod), earliest)
+        assertNull(oneStats.periodLossKg)
+        assertNull(oneStats.avgDailyLossKg)
+        assertEquals(5.0, oneStats.sinceStartLossKg!!, 1e-6)
+
+        // When the single weigh-in in period IS the earliest overall, sinceStart is null
+        val onlyEverStats = computePeriodWeightLossStats(listOf(earliest), earliest)
+        assertNull(onlyEverStats.sinceStartLossKg)
+    }
+
+    @Test
+    fun computePeriodWeightLossStats_computesPeriodLossAvgPerDayAndSinceStart() {
+        val earliest = WeighInEntity(id = "w0", dateIso = "2026-10-01", timestampEpochMs = 1L, minutesOfDay = 480, weightKg = 95.0)
+        val first = WeighInEntity(id = "w1", dateIso = "2026-12-01", timestampEpochMs = 2L, minutesOfDay = 480, weightKg = 86.0)
+        val last = WeighInEntity(id = "w2", dateIso = "2026-12-05", timestampEpochMs = 3L, minutesOfDay = 480, weightKg = 84.0)
+
+        val stats = computePeriodWeightLossStats(listOf(first, last), earliest)
+        assertEquals(2.0, stats.periodLossKg!!, 1e-6)
+        assertEquals(0.5, stats.avgDailyLossKg!!, 1e-6)
+        assertEquals(11.0, stats.sinceStartLossKg!!, 1e-6)
+    }
+
+    @Test
+    fun computePeriodWeightLossStats_sameDayWeighInsHaveNullAvgPerDay() {
+        val w1 = WeighInEntity(id = "w1", dateIso = "2026-12-05", timestampEpochMs = 1L, minutesOfDay = 480, weightKg = 86.0)
+        val w2 = WeighInEntity(id = "w2", dateIso = "2026-12-05", timestampEpochMs = 2L, minutesOfDay = 960, weightKg = 85.4)
+
+        val stats = computePeriodWeightLossStats(listOf(w1, w2), w1)
+        assertEquals(0.6, stats.periodLossKg!!, 1e-6)
+        assertNull(stats.avgDailyLossKg)
+        assertEquals(0.6, stats.sinceStartLossKg!!, 1e-6)
     }
 }

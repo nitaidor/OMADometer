@@ -294,6 +294,53 @@ enum class ApiKeyValidationStatus {
     NETWORK_ERROR
 }
 
+enum class TimePeriodMode {
+    WEEK,
+    MONTH,
+    YEAR
+}
+
+object TimePeriodRange {
+    fun startOfSundayWeek(date: java.time.LocalDate): java.time.LocalDate {
+        val offset = (date.dayOfWeek.value % 7).toLong()
+        return date.minusDays(offset)
+    }
+
+    fun periodBounds(
+        mode: TimePeriodMode,
+        anchorDate: java.time.LocalDate
+    ): Pair<java.time.LocalDate, java.time.LocalDate> = when (mode) {
+        TimePeriodMode.WEEK -> {
+            val start = startOfSundayWeek(anchorDate)
+            start to start.plusDays(6)
+        }
+        TimePeriodMode.MONTH -> {
+            val ym = java.time.YearMonth.from(anchorDate)
+            ym.atDay(1) to ym.atEndOfMonth()
+        }
+        TimePeriodMode.YEAR -> {
+            val year = anchorDate.year
+            java.time.LocalDate.of(year, 1, 1) to java.time.LocalDate.of(year, 12, 31)
+        }
+    }
+
+    fun shiftPeriod(
+        mode: TimePeriodMode,
+        anchorDate: java.time.LocalDate,
+        delta: Long
+    ): java.time.LocalDate = when (mode) {
+        TimePeriodMode.WEEK -> startOfSundayWeek(anchorDate).plusWeeks(delta)
+        TimePeriodMode.MONTH -> java.time.YearMonth.from(anchorDate).plusMonths(delta).atDay(1)
+        TimePeriodMode.YEAR -> java.time.LocalDate.of(anchorDate.year, 1, 1).plusYears(delta)
+    }
+
+    fun isCurrentPeriod(
+        mode: TimePeriodMode,
+        anchorDate: java.time.LocalDate,
+        today: java.time.LocalDate
+    ): Boolean = periodBounds(mode, anchorDate) == periodBounds(mode, today)
+}
+
 data class SavedApiKeyUi(
     val id: String,
     val friendlyName: String,

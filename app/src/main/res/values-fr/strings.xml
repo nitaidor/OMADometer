@@ -229,8 +229,28 @@
     <string name="auto_targets_failed">Échec du calcul des objectifs nutritionnels automatiques.</string>
 
     <!-- Weight Loss Screen -->
+    <string name="period_week">Semaine</string>
+    <string name="period_month">Mois</string>
+    <string name="period_year">Année</string>
     <string name="weight_loss_title">Perte de poids</string>
+    <string name="weight_return_current_week">Revenir à la\nsemaine en cours</string>
     <string name="weight_return_current_month">Revenir au\nmois en cours</string>
+    <string name="weight_return_current_year">Revenir à\nl\'année en cours</string>
+    <string name="weight_weekly_progress">Progrès hebdomadaires</string>
+    <string name="weight_monthly_progress">Progrès mensuels</string>
+    <string name="weight_yearly_progress">Progrès annuels</string>
+    <plurals name="weighins_count">
+        <item quantity="one">%d pesée</item>
+        <item quantity="other">%d pesées</item>
+    </plurals>
+    <string name="weight_stat_avg_per_day">Moy. / jour</string>
+    <string name="weight_stat_week_loss">Perte sem.</string>
+    <string name="weight_stat_month_loss">Perte mois</string>
+    <string name="weight_stat_year_loss">Perte an</string>
+    <string name="weight_stat_since_start">Depuis le début</string>
+    <string name="weight_delta_lost">Perdu %s</string>
+    <string name="weight_delta_gained">Pris %s</string>
+    <string name="weight_delta_per_day">%s/j</string>
     <string name="weight_updating_ai_targets">Mise à jour des objectifs automatiques IA...</string>
     <string name="weight_monthly_averages">Moyennes mensuelles</string>
     <plurals name="logged_days_count">
@@ -244,7 +264,7 @@
     <string name="weight_tap_to_edit">Appuyez sur une entrée pour modifier</string>
     <string name="weight_none_in_month">Aucune pesée enregistrée en %s pour l\'instant. Appuyez sur + Se peser ci-dessus pour commencer le suivi.</string>
     <string name="weight_trend_title">Évolution du poids</string>
-    <string name="weight_no_entries_plot">Aucune pesée à tracer ce mois-ci.</string>
+    <string name="weight_no_entries_plot">Aucune pesée à tracer sur cette période.</string>
     <string name="weight_day_1">Jour 1</string>
     <string name="weight_day_n">Jour %d</string>
     <string name="weight_dashed_desired">Ligne pointillée : Poids souhaité (%s)</string>
@@ -253,7 +273,13 @@
 
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">Calendrier des repas</string>
+    <string name="calendar_this_week">Cette semaine</string>
     <string name="calendar_this_month">Ce mois-ci</string>
+    <string name="calendar_this_year">Cette année</string>
+    <string name="calendar_weekly_averages">Moyennes hebdomadaires</string>
+    <string name="calendar_monthly_averages">Moyennes mensuelles</string>
+    <string name="calendar_yearly_averages">Moyennes annuelles</string>
+    <string name="calendar_no_entries">Aucune entrée</string>
     <string name="calendar_prev_month">Mois précédent</string>
     <string name="calendar_next_month">Mois suivant</string>
     <string name="timeline_log_fab">Ajouter</string>
@@ -684,7 +710,7 @@
 
     <string name="help_topic2_title">2. Enregistrer des repas (photo, galerie et texte)</string>
     <string name="help_topic2_summary">Scannez votre assiette, choisissez une photo ou saisissez plusieurs aliments avec des éléments enregistrés sans IA.</string>
-    <string name="help_topic2_body">Vous pouvez enregistrer des repas depuis l\'onglet Accueil, la vue 24 h d\'Aujourd\'hui ou n\'importe quelle date du Calendrier :\n\n\u2022 Prendre une photo / Choisir dans la galerie : Vérifiez votre photo et ajoutez éventuellement des notes de contexte pour l\'IA (comme la peau retirée, les huiles de cuisson ou une portion partielle) avant l\'analyse. L\'IA détecte chaque aliment visible, estime les portions et enregistre les calories et macros (Protéines, Glucides, Lipides). Votre photo est enregistrée sous forme de vignette compacte sur votre chronologie.\n\u2022 Enregistrer sans photo :\n  - Appuyez sur Parcourir les enregistrés pour choisir des aliments déjà présents dans Aliments enregistrés. Si vous ne sélectionnez que des aliments enregistrés et laissez la zone des nouveaux aliments vide, l\'application n\'appelle pas du tout l\'IA (0 jeton, saisie instantanée !).\n  - Saisissez les nouveaux aliments séparés par des virgules ou des sauts de ligne. Vous pouvez inclure les quantités en chiffres ou en lettres (ex. \"quatre œufs durs, 150g de steak, un demi-avocat\") pour préremplir les quantités automatiquement, ou les omettre pour les compléter ensuite.</string>
+    <string name="help_topic2_body">Vous pouvez enregistrer des repas depuis l\'onglet Accueil, la vue 24 h d\'Aujourd\'hui ou n\'importe quelle date du Calendrier :\n\n\u2022 Prendre une photo / Choisir dans la galerie : Vérifiez votre photo et ajoutez éventuellement des notes de contexte pour l\'IA (comme la peau retirée, les huiles de cuisson ou une portion partielle) avant l\'analyse. L\'IA détecte chaque aliment visible, estime les portions et enregistre les calories et macros (Protéines, Glucides, Lipides). Votre photo est enregistrée sous forme de vignette compacte sur votre chronologie.\n\u2022 Enregistrer sans photo :\n  - Appuyez sur Parcourir les enregistrés pour choisir des aliments déjà présents dans Aliments enregistrés. Si vous ne sélectionnez que des aliments enregistrés et laissez la zone des nouveaux aliments vide, l\'application n\'appelle pas du tout l\'IA (0 jeton, saisie instantanée !).\n  - Saisissez les nouveaux aliments séparés par des virgules ou des sauts de ligne. Vous pouvez inclure les quantités en chiffres ou en lettres (ex. \"quatre œufs durs, 150g de steak, un demi-avocat\") pour préremplir les quantités automatiquement, ou les omettre pour utiliser 1 unité pratique par défaut.</string>
 
     <string name="help_topic3_title">3. Modifier les portions et unités pratiques vs détaillées</string>
     <string name="help_topic3_summary">Ajustez instantanément les calories et macros sans aucun appel IA supplémentaire.</string>
@@ -699,8 +725,8 @@
     <string name="help_topic5_body">OMADometer calcule votre balance énergétique quotidienne de façon dynamique à l\'aide de deux formules simples :\n\n\u2022 Budget calorique quotidien = Dépense de base + Activités enregistrées - Objectif de déficit quotidien\n\u2022 Déficit quotidien réel = Dépense de base + Activités enregistrées - Calories consommées\n\n\u2022 Enregistrer des activités : Appuyez sur Enregistrer une activité (calories brûlées) sur Accueil, Aujourd\'hui ou n\'importe quel jour du Calendrier pour ajouter des séances. Chaque activité enregistrée augmente votre Dépense quotidienne totale et élargit automatiquement votre budget calorique.\n\u2022 Lire la barre de couleurs : La largeur totale correspond à votre Dépense quotidienne totale (Base + Activité). Le Bleu représente les calories consommées, le Gris les calories restantes dans votre budget, le Vert votre zone de déficit cible et l\'Orange apparaît lorsque vous dépassez votre budget tout en restant en déficit. Si vous dépassez votre Dépense quotidienne totale, toute la barre devient Rouge.\n\u2022 Carte Déficit : Affiche votre déficit réel en direct au fil de la journée sous la forme Perdu X kcal (déficit), Maintenu (équilibre) ou Gagné X kcal (surplus). En mode Maintien (Objectif de déficit = 0), il n\'y a pas de zone verte ni orange : le Bleu se remplit vers la Dépense quotidienne totale et devient Rouge si vous la dépassez.</string>
 
     <string name="help_topic6_title">6. Pesées, profil et suivi de perte de poids</string>
-    <string name="help_topic6_summary">Suivez votre courbe de poids, vos moyennes mensuelles et le poids restant jusqu\'à l\'objectif.</string>
-    <string name="help_topic6_body">Suivez votre poids corporel et votre progression au fil du temps depuis le tableau de bord Accueil ou l\'onglet Poids :\n\n\u2022 Enregistrer une pesée : Appuyez sur Se peser sur Accueil (ou sur n\'importe quel jour du Calendrier / de l\'onglet Poids). Saisissez votre Taille, votre Date de naissance, votre Sexe biologique (Homme / Femme) et votre Activité quotidienne dans Paramètres \u2192 Paramètres utilisateur \u2192 Profil corporel.\n\u2022 Objectif atteint et mode Maintien : Lorsque votre poids atteint ou passe sous votre Poids souhaité, l\'application affiche Objectif atteint ! tout en conservant votre objectif enregistré. Objectifs automatiques bascule automatiquement en mode Maintien (déficit de 0 kcal) et reprend un objectif de déficit si une future pesée dépasse votre cible.\n\u2022 Vues quotidienne et mensuelle : Chaque vue jour du Calendrier affiche la pesée la plus récente enregistrée à cette date. Lorsque votre taille est renseignée, votre IMC est calculé automatiquement et affiché à côté de votre poids sur Accueil, dans les vues jour du Calendrier et dans l\'onglet Poids. L\'onglet Poids présente un graphique mensuel Évolution du poids (avec zoom horizontal de 1x à 4x par pincement ou boutons et des paliers nets de 5 kg / 10 lbs), le poids restant pour atteindre votre Poids souhaité, ainsi que les moyennes mensuelles des calories consommées, brûlées par l\'activité et du déficit quotidien réel.\n\u2022 Unités : Dans Paramètres \u2192 Apparence et affichage, choisissez Système (suit le format régional de votre appareil), Métrique (kg, cm, g, ml) ou Impérial (lbs, ft/in, oz, fl oz). Tous les repas enregistrés, poids et graphiques sont convertis automatiquement lorsque vous changez.</string>
+    <string name="help_topic6_summary">Suivez l\'évolution du poids par semaine, mois et année, vos stats de progression et le poids restant jusqu\'à l\'objectif.</string>
+    <string name="help_topic6_body">Suivez votre poids corporel et votre progression au fil du temps depuis le tableau de bord Accueil ou l\'onglet Poids :\n\n\u2022 Enregistrer une pesée : Appuyez sur Se peser sur Accueil (ou sur n\'importe quel jour du Calendrier / de l\'onglet Poids). Saisissez votre Taille, votre Date de naissance, votre Sexe biologique (Homme / Femme) et votre Activité quotidienne dans Paramètres \u2192 Paramètres utilisateur \u2192 Profil corporel.\n\u2022 Objectif atteint et mode Maintien : Lorsque votre poids atteint ou passe sous votre Poids souhaité, l\'application affiche Objectif atteint ! tout en conservant votre objectif enregistré. Objectifs automatiques bascule automatiquement en mode Maintien (déficit de 0 kcal) et reprend un objectif de déficit si une future pesée dépasse votre cible.\n\u2022 Vues semaine, mois et année : Basculez entre Semaine (par défaut), Mois et Année dans l\'onglet Poids pour afficher votre courbe Évolution du poids (avec zoom horizontal de 1x à 4x mémorisé par vue et des paliers nets de 5 kg / 10 lbs), le poids restant jusqu\'à votre Poids souhaité et les statistiques de progression indiquant la perte quotidienne moyenne, la perte sur la période et la perte totale depuis votre première pesée. Chaque vue jour du Calendrier affiche également la pesée la plus récente enregistrée à cette date, avec l\'IMC lorsque votre taille est renseignée.\n\u2022 Unités : Dans Paramètres \u2192 Apparence et affichage, choisissez Système (suit le format régional de votre appareil), Métrique (kg, cm, g, ml) ou Impérial (lbs, ft/in, oz, fl oz). Tous les repas enregistrés, poids et graphiques sont convertis automatiquement lorsque vous changez.</string>
 
     <string name="help_topic7_title">7. Objectifs quotidiens et objectifs automatiques IA</string>
     <string name="help_topic7_summary">Définissez la dépense de base estimée, l\'objectif de déficit quotidien et les macros manuellement ou avec l\'IA.</string>
@@ -712,7 +738,7 @@
 
     <string name="help_topic9_title">9. Calendrier et chronologie sur 24 heures</string>
     <string name="help_topic9_summary">Parcourez les jours passés et futurs heure par heure.</string>
-    <string name="help_topic9_body">\u2022 Onglet Calendrier : Visualisez un mois entier d\'un coup d\'œil. Les jours affichent les Aliments consommés colorés selon votre balance énergétique (Vert lorsque vous êtes sous ou au budget, Orange lorsque vous entamez votre zone de déficit, Rouge lorsque vous dépassez votre dépense quotidienne totale) avec les Calories brûlées en dessous lorsque des activités ont été enregistrées. Les jours passés plus anciens conservent leur coloration d\'origine.\n\u2022 Onglet Aujourd\'hui (chronologie plein écran) : Affiche la grille chronologique de 24 heures d\'aujourd\'hui sur toute la hauteur de l\'écran avec vos repas, activités, fenêtre alimentaire ou repère OMAD et le bouton + Ajouter.\n\u2022 Vue jour du Calendrier : Ouvrir n\'importe quelle date dans le Calendrier (y compris aujourd\'hui) affiche une page de jour complète avec vos cartes de résumé (nutrition, poids, programme et Résumé quotidien) au-dessus de la chronologie de 24 heures. Vous pouvez enregistrer ou antidater des repas, activités et pesées pour l\'heure actuelle ou toute date/heure passée (l\'enregistrement dans le futur est bloqué).\n\u2022 Dates futures : Toute date à partir d\'aujourd\'hui hérite de vos objectifs actuels et de votre programme de jeûne actifs.</string>
+    <string name="help_topic9_body">\u2022 Onglet Calendrier : Basculez entre les vues Semaine, Mois (par défaut) et Année pour parcourir vos journaux et consulter les moyennes de la période pour les Calories consommées, l\'Activité et le Déficit réel. En vue Mois, les jours affichent les Aliments consommés colorés selon votre balance énergétique (Vert lorsque vous êtes sous ou au budget, Orange lorsque vous entamez votre zone de déficit, Rouge lorsque vous dépassez votre dépense quotidienne totale) avec les Calories brûlées en dessous lorsque des activités ont été enregistrées. Les jours passés plus anciens conservent leur coloration d\'origine. Appuyez sur n\'importe quel mois en vue Année pour l\'ouvrir.\n\u2022 Onglet Aujourd\'hui (chronologie plein écran) : Affiche la grille chronologique de 24 heures d\'aujourd\'hui sur toute la hauteur de l\'écran avec vos repas, activités, fenêtre alimentaire ou repère OMAD et le bouton + Ajouter.\n\u2022 Vue jour du Calendrier : Ouvrir n\'importe quelle date dans le Calendrier (y compris aujourd\'hui) affiche une page de jour complète avec vos cartes de résumé (nutrition, poids, programme et Résumé quotidien) au-dessus de la chronologie de 24 heures. Vous pouvez enregistrer ou antidater des repas, activités et pesées pour l\'heure actuelle ou toute date/heure passée (l\'enregistrement dans le futur est bloqué).\n\u2022 Dates futures : Toute date à partir d\'aujourd\'hui hérite de vos objectifs actuels et de votre programme de jeûne actifs.</string>
 
     <string name="help_topic10_title">10. Affichage, langues, confidentialité, retours et mises à jour</string>
     <string name="help_topic10_summary">Personnalisez les langues, thèmes, formats, cartes du tableau de bord, retours et mises à jour.</string>

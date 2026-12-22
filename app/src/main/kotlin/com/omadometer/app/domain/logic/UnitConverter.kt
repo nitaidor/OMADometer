@@ -130,6 +130,42 @@ object UnitConverter {
         }
     }
 
+    /**
+     * Formats a weight loss delta where positive [lossKg] means weight was lost
+     * and negative [lossKg] means weight was gained.
+     */
+    fun formatWeightLossDelta(
+        context: Context,
+        lossKg: Double,
+        isImperial: Boolean,
+        perDay: Boolean = false
+    ): String {
+        val displayDelta = kgToDisplayWeight(lossKg, isImperial)
+        val absVal = abs(displayDelta)
+        val threshold = if (perDay) 0.001 else 0.005
+        val unitLabel = weightUnitLabel(context, isImperial)
+        val maxDecimals = if (perDay && absVal < 1.0) 3 else 2
+        if (absVal < threshold) {
+            val zeroText = "0 $unitLabel"
+            return if (perDay) {
+                context.getString(R.string.weight_delta_per_day, zeroText)
+            } else {
+                zeroText
+            }
+        }
+        val numText = "${formatDecimal(absVal, maxDecimals)} $unitLabel"
+        val base = if (displayDelta > 0.0) {
+            context.getString(R.string.weight_delta_lost, numText)
+        } else {
+            context.getString(R.string.weight_delta_gained, numText)
+        }
+        return if (perDay) {
+            context.getString(R.string.weight_delta_per_day, base)
+        } else {
+            base
+        }
+    }
+
     fun cmToFeetAndInches(cm: Double): Pair<Int, Int> {
         val totalInches = (cm / CM_PER_INCH).roundToInt().coerceAtLeast(0)
         val feet = totalInches / 12

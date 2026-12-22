@@ -3,10 +3,15 @@ package com.omadometer.app.ui.calendar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.omadometer.app.data.local.ActivityEntity
+import com.omadometer.app.data.local.MealWithItems
 import com.omadometer.app.data.preferences.AppSettings
 import com.omadometer.app.data.preferences.SettingsRepository
 import com.omadometer.app.data.repository.ActivityRepository
 import com.omadometer.app.data.repository.MealRepository
+import com.omadometer.app.domain.model.DayScheduleAndTargets
+import com.omadometer.app.domain.model.TimePeriodMode
+import com.omadometer.app.domain.model.TimePeriodRange
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -14,8 +19,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 data class CalendarDaySummary(
     val date: LocalDate,
@@ -28,57 +36,240 @@ data class CalendarDaySummary(
     val dailyDeficitTarget: Int? = null
 )
 
+data class CalendarMonthSummary(
+    val yearMonth: YearMonth,
+    val loggedDaysCount: Int,
+    val avgCaloriesEaten: Double,
+    val avgActivityCalories: Double,
+    val avgDailyDeficit: Double?
+)
+
 data class CalendarUiState(
-    val displayedMonth: YearMonth = YearMonth.now(),
+    val periodMode: TimePeriodMode = TimePeriodMode.MONTH,
+    val anchorDate: LocalDate = LocalDate.now(),
+    val periodStart: LocalDate = TimePeriodRange.periodBounds(TimePeriodMode.MONTH, LocalDate.now()).first,
+    val periodEnd: LocalDate = TimePeriodRange.periodBounds(TimePeriodMode.MONTH, LocalDate.now()).second,
     val today: LocalDate = LocalDate.now(),
     val daySummaries: Map<LocalDate, CalendarDaySummary> = emptyMap(),
+    val monthSummaries: List<CalendarMonthSummary> = emptyList(),
+    val openedYearMonth: YearMonth? = null,
+    val openedMonthDaySummaries: Map<LocalDate, CalendarDaySummary> = emptyMap(),
+    val openedMonthSummary: CalendarMonthSummary? = null,
+    val loggedDaysCount: Int = 0,
+    val avgCaloriesEaten: Double = 0.0,
+    val avgActivityCalories: Double = 0.0,
+    val avgDailyDeficit: Double? = null,
     val settings: AppSettings = AppSettings()
+)
+
+private data class CalendarPeriodData(
+    val mode: TimePeriodMode,
+    val anchorDate: LocalDate,
+    val periodStart: LocalDate,
+    val periodEnd: LocalDate,
+    val meals: List<MealWithItems>,
+    val activities: List<ActivityEntity>,
+    val snapshots: Map<String, DayScheduleAndTargets>
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CalendarViewModel(
     private val mealRepository: MealRepository,
     private val activityRepository: ActivityRepository,
-    settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository
 ) : ViewModel() {
 
-    private val displayedMonthFlow = MutableStateFlow(YearMonth.now())
+    private val periodModeFlow = settingsRepository.settingsFlow
+        .map { it.calendarPeriodMode }
+        .distinctUntilChanged()
+    private val anchorDateFlow = MutableStateFlow(LocalDate.now())
+    private val openedYearMonthFlow = MutableStateFlow<YearMonth?>(null)
 
-    val uiState: StateFlow<CalendarUiState> = combine(
-        displayedMonthFlow,
-        settingsRepository.settingsFlow,
-        displayedMonthFlow.flatMapLatest { month ->
-            mealRepository.observeMealsInRange(
-                startDateIso = month.atDay(1).toString(),
-                endDateIso = month.atEndOfMonth().toString()
-            )
-        },
-        displayedMonthFlow.flatMapLatest { month ->
-            activityRepository.observeActivitiesInRange(
-                startDateIso = month.atDay(1).toString(),
-                endDateIso = month.atEndOfMonth().toString()
-            )
-        },
-        displayedMonthFlow.flatMapLatest { month ->
-            mealRepository.observeSnapshotsInRange(
-                startDateIso = month.atDay(1).toString(),
-                endDateIso = month.atEndOfMonth().toString()
+    private val periodDataFlow = combine(periodModeFlow, anchorDateFlow) { mode, anchor ->
+        mode to anchor
+    }.flatMapLatest { (mode, anchor) ->
+        val (start, end) = TimePeriodRange.periodBounds(mode, anchor)
+        val startIso = start.toString()
+        val endIso = end.toString()
+        combine(
+            mealRepository.observeMealsInRange(startIso, endIso),
+            activityRepository.observeActivitiesInRange(startIso, endIso),
+            mealRepository.observeSnapshotsInRange(startIso, endIso)
+        ) { meals, activities, snapshots ->
+            CalendarPeriodData(
+                mode = mode,
+                anchorDate = anchor,
+                periodStart = start,
+                periodEnd = end,
+                meals = meals,
+                activities = activities,
+                snapshots = snapshots
             )
         }
-    ) { month, settings, mealsInMonth, activitiesInMonth, snapshotsInMonth ->
-        val today = LocalDate.now()
-        val mealsByDate = mealsInMonth.groupBy { it.meal.dateIso }
-        val activitiesByDate = activitiesInMonth.groupBy { it.dateIso }
-        val summaries = mutableMapOf<LocalDate, CalendarDaySummary>()
+    }
 
-        for (day in 1..month.lengthOfMonth()) {
-            val date = month.atDay(day)
+    val uiState: StateFlow<CalendarUiState> = combine(
+        periodDataFlow,
+        settingsRepository.settingsFlow,
+        openedYearMonthFlow
+    ) { periodData, settings, openedYearMonth ->
+        val today = LocalDate.now()
+        val mealsByDate = periodData.meals.groupBy { it.meal.dateIso }
+        val activitiesByDate = periodData.activities.groupBy { it.dateIso }
+
+        val periodAverages = computePeriodAverages(
+            meals = periodData.meals,
+            activities = periodData.activities,
+            mealsByDate = mealsByDate,
+            activitiesByDate = activitiesByDate,
+            snapshots = periodData.snapshots,
+            settings = settings,
+            today = today
+        )
+
+        val daySummaries = if (periodData.mode == TimePeriodMode.WEEK || periodData.mode == TimePeriodMode.MONTH) {
+            buildDaySummaries(
+                start = periodData.periodStart,
+                end = periodData.periodEnd,
+                mealsByDate = mealsByDate,
+                activitiesByDate = activitiesByDate,
+                snapshots = periodData.snapshots,
+                settings = settings,
+                today = today
+            )
+        } else {
+            emptyMap()
+        }
+
+        val monthSummaries = if (periodData.mode == TimePeriodMode.YEAR) {
+            val year = periodData.periodStart.year
+            (1..12).map { monthNum ->
+                val ym = YearMonth.of(year, monthNum)
+                val startIso = ym.atDay(1).toString()
+                val endIso = ym.atEndOfMonth().toString()
+                val monthMeals = periodData.meals.filter { it.meal.dateIso in startIso..endIso }
+                val monthActivities = periodData.activities.filter { it.dateIso in startIso..endIso }
+                val monthMealsByDate = monthMeals.groupBy { it.meal.dateIso }
+                val monthActivitiesByDate = monthActivities.groupBy { it.dateIso }
+                val avg = computePeriodAverages(
+                    meals = monthMeals,
+                    activities = monthActivities,
+                    mealsByDate = monthMealsByDate,
+                    activitiesByDate = monthActivitiesByDate,
+                    snapshots = periodData.snapshots,
+                    settings = settings,
+                    today = today
+                )
+                CalendarMonthSummary(
+                    yearMonth = ym,
+                    loggedDaysCount = avg.loggedDaysCount,
+                    avgCaloriesEaten = avg.avgCaloriesEaten,
+                    avgActivityCalories = avg.avgActivityCalories,
+                    avgDailyDeficit = avg.avgDailyDeficit
+                )
+            }
+        } else {
+            emptyList()
+        }
+
+        val activeOpenedMonth = openedYearMonth?.takeIf {
+            periodData.mode == TimePeriodMode.YEAR && it.year == periodData.periodStart.year
+        }
+        val openedMonthDaySummaries = if (activeOpenedMonth != null) {
+            buildDaySummaries(
+                start = activeOpenedMonth.atDay(1),
+                end = activeOpenedMonth.atEndOfMonth(),
+                mealsByDate = mealsByDate,
+                activitiesByDate = activitiesByDate,
+                snapshots = periodData.snapshots,
+                settings = settings,
+                today = today
+            )
+        } else {
+            emptyMap()
+        }
+        val openedMonthSummary = activeOpenedMonth?.let { targetYm ->
+            monthSummaries.firstOrNull { it.yearMonth == targetYm }
+        }
+
+        CalendarUiState(
+            periodMode = periodData.mode,
+            anchorDate = periodData.anchorDate,
+            periodStart = periodData.periodStart,
+            periodEnd = periodData.periodEnd,
+            today = today,
+            daySummaries = daySummaries,
+            monthSummaries = monthSummaries,
+            openedYearMonth = activeOpenedMonth,
+            openedMonthDaySummaries = openedMonthDaySummaries,
+            openedMonthSummary = openedMonthSummary,
+            loggedDaysCount = periodAverages.loggedDaysCount,
+            avgCaloriesEaten = periodAverages.avgCaloriesEaten,
+            avgActivityCalories = periodAverages.avgActivityCalories,
+            avgDailyDeficit = periodAverages.avgDailyDeficit,
+            settings = settings
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CalendarUiState())
+
+    private data class PeriodAvgResult(
+        val loggedDaysCount: Int,
+        val avgCaloriesEaten: Double,
+        val avgActivityCalories: Double,
+        val avgDailyDeficit: Double?
+    )
+
+    private fun computePeriodAverages(
+        meals: List<MealWithItems>,
+        activities: List<ActivityEntity>,
+        mealsByDate: Map<String, List<MealWithItems>>,
+        activitiesByDate: Map<String, List<ActivityEntity>>,
+        snapshots: Map<String, DayScheduleAndTargets>,
+        settings: AppSettings,
+        today: LocalDate
+    ): PeriodAvgResult {
+        val loggedDates = mealsByDate.keys + activitiesByDate.keys
+        val days = loggedDates.size
+        val totalEaten = MealRepository.computeTotals(meals).calories
+        val totalBurned = ActivityRepository.computeTotalBurned(activities)
+        val avgEaten = if (days > 0) totalEaten / days else 0.0
+        val avgActivity = if (days > 0) totalBurned / days else 0.0
+
+        val deficitValues = loggedDates.mapNotNull { dateIso ->
+            val parsedDate = runCatching { LocalDate.parse(dateIso) }.getOrNull() ?: return@mapNotNull null
+            val resting = snapshots[dateIso]?.targets?.restingCalories?.takeIf { it > 0 }
+                ?: if (!parsedDate.isBefore(today)) settings.targets.restingCalories?.takeIf { it > 0 } else null
+            resting?.let { baseline ->
+                val dayEaten = MealRepository.computeTotals(mealsByDate[dateIso].orEmpty()).calories
+                val dayBurned = ActivityRepository.computeTotalBurned(activitiesByDate[dateIso].orEmpty())
+                baseline + dayBurned - dayEaten
+            }
+        }
+        return PeriodAvgResult(
+            loggedDaysCount = days,
+            avgCaloriesEaten = avgEaten,
+            avgActivityCalories = avgActivity,
+            avgDailyDeficit = deficitValues.takeIf { it.isNotEmpty() }?.average()
+        )
+    }
+
+    private fun buildDaySummaries(
+        start: LocalDate,
+        end: LocalDate,
+        mealsByDate: Map<String, List<MealWithItems>>,
+        activitiesByDate: Map<String, List<ActivityEntity>>,
+        snapshots: Map<String, DayScheduleAndTargets>,
+        settings: AppSettings,
+        today: LocalDate
+    ): Map<LocalDate, CalendarDaySummary> {
+        val summaries = mutableMapOf<LocalDate, CalendarDaySummary>()
+        var date = start
+        while (!date.isAfter(end)) {
             val dateIso = date.toString()
             val dayMeals = mealsByDate[dateIso].orEmpty()
             val dayActivities = activitiesByDate[dateIso].orEmpty()
             val dayCalories = MealRepository.computeTotals(dayMeals).calories
             val dayBurned = ActivityRepository.computeTotalBurned(dayActivities)
-            val snapTargets = snapshotsInMonth[dateIso]?.targets
+            val snapTargets = snapshots[dateIso]?.targets
             val targetCal = if (date.isBefore(today)) {
                 snapTargets?.calories
             } else {
@@ -104,26 +295,39 @@ class CalendarViewModel(
                 restingCalories = restingCal,
                 dailyDeficitTarget = deficitTarget
             )
+            date = date.plusDays(1)
         }
-
-        CalendarUiState(
-            displayedMonth = month,
-            today = today,
-            daySummaries = summaries,
-            settings = settings
-        )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CalendarUiState())
-
-    fun previousMonth() {
-        displayedMonthFlow.value = displayedMonthFlow.value.minusMonths(1)
+        return summaries
     }
 
-    fun nextMonth() {
-        displayedMonthFlow.value = displayedMonthFlow.value.plusMonths(1)
+    fun setPeriodMode(mode: TimePeriodMode) {
+        openedYearMonthFlow.value = null
+        viewModelScope.launch {
+            settingsRepository.updateCalendarPeriodMode(mode)
+        }
     }
 
-    fun jumpToCurrentMonth() {
-        displayedMonthFlow.value = YearMonth.now()
+    fun previousPeriod() {
+        openedYearMonthFlow.value = null
+        anchorDateFlow.value = TimePeriodRange.shiftPeriod(uiState.value.periodMode, anchorDateFlow.value, -1)
+    }
+
+    fun nextPeriod() {
+        openedYearMonthFlow.value = null
+        anchorDateFlow.value = TimePeriodRange.shiftPeriod(uiState.value.periodMode, anchorDateFlow.value, 1)
+    }
+
+    fun jumpToCurrentPeriod() {
+        openedYearMonthFlow.value = null
+        anchorDateFlow.value = LocalDate.now()
+    }
+
+    fun openYearMonthPopup(yearMonth: YearMonth) {
+        openedYearMonthFlow.value = yearMonth
+    }
+
+    fun closeYearMonthPopup() {
+        openedYearMonthFlow.value = null
     }
 
     class Factory(

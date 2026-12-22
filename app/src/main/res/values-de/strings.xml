@@ -230,8 +230,28 @@
 
     <!-- Weight Loss Screen -->
     <string name="weight_loss_title">Gewichtsverlauf</string>
+    <string name="period_week">Woche</string>
+    <string name="period_month">Monat</string>
+    <string name="period_year">Jahr</string>
+    <string name="weight_return_current_week">Zurück zur\naktuellen Woche</string>
     <string name="weight_return_current_month">Zurück zum\naktuellen Monat</string>
+    <string name="weight_return_current_year">Zurück zum\naktuellen Jahr</string>
     <string name="weight_updating_ai_targets">Automatische KI-Ziele werden aktualisiert...</string>
+    <string name="weight_weekly_progress">Wochenfortschritt</string>
+    <string name="weight_monthly_progress">Monatsfortschritt</string>
+    <string name="weight_yearly_progress">Jahresfortschritt</string>
+    <plurals name="weighins_count">
+        <item quantity="one">%d Wiegeeintrag</item>
+        <item quantity="other">%d Wiegeeinträge</item>
+    </plurals>
+    <string name="weight_stat_avg_per_day">Ø / Tag</string>
+    <string name="weight_stat_week_loss">Wochenabnahme</string>
+    <string name="weight_stat_month_loss">Monatsabnahme</string>
+    <string name="weight_stat_year_loss">Jahresabnahme</string>
+    <string name="weight_stat_since_start">Seit Beginn</string>
+    <string name="weight_delta_lost">-%s</string>
+    <string name="weight_delta_gained">+%s</string>
+    <string name="weight_delta_per_day">%s/T</string>
     <string name="weight_monthly_averages">Monatsdurchschnitte</string>
     <plurals name="logged_days_count">
         <item quantity="one">%d erfasster Tag</item>
@@ -244,7 +264,7 @@
     <string name="weight_tap_to_edit">Zum Bearbeiten auf einen Eintrag tippen</string>
     <string name="weight_none_in_month">Im %s wurden noch keine Gewichte erfasst. Tippe oben auf + Wiegen, um zu starten.</string>
     <string name="weight_trend_title">Gewichtstrend</string>
-    <string name="weight_no_entries_plot">Keine Gewichtseinträge für diesen Monat zum Darstellen.</string>
+    <string name="weight_no_entries_plot">Keine Gewichtseinträge für diesen Zeitraum zum Darstellen.</string>
     <string name="weight_day_1">Tag 1</string>
     <string name="weight_day_n">Tag %d</string>
     <string name="weight_dashed_desired">Gestrichelte Linie: Wunschgewicht (%s)</string>
@@ -253,7 +273,13 @@
 
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">Mahlzeitenkalender</string>
+    <string name="calendar_this_week">Diese Woche</string>
     <string name="calendar_this_month">Dieser Monat</string>
+    <string name="calendar_this_year">Dieses Jahr</string>
+    <string name="calendar_weekly_averages">Wochendurchschnitte</string>
+    <string name="calendar_monthly_averages">Monatsdurchschnitte</string>
+    <string name="calendar_yearly_averages">Jahresdurchschnitte</string>
+    <string name="calendar_no_entries">Keine Einträge erfasst</string>
     <string name="calendar_prev_month">Vorheriger Monat</string>
     <string name="calendar_next_month">Nächster Monat</string>
     <string name="timeline_log_fab">Erfassen</string>
@@ -684,7 +710,7 @@
 
     <string name="help_topic2_title">2. Mahlzeiten erfassen (Foto, Galerie &amp; Text)</string>
     <string name="help_topic2_summary">Scanne deinen Teller, wähle ein Foto oder gib mehrere Lebensmittel mit KI-freien gespeicherten Einträgen ein.</string>
-    <string name="help_topic2_body">Du kannst Mahlzeiten über den Tab Start, die 24-Stunden-Ansicht Heute oder jedes Datum im Kalender erfassen:\n\n\u2022 Foto aufnehmen / Aus Galerie wählen: Prüfe dein Foto und füge optional Kontexthinweise für die KI hinzu (z. B. entfernte Haut, Bratöl oder nur teilweise gegessene Portionen), bevor du analysierst. Die KI erkennt jedes sichtbare Lebensmittel, schätzt Portionen und erfasst Kalorien sowie Makros (Protein, Kohlenhydrate, Fett). Dein Foto wird als kompaktes Vorschaubild in deiner Zeitleiste gespeichert.\n\u2022 Ohne Foto erfassen:\n  - Tippe auf Gespeicherte durchsuchen, um Lebensmittel aus Gespeicherte Lebensmittel auszuwählen. Wenn du nur gespeicherte Lebensmittel wählst und das Textfeld für neue Lebensmittel leer lässt, überspringt die App die KI komplett (0 Tokens, sofortiger Eintrag).\n  - Gib neue Lebensmittel durch Kommas oder Zeilenumbrüche getrennt ein. Du kannst Mengen als Ziffern oder Zahlwörter angeben (z. B. \"vier gekochte Eier, 150g Steak, halbe Avocado\"), um Mengen automatisch vorauszufüllen, oder Mengen weglassen und später ergänzen.</string>
+    <string name="help_topic2_body">Du kannst Mahlzeiten über den Tab Start, die 24-Stunden-Ansicht Heute oder jedes Datum im Kalender erfassen:\n\n\u2022 Foto aufnehmen / Aus Galerie wählen: Prüfe dein Foto und füge optional Kontexthinweise für die KI hinzu (z. B. entfernte Haut, Bratöl oder nur teilweise gegessene Portionen), bevor du analysierst. Die KI erkennt jedes sichtbare Lebensmittel, schätzt Portionen und erfasst Kalorien sowie Makros (Protein, Kohlenhydrate, Fett). Dein Foto wird als kompaktes Vorschaubild in deiner Zeitleiste gespeichert.\n\u2022 Ohne Foto erfassen:\n  - Tippe auf Gespeicherte durchsuchen, um Lebensmittel aus Gespeicherte Lebensmittel auszuwählen. Wenn du nur gespeicherte Lebensmittel wählst und das Textfeld für neue Lebensmittel leer lässt, überspringt die App die KI komplett (0 Tokens, sofortiger Eintrag).\n  - Gib neue Lebensmittel durch Kommas oder Zeilenumbrüche getrennt ein. Du kannst Mengen als Ziffern oder Zahlwörter angeben (z. B. \"vier gekochte Eier, 150g Steak, halbe Avocado\"), um Mengen automatisch vorauszufüllen, oder Mengen weglassen, damit standardmäßig 1 Alltagseinheit verwendet wird.</string>
 
     <string name="help_topic3_title">3. Portionen bearbeiten &amp; Alltags- vs. Detail-Einheiten</string>
     <string name="help_topic3_summary">Kalorien und Makros sofort ohne weitere KI-Aufrufe skalieren.</string>
@@ -699,8 +725,8 @@
     <string name="help_topic5_body">OMADometer berechnet deine tägliche Energiebilanz dynamisch mit zwei einfachen Formeln:\n\n\u2022 Tägliches Kalorienbudget = Grundverbrauch + Erfasste Aktivitäten - Tägliches Defizitziel\n\u2022 Tatsächliches Tagesdefizit = Grundverbrauch + Erfasste Aktivitäten - Aufgenommene Kalorien\n\n\u2022 Aktivitäten erfassen: Tippe auf Start, Heute oder einem beliebigen Kalendertag auf Aktivität erfassen (Verbrannte Kalorien), um Workouts hinzuzufügen. Jede erfasste Aktivität erhöht deinen Gesamtverbrauch und erweitert automatisch dein Kalorienbudget.\n\u2022 Farbbalken lesen: Die volle Breite entspricht deinem Gesamtverbrauch (Grundverbrauch + Aktivität). Blau sind aufgenommene Kalorien, Grau das verbleibende Budget, Grün deine Ziel-Defizitzone und Orange erscheint, wenn du über dein Budget isst, aber noch im Defizit bleibst. Isst du über deinen Gesamtverbrauch, färbt sich der gesamte Balken Rot.\n\u2022 Defizitkarte: Zeigt dein aktuelles Defizit den Tag über als X kcal Defizit, Gehalten (Ausgleich) oder X kcal Plus (Überschuss). Im Erhaltungsmodus (Defizitziel = 0) gibt es keine grüne oder orange Zone: Blau füllt sich bis zum Gesamtverbrauch und wird bei Überschreitung Rot.</string>
 
     <string name="help_topic6_title">6. Wiegen, Profil &amp; Gewichtsverlauf</string>
-    <string name="help_topic6_summary">Verfolge deine Gewichtskurve, Monatsdurchschnitte und das verbleibende Zielgewicht.</string>
-    <string name="help_topic6_body">Verfolge dein Körpergewicht und deinen Fortschritt auf dem Start-Dashboard oder im Tab Gewicht:\n\n\u2022 Gewicht erfassen: Tippe auf Wiegen auf Start (oder an einem beliebigen Tag im Kalender bzw. im Tab Gewicht). Hinterlege Größe, Geburtsdatum, biologisches Geschlecht (Männlich / Weiblich) und tägliche Alltagsaktivität unter Einstellungen \u2192 Benutzereinstellungen \u2192 Körperprofil.\n\u2022 Ziel erreicht &amp; Erhaltungsmodus: Erreicht oder unterschreitet dein Gewicht dein Wunschgewicht, zeigt die App Ziel erreicht! und behält dein Ziel gespeichert. Automatische Ziele wechselt automatisch in den Erhaltungsmodus (0 kcal Defizit) und kehrt zu einem Defizitziel zurück, falls ein späteres Gewicht wieder über dem Ziel liegt.\n\u2022 Tages- &amp; Monatsansichten: Jede Kalendertagesansicht zeigt den zuletzt an diesem Tag erfassten Wiegeeintrag. Sobald deine Größe hinterlegt ist, wird dein BMI automatisch berechnet und neben deinem Gewicht auf Start, in Kalendertagesansichten und im Tab Gewicht angezeigt. Der Tab Gewicht zeigt ein monatliches Diagramm Gewichtstrend (mit horizontalem 1x- bis 4x-Zoom per Fingergeste oder Schaltflächen und klaren 5-kg- / 10-lbs-Schritten), das verbleibende Gewicht bis zum Wunschgewicht sowie Monatsdurchschnitte für aufgenommene Kalorien, Aktivitätsverbrauch und tatsächliches Tagesdefizit.\n\u2022 Einheiten: Wähle unter Einstellungen \u2192 Darstellung &amp; Anzeige zwischen System (folgt dem Regionsformat deines Geräts), Metrisch (kg, cm, g, ml) oder Imperial (lbs, ft/in, oz, fl oz). Alle gespeicherten Mahlzeiten, Gewichte und Diagramme werden beim Umschalten automatisch umgerechnet.</string>
+    <string name="help_topic6_summary">Verfolge Wochen-, Monats- und Jahrestrends, Fortschrittswerte und das verbleibende Zielgewicht.</string>
+    <string name="help_topic6_body">Verfolge dein Körpergewicht und deinen Fortschritt auf dem Start-Dashboard oder im Tab Gewicht:\n\n\u2022 Gewicht erfassen: Tippe auf Wiegen auf Start (oder an einem beliebigen Tag im Kalender bzw. im Tab Gewicht). Hinterlege Größe, Geburtsdatum, biologisches Geschlecht (Männlich / Weiblich) und tägliche Alltagsaktivität unter Einstellungen \u2192 Benutzereinstellungen \u2192 Körperprofil.\n\u2022 Ziel erreicht &amp; Erhaltungsmodus: Erreicht oder unterschreitet dein Gewicht dein Wunschgewicht, zeigt die App Ziel erreicht! und behält dein Ziel gespeichert. Automatische Ziele wechselt automatisch in den Erhaltungsmodus (0 kcal Defizit) und kehrt zu einem Defizitziel zurück, falls ein späteres Gewicht wieder über dem Ziel liegt.\n\u2022 Wochen-, Monats- &amp; Jahresansichten: Wechsle im Tab Gewicht zwischen Woche (Standard), Monat und Jahr, um dein Diagramm Gewichtstrend (mit getrennt gespeichertem 1x- bis 4x-Zoom je Ansicht und klaren 5-kg- / 10-lbs-Schritten), das verbleibende Gewicht bis zum Wunschgewicht sowie Fortschrittswerte mit durchschnittlicher Tagesabnahme, Periodenabnahme und Gesamtabnahme seit dem ersten Wiegen zu sehen. Jede Kalendertagesansicht zeigt außerdem den zuletzt an diesem Tag erfassten Wiegeeintrag, inklusive BMI bei hinterlegter Größe.\n\u2022 Einheiten: Wähle unter Einstellungen \u2192 Darstellung &amp; Anzeige zwischen System (folgt dem Regionsformat deines Geräts), Metrisch (kg, cm, g, ml) oder Imperial (lbs, ft/in, oz, fl oz). Alle gespeicherten Mahlzeiten, Gewichte und Diagramme werden beim Umschalten automatisch umgerechnet.</string>
 
     <string name="help_topic7_title">7. Tagesziele &amp; Automatische KI-Ziele</string>
     <string name="help_topic7_summary">Lege den geschätzten Grundverbrauch, das tägliche Defizitziel und Makros manuell oder per KI fest.</string>
@@ -712,7 +738,7 @@
 
     <string name="help_topic9_title">9. Kalender &amp; 24-Stunden-Zeitleiste</string>
     <string name="help_topic9_summary">Vergangene und zukünftige Tage Stunde für Stunde durchsehen.</string>
-    <string name="help_topic9_body">\u2022 Tab Kalender: Sieh einen ganzen Monat auf einen Blick. Tage zeigen aufgenommene Kalorien farblich passend zu deiner Energiebilanz (Grün bei oder unter deinem Budget, Orange im Defizitbereich über dem Budget, Rot über deinem Gesamtverbrauch) sowie darunter verbrannte Kalorien, wenn Aktivitäten erfasst wurden. Ältere vergangene Tage behalten ihre ursprüngliche Momentaufnahmen-Färbung.\n\u2022 Tab Heute (Vollbild-Zeitleiste): Zeigt das chronologische 24-Stunden-Raster von heute in voller Bildschirmhöhe mit deinen Mahlzeiten, Aktivitäten, dem Essensfenster bzw. OMAD-Marker und der Schaltfläche + Erfassen.\n\u2022 Kalendertagesansicht: Beim Öffnen eines beliebigen Datums in Kalender (einschließlich heute) erscheint eine vollständige Tagesseite mit deinen Übersichtskarten (Ernährung, Gewicht, Zeitplan, Tageszusammenfassung) über der 24-Stunden-Zeitleiste. Du kannst Mahlzeiten, Aktivitäten und Wiegeeinträge für jetzt oder beliebige vergangene Tage/Uhrzeiten nachtragen (Einträge in der Zukunft sind gesperrt).\n\u2022 Zukünftige Daten: Jeder Tag ab heute übernimmt deine aktuell aktiven Ziele und deinen Fastenplan.</string>
+    <string name="help_topic9_body">\u2022 Tab Kalender: Wechsle zwischen Woche, Monat (Standard) und Jahr, um deine Einträge zu durchsuchen und Periodendurchschnitte für aufgenommene Kalorien, Aktivität und tatsächliches Defizit zu sehen. In der Monatsansicht zeigen Tage aufgenommene Kalorien farblich passend zu deiner Energiebilanz (Grün bei oder unter deinem Budget, Orange im Defizitbereich über dem Budget, Rot über deinem Gesamtverbrauch) sowie darunter verbrannte Kalorien, wenn Aktivitäten erfasst wurden. Ältere vergangene Tage behalten ihre ursprüngliche Momentaufnahmen-Färbung. Tippe in der Jahresansicht auf einen beliebigen Monat, um ihn zu öffnen.\n\u2022 Tab Heute (Vollbild-Zeitleiste): Zeigt das chronologische 24-Stunden-Raster von heute in voller Bildschirmhöhe mit deinen Mahlzeiten, Aktivitäten, dem Essensfenster bzw. OMAD-Marker und der Schaltfläche + Erfassen.\n\u2022 Kalendertagesansicht: Beim Öffnen eines beliebigen Datums in Kalender (einschließlich heute) erscheint eine vollständige Tagesseite mit deinen Übersichtskarten (Ernährung, Gewicht, Zeitplan, Tageszusammenfassung) über der 24-Stunden-Zeitleiste. Du kannst Mahlzeiten, Aktivitäten und Wiegeeinträge für jetzt oder beliebige vergangene Tage/Uhrzeiten nachtragen (Einträge in der Zukunft sind gesperrt).\n\u2022 Zukünftige Daten: Jeder Tag ab heute übernimmt deine aktuell aktiven Ziele und deinen Fastenplan.</string>
 
     <string name="help_topic10_title">10. Anzeige, Sprachen, Datenschutz, Feedback &amp; Updates</string>
     <string name="help_topic10_summary">Sprachen, Designs, Formate, Dashboard-Karten, Feedback und Updates anpassen.</string>

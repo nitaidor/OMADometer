@@ -229,8 +229,28 @@
     <string name="auto_targets_failed">No se pudieron calcular las metas nutricionales automáticas.</string>
 
     <!-- Weight Loss Screen -->
+    <string name="period_week">Semana</string>
+    <string name="period_month">Mes</string>
+    <string name="period_year">Año</string>
     <string name="weight_loss_title">Pérdida de peso</string>
+    <string name="weight_return_current_week">Volver a la\nsemana actual</string>
     <string name="weight_return_current_month">Volver al\nmes actual</string>
+    <string name="weight_return_current_year">Volver al\naño actual</string>
+    <string name="weight_weekly_progress">Progreso semanal</string>
+    <string name="weight_monthly_progress">Progreso mensual</string>
+    <string name="weight_yearly_progress">Progreso anual</string>
+    <plurals name="weighins_count">
+        <item quantity="one">%d pesaje</item>
+        <item quantity="other">%d pesajes</item>
+    </plurals>
+    <string name="weight_stat_avg_per_day">Prom. / día</string>
+    <string name="weight_stat_week_loss">Pérdida sem.</string>
+    <string name="weight_stat_month_loss">Pérdida mes</string>
+    <string name="weight_stat_year_loss">Pérdida año</string>
+    <string name="weight_stat_since_start">Desde el inicio</string>
+    <string name="weight_delta_lost">Bajaste %s</string>
+    <string name="weight_delta_gained">Subiste %s</string>
+    <string name="weight_delta_per_day">%s/d</string>
     <string name="weight_updating_ai_targets">Actualizando metas automáticas de IA...</string>
     <string name="weight_monthly_averages">Promedios mensuales</string>
     <plurals name="logged_days_count">
@@ -244,7 +264,7 @@
     <string name="weight_tap_to_edit">Toca cualquier registro para editar</string>
     <string name="weight_none_in_month">Aún no hay pesajes registrados en %s. Toca + Pesarse arriba para empezar a registrar.</string>
     <string name="weight_trend_title">Tendencia de peso</string>
-    <string name="weight_no_entries_plot">No hay registros de peso para graficar este mes.</string>
+    <string name="weight_no_entries_plot">No hay registros de peso para graficar en este periodo.</string>
     <string name="weight_day_1">Día 1</string>
     <string name="weight_day_n">Día %d</string>
     <string name="weight_dashed_desired">Línea discontinua: Peso deseado (%s)</string>
@@ -253,7 +273,13 @@
 
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">Calendario de comidas</string>
+    <string name="calendar_this_week">Esta semana</string>
     <string name="calendar_this_month">Este mes</string>
+    <string name="calendar_this_year">Este año</string>
+    <string name="calendar_weekly_averages">Promedios semanales</string>
+    <string name="calendar_monthly_averages">Promedios mensuales</string>
+    <string name="calendar_yearly_averages">Promedios anuales</string>
+    <string name="calendar_no_entries">Sin registros</string>
     <string name="calendar_prev_month">Mes anterior</string>
     <string name="calendar_next_month">Mes siguiente</string>
     <string name="timeline_log_fab">Registrar</string>
@@ -684,7 +710,7 @@
 
     <string name="help_topic2_title">2. Registro de comidas (foto, galería y texto)</string>
     <string name="help_topic2_summary">Escanea tu plato, elige una foto o ingresa alimentos por lotes con elementos guardados sin usar IA.</string>
-    <string name="help_topic2_body">Puedes registrar comidas desde la pestaña Inicio, la vista de 24 h de Hoy o cualquier fecha del Calendario:\n\n\u2022 Tomar foto / Elegir de la galería: Revisa tu foto y añade opcionalmente notas de contexto para la IA (como piel retirada, aceites de cocción o porciones parciales) antes de analizar. La IA detecta cada alimento visible, estima porciones y registra calorías y macros (Proteínas, Carbohidratos, Grasas). Tu foto se guarda como una miniatura compacta en tu línea de tiempo.\n\u2022 Registrar sin foto:\n  - Toca Explorar guardados para elegir alimentos que ya tienes en Alimentos guardados. Si solo eliges alimentos guardados y dejas vacío el cuadro de alimentos nuevos, la app omite la IA por completo (0 tokens, ¡entrada instantánea!).\n  - Ingresa cualquier alimento nuevo separado por comas o saltos de línea. Puedes incluir cantidades en dígitos o palabras (ej., \"cuatro huevos duros, 150g de bife, medio aguacate\") para rellenar cantidades automáticamente, o omitir cantidades para completarlas después.</string>
+    <string name="help_topic2_body">Puedes registrar comidas desde la pestaña Inicio, la vista de 24 h de Hoy o cualquier fecha del Calendario:\n\n\u2022 Tomar foto / Elegir de la galería: Revisa tu foto y añade opcionalmente notas de contexto para la IA (como piel retirada, aceites de cocción o porciones parciales) antes de analizar. La IA detecta cada alimento visible, estima porciones y registra calorías y macros (Proteínas, Carbohidratos, Grasas). Tu foto se guarda como una miniatura compacta en tu línea de tiempo.\n\u2022 Registrar sin foto:\n  - Toca Explorar guardados para elegir alimentos que ya tienes en Alimentos guardados. Si solo eliges alimentos guardados y dejas vacío el cuadro de alimentos nuevos, la app omite la IA por completo (0 tokens, ¡entrada instantánea!).\n  - Ingresa cualquier alimento nuevo separado por comas o saltos de línea. Puedes incluir cantidades en dígitos o palabras (ej., \"cuatro huevos duros, 150g de bife, medio aguacate\") para rellenar cantidades automáticamente, o omitir cantidades para usar 1 unidad práctica por defecto.</string>
 
     <string name="help_topic3_title">3. Editar porciones y unidades prácticas vs. detalladas</string>
     <string name="help_topic3_summary">Escala calorías y macros al instante sin llamadas adicionales a la IA.</string>
@@ -699,8 +725,8 @@
     <string name="help_topic5_body">OMADometer calcula tu balance energético diario de forma dinámica con dos fórmulas simples:\n\n\u2022 Presupuesto calórico diario = Gasto base + Actividades registradas - Meta diaria de déficit\n\u2022 Déficit diario real = Gasto base + Actividades registradas - Calorías consumidas\n\n\u2022 Registrar actividades: Toca Registrar actividad (calorías quemadas) en Inicio, Hoy o cualquier día del Calendario para añadir entrenamientos. Cada actividad registrada aumenta tu Gasto diario total y te da más margen en tu presupuesto calórico automáticamente.\n\u2022 Leer la barra de colores: El ancho completo equivale a tu Gasto diario total (Gasto base + Actividad). Azul representa las calorías consumidas, Gris las calorías restantes dentro de tu presupuesto, Verde tu zona objetivo de déficit y Naranja aparece cuando comes por encima de tu presupuesto pero sigues en déficit. Si comes por encima de tu Gasto diario total, toda la barra se vuelve Roja.\n\u2022 Tarjeta de déficit: Muestra tu déficit real en vivo durante el día como Perdiste X kcal (déficit), Mantenido (equilibrio) o Ganaste X kcal (superávit). En modo Mantenimiento (Meta de déficit = 0), no hay zona verde ni naranja: el Azul se llena hacia el Gasto diario total y se vuelve Rojo si lo superas.</string>
 
     <string name="help_topic6_title">6. Pesajes, perfil y seguimiento de pérdida de peso</string>
-    <string name="help_topic6_summary">Sigue tu gráfico de peso, promedios mensuales y el peso restante hasta tu meta.</string>
-    <string name="help_topic6_body">Controla tu peso corporal y progreso en el tiempo desde el panel de Inicio o la pestaña Peso:\n\n\u2022 Registrar un pesaje: Toca Pesarse en Inicio (o en cualquier día de Calendario / pestaña Peso). Ingresa tu Estatura, Fecha de nacimiento, Sexo biológico (Masculino / Femenino) y Actividad física diaria en Ajustes \u2192 Ajustes de usuario \u2192 Perfil corporal.\n\u2022 Meta alcanzada y modo Mantenimiento: Cuando tu peso alcanza o baja de tu Peso deseado, la app muestra ¡Meta alcanzada! manteniendo tu meta guardada. Metas automáticas cambia automáticamente al modo Mantenimiento (0 kcal de déficit) y retoma una meta de déficit si un pesaje futuro supera tu meta.\n\u2022 Vistas diaria y mensual: Cada vista de día del Calendario muestra el pesaje más reciente registrado en esa fecha. Cuando tu estatura está configurada, tu IMC se calcula automáticamente y se muestra junto a tu peso en Inicio, en las vistas de día del Calendario y en la pestaña Peso. La pestaña Peso muestra un gráfico mensual de Tendencia de peso (con zoom horizontal de 1x a 4x mediante pellizco o botones e intervalos claros de 5 kg / 10 lbs), el peso restante para alcanzar tu Peso deseado y los promedios mensuales de calorías consumidas, quemadas por actividad y déficit diario real.\n\u2022 Unidades: En Ajustes \u2192 Apariencia y pantalla, elige Sistema (sigue el formato regional de tu dispositivo), Métrico (kg, cm, g, ml) o Imperial (lbs, ft/in, oz, fl oz). Todas las comidas guardadas, pesos y gráficos se convierten automáticamente al cambiar.</string>
+    <string name="help_topic6_summary">Sigue tendencias de peso por semana, mes y año, estadísticas de progreso y el peso restante hasta tu meta.</string>
+    <string name="help_topic6_body">Controla tu peso corporal y progreso en el tiempo desde el panel de Inicio o la pestaña Peso:\n\n\u2022 Registrar un pesaje: Toca Pesarse en Inicio (o en cualquier día de Calendario / pestaña Peso). Ingresa tu Estatura, Fecha de nacimiento, Sexo biológico (Masculino / Femenino) y Actividad física diaria en Ajustes \u2192 Ajustes de usuario \u2192 Perfil corporal.\n\u2022 Meta alcanzada y modo Mantenimiento: Cuando tu peso alcanza o baja de tu Peso deseado, la app muestra ¡Meta alcanzada! manteniendo tu meta guardada. Metas automáticas cambia automáticamente al modo Mantenimiento (0 kcal de déficit) y retoma una meta de déficit si un pesaje futuro supera tu meta.\n\u2022 Vistas de semana, mes y año: Cambia entre Semana (predeterminado), Mes y Año en la pestaña Peso para ver tu gráfico de Tendencia de peso (con zoom horizontal de 1x a 4x guardado por vista e intervalos claros de 5 kg / 10 lbs), el peso restante hasta tu Peso deseado y estadísticas de progreso con la pérdida diaria promedio, la pérdida del periodo y la pérdida total desde tu primer pesaje. Cada vista de día del Calendario también muestra el pesaje más reciente registrado en esa fecha, con IMC cuando tu estatura está configurada.\n\u2022 Unidades: En Ajustes \u2192 Apariencia y pantalla, elige Sistema (sigue el formato regional de tu dispositivo), Métrico (kg, cm, g, ml) o Imperial (lbs, ft/in, oz, fl oz). Todas las comidas guardadas, pesos y gráficos se convierten automáticamente al cambiar.</string>
 
     <string name="help_topic7_title">7. Metas diarias y metas automáticas con IA</string>
     <string name="help_topic7_summary">Define el gasto base estimado, la meta diaria de déficit y macros de forma manual o con IA.</string>
@@ -712,7 +738,7 @@
 
     <string name="help_topic9_title">9. Calendario y línea de tiempo de 24 horas</string>
     <string name="help_topic9_summary">Explora días pasados y futuros hora por hora.</string>
-    <string name="help_topic9_body">\u2022 Pestaña Calendario: Visualiza un mes completo de un vistazo. Los días muestran Alimentos consumidos con color según tu balance energético (Verde cuando está en o por debajo de tu presupuesto, Naranja cuando consumes dentro de tu zona de déficit, Rojo cuando superas tu gasto diario total) y Calorías quemadas debajo cuando se registraron actividades. Los días pasados anteriores conservan su color de instantánea original.\n\u2022 Pestaña Hoy (línea de tiempo a pantalla completa): Muestra la cuadrícula cronológica de 24 horas de hoy a pantalla completa con tus comidas, actividades, ventana de alimentación o marcador OMAD y el botón + Registrar.\n\u2022 Vista de día del Calendario: Al abrir cualquier fecha en Calendario (incluido hoy) se muestra una página de día completa con tus tarjetas de resumen (nutrición, peso, horario y Resumen diario) sobre la línea de tiempo de 24 horas. Puedes registrar o fechar retroactivamente comidas, actividades y pesajes para la hora actual o cualquier fecha/hora pasada (registrar en el futuro está bloqueado).\n\u2022 Fechas futuras: Cualquier fecha desde hoy en adelante hereda tus metas actuales y tu horario de ayuno activos.</string>
+    <string name="help_topic9_body">\u2022 Pestaña Calendario: Cambia entre las vistas Semana, Mes (predeterminado) y Año para explorar tus registros y ver los promedios del periodo de Calorías consumidas, Actividad y Déficit real. En la vista Mes, los días muestran Alimentos consumidos con color según tu balance energético (Verde cuando está en o por debajo de tu presupuesto, Naranja cuando consumes dentro de tu zona de déficit, Rojo cuando superas tu gasto diario total) y Calorías quemadas debajo cuando se registraron actividades. Los días pasados anteriores conservan su color de instantánea original. Toca cualquier mes en la vista Año para abrirlo.\n\u2022 Pestaña Hoy (línea de tiempo a pantalla completa): Muestra la cuadrícula cronológica de 24 horas de hoy a pantalla completa con tus comidas, actividades, ventana de alimentación o marcador OMAD y el botón + Registrar.\n\u2022 Vista de día del Calendario: Al abrir cualquier fecha en Calendario (incluido hoy) se muestra una página de día completa con tus tarjetas de resumen (nutrición, peso, horario y Resumen diario) sobre la línea de tiempo de 24 horas. Puedes registrar o fechar retroactivamente comidas, actividades y pesajes para la hora actual o cualquier fecha/hora pasada (registrar en el futuro está bloqueado).\n\u2022 Fechas futuras: Cualquier fecha desde hoy en adelante hereda tus metas actuales y tu horario de ayuno activos.</string>
 
     <string name="help_topic10_title">10. Pantalla, idiomas, privacidad, comentarios y actualizaciones</string>
     <string name="help_topic10_summary">Personaliza idiomas, temas, formatos, tarjetas del panel, comentarios y actualizaciones.</string>

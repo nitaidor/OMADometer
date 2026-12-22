@@ -527,12 +527,17 @@ class MealEditorViewModel(
                     translations = translations,
                     effectiveLanguage = effectiveLang
                 )
+                val (defaultFactor, defaultRawText) = defaultOneFriendlyUnit(
+                    baseline = localizedBaseline,
+                    activeMode = viewMode,
+                    isImperial = isImperial
+                )
                 EditableFoodItem(
                     id = UUID.randomUUID().toString(),
                     name = localizedName,
                     baseline = localizedBaseline,
-                    scaleFactor = null,
-                    rawInputText = "",
+                    scaleFactor = defaultFactor,
+                    rawInputText = defaultRawText,
                     loadState = ItemLoadState.Ready,
                     fromSavedChart = true
                 )
@@ -607,8 +612,8 @@ class MealEditorViewModel(
                 val cached = foodConversionRepository.findConversion(dto.name)
                 cached?.displayName?.let { matchedCanonicalNames += it.lowercase() }
                 val rawBaseline = cached?.toBaseline() ?: dto.toBaseline()
-                val explicit = dto.explicitAmount?.takeIf { it.isFinite() && it >= 0.0 }
-                val scaleFactor = if (explicit != null) {
+                val explicit = dto.explicitAmount?.takeIf { it.isFinite() && it > 0.0 }
+                val explicitScaleFactor = if (explicit != null) {
                     val isDetailedInput = dto.explicitUnitKind.equals("detailed", ignoreCase = true)
                     if (isDetailedInput) {
                         val unitForExplicit = dto.explicitUnit?.takeIf { it.isNotBlank() } ?: dto.detailedUnit
@@ -629,7 +634,7 @@ class MealEditorViewModel(
                     }
                 } else {
                     null
-                }
+                }?.takeIf { it.isFinite() && it > 0.0 }
                 val canonicalName = cached?.displayName ?: dto.name.trim()
                 val (localizedName, localizedBaseline) = localizeItemFields(
                     canonicalEnglishName = canonicalName,
@@ -639,16 +644,20 @@ class MealEditorViewModel(
                     translations = updatedTranslations,
                     effectiveLanguage = effectiveLang
                 )
-                val rawInput = if (scaleFactor != null) {
+                val (scaleFactor, rawInput) = if (explicitScaleFactor != null) {
                     val shown = PortionRatioEngine.displayAmount(
-                        scaleFactor = scaleFactor,
+                        scaleFactor = explicitScaleFactor,
                         mode = viewMode,
                         baseline = localizedBaseline,
                         isImperial = isImperial
                     )
-                    PortionRatioEngine.formatQuantity(shown)
+                    explicitScaleFactor to PortionRatioEngine.formatQuantity(shown)
                 } else {
-                    ""
+                    defaultOneFriendlyUnit(
+                        baseline = localizedBaseline,
+                        activeMode = viewMode,
+                        isImperial = isImperial
+                    )
                 }
 
                 EditableFoodItem(
@@ -685,12 +694,17 @@ class MealEditorViewModel(
                         translations = updatedTranslations,
                         effectiveLanguage = effectiveLang
                     )
+                    val (defaultFactor, defaultRawText) = defaultOneFriendlyUnit(
+                        baseline = localizedBaseline,
+                        activeMode = viewMode,
+                        isImperial = isImperial
+                    )
                     EditableFoodItem(
                         id = UUID.randomUUID().toString(),
                         name = localizedName,
                         baseline = localizedBaseline,
-                        scaleFactor = null,
-                        rawInputText = "",
+                        scaleFactor = defaultFactor,
+                        rawInputText = defaultRawText,
                         loadState = ItemLoadState.Ready,
                         fromSavedChart = true
                     )
@@ -1015,8 +1029,9 @@ class MealEditorViewModel(
         baseline: FoodBaseline,
         activeMode: PortionViewMode,
         isImperial: Boolean
-    ): Pair<Double?, String> {
-        val amount = parsed.explicitAmount?.takeIf { it.isFinite() && it > 0.0 } ?: return null to ""
+    ): Pair<Double, String> {
+        val amount = parsed.explicitAmount?.takeIf { it.isFinite() && it > 0.0 }
+            ?: return defaultOneFriendlyUnit(baseline, activeMode, isImperial)
         val inputMode = parsed.explicitUnitKind ?: PortionViewMode.FRIENDLY
         // ParsedAddFoodInput already converted any detailed quantity (oz/lb/kg/l/fl oz) into canonical metric
         val factor = PortionRatioEngine.scaleFactorFromInput(
@@ -1024,7 +1039,8 @@ class MealEditorViewModel(
             mode = inputMode,
             baseline = baseline,
             isImperial = false
-        ) ?: return null to ""
+        )?.takeIf { it.isFinite() && it > 0.0 }
+            ?: return defaultOneFriendlyUnit(baseline, activeMode, isImperial)
         val displayed = PortionRatioEngine.displayAmount(
             scaleFactor = factor,
             mode = activeMode,
@@ -1186,8 +1202,8 @@ class MealEditorViewModel(
                     newAiItems = batchResult.items.map { dto ->
                         val cached = foodConversionRepository.findConversion(dto.name)
                         val rawBaseline = cached?.toBaseline() ?: dto.toBaseline()
-                        val explicit = dto.explicitAmount?.takeIf { it.isFinite() && it >= 0.0 }
-                        val scaleFactor = if (explicit != null) {
+                        val explicit = dto.explicitAmount?.takeIf { it.isFinite() && it > 0.0 }
+                        val explicitScaleFactor = if (explicit != null) {
                             val isDetailedInput = dto.explicitUnitKind.equals("detailed", ignoreCase = true)
                             if (isDetailedInput) {
                                 val unitForExplicit = dto.explicitUnit?.takeIf { it.isNotBlank() } ?: dto.detailedUnit
@@ -1208,7 +1224,7 @@ class MealEditorViewModel(
                             }
                         } else {
                             null
-                        }
+                        }?.takeIf { it.isFinite() && it > 0.0 }
                         val canonicalName = cached?.displayName ?: dto.name.trim()
                         val (localizedName, localizedBaseline) = localizeItemFields(
                             canonicalEnglishName = canonicalName,
@@ -1218,16 +1234,20 @@ class MealEditorViewModel(
                             translations = updatedTranslations,
                             effectiveLanguage = effectiveLang
                         )
-                        val rawInput = if (scaleFactor != null) {
+                        val (scaleFactor, rawInput) = if (explicitScaleFactor != null) {
                             val shown = PortionRatioEngine.displayAmount(
-                                scaleFactor = scaleFactor,
+                                scaleFactor = explicitScaleFactor,
                                 mode = viewMode,
                                 baseline = localizedBaseline,
                                 isImperial = isImperial
                             )
-                            PortionRatioEngine.formatQuantity(shown)
+                            explicitScaleFactor to PortionRatioEngine.formatQuantity(shown)
                         } else {
-                            ""
+                            defaultOneFriendlyUnit(
+                                baseline = localizedBaseline,
+                                activeMode = viewMode,
+                                isImperial = isImperial
+                            )
                         }
                         EditableFoodItem(
                             id = UUID.randomUUID().toString(),
@@ -1394,6 +1414,26 @@ class MealEditorViewModel(
     }
 
     companion object {
+        internal fun defaultOneFriendlyUnit(
+            baseline: FoodBaseline,
+            activeMode: PortionViewMode,
+            isImperial: Boolean
+        ): Pair<Double, String> {
+            val factor = PortionRatioEngine.scaleFactorFromInput(
+                inputAmount = 1.0,
+                mode = PortionViewMode.FRIENDLY,
+                baseline = baseline,
+                isImperial = false
+            )?.takeIf { it.isFinite() && it > 0.0 } ?: 1.0
+            val displayed = PortionRatioEngine.displayAmount(
+                scaleFactor = factor,
+                mode = activeMode,
+                baseline = baseline,
+                isImperial = isImperial
+            )
+            return factor to PortionRatioEngine.formatQuantity(displayed)
+        }
+
         internal fun resolvePhotoItemScaleFactor(
             dto: com.omadometer.app.data.remote.AiFoodRatioDto,
             cachedBaseline: FoodBaseline?

@@ -1,32 +1,29 @@
 package com.omadometer.app.ui.calendar
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -34,18 +31,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omadometer.app.R
 import com.omadometer.app.domain.logic.DeficitStatus
 import com.omadometer.app.domain.logic.EnergyBalanceCalculator
 import com.omadometer.app.domain.logic.PortionRatioEngine
+import com.omadometer.app.domain.model.DateFormatPreference
+import com.omadometer.app.domain.model.TimePeriodMode
+import com.omadometer.app.domain.model.TimePeriodRange
+import com.omadometer.app.ui.components.AutoFitSingleLineText
 import com.omadometer.app.ui.components.BurnAccent
+import com.omadometer.app.ui.components.PeriodModeSelector
+import com.omadometer.app.ui.components.PeriodNutritionAveragesCard
+import com.omadometer.app.ui.components.ReturnToCurrentPeriodButton
 import com.omadometer.app.ui.theme.EnergyBarOrange
 import com.omadometer.app.util.DateTimeFormatters
 import java.time.LocalDate
@@ -61,9 +68,12 @@ fun CalendarScreen(
 
     CalendarContent(
         state = state,
-        onPreviousMonth = viewModel::previousMonth,
-        onNextMonth = viewModel::nextMonth,
-        onJumpToday = viewModel::jumpToCurrentMonth,
+        onSelectMode = viewModel::setPeriodMode,
+        onPreviousPeriod = viewModel::previousPeriod,
+        onNextPeriod = viewModel::nextPeriod,
+        onJumpToday = viewModel::jumpToCurrentPeriod,
+        onMonthClick = viewModel::openYearMonthPopup,
+        onDismissMonthPopup = viewModel::closeYearMonthPopup,
         onDateClick = { date -> onDateClick(date.toString()) },
         modifier = modifier
     )
@@ -72,29 +82,24 @@ fun CalendarScreen(
 @Composable
 fun CalendarContent(
     state: CalendarUiState,
-    onPreviousMonth: () -> Unit,
-    onNextMonth: () -> Unit,
+    onSelectMode: (TimePeriodMode) -> Unit,
+    onPreviousPeriod: () -> Unit,
+    onNextPeriod: () -> Unit,
     onJumpToday: () -> Unit,
+    onMonthClick: (YearMonth) -> Unit,
+    onDismissMonthPopup: () -> Unit,
     onDateClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val monthLabel = DateTimeFormatters.formatMonthYear(state.displayedMonth, context)
-    val isCurrentMonth = state.displayedMonth == YearMonth.from(state.today)
-
-    val cells: List<LocalDate?> = remember(state.displayedMonth) {
-        val firstDay = state.displayedMonth.atDay(1)
-        val leadingEmpty = firstDay.dayOfWeek.value % 7
-        val list = MutableList<LocalDate?>(leadingEmpty) { null }
-        for (d in 1..state.displayedMonth.lengthOfMonth()) {
-            list += state.displayedMonth.atDay(d)
-        }
-        while (list.size % 7 != 0) {
-            list += null
-        }
-        list
-    }
-    val weeks = remember(cells) { cells.chunked(7) }
+    val periodLabel = DateTimeFormatters.formatPeriodLabel(
+        mode = state.periodMode,
+        periodStart = state.periodStart,
+        periodEnd = state.periodEnd,
+        datePreference = state.settings.dateFormat,
+        context = context
+    )
+    val isCurrentPeriod = TimePeriodRange.isCurrentPeriod(state.periodMode, state.anchorDate, state.today)
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -112,12 +117,20 @@ fun CalendarContent(
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )
-                if (!isCurrentMonth) {
-                    TextButton(onClick = onJumpToday) {
-                        Text(stringResource(R.string.calendar_this_month))
-                    }
+                if (!isCurrentPeriod) {
+                    ReturnToCurrentPeriodButton(
+                        periodMode = state.periodMode,
+                        onClick = onJumpToday
+                    )
                 }
             }
+        }
+
+        item {
+            PeriodModeSelector(
+                selectedMode = state.periodMode,
+                onSelectMode = onSelectMode
+            )
         }
 
         item {
@@ -133,18 +146,22 @@ fun CalendarContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = onPreviousMonth) {
+                    IconButton(onClick = onPreviousPeriod) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                             contentDescription = stringResource(R.string.calendar_prev_month)
                         )
                     }
-                    Text(
-                        text = monthLabel,
+                    AutoFitSingleLineText(
+                        text = periodLabel,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        minScale = 0.72f,
+                        modifier = Modifier.weight(1f)
                     )
-                    IconButton(onClick = onNextMonth) {
+                    IconButton(onClick = onNextPeriod) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = stringResource(R.string.calendar_next_month)
@@ -154,49 +171,480 @@ fun CalendarContent(
             }
         }
 
-        item {
-            val weekdayLabels = DateTimeFormatters.sundayFirstWeekdayShortLabels(context)
-            Row(modifier = Modifier.fillMaxWidth()) {
-                weekdayLabels.forEach { dayName ->
-                    Text(
-                        text = dayName,
-                        modifier = Modifier.weight(1f),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        softWrap = false
+        when (state.periodMode) {
+            TimePeriodMode.WEEK -> {
+                item {
+                    val weekDates = remember(state.periodStart) {
+                        (0L..6L).map { state.periodStart.plusDays(it) }
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        weekDates.forEach { date ->
+                            CalendarWeekDayRow(
+                                date = date,
+                                isToday = date == state.today,
+                                summary = state.daySummaries[date],
+                                dateFormat = state.settings.dateFormat,
+                                onClick = { onDateClick(date) }
+                            )
+                        }
+                    }
+                }
+            }
+
+            TimePeriodMode.MONTH -> {
+                item {
+                    CalendarMonthGrid(
+                        displayedMonth = YearMonth.from(state.periodStart),
+                        today = state.today,
+                        daySummaries = state.daySummaries,
+                        onDateClick = onDateClick
                     )
                 }
             }
-        }
 
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                weeks.forEach { week ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        week.forEach { date ->
-                            if (date == null) {
-                                Spacer(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .heightIn(min = 58.dp)
-                                )
-                            } else {
-                                CalendarDayCell(
-                                    date = date,
-                                    isToday = date == state.today,
-                                    summary = state.daySummaries[date],
-                                    onClick = { onDateClick(date) },
-                                    modifier = Modifier.weight(1f)
-                                )
+            TimePeriodMode.YEAR -> {
+                item {
+                    val currentYearMonth = YearMonth.from(state.today)
+                    val rows = remember(state.monthSummaries) { state.monthSummaries.chunked(3) }
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        rows.forEach { rowMonths ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                rowMonths.forEach { monthSummary ->
+                                    CalendarMonthCard(
+                                        summary = monthSummary,
+                                        isCurrentMonth = monthSummary.yearMonth == currentYearMonth,
+                                        onClick = { onMonthClick(monthSummary.yearMonth) },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                                repeat(3 - rowMonths.size) {
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
                             }
                         }
                     }
                 }
+            }
+        }
+
+        // Period Nutrition Averages Card (Moved from WeightLossScreen)
+        item {
+            PeriodNutritionAveragesCard(
+                periodMode = state.periodMode,
+                loggedDaysCount = state.loggedDaysCount,
+                avgCaloriesEaten = state.avgCaloriesEaten,
+                avgActivityCalories = state.avgActivityCalories,
+                avgDailyDeficit = state.avgDailyDeficit
+            )
+        }
+    }
+
+    val openedMonth = state.openedYearMonth
+    if (state.periodMode == TimePeriodMode.YEAR && openedMonth != null) {
+        YearMonthFolderDialog(
+            openedMonth = openedMonth,
+            today = state.today,
+            daySummaries = state.openedMonthDaySummaries,
+            monthSummary = state.openedMonthSummary,
+            onSelectMonth = onMonthClick,
+            onDateClick = onDateClick,
+            onDismiss = onDismissMonthPopup
+        )
+    }
+}
+
+@Composable
+private fun CalendarMonthGrid(
+    displayedMonth: YearMonth,
+    today: LocalDate,
+    daySummaries: Map<LocalDate, CalendarDaySummary>,
+    onDateClick: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val weekdayLabels = DateTimeFormatters.sundayFirstWeekdayShortLabels(context)
+    val cells: List<LocalDate?> = remember(displayedMonth) {
+        val firstDay = displayedMonth.atDay(1)
+        val leadingEmpty = firstDay.dayOfWeek.value % 7
+        val list = MutableList<LocalDate?>(leadingEmpty) { null }
+        for (d in 1..displayedMonth.lengthOfMonth()) {
+            list += displayedMonth.atDay(d)
+        }
+        while (list.size % 7 != 0) {
+            list += null
+        }
+        list
+    }
+    val weeks = remember(cells) { cells.chunked(7) }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(modifier = Modifier.fillMaxWidth()) {
+            weekdayLabels.forEach { dayName ->
+                Text(
+                    text = dayName,
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            weeks.forEach { week ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    week.forEach { date ->
+                        if (date == null) {
+                            Spacer(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 58.dp)
+                            )
+                        } else {
+                            CalendarDayCell(
+                                date = date,
+                                isToday = date == today,
+                                summary = daySummaries[date],
+                                onClick = { onDateClick(date) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun YearMonthFolderDialog(
+    openedMonth: YearMonth,
+    today: LocalDate,
+    daySummaries: Map<LocalDate, CalendarDaySummary>,
+    monthSummary: CalendarMonthSummary?,
+    onSelectMonth: (YearMonth) -> Unit,
+    onDateClick: (LocalDate) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            tonalElevation = 6.dp,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+            modifier = Modifier
+                .fillMaxWidth(0.94f)
+                .padding(vertical = 24.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(
+                        onClick = { onSelectMonth(openedMonth.minusMonths(1)) },
+                        enabled = openedMonth.monthValue > 1
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            contentDescription = stringResource(R.string.calendar_prev_month)
+                        )
+                    }
+                    AutoFitSingleLineText(
+                        text = DateTimeFormatters.formatMonthYear(openedMonth, context),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        minScale = 0.72f,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(
+                        onClick = { onSelectMonth(openedMonth.plusMonths(1)) },
+                        enabled = openedMonth.monthValue < 12
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = stringResource(R.string.calendar_next_month)
+                        )
+                    }
+                    IconButton(onClick = onDismiss) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = stringResource(R.string.action_close)
+                        )
+                    }
+                }
+
+                CalendarMonthGrid(
+                    displayedMonth = openedMonth,
+                    today = today,
+                    daySummaries = daySummaries,
+                    onDateClick = onDateClick
+                )
+
+                if (monthSummary != null) {
+                    PeriodNutritionAveragesCard(
+                        periodMode = TimePeriodMode.MONTH,
+                        loggedDaysCount = monthSummary.loggedDaysCount,
+                        avgCaloriesEaten = monthSummary.avgCaloriesEaten,
+                        avgActivityCalories = monthSummary.avgActivityCalories,
+                        avgDailyDeficit = monthSummary.avgDailyDeficit
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CalendarWeekDayRow(
+    date: LocalDate,
+    isToday: Boolean,
+    summary: CalendarDaySummary?,
+    dateFormat: DateFormatPreference,
+    onClick: () -> Unit
+) {
+    val context = LocalContext.current
+    val hasMeals = (summary?.mealCount ?: 0) > 0
+    val hasBurn = (summary?.totalCaloriesBurned ?: 0.0) > 0.0
+    val resting = summary?.restingCalories?.takeIf { it > 0 }
+    val dynamicResult = if (hasMeals && resting != null && summary != null) {
+        EnergyBalanceCalculator.compute(
+            restingCalories = resting,
+            dailyDeficitTarget = summary.dailyDeficitTarget,
+            eatenCalories = summary.totalCalories,
+            activityCalories = summary.totalCaloriesBurned
+        )
+    } else {
+        null
+    }
+    val legacyTarget = summary?.targetCalories
+    val legacyOverTarget = hasMeals && dynamicResult == null && legacyTarget != null && legacyTarget > 0 &&
+        (summary?.totalCalories ?: 0.0) > legacyTarget
+
+    val bgColor = when {
+        dynamicResult != null -> when (dynamicResult.deficitStatus) {
+            DeficitStatus.ON_TARGET_GREEN -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+            DeficitStatus.PARTIAL_DEFICIT_ORANGE -> EnergyBarOrange.copy(alpha = 0.18f)
+            DeficitStatus.GAINING_RED -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f)
+        }
+        hasMeals && legacyOverTarget -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f)
+        hasMeals -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+        hasBurn -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.35f)
+        isToday -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f)
+        else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+    }
+
+    val border = if (isToday) {
+        BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+    } else {
+        null
+    }
+
+    val dayTitle = "${DateTimeFormatters.formatShortWeekday(date.dayOfWeek, context)} \u00B7 ${
+        DateTimeFormatters.formatDate(date, dateFormat, context)
+    }"
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(14.dp),
+        color = bgColor,
+        border = border
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = dayTitle,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = if (isToday || hasMeals || hasBurn) FontWeight.Bold else FontWeight.Medium,
+                    color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (!hasMeals && !hasBurn) {
+                    Text(
+                        text = stringResource(R.string.calendar_no_entries),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    val eatenText = if (hasMeals && summary != null) {
+                        stringResource(
+                            R.string.metric_calories_value,
+                            PortionRatioEngine.formatCalories(summary.totalCalories)
+                        )
+                    } else null
+                    val burnText = if (hasBurn && summary != null) {
+                        "-${stringResource(R.string.metric_calories_value, PortionRatioEngine.formatCalories(summary.totalCaloriesBurned))}"
+                    } else null
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (eatenText != null) {
+                            Text(
+                                text = eatenText,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        if (burnText != null) {
+                            Text(
+                                text = burnText,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = BurnAccent
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (dynamicResult != null) {
+                val badgeBg = when (dynamicResult.deficitStatus) {
+                    DeficitStatus.ON_TARGET_GREEN -> MaterialTheme.colorScheme.primaryContainer
+                    DeficitStatus.PARTIAL_DEFICIT_ORANGE -> EnergyBarOrange.copy(alpha = 0.25f)
+                    DeficitStatus.GAINING_RED -> MaterialTheme.colorScheme.errorContainer
+                }
+                val badgeFg = when (dynamicResult.deficitStatus) {
+                    DeficitStatus.ON_TARGET_GREEN -> MaterialTheme.colorScheme.onPrimaryContainer
+                    DeficitStatus.PARTIAL_DEFICIT_ORANGE -> EnergyBarOrange
+                    DeficitStatus.GAINING_RED -> MaterialTheme.colorScheme.onErrorContainer
+                }
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = badgeBg
+                ) {
+                    AutoFitSingleLineText(
+                        text = EnergyBalanceCalculator.formatActualDeficit(context, dynamicResult.actualDeficit),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = badgeFg,
+                        minScale = 0.65f,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CalendarMonthCard(
+    summary: CalendarMonthSummary,
+    isCurrentMonth: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val hasData = summary.loggedDaysCount > 0
+    val avgDeficit = summary.avgDailyDeficit
+    val status = avgDeficit?.let { EnergyBalanceCalculator.statusFromAverageDeficit(it) }
+
+    val bgColor = when {
+        status == DeficitStatus.ON_TARGET_GREEN -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+        status == DeficitStatus.PARTIAL_DEFICIT_ORANGE -> EnergyBarOrange.copy(alpha = 0.22f)
+        status == DeficitStatus.GAINING_RED -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f)
+        hasData -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+        isCurrentMonth -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
+        else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+    }
+    val valueColor = when {
+        status == DeficitStatus.ON_TARGET_GREEN -> MaterialTheme.colorScheme.onPrimaryContainer
+        status == DeficitStatus.PARTIAL_DEFICIT_ORANGE -> EnergyBarOrange
+        status == DeficitStatus.GAINING_RED -> MaterialTheme.colorScheme.onErrorContainer
+        hasData -> MaterialTheme.colorScheme.onSurface
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val border = if (isCurrentMonth) {
+        BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+    } else {
+        null
+    }
+
+    Surface(
+        modifier = modifier
+            .heightIn(min = 82.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(14.dp),
+        color = bgColor,
+        border = border
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            AutoFitSingleLineText(
+                text = DateTimeFormatters.formatShortMonth(summary.yearMonth.month, context),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = if (isCurrentMonth) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                minScale = 0.7f
+            )
+            if (hasData) {
+                AutoFitSingleLineText(
+                    text = if (avgDeficit != null) {
+                        EnergyBalanceCalculator.formatActualDeficit(context, avgDeficit)
+                    } else {
+                        stringResource(
+                            R.string.metric_calories_value,
+                            PortionRatioEngine.formatCalories(summary.avgCaloriesEaten)
+                        )
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = valueColor,
+                    minScale = 0.55f
+                )
+                AutoFitSingleLineText(
+                    text = pluralStringResource(
+                        R.plurals.logged_days_count,
+                        summary.loggedDaysCount,
+                        summary.loggedDaysCount
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    minScale = 0.65f
+                )
+            } else {
+                Text(
+                    text = "--",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

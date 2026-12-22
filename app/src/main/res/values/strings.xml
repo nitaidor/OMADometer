@@ -228,15 +228,37 @@
     <string name="auto_targets_no_key">No active OMADometer account or API key configured. Sign in or add a key in Settings to calculate automatic targets.</string>
     <string name="auto_targets_failed">Failed to calculate automatic nutrition targets.</string>
 
+    <!-- Shared Period Mode -->
+    <string name="period_week">Week</string>
+    <string name="period_month">Month</string>
+    <string name="period_year">Year</string>
+
     <!-- Weight Loss Screen -->
     <string name="weight_loss_title">Weight Loss</string>
+    <string name="weight_return_current_week">Return to\nCurrent Week</string>
     <string name="weight_return_current_month">Return to\nCurrent Month</string>
+    <string name="weight_return_current_year">Return to\nCurrent Year</string>
     <string name="weight_updating_ai_targets">Updating automatic AI targets...</string>
+    <string name="weight_weekly_progress">Weekly Progress</string>
+    <string name="weight_monthly_progress">Monthly Progress</string>
+    <string name="weight_yearly_progress">Yearly Progress</string>
     <string name="weight_monthly_averages">Monthly Averages</string>
     <plurals name="logged_days_count">
         <item quantity="one">%d logged day</item>
         <item quantity="other">%d logged days</item>
     </plurals>
+    <plurals name="weighins_count">
+        <item quantity="one">%d weigh-in</item>
+        <item quantity="other">%d weigh-ins</item>
+    </plurals>
+    <string name="weight_stat_avg_per_day">Avg / Day</string>
+    <string name="weight_stat_week_loss">Week Loss</string>
+    <string name="weight_stat_month_loss">Month Loss</string>
+    <string name="weight_stat_year_loss">Year Loss</string>
+    <string name="weight_stat_since_start">Since Start</string>
+    <string name="weight_delta_lost">Lost %s</string>
+    <string name="weight_delta_gained">Gained %s</string>
+    <string name="weight_delta_per_day">%s/d</string>
     <string name="weight_avg_eaten">Avg Eaten</string>
     <string name="weight_avg_activity">Avg Activity</string>
     <string name="weight_avg_deficit">Avg Deficit</string>
@@ -244,7 +266,7 @@
     <string name="weight_tap_to_edit">Tap any entry to edit</string>
     <string name="weight_none_in_month">No weigh-ins logged in %s yet. Tap + Weigh In above to start tracking.</string>
     <string name="weight_trend_title">Weight Trend</string>
-    <string name="weight_no_entries_plot">No weight entries to plot this month.</string>
+    <string name="weight_no_entries_plot">No weight entries to plot for this period.</string>
     <string name="weight_day_1">Day 1</string>
     <string name="weight_day_n">Day %d</string>
     <string name="weight_dashed_desired">Dashed line: Desired weight (%s)</string>
@@ -253,7 +275,13 @@
 
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">Meal Calendar</string>
+    <string name="calendar_this_week">This Week</string>
     <string name="calendar_this_month">This Month</string>
+    <string name="calendar_this_year">This Year</string>
+    <string name="calendar_weekly_averages">Weekly Averages</string>
+    <string name="calendar_monthly_averages">Monthly Averages</string>
+    <string name="calendar_yearly_averages">Yearly Averages</string>
+    <string name="calendar_no_entries">No entries logged</string>
     <string name="calendar_prev_month">Previous month</string>
     <string name="calendar_next_month">Next month</string>
     <string name="timeline_log_fab">Log</string>
@@ -684,7 +712,7 @@
 
     <string name="help_topic2_title">2. Logging Meals (Photo, Gallery &amp; Text)</string>
     <string name="help_topic2_summary">Scan your plate, pick a photo, or batch-enter foods with zero-AI saved items.</string>
-    <string name="help_topic2_body">You can log meals from the Home tab, the Today 24h view, or any date in the Calendar:\n\n\u2022 Take Photo / Choose from Gallery: Review your photo and optionally add context notes for the AI (such as removed skin, cooking oils, or partial portions) before analyzing. AI detects each visible food, estimates portions, and records calories and macros (Protein, Carbs, Fat). Your photo is saved as a compact thumbnail on your timeline.\n\u2022 Log Without Photo:\n  - Tap Browse Saved to pick foods you already have in your Saved Foods. If you only pick saved foods and leave the new-foods box empty, the app skips AI completely (0 tokens, instant entry).\n  - Enter any new foods separated by commas or new lines. You can include amounts as digits or number words (e.g., \"four boiled eggs, 150g steak, half an avocado\") to pre-fill quantities automatically, or leave amounts out to fill them in afterward.</string>
+    <string name="help_topic2_body">You can log meals from the Home tab, the Today 24h view, or any date in the Calendar:\n\n\u2022 Take Photo / Choose from Gallery: Review your photo and optionally add context notes for the AI (such as removed skin, cooking oils, or partial portions) before analyzing. AI detects each visible food, estimates portions, and records calories and macros (Protein, Carbs, Fat). Your photo is saved as a compact thumbnail on your timeline.\n\u2022 Log Without Photo:\n  - Tap Browse Saved to pick foods you already have in your Saved Foods. If you only pick saved foods and leave the new-foods box empty, the app skips AI completely (0 tokens, instant entry).\n  - Enter any new foods separated by commas or new lines. You can include amounts as digits or number words (e.g., \"four boiled eggs, 150g steak, half an avocado\") to pre-fill quantities automatically, or leave amounts out to default to 1 friendly unit.</string>
 
     <string name="help_topic3_title">3. Editing Portions &amp; Friendly vs. Detailed Units</string>
     <string name="help_topic3_summary">Scale calories and macros instantly with zero extra AI calls.</string>
@@ -699,8 +727,8 @@
     <string name="help_topic5_body">OMADometer calculates your daily energy balance dynamically using two simple formulas:\n\n\u2022 Daily Calorie Budget = Baseline Burn + Logged Activities - Daily Deficit Target\n\u2022 Actual Daily Deficit = Baseline Burn + Logged Activities - Calories Eaten\n\n\u2022 Logging Activities: Tap Log Activity (Calories Burned) on Home, Today, or any Calendar day to add workouts. Every logged activity raises your Total Daily Burn and gives you more room in your calorie budget automatically.\n\u2022 Reading the Color Bar: The full width equals your Total Daily Burn (Baseline + Activity). Blue is calories eaten, Gray is calories left within your budget, Green is your target deficit zone, and Orange appears when you eat past your budget while still staying in a deficit. If you eat above your Total Daily Burn, the entire bar turns Red.\n\u2022 Deficit Card: Shows your live actual deficit throughout the day as Lost X kcal (deficit), Maintained (break-even), or Gained X kcal (surplus). In Maintenance mode (Deficit Target = 0), there is no green or orange deficit zone: Blue fills toward Total Daily Burn and turns Red if you go over.</string>
 
     <string name="help_topic6_title">6. Weigh-Ins, Profile &amp; Weight Loss Tracker</string>
-    <string name="help_topic6_summary">Track your weight graph, monthly averages, and remaining weight to goal.</string>
-    <string name="help_topic6_body">Track body weight and progress over time from the Home dashboard or the Weight tab:\n\n\u2022 Logging a Weigh-In: Tap Weigh In on Home (or on any day in Calendar / the Weight tab). Enter your Height, Date of Birth, Biological Sex (Male / Female), and Daily Lifestyle Activity in Settings \u2192 User Settings \u2192 Body Profile.\n\u2022 Goal Reached &amp; Maintenance Mode: When your weight reaches or drops below your Desired Weight, the app displays Goal reached! while keeping your goal saved. Automatic Targets automatically switches to Maintenance mode (0 kcal deficit) and resumes a deficit target if a future weigh-in rises above your goal.\n\u2022 Daily &amp; Monthly Views: Each Calendar day view shows the most recent weigh-in logged on that date. When your height is set, your BMI is automatically calculated and shown alongside your weight on Home, Calendar day views, and the Weight tab. The Weight tab displays a monthly Weight Trend chart (with horizontal 1x to 4x pinch/button zoom and clean 5 kg / 10 lbs steps), remaining weight to your Desired Weight, and monthly averages for calories eaten, activity burned, and actual daily deficit.\n\u2022 Units: In Settings \u2192 Appearance &amp; Display, choose System (follows your device\'s region format), Metric (kg, cm, g, ml), or Imperial (lbs, ft/in, oz, fl oz). All saved meals, weights, and charts convert automatically when you switch.</string>
+    <string name="help_topic6_summary">Track Week, Month, and Year weight trends, progress stats, and remaining weight to goal.</string>
+    <string name="help_topic6_body">Track body weight and progress over time from the Home dashboard or the Weight tab:\n\n\u2022 Logging a Weigh-In: Tap Weigh In on Home (or on any day in Calendar / the Weight tab). Enter your Height, Date of Birth, Biological Sex (Male / Female), and Daily Lifestyle Activity in Settings \u2192 User Settings \u2192 Body Profile.\n\u2022 Goal Reached &amp; Maintenance Mode: When your weight reaches or drops below your Desired Weight, the app displays Goal reached! while keeping your goal saved. Automatic Targets automatically switches to Maintenance mode (0 kcal deficit) and resumes a deficit target if a future weigh-in rises above your goal.\n\u2022 Week, Month &amp; Year Views: Switch between Week (default), Month, and Year on the Weight tab to view your Weight Trend chart (with separate saved 1x to 4x horizontal zoom per view and clean 5 kg / 10 lbs steps), remaining weight to your Desired Weight, and progress stats showing average daily loss, period loss, and total loss since your first weigh-in. Each Calendar day view also shows the most recent weigh-in logged on that date, with BMI when your height is set.\n\u2022 Units: In Settings \u2192 Appearance &amp; Display, choose System (follows your device\'s region format), Metric (kg, cm, g, ml), or Imperial (lbs, ft/in, oz, fl oz). All saved meals, weights, and charts convert automatically when you switch.</string>
 
     <string name="help_topic7_title">7. Daily Targets &amp; Automatic AI Targets</string>
     <string name="help_topic7_summary">Set Estimated Baseline Burn, Daily Deficit Target, and macros manually or with AI.</string>
@@ -712,7 +740,7 @@
 
     <string name="help_topic9_title">9. Calendar &amp; 24-Hour Timeline</string>
     <string name="help_topic9_summary">Browse past and future days hour by hour.</string>
-    <string name="help_topic9_body">\u2022 Calendar Tab: View an entire month at a glance. Days show Food Eaten colored by your energy balance (Green when at or below your budget, Orange when eating into your deficit zone, Red when above your total daily burn) with Calories Burned underneath when activities were logged. Older past days preserve their original snapshot coloring.\n\u2022 Today Tab (Full-Screen Timeline): Shows today\'s chronological 24-hour grid at full screen height with your meals, activities, eating window or OMAD marker, and + Log button.\n\u2022 Calendar Day View: Opening any date in Calendar (including today) shows a full day page with your summary cards (nutrition, weight, schedule, Daily Summary) above the 24-hour timeline. You can log or backdate meals, activities, and weigh-ins for the current time or any past date/time (logging in the future is blocked).\n\u2022 Future Dates: Any date from today forward inherits your current live targets and fasting schedule.</string>
+    <string name="help_topic9_body">\u2022 Calendar Tab: Switch between Week, Month (default), and Year views to browse your logs and see period averages for Calories Eaten, Activity, and actual Deficit. In Month view, days show Food Eaten colored by your energy balance (Green when at or below your budget, Orange when eating into your deficit zone, Red when above your total daily burn) with Calories Burned underneath when activities were logged. Older past days preserve their original snapshot coloring. Tap any month in Year view to open it.\n\u2022 Today Tab (Full-Screen Timeline): Shows today\'s chronological 24-hour grid at full screen height with your meals, activities, eating window or OMAD marker, and + Log button.\n\u2022 Calendar Day View: Opening any date in Calendar (including today) shows a full day page with your summary cards (nutrition, weight, schedule, Daily Summary) above the 24-hour timeline. You can log or backdate meals, activities, and weigh-ins for the current time or any past date/time (logging in the future is blocked).\n\u2022 Future Dates: Any date from today forward inherits your current live targets and fasting schedule.</string>
 
     <string name="help_topic10_title">10. Display, Languages, Privacy, Feedback &amp; Updates</string>
     <string name="help_topic10_summary">Customize languages, themes, formats, dashboard cards, feedback, and updates.</string>

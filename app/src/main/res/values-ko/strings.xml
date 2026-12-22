@@ -229,8 +229,27 @@
 
     <!-- Weight Loss Screen -->
     <string name="weight_loss_title">체중 감량 추적</string>
+    <string name="period_week">주</string>
+    <string name="period_month">월</string>
+    <string name="period_year">년</string>
+    <string name="weight_return_current_week">이번 주로\n돌아가기</string>
     <string name="weight_return_current_month">이번 달로\n돌아가기</string>
+    <string name="weight_return_current_year">올해로\n돌아가기</string>
     <string name="weight_updating_ai_targets">자동 AI 목표 업데이트 중...</string>
+    <string name="weight_weekly_progress">주간 진행</string>
+    <string name="weight_monthly_progress">월간 진행</string>
+    <string name="weight_yearly_progress">연간 진행</string>
+    <plurals name="weighins_count">
+        <item quantity="other">체중 기록 %d회</item>
+    </plurals>
+    <string name="weight_stat_avg_per_day">일평균</string>
+    <string name="weight_stat_week_loss">주간 감량</string>
+    <string name="weight_stat_month_loss">월간 감량</string>
+    <string name="weight_stat_year_loss">연간 감량</string>
+    <string name="weight_stat_since_start">시작 이후</string>
+    <string name="weight_delta_lost">-%s</string>
+    <string name="weight_delta_gained">+%s</string>
+    <string name="weight_delta_per_day">%s/일</string>
     <string name="weight_monthly_averages">월간 평균</string>
     <plurals name="logged_days_count">
         <item quantity="other">기록된 날짜 %d일</item>
@@ -242,7 +261,7 @@
     <string name="weight_tap_to_edit">항목을 탭하여 편집</string>
     <string name="weight_none_in_month">%s에 아직 체중 기록이 없습니다. 위의 + 체중 기록을 탭하여 추적을 시작하세요.</string>
     <string name="weight_trend_title">체중 추이</string>
-    <string name="weight_no_entries_plot">이번 달 그래프에 표시할 체중 기록이 없습니다.</string>
+    <string name="weight_no_entries_plot">이 기간에 그래프에 표시할 체중 기록이 없습니다.</string>
     <string name="weight_day_1">1일</string>
     <string name="weight_day_n">%d일</string>
     <string name="weight_dashed_desired">점선: 목표 체중 (%s)</string>
@@ -251,7 +270,13 @@
 
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">식사 캘린더</string>
+    <string name="calendar_this_week">이번 주</string>
     <string name="calendar_this_month">이번 달</string>
+    <string name="calendar_this_year">올해</string>
+    <string name="calendar_weekly_averages">주간 평균</string>
+    <string name="calendar_monthly_averages">월간 평균</string>
+    <string name="calendar_yearly_averages">연간 평균</string>
+    <string name="calendar_no_entries">기록된 항목 없음</string>
     <string name="calendar_prev_month">이전 달</string>
     <string name="calendar_next_month">다음 달</string>
     <string name="timeline_log_fab">기록</string>
@@ -678,7 +703,7 @@
 
     <string name="help_topic2_title">2. 식사 기록 (사진, 갤러리 및 텍스트)</string>
     <string name="help_topic2_summary">접시를 스캔하거나 사진을 고르고, AI 호출 없이 저장된 음식과 함께 일괄 입력하세요.</string>
-    <string name="help_topic2_body">홈 탭, 오늘 24시간 보기 또는 캘린더의 임의 날짜에서 식사를 기록할 수 있습니다:\n\n\u2022 사진 찍기 / 갤러리에서 선택: 사진을 확인하고 분석 전에 선택적으로 AI를 위한 추가 메모(제거한 껍질, 조리 오일, 일부만 먹은 경우 등)를 입력하세요. AI가 보이는 음식을 감지해 분량을 추정하고 칼로리와 탄단지(단백질, 탄수화물, 지방)를 기록합니다. 사진은 타임라인에 작은 썸네일로 저장됩니다.\n\u2022 사진 없이 기록:\n  - 저장된 목록 보기를 탭하여 저장된 음식에 이미 있는 음식을 선택하세요. 저장된 음식만 선택하고 새 음식 입력란을 비워 두면 AI 호출을 완전히 건너뜁니다(토큰 0, 즉시 기록).\n  - 쉼표나 줄 바꿈으로 구분하여 새 음식을 입력하세요. 숫자나 수사(예: \"삶은 달걀 네 개, 스테이크 150g, 아보카도 반 개\")를 포함하면 수량이 자동으로 채워지며, 수량 없이 입력해 나중에 채울 수도 있습니다.</string>
+    <string name="help_topic2_body">홈 탭, 오늘 24시간 보기 또는 캘린더의 임의 날짜에서 식사를 기록할 수 있습니다:\n\n\u2022 사진 찍기 / 갤러리에서 선택: 사진을 확인하고 분석 전에 선택적으로 AI를 위한 추가 메모(제거한 껍질, 조리 오일, 일부만 먹은 경우 등)를 입력하세요. AI가 보이는 음식을 감지해 분량을 추정하고 칼로리와 탄단지(단백질, 탄수화물, 지방)를 기록합니다. 사진은 타임라인에 작은 썸네일로 저장됩니다.\n\u2022 사진 없이 기록:\n  - 저장된 목록 보기를 탭하여 저장된 음식에 이미 있는 음식을 선택하세요. 저장된 음식만 선택하고 새 음식 입력란을 비워 두면 AI 호출을 완전히 건너뜁니다(토큰 0, 즉시 기록).\n  - 쉼표나 줄 바꿈으로 구분하여 새 음식을 입력하세요. 숫자나 수사(예: \"삶은 달걀 네 개, 스테이크 150g, 아보카도 반 개\")를 포함하면 수량이 자동으로 채워지며, 수량 없이 입력하면 기본적으로 간편 단위 1개로 설정됩니다.</string>
 
     <string name="help_topic3_title">3. 분량 편집 및 익숙한 단위 vs. 상세 단위</string>
     <string name="help_topic3_summary">추가 AI 호출 없이 칼로리와 영양소를 즉시 재계산하세요.</string>
@@ -693,8 +718,8 @@
     <string name="help_topic5_body">OMADometer는 두 가지 간단한 공식으로 일일 에너지 균형을 동적으로 계산합니다:\n\n\u2022 일일 칼로리 예산 = 기초 소모 + 기록된 활동 - 일일 결손 목표\n\u2022 실제 일일 결손 = 기초 소모 + 기록된 활동 - 섭취 칼로리\n\n\u2022 활동 기록하기: 홈, 오늘 또는 캘린더의 어느 날짜에서나 활동 기록 (소모 칼로리)을 탭해 운동을 추가하세요. 활동을 기록할 때마다 총 일일 소모량이 올라가고 칼로리 예산이 자동으로 늘어납니다.\n\u2022 색상 막대 읽기: 전체 너비는 총 일일 소모량(기초 + 활동)을 뜻합니다. 파란색은 섭취 칼로리, 회색은 남은 예산, 초록색은 목표 결손 구간이며, 주황색은 예산을 넘었지만 여전히 결손 상태임을 나타냅니다. 총 소모량을 초과해 섭취하면 막대 전체가 빨간색이 됩니다.\n\u2022 결손 카드: 하루 동안의 실시간 결손을 X kcal 결손, 유지됨(균형), X kcal 초과(흑자)로 표시합니다. 유지 모드(결손 목표 = 0)에서는 초록색과 주황색 구간이 없으며, 파란색이 총 소모량까지 차고 초과 시 빨간색으로 바뀝니다.</string>
 
     <string name="help_topic6_title">6. 체중 기록, 프로필 및 체중 감량 추적</string>
-    <string name="help_topic6_summary">체중 그래프, 월간 평균 및 목표까지 남은 체중을 확인하세요.</string>
-    <string name="help_topic6_body">홈 대시보드 또는 체중 탭에서 체중과 진행 상황을 추적하세요:\n\n\u2022 체중 기록하기: 홈(또는 캘린더의 임의 날짜 / 체중 탭)에서 체중 기록을 탭하세요. 설정 \u2192 사용자 설정 \u2192 신체 프로필에서 키, 생년월일, 생물학적 성별(남성 / 여성), 일상 활동 수준을 입력하세요.\n\u2022 목표 달성 및 유지 모드: 체중이 목표 체중에 도달하거나 내려가면 목표를 유지한 채 목표 달성!이 표시됩니다. 자동 목표는 자동으로 유지 모드(결손 0 kcal)로 전환되며, 이후 체중이 다시 목표를 넘으면 결손 목표를 재개합니다.\n\u2022 일별 및 월별 보기: 각 캘린더 일별 보기에는 해당 날짜에 기록된 가장 최근 체중이 표시됩니다. 키가 설정되어 있으면 BMI가 자동으로 계산되어 홈, 캘린더 일별 보기 및 체중 탭의 체중 옆에 표시됩니다. 체중 탭은 월간 체중 추이 그래프(가로 1x~4x 핀치/버튼 확대 및 깔끔한 5 kg / 10 lbs 눈금), 목표 체중까지 남은 체중, 섭취 칼로리/활동 소모/실제 일일 결손의 월간 평균을 보여줍니다.\n\u2022 단위: 설정 \u2192 화면 및 표시에서 시스템(기기 지역 형식 따름), 미터법(kg, cm, g, ml) 또는 야드파운드법(lbs, ft/in, oz, fl oz)을 선택하세요. 전환 시 저장된 모든 식사, 체중 및 그래프가 자동으로 변환됩니다.</string>
+    <string name="help_topic6_summary">주간, 월간, 연간 체중 추이, 진행 통계 및 목표까지 남은 체중을 확인하세요.</string>
+    <string name="help_topic6_body">홈 대시보드 또는 체중 탭에서 체중과 진행 상황을 추적하세요:\n\n\u2022 체중 기록하기: 홈(또는 캘린더의 임의 날짜 / 체중 탭)에서 체중 기록을 탭하세요. 설정 \u2192 사용자 설정 \u2192 신체 프로필에서 키, 생년월일, 생물학적 성별(남성 / 여성), 일상 활동 수준을 입력하세요.\n\u2022 목표 달성 및 유지 모드: 체중이 목표 체중에 도달하거나 내려가면 목표를 유지한 채 목표 달성!이 표시됩니다. 자동 목표는 자동으로 유지 모드(결손 0 kcal)로 전환되며, 이후 체중이 다시 목표를 넘으면 결손 목표를 재개합니다.\n\u2022 주/월/연 보기: 체중 탭에서 주(기본값), 월, 년을 전환하며 체중 추이 그래프(보기별로 따로 저장되는 가로 1x~4x 확대 및 깔끔한 5 kg / 10 lbs 눈금), 목표 체중까지 남은 체중, 일평균 감량·기간 감량·첫 기록 이후 총 감량 통계를 확인하세요. 각 캘린더 일별 보기에도 해당 날짜의 가장 최근 체중과 키 설정 시 BMI가 표시됩니다.\n\u2022 단위: 설정 \u2192 화면 및 표시에서 시스템(기기 지역 형식 따름), 미터법(kg, cm, g, ml) 또는 야드파운드법(lbs, ft/in, oz, fl oz)을 선택하세요. 전환 시 저장된 모든 식사, 체중 및 그래프가 자동으로 변환됩니다.</string>
 
     <string name="help_topic7_title">7. 일일 목표 및 자동 AI 목표</string>
     <string name="help_topic7_summary">추정 기초 소모량, 일일 결손 목표, 영양소 목표를 수동 또는 AI로 설정하세요.</string>
@@ -706,7 +731,7 @@
 
     <string name="help_topic9_title">9. 캘린더 및 24시간 타임라인</string>
     <string name="help_topic9_summary">과거와 미래의 날짜를 시간대별로 살펴보세요.</string>
-    <string name="help_topic9_body">\u2022 캘린더 탭: 한 달 전체를 한눈에 봅니다. 각 날짜에는 에너지 균형에 따라 색칠된 섭취 칼로리(예산 이하 초록, 결손 구간 내 초과 주황, 총 소모량 초과 빨강)와 활동이 기록된 경우 그 아래에 소모 칼로리가 표시됩니다. 이전 날짜는 당시 스냅샷 색상을 그대로 유지합니다.\n\u2022 오늘 탭 (전체 화면 타임라인): 오늘의 시간순 24시간 격자를 전체 화면 높이로 보여주며 식사, 활동, 식사 가능 시간 또는 OMAD 표시 및 + 기록 버튼을 표시합니다.\n\u2022 캘린더 일별 보기: 캘린더에서 임의의 날짜(오늘 포함)를 열면 24시간 타임라인 위에 요약 카드(영양, 체중, 일정, 일일 요약)가 있는 전체 일별 페이지가 표시됩니다. 현재 시간 또는 과거 날짜/시간에 식사, 활동 및 체중을 기록하거나 소급 입력할 수 있습니다(미래 시간 기록은 차단됨).\n\u2022 미래 날짜: 오늘 이후의 모든 날짜는 현재 활성 목표와 단식 일정을 이어받습니다.</string>
+    <string name="help_topic9_body">\u2022 캘린더 탭: 주, 월(기본값), 년 보기를 전환하며 기록을 살펴보고 기간별 평균 섭취 칼로리, 활동 및 실제 결손을 확인하세요. 월 보기에서는 에너지 균형에 따라 색칠된 섭취 칼로리(예산 이하 초록, 결손 구간 내 초과 주황, 총 소모량 초과 빨강)와 활동이 기록된 경우 그 아래에 소모 칼로리가 표시됩니다. 이전 날짜는 당시 스냅샷 색상을 그대로 유지합니다. 년 보기에서 원하는 달을 탭해 열 수 있습니다.\n\u2022 오늘 탭 (전체 화면 타임라인): 오늘의 시간순 24시간 격자를 전체 화면 높이로 보여주며 식사, 활동, 식사 가능 시간 또는 OMAD 표시 및 + 기록 버튼을 표시합니다.\n\u2022 캘린더 일별 보기: 캘린더에서 임의의 날짜(오늘 포함)를 열면 24시간 타임라인 위에 요약 카드(영양, 체중, 일정, 일일 요약)가 있는 전체 일별 페이지가 표시됩니다. 현재 시간 또는 과거 날짜/시간에 식사, 활동 및 체중을 기록하거나 소급 입력할 수 있습니다(미래 시간 기록은 차단됨).\n\u2022 미래 날짜: 오늘 이후의 모든 날짜는 현재 활성 목표와 단식 일정을 이어받습니다.</string>
 
     <string name="help_topic10_title">10. 화면 표시, 언어, 개인정보, 피드백 및 업데이트</string>
     <string name="help_topic10_summary">언어, 테마, 형식, 대시보드 카드, 피드백 및 업데이트를 맞춤 설정하세요.</string>

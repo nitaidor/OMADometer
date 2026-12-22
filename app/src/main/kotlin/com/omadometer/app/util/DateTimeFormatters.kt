@@ -4,10 +4,12 @@ import android.content.Context
 import android.text.format.DateFormat
 import com.omadometer.app.domain.model.DateFormatPreference
 import com.omadometer.app.domain.model.TimeFormatPreference
+import com.omadometer.app.domain.model.TimePeriodMode
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.Month
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.chrono.IsoChronology
@@ -194,6 +196,49 @@ object DateTimeFormatters {
     fun formatMonthYear(yearMonth: YearMonth, context: Context): String {
         val locale = AppLocaleHelper.localeOf(context)
         return yearMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy", locale))
+    }
+
+    fun formatWeekRange(
+        weekStart: LocalDate,
+        weekEnd: LocalDate,
+        datePreference: DateFormatPreference,
+        context: Context
+    ): String {
+        val startStr = formatDate(weekStart, datePreference, context)
+        val endStr = formatDate(weekEnd, datePreference, context)
+        return "$startStr - $endStr"
+    }
+
+    fun formatShortMonth(month: Month, context: Context): String {
+        val locale = AppLocaleHelper.localeOf(context)
+        return month.getDisplayName(TextStyle.SHORT, locale)
+    }
+
+    fun formatFullMonth(month: Month, context: Context): String {
+        val locale = AppLocaleHelper.localeOf(context)
+        return month.getDisplayName(TextStyle.FULL, locale)
+    }
+
+    fun formatShortMonthDay(date: LocalDate, context: Context): String {
+        val locale = AppLocaleHelper.localeOf(context)
+        return date.format(DateTimeFormatter.ofPattern("MMM d", locale))
+    }
+
+    fun formatShortWeekday(dayOfWeek: DayOfWeek, context: Context): String {
+        val locale = AppLocaleHelper.localeOf(context)
+        return dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
+    }
+
+    fun formatPeriodLabel(
+        mode: TimePeriodMode,
+        periodStart: LocalDate,
+        periodEnd: LocalDate,
+        datePreference: DateFormatPreference,
+        context: Context
+    ): String = when (mode) {
+        TimePeriodMode.WEEK -> formatWeekRange(periodStart, periodEnd, datePreference, context)
+        TimePeriodMode.MONTH -> formatMonthYear(YearMonth.from(periodStart), context)
+        TimePeriodMode.YEAR -> periodStart.year.toString()
     }
 
     fun sundayFirstWeekdayShortLabels(context: Context): List<String> {

@@ -229,8 +229,27 @@
 
     <!-- Weight Loss Screen -->
     <string name="weight_loss_title">减重追踪</string>
+    <string name="period_week">周</string>
+    <string name="period_month">月</string>
+    <string name="period_year">年</string>
+    <string name="weight_return_current_week">返回\n本周</string>
     <string name="weight_return_current_month">返回\n本月</string>
+    <string name="weight_return_current_year">返回\n今年</string>
     <string name="weight_updating_ai_targets">正在更新自动 AI 目标...</string>
+    <string name="weight_weekly_progress">每周进度</string>
+    <string name="weight_monthly_progress">每月进度</string>
+    <string name="weight_yearly_progress">年度进度</string>
+    <plurals name="weighins_count">
+        <item quantity="other">%d 次称重</item>
+    </plurals>
+    <string name="weight_stat_avg_per_day">日均</string>
+    <string name="weight_stat_week_loss">本周变化</string>
+    <string name="weight_stat_month_loss">本月变化</string>
+    <string name="weight_stat_year_loss">今年变化</string>
+    <string name="weight_stat_since_start">累计变化</string>
+    <string name="weight_delta_lost">-%s</string>
+    <string name="weight_delta_gained">+%s</string>
+    <string name="weight_delta_per_day">%s/天</string>
     <string name="weight_monthly_averages">月度平均值</string>
     <plurals name="logged_days_count">
         <item quantity="other">已记录 %d 天</item>
@@ -242,7 +261,7 @@
     <string name="weight_tap_to_edit">点击任意记录即可编辑</string>
     <string name="weight_none_in_month">%s 尚无称重记录。点击上方“+ 记体重”开始追踪。</string>
     <string name="weight_trend_title">体重趋势</string>
-    <string name="weight_no_entries_plot">本月暂无体重数据可供绘图。</string>
+    <string name="weight_no_entries_plot">该时间段暂无体重数据可供绘图。</string>
     <string name="weight_day_1">第1天</string>
     <string name="weight_day_n">第%d天</string>
     <string name="weight_dashed_desired">虚线：目标体重（%s）</string>
@@ -251,7 +270,13 @@
 
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">饮食日历</string>
+    <string name="calendar_this_week">本周</string>
     <string name="calendar_this_month">本月</string>
+    <string name="calendar_this_year">今年</string>
+    <string name="calendar_weekly_averages">每周平均</string>
+    <string name="calendar_monthly_averages">每月平均</string>
+    <string name="calendar_yearly_averages">年度平均</string>
+    <string name="calendar_no_entries">暂无记录</string>
     <string name="calendar_prev_month">上个月</string>
     <string name="calendar_next_month">下个月</string>
     <string name="timeline_log_fab">记录</string>
@@ -678,7 +703,7 @@
 
     <string name="help_topic2_title">2. 记录餐食（拍照、相册与文本）</string>
     <string name="help_topic2_summary">扫描餐盘、挑选照片，或结合零 AI 消耗的已保存项目批量录入食物。</string>
-    <string name="help_topic2_body">您可以从首页、今日 24 小时视图或日历中的任意日期记录餐食：\n\n\u2022 拍照记录 / 从相册选择：预览照片并在分析前可选添加给 AI 的补充说明（例如去除了鸡皮、烹饪用油、隐藏夹心或只吃了一部分）。AI 会识别画面中的每种食物、估算份量并记录热量与营养素（蛋白质、碳水化合物、脂肪）。照片会以紧凑缩略图形式保存在时间线中。\n\u2022 无图记录：\n  - 点击浏览已保存，从已保存食物中选择已有食物。如果您只选择已保存食物且将新食物输入框留空，应用将完全跳过 AI（0 消耗，即时录入）。\n  - 用逗号或换行分隔输入新食物。您可以用数字或中文数词填写数量（如 \"四个水煮蛋，150g 牛排，半个牛油果\"）以自动预填份量，也可以省略数量稍后填写。</string>
+    <string name="help_topic2_body">您可以从首页、今日 24 小时视图或日历中的任意日期记录餐食：\n\n\u2022 拍照记录 / 从相册选择：预览照片并在分析前可选添加给 AI 的补充说明（例如去除了鸡皮、烹饪用油、隐藏夹心或只吃了一部分）。AI 会识别画面中的每种食物、估算份量并记录热量与营养素（蛋白质、碳水化合物、脂肪）。照片会以紧凑缩略图形式保存在时间线中。\n\u2022 无图记录：\n  - 点击浏览已保存，从已保存食物中选择已有食物。如果您只选择已保存食物且将新食物输入框留空，应用将完全跳过 AI（0 消耗，即时录入）。\n  - 用逗号或换行分隔输入新食物。您可以用数字或中文数词填写数量（如 \"四个水煮蛋，150g 牛排，半个牛油果\"）以自动预填份量，也可以省略数量以默认为 1 个常用单位。</string>
 
     <string name="help_topic3_title">3. 调整份量与常用单位 vs. 精确单位</string>
     <string name="help_topic3_summary">无需额外调用 AI，即可即时缩放热量与营养素。</string>
@@ -693,8 +718,8 @@
     <string name="help_topic5_body">OMADometer 通过两个简单的公式动态计算您的每日能量平衡：\n\n\u2022 每日热量预算 = 基础消耗 + 已记录活动 - 每日缺口目标\n\u2022 实际每日缺口 = 基础消耗 + 已记录活动 - 摄入热量\n\n\u2022 记录活动：在首页、今日或日历任意日期点击记录活动（消耗热量）即可添加运动。每记录一次活动，每日总消耗都会增加，热量预算也会自动放宽。\n\u2022 看懂彩色热量条：总宽度等于每日总消耗（基础 + 活动）。蓝色代表摄入热量，灰色代表剩余预算，绿色代表目标缺口区，橙色表示超出预算但仍处于缺口。若摄入超过每日总消耗，整个进度条会变为红色。\n\u2022 缺口卡片：全天实时显示当前实际缺口，如缺口 X 千卡、已维持（收支平衡）或盈余 X 千卡。在维持模式（缺口目标 = 0）下没有绿色或橙色区：蓝色向总消耗填充，超出后变为红色。</string>
 
     <string name="help_topic6_title">6. 称重、档案与减重追踪</string>
-    <string name="help_topic6_summary">追踪体重曲线、月度平均值及距离目标的剩余重量。</string>
-    <string name="help_topic6_body">可在首页仪表盘或体重标签页追踪您的体重与减重进度：\n\n\u2022 记录称重：在首页（或日历/体重标签页的任意日期）点击记体重。请在 设置 \u2192 用户设置 \u2192 身体档案 中填写身高、出生日期、生理性别（男 / 女）和日常活动水平。\n\u2022 达成目标与维持模式：当体重达到或低于目标体重时，应用会显示已达成目标！并保留您的目标。自动目标会自动切换至维持模式（0 千卡缺口），若之后称重高于目标则自动恢复缺口目标。\n\u2022 日视图与月视图：每个日历单日视图都会显示当天最后一次记录的体重。设置身高后，系统会自动计算 BMI 并显示在首页、日历单日视图和体重标签页的体重旁。体重标签页展示月度体重趋势图（支持横向 1x 至 4x 双指缩放/按钮缩放，以及清晰的 5 kg / 10 lbs 刻度）、距离目标体重还差的重量，以及摄入热量、活动消耗与实际缺口的月度平均值。\n\u2022 单位：在 设置 \u2192 外观与显示 中选择跟随系统（遵循设备地区格式）、公制（kg, cm, g, ml）或英制（lbs, ft/in, oz, fl oz）。切换时，所有已保存的餐食、体重和图表都会自动换算。</string>
+    <string name="help_topic6_summary">追踪周、月、年体重趋势、进度统计及距离目标的剩余重量。</string>
+    <string name="help_topic6_body">可在首页仪表盘或体重标签页追踪您的体重与减重进度：\n\n\u2022 记录称重：在首页（或日历/体重标签页的任意日期）点击记体重。请在 设置 \u2192 用户设置 \u2192 身体档案 中填写身高、出生日期、生理性别（男 / 女）和日常活动水平。\n\u2022 达成目标与维持模式：当体重达到或低于目标体重时，应用会显示已达成目标！并保留您的目标。自动目标会自动切换至维持模式（0 千卡缺口），若之后称重高于目标则自动恢复缺口目标。\n\u2022 周、月与年视图：在体重标签页的周（默认）、月和年之间切换，查看体重趋势图（每个视图分别保存横向 1x 至 4x 缩放以及清晰的 5 kg / 10 lbs 刻度）、距离目标体重的剩余重量，以及显示日均变化、周期变化和自首次称重以来累计变化的进度统计。每个日历单日视图也会显示当天最后一次称重记录，设置身高后会同时显示 BMI。\n\u2022 单位：在 设置 \u2192 外观与显示 中选择跟随系统（遵循设备地区格式）、公制（kg, cm, g, ml）或英制（lbs, ft/in, oz, fl oz）。切换时，所有已保存的餐食、体重和图表都会自动换算。</string>
 
     <string name="help_topic7_title">7. 每日目标与自动 AI 目标</string>
     <string name="help_topic7_summary">手动或通过 AI 设置估算基础消耗、每日缺口目标及三大营养素。</string>
@@ -706,7 +731,7 @@
 
     <string name="help_topic9_title">9. 日历与 24 小时时间线</string>
     <string name="help_topic9_summary">按小时浏览过去和未来的每一天。</string>
-    <string name="help_topic9_body">\u2022 日历标签页：整月情况一目了然。每天都会显示按能量平衡着色的摄入热量（预算内为绿色，超出预算但仍处于缺口为橙色，超过每日总消耗为红色），若记录了活动，下方还会显示消耗热量。较早的过往日期会保留原有快照颜色。\n\u2022 今日标签页（全屏时间线）：以全屏高度按时间顺序展示今日的 24 小时网格，包含您的餐食、活动、进食窗口或 OMAD 标记以及 + 记录按钮。\n\u2022 日历单日视图：在日历中打开任意日期（包括今天）会显示完整的单日页面，在 24 小时时间线上方展示摘要卡片（营养、体重、计划、每日总结）。您可以为当前时间或任何过去的日期/时间补录餐食、活动和称重（未来时间禁止记录）。\n\u2022 未来日期：从今天起的任何日期都会继承您当前生效的目标与断食计划。</string>
+    <string name="help_topic9_body">\u2022 日历标签页：在周、月（默认）和年视图间切换以浏览记录，并查看摄入热量、活动和实际缺口的周期平均值。在月视图中，每天都会显示按能量平衡着色的摄入热量（预算内为绿色，超出预算但仍处于缺口为橙色，超过每日总消耗为红色），若记录了活动，下方还会显示消耗热量。较早的过往日期会保留原有快照颜色。在年视图中点击任意月份即可打开。\n\u2022 今日标签页（全屏时间线）：以全屏高度按时间顺序展示今日的 24 小时网格，包含您的餐食、活动、进食窗口或 OMAD 标记以及 + 记录按钮。\n\u2022 日历单日视图：在日历中打开任意日期（包括今天）会显示完整的单日页面，在 24 小时时间线上方展示摘要卡片（营养、体重、计划、每日总结）。您可以为当前时间或任何过去的日期/时间补录餐食、活动和称重（未来时间禁止记录）。\n\u2022 未来日期：从今天起的任何日期都会继承您当前生效的目标与断食计划。</string>
 
     <string name="help_topic10_title">10. 显示、语言、隐私、反馈与更新</string>
     <string name="help_topic10_summary">自定义语言、主题、格式、仪表盘卡片、反馈与更新。</string>

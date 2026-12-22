@@ -4,27 +4,26 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.omadometer.app.R
-import com.omadometer.app.data.local.ActivityEntity
-import com.omadometer.app.data.local.MealWithItems
 import com.omadometer.app.data.local.WeighInEntity
 import com.omadometer.app.data.preferences.AppSettings
 import com.omadometer.app.data.preferences.SettingsRepository
-import com.omadometer.app.data.repository.ActivityRepository
 import com.omadometer.app.data.repository.AutoTargetsResult
 import com.omadometer.app.data.repository.AutomaticTargetsManager
-import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.data.repository.WeighInRepository
-import com.omadometer.app.domain.model.DayScheduleAndTargets
+import com.omadometer.app.domain.model.TimePeriodMode
+import com.omadometer.app.domain.model.TimePeriodRange
 import com.omadometer.app.domain.model.UserProfileConfig
 import java.time.LocalDate
-import java.time.YearMonth
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -34,75 +33,126 @@ data class DailyWeightPoint(
     val weighIn: WeighInEntity
 )
 
+internal data class WeightPeriodStats(
+    val periodLossKg: Double?,
+    val avgDailyLossKg: Double?,
+    val sinceStartLossKg: Double?
+)
+
+internal fun computePeriodWeightLossStats(
+    periodWeighInsAsc: List<WeighInEntity>,
+    earliestWeighInOverall: WeighInEntity?
+): WeightPeriodStats {
+    val firstInPeriod = periodWeighInsAsc.firstOrNull()
+    val lastInPeriod = periodWeighInsAsc.lastOrNull()
+
+    val periodLossKg = if (periodWeighInsAsc.size >= 2 && firstInPeriod != null && lastInPeriod != null) {
+        firstInPeriod.weightKg - lastInPeriod.weightKg
+    } else {
+        null
+    }
+
+    val avgDailyLossKg = if (periodLossKg != null && firstInPeriod != null && lastInPeriod != null) {
+        val firstDate = runCatching { LocalDate.parse(firstInPeriod.dateIso) }.getOrNull()
+        val lastDate = runCatching { LocalDate.parse(lastInPeriod.dateIso) }.getOrNull()
+        val daysBetween = if (firstDate != null && lastDate != null) {
+            ChronoUnit.DAYS.between(firstDate, lastDate)
+        } else {
+            0L
+        }
+        if (daysBetween > 0L) periodLossKg / daysBetween.toDouble() else null
+    } else {
+        null
+    }
+
+    val sinceStartLossKg = if (
+        earliestWeighInOverall != null &&
+        lastInPeriod != null &&
+        earliestWeighInOverall.id != lastInPeriod.id
+    ) {
+        earliestWeighInOverall.weightKg - lastInPeriod.weightKg
+    } else {
+        null
+    }
+
+    return WeightPeriodStats(
+        periodLossKg = periodLossKg,
+        avgDailyLossKg = avgDailyLossKg,
+        sinceStartLossKg = sinceStartLossKg
+    )
+}
+
 data class WeightLossUiState(
-    val displayedMonth: YearMonth = YearMonth.now(),
+    val periodMode: TimePeriodMode = TimePeriodMode.WEEK,
+    val anchorDate: LocalDate = LocalDate.now(),
+    val periodStart: LocalDate = TimePeriodRange.periodBounds(TimePeriodMode.WEEK, LocalDate.now()).first,
+    val periodEnd: LocalDate = TimePeriodRange.periodBounds(TimePeriodMode.WEEK, LocalDate.now()).second,
     val today: LocalDate = LocalDate.now(),
     val latestWeighInOverall: WeighInEntity? = null,
-    val previousMonthEdgePoint: DailyWeightPoint? = null,
+    val previousPeriodEdgePoint: DailyWeightPoint? = null,
     val dailyChartPoints: List<DailyWeightPoint> = emptyList(),
-    val nextMonthEdgePoint: DailyWeightPoint? = null,
-    val monthWeighInsDesc: List<WeighInEntity> = emptyList(),
-    val loggedDaysCount: Int = 0,
-    val avgCaloriesEaten: Double = 0.0,
-    val avgActivityCalories: Double = 0.0,
-    val avgDailyDeficit: Double? = null,
+    val nextPeriodEdgePoint: DailyWeightPoint? = null,
+    val periodWeighInsDesc: List<WeighInEntity> = emptyList(),
+    val periodWeighInCount: Int = 0,
+    val avgDailyLossKg: Double? = null,
+    val periodLossKg: Double? = null,
+    val sinceStartLossKg: Double? = null,
+    val savedZoomForCurrentMode: Float = 1f,
     val settings: AppSettings = AppSettings(),
     val isAutoTargetsUpdating: Boolean = false,
     val statusMessage: String? = null
 )
 
-private data class WeightLossMonthData(
-    val month: YearMonth,
+private data class WeightLossPeriodData(
+    val mode: TimePeriodMode,
+    val anchorDate: LocalDate,
+    val periodStart: LocalDate,
+    val periodEnd: LocalDate,
     val weighIns: List<WeighInEntity>,
     val previousWeighIn: WeighInEntity?,
-    val nextWeighIn: WeighInEntity?,
-    val meals: List<MealWithItems>,
-    val activities: List<ActivityEntity>,
-    val snapshots: Map<String, DayScheduleAndTargets>
+    val nextWeighIn: WeighInEntity?
 )
 
 private data class WeightLossMetaData(
     val settings: AppSettings,
     val latestOverall: WeighInEntity?,
+    val earliestOverall: WeighInEntity?,
     val isCalculating: Boolean,
     val message: String?
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WeightLossViewModel(
-    private val mealRepository: MealRepository,
-    private val activityRepository: ActivityRepository,
     private val weighInRepository: WeighInRepository,
     private val settingsRepository: SettingsRepository,
     private val automaticTargetsManager: AutomaticTargetsManager
 ) : ViewModel() {
 
-    private val displayedMonthFlow = MutableStateFlow(YearMonth.now())
+    private val periodModeFlow = settingsRepository.settingsFlow
+        .map { it.weightPeriodMode }
+        .distinctUntilChanged()
+    private val anchorDateFlow = MutableStateFlow(LocalDate.now())
     private val statusMessageFlow = MutableStateFlow<String?>(null)
 
-    private val monthDataFlow = displayedMonthFlow.flatMapLatest { month ->
-        val startIso = month.atDay(1).toString()
-        val endIso = month.atEndOfMonth().toString()
-        val weighInBundleFlow = combine(
+    private val periodDataFlow = combine(periodModeFlow, anchorDateFlow) { mode, anchor ->
+        mode to anchor
+    }.flatMapLatest { (mode, anchor) ->
+        val (start, end) = TimePeriodRange.periodBounds(mode, anchor)
+        val startIso = start.toString()
+        val endIso = end.toString()
+        combine(
             weighInRepository.observeWeighInsInRange(startIso, endIso),
             weighInRepository.observeLatestWeighInBefore(startIso),
             weighInRepository.observeEarliestDayWeighInAfter(endIso)
-        ) { weighIns, prev, next -> Triple(weighIns, prev, next) }
-
-        combine(
-            weighInBundleFlow,
-            mealRepository.observeMealsInRange(startIso, endIso),
-            activityRepository.observeActivitiesInRange(startIso, endIso),
-            mealRepository.observeSnapshotsInRange(startIso, endIso)
-        ) { (weighIns, previousWeighIn, nextWeighIn), meals, activities, snapshots ->
-            WeightLossMonthData(
-                month = month,
+        ) { weighIns, prev, next ->
+            WeightLossPeriodData(
+                mode = mode,
+                anchorDate = anchor,
+                periodStart = start,
+                periodEnd = end,
                 weighIns = weighIns,
-                previousWeighIn = previousWeighIn,
-                nextWeighIn = nextWeighIn,
-                meals = meals,
-                activities = activities,
-                snapshots = snapshots
+                previousWeighIn = prev,
+                nextWeighIn = next
             )
         }
     }
@@ -110,22 +160,30 @@ class WeightLossViewModel(
     private val metaDataFlow = combine(
         settingsRepository.settingsFlow,
         weighInRepository.observeLatestWeighInOverall(),
+        weighInRepository.observeEarliestWeighInOverall(),
         automaticTargetsManager.isCalculating,
         statusMessageFlow
-    ) { settings, latestOverall, isCalculating, message ->
+    ) { settings, latestOverall, earliestOverall, isCalculating, message ->
         WeightLossMetaData(
             settings = settings,
             latestOverall = latestOverall,
+            earliestOverall = earliestOverall,
             isCalculating = isCalculating,
             message = message
         )
     }
 
     val uiState: StateFlow<WeightLossUiState> = combine(
-        monthDataFlow,
+        periodDataFlow,
         metaDataFlow
-    ) { monthData, meta ->
-        val latestPerDay = monthData.weighIns
+    ) { periodData, meta ->
+        val ascList = periodData.weighIns.sortedWith(
+            compareBy<WeighInEntity> { it.dateIso }
+                .thenBy { it.minutesOfDay }
+                .thenBy { it.timestampEpochMs }
+        )
+
+        val latestPerDay = ascList
             .groupBy { it.dateIso }
             .mapNotNull { (dateIso, list) ->
                 val parsed = runCatching { LocalDate.parse(dateIso) }.getOrNull() ?: return@mapNotNull null
@@ -138,75 +196,70 @@ class WeightLossViewModel(
                     weighIn = latest
                 )
             }
-            .sortedBy { it.dayOfMonth }
+            .sortedBy { it.date }
 
-        val descList = monthData.weighIns.sortedWith(
-            compareByDescending<WeighInEntity> { it.dateIso }
-                .thenByDescending { it.minutesOfDay }
-                .thenByDescending { it.timestampEpochMs }
+        val descList = ascList.asReversed()
+        val stats = computePeriodWeightLossStats(
+            periodWeighInsAsc = ascList,
+            earliestWeighInOverall = meta.earliestOverall
         )
 
-        val today = LocalDate.now()
-        val mealsByDate = monthData.meals.groupBy { it.meal.dateIso }
-        val activitiesByDate = monthData.activities.groupBy { it.dateIso }
-        val loggedDates = mealsByDate.keys + activitiesByDate.keys
-        val days = loggedDates.size
-        val totalEaten = MealRepository.computeTotals(monthData.meals).calories
-        val totalBurned = ActivityRepository.computeTotalBurned(monthData.activities)
-        val avgEaten = if (days > 0) totalEaten / days else 0.0
-        val avgActivity = if (days > 0) totalBurned / days else 0.0
-
-        val deficitValues = loggedDates.mapNotNull { dateIso ->
-            val parsedDate = runCatching { LocalDate.parse(dateIso) }.getOrNull() ?: return@mapNotNull null
-            val resting = monthData.snapshots[dateIso]?.targets?.restingCalories?.takeIf { it > 0 }
-                ?: if (!parsedDate.isBefore(today)) meta.settings.targets.restingCalories?.takeIf { it > 0 } else null
-            resting?.let { baseline ->
-                val dayEaten = MealRepository.computeTotals(mealsByDate[dateIso].orEmpty()).calories
-                val dayBurned = ActivityRepository.computeTotalBurned(activitiesByDate[dateIso].orEmpty())
-                baseline + dayBurned - dayEaten
-            }
-        }
-        val avgDailyDeficit = deficitValues.takeIf { it.isNotEmpty() }?.average()
-
-        val prevEdgePoint = monthData.previousWeighIn?.let { entity ->
+        val prevEdgePoint = periodData.previousWeighIn?.let { entity ->
             runCatching { LocalDate.parse(entity.dateIso) }.getOrNull()?.let { parsed ->
                 DailyWeightPoint(date = parsed, dayOfMonth = parsed.dayOfMonth, weighIn = entity)
             }
         }
-        val nextEdgePoint = monthData.nextWeighIn?.let { entity ->
+        val nextEdgePoint = periodData.nextWeighIn?.let { entity ->
             runCatching { LocalDate.parse(entity.dateIso) }.getOrNull()?.let { parsed ->
                 DailyWeightPoint(date = parsed, dayOfMonth = parsed.dayOfMonth, weighIn = entity)
             }
         }
 
         WeightLossUiState(
-            displayedMonth = monthData.month,
-            today = today,
+            periodMode = periodData.mode,
+            anchorDate = periodData.anchorDate,
+            periodStart = periodData.periodStart,
+            periodEnd = periodData.periodEnd,
+            today = LocalDate.now(),
             latestWeighInOverall = meta.latestOverall,
-            previousMonthEdgePoint = prevEdgePoint,
+            previousPeriodEdgePoint = prevEdgePoint,
             dailyChartPoints = latestPerDay,
-            nextMonthEdgePoint = nextEdgePoint,
-            monthWeighInsDesc = descList,
-            loggedDaysCount = days,
-            avgCaloriesEaten = avgEaten,
-            avgActivityCalories = avgActivity,
-            avgDailyDeficit = avgDailyDeficit,
+            nextPeriodEdgePoint = nextEdgePoint,
+            periodWeighInsDesc = descList,
+            periodWeighInCount = ascList.size,
+            avgDailyLossKg = stats.avgDailyLossKg,
+            periodLossKg = stats.periodLossKg,
+            sinceStartLossKg = stats.sinceStartLossKg,
+            savedZoomForCurrentMode = meta.settings.weightZoomFor(periodData.mode),
             settings = meta.settings,
             isAutoTargetsUpdating = meta.isCalculating,
             statusMessage = meta.message
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WeightLossUiState())
 
-    fun previousMonth() {
-        displayedMonthFlow.value = displayedMonthFlow.value.minusMonths(1)
+    fun setPeriodMode(mode: TimePeriodMode) {
+        viewModelScope.launch {
+            settingsRepository.updateWeightPeriodMode(mode)
+        }
     }
 
-    fun nextMonth() {
-        displayedMonthFlow.value = displayedMonthFlow.value.plusMonths(1)
+    fun previousPeriod() {
+        anchorDateFlow.value = TimePeriodRange.shiftPeriod(uiState.value.periodMode, anchorDateFlow.value, -1)
     }
 
-    fun jumpToCurrentMonth() {
-        displayedMonthFlow.value = YearMonth.now()
+    fun nextPeriod() {
+        anchorDateFlow.value = TimePeriodRange.shiftPeriod(uiState.value.periodMode, anchorDateFlow.value, 1)
+    }
+
+    fun jumpToCurrentPeriod() {
+        anchorDateFlow.value = LocalDate.now()
+    }
+
+    fun setWeightZoom(zoom: Float) {
+        val mode = uiState.value.periodMode
+        viewModelScope.launch {
+            settingsRepository.updateWeightZoom(mode, zoom)
+        }
     }
 
     fun dismissStatusMessage() {
@@ -256,8 +309,6 @@ class WeightLossViewModel(
     }
 
     class Factory(
-        private val mealRepository: MealRepository,
-        private val activityRepository: ActivityRepository,
         private val weighInRepository: WeighInRepository,
         private val settingsRepository: SettingsRepository,
         private val automaticTargetsManager: AutomaticTargetsManager
@@ -265,8 +316,6 @@ class WeightLossViewModel(
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             return WeightLossViewModel(
-                mealRepository = mealRepository,
-                activityRepository = activityRepository,
                 weighInRepository = weighInRepository,
                 settingsRepository = settingsRepository,
                 automaticTargetsManager = automaticTargetsManager

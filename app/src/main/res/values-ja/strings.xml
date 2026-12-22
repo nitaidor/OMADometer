@@ -229,8 +229,27 @@
 
     <!-- Weight Loss Screen -->
     <string name="weight_loss_title">減量トラッカー</string>
+    <string name="period_week">週</string>
+    <string name="period_month">月</string>
+    <string name="period_year">年</string>
+    <string name="weight_return_current_week">今週に\n戻る</string>
     <string name="weight_return_current_month">今月に\n戻る</string>
+    <string name="weight_return_current_year">今年に\n戻る</string>
     <string name="weight_updating_ai_targets">自動 AI 目標を更新中...</string>
+    <string name="weight_weekly_progress">週間進捗</string>
+    <string name="weight_monthly_progress">月間進捗</string>
+    <string name="weight_yearly_progress">年間進捗</string>
+    <plurals name="weighins_count">
+        <item quantity="other">%d 回の記録</item>
+    </plurals>
+    <string name="weight_stat_avg_per_day">1日平均</string>
+    <string name="weight_stat_week_loss">今週の増減</string>
+    <string name="weight_stat_month_loss">今月の増減</string>
+    <string name="weight_stat_year_loss">今年の増減</string>
+    <string name="weight_stat_since_start">開始以降</string>
+    <string name="weight_delta_lost">-%s</string>
+    <string name="weight_delta_gained">+%s</string>
+    <string name="weight_delta_per_day">%s/日</string>
     <string name="weight_monthly_averages">月間平均</string>
     <plurals name="logged_days_count">
         <item quantity="other">記録日数 %d 日</item>
@@ -242,7 +261,7 @@
     <string name="weight_tap_to_edit">項目をタップして編集</string>
     <string name="weight_none_in_month">%s にはまだ体重の記録がありません。上の「+ 体重を記録」をタップして始めましょう。</string>
     <string name="weight_trend_title">体重の推移</string>
-    <string name="weight_no_entries_plot">今月グラフに表示する体重記録がありません。</string>
+    <string name="weight_no_entries_plot">この期間にグラフ表示できる体重記録がありません。</string>
     <string name="weight_day_1">1日</string>
     <string name="weight_day_n">%d日</string>
     <string name="weight_dashed_desired">破線: 目標体重（%s）</string>
@@ -251,7 +270,13 @@
 
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">食事カレンダー</string>
+    <string name="calendar_this_week">今週</string>
     <string name="calendar_this_month">今月</string>
+    <string name="calendar_this_year">今年</string>
+    <string name="calendar_weekly_averages">週間平均</string>
+    <string name="calendar_monthly_averages">月間平均</string>
+    <string name="calendar_yearly_averages">年間平均</string>
+    <string name="calendar_no_entries">記録はありません</string>
     <string name="calendar_prev_month">前月</string>
     <string name="calendar_next_month">翌月</string>
     <string name="timeline_log_fab">記録</string>
@@ -678,7 +703,7 @@
 
     <string name="help_topic2_title">2. 食事の記録（写真・ギャラリー・テキスト）</string>
     <string name="help_topic2_summary">料理のスキャン、写真の選択、または AI 呼び出しなしの保存済み食品による一括入力が可能です。</string>
-    <string name="help_topic2_body">ホームタブ、「今日」の24時間ビュー、またはカレンダーの任意の日付から食事を記録できます:\n\n\u2022 写真を撮る / ギャラリーから選択: 写真を確認し、必要に応じて解析前に AI への補足メモ（皮を取り除いた、調理油、食べ残しなど）を追加します。AI が写っている食品を検出し、分量を推定してカロリーとマクロ栄養素（タンパク質、炭水化物、脂質）を記録します。写真はタイムライン上にコンパクトなサムネイルとして保存されます。\n\u2022 写真なしで記録:\n  - 「保存済みを一覧」をタップすると、保存済み食品から既存の食品を選べます。保存済み食品のみを選択し、新しい食品の入力欄を空のままにすると、AI を一切呼び出さず即座に記録できます（トークン消費ゼロ）。\n  - 新しい食品をカンマまたは改行区切りで入力します。数字や漢数字・数詞で分量を含める（例: \"ゆで卵 4個、ステーキ 150g、アボカド半分\"）と数量が自動入力され、分量を省いて後から入力することもできます。</string>
+    <string name="help_topic2_body">ホームタブ、「今日」の24時間ビュー、またはカレンダーの任意の日付から食事を記録できます:\n\n\u2022 写真を撮る / ギャラリーから選択: 写真を確認し、必要に応じて解析前に AI への補足メモ（皮を取り除いた、調理油、食べ残しなど）を追加します。AI が写っている食品を検出し、分量を推定してカロリーとマクロ栄養素（タンパク質、炭水化物、脂質）を記録します。写真はタイムライン上にコンパクトなサムネイルとして保存されます。\n\u2022 写真なしで記録:\n  - 「保存済みを一覧」をタップすると、保存済み食品から既存の食品を選べます。保存済み食品のみを選択し、新しい食品の入力欄を空のままにすると、AI を一切呼び出さず即座に記録できます（トークン消費ゼロ）。\n  - 新しい食品をカンマまたは改行区切りで入力します。数字や漢数字・数詞で分量を含める（例: \"ゆで卵 4個、ステーキ 150g、アボカド半分\"）と数量が自動入力され、分量を省くとデフォルトで1単位（わかりやすい単位）に設定されます。</string>
 
     <string name="help_topic3_title">3. 分量の調整と身近な単位 vs. 詳細単位</string>
     <string name="help_topic3_summary">追加の AI 呼び出しなしでカロリーとマクロ栄養素を即座にスケーリング。</string>
@@ -693,8 +718,8 @@
     <string name="help_topic5_body">OMADometer は次の2つのシンプルな計算式で1日のエネルギー収支を動的に算出します:\n\n\u2022 1日の摂取目安 = 基礎消費 + 記録した運動 - 1日の減量幅目標\n\u2022 実際の収支差 = 基礎消費 + 記録した運動 - 摂取カロリー\n\n\u2022 運動を記録: ホーム、今日、またはカレンダーの任意の日付で「運動を記録（消費カロリー）」をタップしてワークアウトを追加します。記録するたびに1日の総消費量が増え、摂取目安が自動で広がります。\n\u2022 カラーバーの見方: バー全体の幅が総消費量（基礎消費 + 運動）を表します。青は摂取カロリー、グレーは目安までの残り、緑は目標の不足ゾーン、オレンジは目安を超えても不足状態を保っている状態です。総消費量を超えて摂取するとバー全体が赤くなります。\n\u2022 収支差カード: 1日を通して現在の収支を「-X kcal 不足」「維持」「+X kcal 超過」と表示します。維持モード（目標 = 0）では緑やオレンジのゾーンはなく、青が総消費量まで伸びて超過時に赤くなります。</string>
 
     <string name="help_topic6_title">6. 体重測定、プロフィール &amp; 減量トラッカー</string>
-    <string name="help_topic6_summary">体重グラフ、月間平均、目標体重までの残りを追跡。</string>
-    <string name="help_topic6_body">ホームダッシュボードまたは体重タブから体重と進捗を追跡できます:\n\n\u2022 体重を記録: ホーム（またはカレンダーの任意の日 / 体重タブ）で「体重を記録」をタップします。設定 \u2192 ユーザー設定 \u2192 身体プロフィール で身長、生年月日、生物学的性別（男性 / 女性）、日常の活動レベルを入力してください。\n\u2022 目標達成と維持モード: 体重が目標体重以下になると目標を保持したまま「目標達成！」を表示します。自動目標は自動で維持モード（0 kcal）に切り替わり、後から体重が目標を上回ると再び減量幅目標に戻ります。\n\u2022 日別・月別ビュー: カレンダーの各日別ビューにはその日に記録された最新の体重が表示されます。身長が設定されていると BMI が自動計算され、ホーム・カレンダーの日別ビュー・体重タブに体重と並んで表示されます。体重タブでは月間の「体重の推移」グラフ（ピンチまたはボタンによる横方向 1x〜4x ズームと分かりやすい 5 kg / 10 lbs 刻み）、目標体重までの残り、摂取カロリー・運動消費・実際の収支差の月間平均を確認できます。\n\u2022 単位: 設定 \u2192 外観と表示 から、システム（端末の地域設定に連動）、メートル法（kg, cm, g, ml）、またはヤード・ポンド法（lbs, ft/in, oz, fl oz）を選択できます。切り替えると保存済みの食事・体重・グラフはすべて自動変換されます。</string>
+    <string name="help_topic6_summary">週・月・年の体重推移、進捗データ、目標体重までの残りを追跡。</string>
+    <string name="help_topic6_body">ホームダッシュボードまたは体重タブから体重と進捗を追跡できます:\n\n\u2022 体重を記録: ホーム（またはカレンダーの任意の日 / 体重タブ）で「体重を記録」をタップします。設定 \u2192 ユーザー設定 \u2192 身体プロフィール で身長、生年月日、生物学的性別（男性 / 女性）、日常の活動レベルを入力してください。\n\u2022 目標達成と維持モード: 体重が目標体重以下になると目標を保持したまま「目標達成！」を表示します。自動目標は自動で維持モード（0 kcal）に切り替わり、後から体重が目標を上回ると再び減量幅目標に戻ります。\n\u2022 週・月・年ビュー: 体重タブで週（デフォルト）・月・年を切り替え、「体重の推移」グラフ（ビューごとに個別保存される横方向 1x〜4x ズームと分かりやすい 5 kg / 10 lbs 刻み）、目標体重までの残り、1日平均の増減・期間内の増減・初回記録からの累計増減を確認できます。カレンダーの各日別ビューにもその日の最新体重が表示され、身長設定時は BMI も確認できます。\n\u2022 単位: 設定 \u2192 外観と表示 から、システム（端末の地域設定に連動）、メートル法（kg, cm, g, ml）、またはヤード・ポンド法（lbs, ft/in, oz, fl oz）を選択できます。切り替えると保存済みの食事・体重・グラフはすべて自動変換されます。</string>
 
     <string name="help_topic7_title">7. 1日の目標 &amp; 自動 AI 目標</string>
     <string name="help_topic7_summary">推定基礎消費、1日の減量幅目標、マクロ栄養素を手動または AI で設定。</string>
@@ -706,7 +731,7 @@
 
     <string name="help_topic9_title">9. カレンダー &amp; 24時間タイムライン</string>
     <string name="help_topic9_summary">過去や未来の日付を1時間単位で確認。</string>
-    <string name="help_topic9_body">\u2022 カレンダータブ: 1か月全体を一覧で確認できます。各日にはエネルギー収支に応じて色分けされた摂取カロリー（目安以下なら緑、目安を超えて不足ゾーンならオレンジ、総消費量を超過したら赤）が表示され、運動が記録された日にはその下に消費カロリーも表示されます。過去の日付は当時のスナップショットの色分けが維持されます。\n\u2022 今日タブ（全画面タイムライン）: 今日の時系列24時間グリッドを画面の高さ全体に表示し、食事・運動・食事時間枠または OMAD マーカー・+ 記録ボタンを確認できます。\n\u2022 カレンダーの日別ビュー: カレンダーで任意の日付（今日を含む）を開くと、24時間タイムラインの上にサマリーカード（栄養・体重・スケジュール・1日のまとめ）を配置したページが表示されます。現在時刻または過去の日時に対して食事・運動・体重を追加・遡及記録できます（未来の時刻への記録はブロックされます）。\n\u2022 未来の日付: 今日以降の日付には、現在有効な目標と断食スケジュールが引き継がれます。</string>
+    <string name="help_topic9_body">\u2022 カレンダータブ: 週・月（デフォルト）・年を切り替え、記録の閲覧や期間ごとの平均摂取カロリー・運動・実際の収支差を確認できます。月表示ではエネルギー収支に応じて色分けされた摂取カロリー（目安以下なら緑、目安を超えて不足ゾーンならオレンジ、総消費量を超過したら赤）が表示され、運動が記録された日にはその下に消費カロリーも表示されます。過去の日付は当時のスナップショットの色分けが維持されます。年表示で任意の月をタップするとその月を開けます。\n\u2022 今日タブ（全画面タイムライン）: 今日の時系列24時間グリッドを画面の高さ全体に表示し、食事・運動・食事時間枠または OMAD マーカー・+ 記録ボタンを確認できます。\n\u2022 カレンダーの日別ビュー: カレンダーで任意の日付（今日を含む）を開くと、24時間タイムラインの上にサマリーカード（栄養・体重・スケジュール・1日のまとめ）を配置したページが表示されます。現在時刻または過去の日時に対して食事・運動・体重を追加・遡及記録できます（未来の時刻への記録はブロックされます）。\n\u2022 未来の日付: 今日以降の日付には、現在有効な目標と断食スケジュールが引き継がれます。</string>
 
     <string name="help_topic10_title">10. 表示、言語、プライバシー、フィードバック &amp; アップデート</string>
     <string name="help_topic10_summary">言語、テーマ、表示形式、ダッシュボードカード、フィードバック、アップデートをカスタマイズ。</string>

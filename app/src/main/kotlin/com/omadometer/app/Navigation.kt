@@ -18,7 +18,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -75,6 +78,9 @@ fun MainNavigation() {
     val showTodayTab = appSettings.dashboardVisibility.showTodayTab
     val showWeightTab = appSettings.dashboardVisibility.showWeightTab
 
+    var weightTabVisitId by remember { mutableIntStateOf(0) }
+    var calendarTabVisitId by remember { mutableIntStateOf(0) }
+
     val updateDialogState by container.updateManager.dialogState.collectAsStateWithLifecycle()
 
     val isSubFlow = backStack.dropLast(1).any {
@@ -95,6 +101,8 @@ fun MainNavigation() {
         while (backStack.size > 1) {
             backStack.removeLastOrNull()
         }
+        if (target == WeightRoute) weightTabVisitId++
+        if (target == CalendarRoute) calendarTabVisitId++
         if (target != HomeRoute) {
             backStack.add(target)
         }
@@ -180,6 +188,7 @@ fun MainNavigation() {
                             if (showWeightTab) {
                                 navigateTopLevel(WeightRoute)
                             } else {
+                                weightTabVisitId++
                                 backStack.add(WeightDetailsRoute)
                             }
                         },
@@ -273,13 +282,14 @@ fun MainNavigation() {
                 ) {
                     val vm: WeightLossViewModel = viewModel(
                         factory = WeightLossViewModel.Factory(
-                            mealRepository = container.mealRepository,
-                            activityRepository = container.activityRepository,
                             weighInRepository = container.weighInRepository,
                             settingsRepository = container.settingsRepository,
                             automaticTargetsManager = container.automaticTargetsManager
                         )
                     )
+                    LaunchedEffect(weightTabVisitId) {
+                        if (weightTabVisitId > 0) vm.jumpToCurrentPeriod()
+                    }
                     WeightLossScreen(
                         viewModel = vm,
                         onOpenSettings = {
@@ -293,13 +303,14 @@ fun MainNavigation() {
                 SubRouteScaffold {
                     val vm: WeightLossViewModel = viewModel(
                         factory = WeightLossViewModel.Factory(
-                            mealRepository = container.mealRepository,
-                            activityRepository = container.activityRepository,
                             weighInRepository = container.weighInRepository,
                             settingsRepository = container.settingsRepository,
                             automaticTargetsManager = container.automaticTargetsManager
                         )
                     )
+                    LaunchedEffect(weightTabVisitId) {
+                        if (weightTabVisitId > 0) vm.jumpToCurrentPeriod()
+                    }
                     WeightLossScreen(
                         viewModel = vm,
                         onBack = { backStack.removeLastOrNull() },
@@ -324,6 +335,9 @@ fun MainNavigation() {
                             settingsRepository = container.settingsRepository
                         )
                     )
+                    LaunchedEffect(calendarTabVisitId) {
+                        if (calendarTabVisitId > 0) vm.jumpToCurrentPeriod()
+                    }
                     CalendarScreen(
                         viewModel = vm,
                         onDateClick = { dateIso ->

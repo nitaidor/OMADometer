@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -30,6 +31,7 @@ import com.omadometer.app.domain.model.PortionViewMode
 import com.omadometer.app.domain.model.SavedApiKeyUi
 import com.omadometer.app.domain.model.ThemePreference
 import com.omadometer.app.domain.model.TimeFormatPreference
+import com.omadometer.app.domain.model.TimePeriodMode
 import com.omadometer.app.domain.model.UserProfileConfig
 import com.omadometer.app.util.AppLocaleHelper
 import com.omadometer.app.widget.OmadWidgetRefresher
@@ -124,13 +126,24 @@ data class AppSettings(
     val userProfile: UserProfileConfig = UserProfileConfig(),
     val omadSchedule: OmadScheduleConfig = OmadScheduleConfig(),
     val portionViewMode: PortionViewMode = PortionViewMode.FRIENDLY,
-    val languagePreference: AppLanguage = AppLanguage.SYSTEM
+    val languagePreference: AppLanguage = AppLanguage.SYSTEM,
+    val weightZoomWeek: Float = 1f,
+    val weightZoomMonth: Float = 1f,
+    val weightZoomYear: Float = 1f,
+    val weightPeriodMode: TimePeriodMode = TimePeriodMode.WEEK,
+    val calendarPeriodMode: TimePeriodMode = TimePeriodMode.MONTH
 ) {
     val hasActiveAiCredential: Boolean
         get() = when (aiAccessMode) {
             AiAccessMode.BUILT_IN -> builtInAi.isConfigured
             AiAccessMode.BYOK -> apiKeys.isNotEmpty()
         }
+
+    fun weightZoomFor(mode: TimePeriodMode): Float = when (mode) {
+        TimePeriodMode.WEEK -> weightZoomWeek
+        TimePeriodMode.MONTH -> weightZoomMonth
+        TimePeriodMode.YEAR -> weightZoomYear
+    }
 }
 
 class SettingsRepository(
@@ -184,6 +197,11 @@ class SettingsRepository(
         val OMAD_SCHEDULE_JSON = stringPreferencesKey("omad_schedule_json")
         val PORTION_VIEW_MODE = stringPreferencesKey("portion_view_mode")
         val LANGUAGE_PREFERENCE = stringPreferencesKey("language_preference")
+        val WEIGHT_ZOOM_WEEK = floatPreferencesKey("weight_zoom_week")
+        val WEIGHT_ZOOM_MONTH = floatPreferencesKey("weight_zoom_month")
+        val WEIGHT_ZOOM_YEAR = floatPreferencesKey("weight_zoom_year")
+        val WEIGHT_PERIOD_MODE = stringPreferencesKey("weight_period_mode")
+        val CALENDAR_PERIOD_MODE = stringPreferencesKey("calendar_period_mode")
     }
 
     val settingsFlow: Flow<AppSettings> = dataStore.data.map { prefs ->
@@ -478,6 +496,24 @@ class SettingsRepository(
         OmadWidgetRefresher.refreshAll(appContext)
     }
 
+    suspend fun updateWeightZoom(mode: TimePeriodMode, zoom: Float) {
+        val clamped = zoom.takeIf { it.isFinite() }?.coerceIn(1f, 4f) ?: 1f
+        val key = when (mode) {
+            TimePeriodMode.WEEK -> Keys.WEIGHT_ZOOM_WEEK
+            TimePeriodMode.MONTH -> Keys.WEIGHT_ZOOM_MONTH
+            TimePeriodMode.YEAR -> Keys.WEIGHT_ZOOM_YEAR
+        }
+        dataStore.edit { prefs -> prefs[key] = clamped }
+    }
+
+    suspend fun updateWeightPeriodMode(mode: TimePeriodMode) {
+        dataStore.edit { prefs -> prefs[Keys.WEIGHT_PERIOD_MODE] = mode.name }
+    }
+
+    suspend fun updateCalendarPeriodMode(mode: TimePeriodMode) {
+        dataStore.edit { prefs -> prefs[Keys.CALENDAR_PERIOD_MODE] = mode.name }
+    }
+
     fun currentLocalizedContext(): Context =
         AppLocaleHelper.localizedContext(appContext, AppLocaleHelper.readSavedLanguage(appContext))
 
@@ -570,6 +606,16 @@ class SettingsRepository(
             dailyLimit = prefs[Keys.BUILT_IN_DAILY_LIMIT]
         )
 
+        val weightZoomWeek = (prefs[Keys.WEIGHT_ZOOM_WEEK] ?: 1f).takeIf { it.isFinite() }?.coerceIn(1f, 4f) ?: 1f
+        val weightZoomMonth = (prefs[Keys.WEIGHT_ZOOM_MONTH] ?: 1f).takeIf { it.isFinite() }?.coerceIn(1f, 4f) ?: 1f
+        val weightZoomYear = (prefs[Keys.WEIGHT_ZOOM_YEAR] ?: 1f).takeIf { it.isFinite() }?.coerceIn(1f, 4f) ?: 1f
+        val weightPeriodMode = prefs[Keys.WEIGHT_PERIOD_MODE]
+            ?.let { raw -> runCatching { TimePeriodMode.valueOf(raw) }.getOrNull() }
+            ?: TimePeriodMode.WEEK
+        val calendarPeriodMode = prefs[Keys.CALENDAR_PERIOD_MODE]
+            ?.let { raw -> runCatching { TimePeriodMode.valueOf(raw) }.getOrNull() }
+            ?: TimePeriodMode.MONTH
+
         return AppSettings(
             aiAccessMode = aiAccessMode,
             builtInAi = builtInConfig,
@@ -584,7 +630,12 @@ class SettingsRepository(
             userProfile = userProfile,
             omadSchedule = schedule,
             portionViewMode = portionViewMode,
-            languagePreference = languagePreference
+            languagePreference = languagePreference,
+            weightZoomWeek = weightZoomWeek,
+            weightZoomMonth = weightZoomMonth,
+            weightZoomYear = weightZoomYear,
+            weightPeriodMode = weightPeriodMode,
+            calendarPeriodMode = calendarPeriodMode
         )
     }
 
