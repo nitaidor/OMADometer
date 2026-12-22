@@ -81,25 +81,23 @@ object UnitConverter {
         isImperial: Boolean
     ): String {
         val diffKg = currentKg - desiredKg
-        if (abs(diffKg) < 0.05) return "Goal reached!"
-        val losing = diffKg > 0.0
-        val absKg = abs(diffKg)
-        val direction = if (losing) "to lose" else "to gain"
+        if (diffKg < 0.05) return "Goal reached!"
+        val absKg = diffKg
 
         return if (!isImperial) {
             if (absKg >= 1.0) {
-                "${formatDecimal(absKg, 1)} kg $direction"
+                "${formatDecimal(absKg, 1)} kg to lose"
             } else {
                 val grams = (absKg * 1000.0).roundToInt().coerceAtLeast(1)
-                "$grams g $direction"
+                "$grams g to lose"
             }
         } else {
             val absLbs = absKg * LBS_PER_KG
             if (absLbs >= 1.0) {
-                "${formatDecimal(absLbs, 1)} lbs $direction"
+                "${formatDecimal(absLbs, 1)} lbs to lose"
             } else {
                 val oz = (absLbs * 16.0).roundToInt().coerceAtLeast(1)
-                "$oz oz $direction"
+                "$oz oz to lose"
             }
         }
     }
@@ -111,25 +109,23 @@ object UnitConverter {
         isImperial: Boolean
     ): String {
         val diffKg = currentKg - desiredKg
-        if (abs(diffKg) < 0.05) return context.getString(R.string.weight_goal_reached)
-        val losing = diffKg > 0.0
-        val absKg = abs(diffKg)
-        val resId = if (losing) R.string.weight_to_lose else R.string.weight_to_gain
+        if (diffKg < 0.05) return context.getString(R.string.weight_goal_reached)
+        val absKg = diffKg
 
         return if (!isImperial) {
             if (absKg >= 1.0) {
-                context.getString(resId, formatDecimal(absKg, 1), context.getString(R.string.unit_kg))
+                context.getString(R.string.weight_to_lose, formatDecimal(absKg, 1), context.getString(R.string.unit_kg))
             } else {
                 val grams = (absKg * 1000.0).roundToInt().coerceAtLeast(1)
-                context.getString(resId, grams.toString(), context.getString(R.string.unit_g))
+                context.getString(R.string.weight_to_lose, grams.toString(), context.getString(R.string.unit_g))
             }
         } else {
             val absLbs = absKg * LBS_PER_KG
             if (absLbs >= 1.0) {
-                context.getString(resId, formatDecimal(absLbs, 1), context.getString(R.string.unit_lbs))
+                context.getString(R.string.weight_to_lose, formatDecimal(absLbs, 1), context.getString(R.string.unit_lbs))
             } else {
                 val oz = (absLbs * 16.0).roundToInt().coerceAtLeast(1)
-                context.getString(resId, oz.toString(), context.getString(R.string.unit_oz))
+                context.getString(R.string.weight_to_lose, oz.toString(), context.getString(R.string.unit_oz))
             }
         }
     }

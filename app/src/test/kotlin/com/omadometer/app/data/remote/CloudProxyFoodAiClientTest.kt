@@ -1,5 +1,6 @@
 package com.omadometer.app.data.remote
 
+import com.omadometer.app.domain.model.ActivityLevel
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.AppLanguage
@@ -104,11 +105,11 @@ class CloudProxyFoodAiClientTest {
                 """
                 {
                   "data": {
-                    "calories": 1950,
+                    "resting_calories": 2450,
+                    "daily_deficit_target": 500,
                     "protein_g": 145,
                     "carbs_g": 200,
-                    "fat_g": 62,
-                    "calories_burned": 350
+                    "fat_g": 62
                   },
                   "quota": {"used": 6, "limit": 30}
                 }
@@ -134,9 +135,12 @@ class CloudProxyFoodAiClientTest {
             heightCm = 180.0,
             currentWeightKg = 85.0,
             desiredWeightKg = 75.0,
+            activityLevel = ActivityLevel.MODERATELY_ACTIVE,
             provider = AiProvider.BUILT_IN
         )
-        assertEquals(1950, targets.calories)
+        assertEquals(2450, targets.restingCalories)
+        assertEquals(500, targets.dailyDeficitTarget)
+        assertEquals(1950, targets.toNutritionTargets().calories)
         assertEquals(listOf(5 to 30, 6 to 30), quotas)
     }
 

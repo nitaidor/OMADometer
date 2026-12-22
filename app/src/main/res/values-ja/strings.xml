@@ -60,7 +60,6 @@
     <!-- Weight Remaining -->
     <string name="weight_goal_reached">目標達成！</string>
     <string name="weight_to_lose">目標まであと -%1$s %2$s</string>
-    <string name="weight_to_gain">目標まであと +%1$s %2$s</string>
 
     <!-- Fasting Timer -->
     <string name="timer_off_headline">断食スケジュールオフ</string>
@@ -102,7 +101,6 @@
     <string name="metric_fat">脂質</string>
     <string name="metric_calories_value">%s kcal</string>
     <string name="metric_calories_burned_short">-%s kcal 消費</string>
-    <string name="metric_calories_negative">-%s kcal</string>
     <string name="metric_grams_value">%sg</string>
     <string name="metric_of_grams_target">目標 %dg</string>
     <string name="metric_calories_left">残り %d kcal</string>
@@ -111,20 +109,18 @@
     <string name="metric_no_target_set">目標未設定</string>
     <string name="metric_no_target_short">目標なし</string>
     <string name="metric_tap_to_configure">タップして設定</string>
+    <string name="metric_tap_to_set_short">設定する</string>
     <string name="metric_for_this_date">この日の記録</string>
     <string name="metric_all_hidden">ホームの栄養指標はすべて設定で非表示になっています。</string>
-    <string name="metric_burned_value">消費: %s kcal</string>
-    <string name="metric_net_badge">正味: %s</string>
-    <string name="metric_kcal_left_to_burn">残り消費目標 %1$d kcal \u00B7 目標: %2$d kcal</string>
-    <string name="metric_left_to_burn_only">残り消費目標 %d kcal</string>
-    <string name="metric_burn_target_reached">消費目標を達成！ \u00B7 目標: %d kcal</string>
-    <string name="metric_burn_target_reached_only">消費目標を達成！</string>
-    <string name="metric_no_burn_target_tap">消費目標なし \u00B7 タップして設定</string>
-    <string name="metric_no_burn_target_date">消費目標なし（%s）</string>
-    <string name="metric_no_burn_target">消費目標なし</string>
-    <string name="metric_net_signed_positive">+%d kcal</string>
-    <string name="metric_net_signed_negative">%d kcal</string>
-    <string name="metric_net_zero">0 kcal</string>
+    <string name="metric_baseline">基礎消費</string>
+    <string name="metric_estimated">推定</string>
+    <string name="metric_activity">運動</string>
+    <string name="metric_burned_subtitle">消費</string>
+    <string name="metric_deficit">収支差</string>
+    <string name="metric_deficit_lost">-%s kcal 不足</string>
+    <string name="metric_deficit_gained">+%s kcal 超過</string>
+    <string name="metric_deficit_maintained">維持</string>
+    <string name="metric_maintain">維持</string>
     <string name="widget_current_weight">現在の体重</string>
     <string name="widget_desired_weight">目標体重</string>
     <string name="widget_no_weighin_yet">まだ記録がありません</string>
@@ -132,7 +128,7 @@
 
     <!-- Widget Labels -->
     <string name="widget_label_summary">栄養サマリー</string>
-    <string name="widget_label_calories">摂取・正味カロリー</string>
+    <string name="widget_label_calories">カロリーと収支</string>
     <string name="widget_label_timer">断食タイマー</string>
     <string name="widget_label_compact">カロリーと断食</string>
     <string name="widget_label_weight">体重と目標</string>
@@ -201,6 +197,16 @@
     <string name="profile_select_dob">生年月日を選択</string>
     <string name="profile_dob_button">生年月日: %s</string>
     <string name="profile_biological_sex">生物学的性別</string>
+    <string name="profile_activity_level">日常の活動レベル</string>
+    <string name="profile_activity_level_hint">記録する運動以外の日常的な動き（二重計上を防ぎます）。</string>
+    <string name="activity_level_sedentary">座りがち</string>
+    <string name="activity_level_sedentary_desc">デスクワーク中心（1日5,000歩未満）</string>
+    <string name="activity_level_lightly_active">やや活動的</string>
+    <string name="activity_level_lightly_active_desc">多少の歩行や立ち仕事（1日5,000-7,500歩）</string>
+    <string name="activity_level_moderately_active">適度に活動的</string>
+    <string name="activity_level_moderately_active_desc">1日の大半を立って活動（1日7,500-10,000歩）</string>
+    <string name="activity_level_very_active">非常に活動的</string>
+    <string name="activity_level_very_active_desc">肉体労働や常に動き回る生活（1日10,000歩以上）</string>
     <string name="sex_male">男性</string>
     <string name="sex_female">女性</string>
     <string name="error_invalid_weight">0 より大きい有効な体重を入力してください。</string>
@@ -229,8 +235,8 @@
         <item quantity="other">記録日数 %d 日</item>
     </plurals>
     <string name="weight_avg_eaten">平均摂取</string>
-    <string name="weight_avg_burned">平均消費</string>
-    <string name="weight_avg_net">平均正味</string>
+    <string name="weight_avg_activity">平均運動</string>
+    <string name="weight_avg_deficit">平均収支差</string>
     <string name="weight_weighins_month">体重記録（%s）</string>
     <string name="weight_tap_to_edit">項目をタップして編集</string>
     <string name="weight_none_in_month">%s にはまだ体重の記録がありません。上の「+ 体重を記録」をタップして始めましょう。</string>
@@ -357,8 +363,8 @@
     <!-- Activity Editor & Details -->
     <string name="activity_details_title">アクティビティの詳細</string>
     <string name="activity_delete_title">アクティビティを削除しますか？</string>
-    <string name="activity_delete_confirm_details">このアクティビティを完全に削除し、その日の消費カロリーと正味カロリーを更新します。</string>
-    <string name="activity_delete_confirm_editor">このアクティビティを削除し、その日の消費カロリーと正味カロリーを再計算します。</string>
+    <string name="activity_delete_confirm_details">このアクティビティを完全に削除し、その日の摂取目安と収支差を更新します。</string>
+    <string name="activity_delete_confirm_editor">このアクティビティを削除し、その日の摂取目安と収支差を再計算します。</string>
     <string name="activity_edit_btn">アクティビティを編集</string>
     <string name="activity_log_title">運動を記録</string>
     <string name="activity_not_found">アクティビティが見つかりません。</string>
@@ -454,15 +460,20 @@
     <string name="settings_weighin_reminder_time">体重測定リマインダー時刻</string>
     <string name="settings_targets_section">1日の栄養目標</string>
     <string name="settings_auto_targets_title">自動目標（AI）</string>
-    <string name="settings_auto_targets_desc">最新の体重、身長、年齢（生年月日から計算）、生物学的性別、目標体重（設定時）を自動的に取得し、有効な AI に推奨される1日の食事摂取目標と活動消費目標を提案させます。</string>
+    <string name="settings_auto_targets_desc">最新の体重、身長、年齢（生年月日から計算）、生物学的性別、日常の活動レベル、目標体重（設定時）を自動的に取得し、基礎消費カロリー、1日の減量幅目標（または維持）、マクロ栄養素を推定します。</string>
     <string name="settings_auto_targets_missing">自動目標に不足している項目: %s。</string>
     <string name="settings_calculating_ai_targets">AI 目標を計算中...</string>
     <string name="settings_recalculate_now">今すぐ再計算</string>
-    <string name="settings_calories_label">カロリー</string>
-    <string name="settings_daily_burn_target">1日の消費目標</string>
+    <string name="settings_baseline_burn_label">基礎消費（推定）</string>
+    <string name="settings_baseline_burn_field">推定基礎消費カロリー（kcal）</string>
+    <string name="settings_baseline_burn_hint">記録した運動を除く1日の推定消費量（基礎代謝 + 日常動作）。</string>
+    <string name="settings_deficit_target_label">1日の減量幅目標</string>
+    <string name="settings_deficit_target_field">1日の減量幅目標（kcal、0 = 維持）</string>
+    <string name="settings_deficit_target_hint">維持モードにする場合は 0 を入力します。記録した運動は摂取目安に自動で加算されます。</string>
+    <string name="settings_base_calorie_budget">休息日の基準摂取目安</string>
+    <string name="settings_base_budget_value">%s kcal + 運動</string>
     <string name="settings_edit_targets">目標を編集</string>
-    <string name="settings_targets_hint">目標を表示しない項目は空欄のままにしてください。目標を更新しても過去の日付の目標は変わりません。</string>
-    <string name="settings_daily_burn_target_kcal">1日の消費目標（kcal）</string>
+    <string name="settings_targets_hint">推定基礎消費、1日の減量幅目標（0 で維持）、マクロ目標を設定します。今日更新しても過去の日付のスナップショットは保持されます。</string>
     <string name="settings_save_targets">目標を保存</string>
     <string name="settings_clear_targets">クリア</string>
     <string name="settings_omad_section">OMAD と断食スケジュール</string>
@@ -508,10 +519,12 @@
     <string name="settings_date_summary_year_month_day">年/月/日</string>
     <string name="settings_dashboard_visibility">ホームと日別表示の項目設定</string>
     <string name="settings_show_calories">摂取カロリーを表示</string>
+    <string name="settings_show_baseline">基礎消費を表示</string>
+    <string name="settings_show_activity">運動を表示</string>
+    <string name="settings_show_daily_deficit">1日の収支差を表示</string>
     <string name="settings_show_protein">タンパク質を表示</string>
     <string name="settings_show_carbs">炭水化物を表示</string>
     <string name="settings_show_fat">脂質を表示</string>
-    <string name="settings_show_burned_net">消費・正味カロリーを表示</string>
     <string name="settings_show_weight_goal">体重と目標までの残りを表示</string>
     <string name="settings_show_fasting_schedule">断食スケジュールを表示</string>
     <string name="settings_show_daily_summary">1日のまとめを表示</string>
@@ -675,17 +688,17 @@
     <string name="help_topic4_summary">AI による上書きから保護された 1単位基準の食品データ。</string>
     <string name="help_topic4_body">AI が新しい食品を解析すると、その基準換算比は身近な単位 1つ分に標準化されて保存済み食品に登録されます（例: 1枚 = 10 g = 70 kcal）。保存済み食品は現在使用中のアプリ言語でアルファベット順（文字コード順）に並び替えられます。\n\n\u2022 上書き保護: 初回の写真スキャン、一括テキスト検索、+ 追加リクエストによって、すでに保存済み食品にある食品が上書きされることはありません。ユーザーがカスタマイズ済みの食品を AI が検出しても、保存した数値はそのまま守られます。\n\u2022 追加・検索・編集・削除: 設定 \u2192 保存済み食品を開くと、検索、+ をタップして新しい食品の手動追加、食品名・1単位名・正確な単位（g/mg/ml または oz/fl oz/mg）・正確な分量・カロリー・マクロ栄養素の編集、確認付きの削除が行えます。英語以外の言語では、数値または正確な単位のみの編集はオフラインで動作し、食品の追加や名前変更を行うと AI リクエストを1回使用して食品名と単位が英語に翻訳されます。「選択」をタップするか項目を長押しすると、複数選択して一括削除できます。</string>
 
-    <string name="help_topic5_title">5. アクティビティ、消費カロリー &amp; 正味カロリー</string>
-    <string name="help_topic5_summary">運動を手動記録し、摂取・消費・正味カロリーを管理。</string>
-    <string name="help_topic5_body">食事とあわせて、ホーム、今日、またはカレンダーの任意の日付で運動や日常活動による消費カロリーを記録できます:\n\n\u2022 手動入力: 「運動を記録（消費カロリー）」をタップし、アクティビティ名、消費カロリー、日付、時刻、任意のメモを入力します。\n\u2022 摂取・消費・正味: 1日の進捗バーは摂取上限を一定に保つため摂取カロリー基準で表示されます。マクロ栄養素のすぐ下には、任意の消費目標に対する合計消費カロリーと、正味カロリー（摂取マイナス消費、例: +200 kcal や -200 kcal）が表示されます。</string>
+    <string name="help_topic5_title">5. 動的エネルギー収支 &amp; アクティビティ</string>
+    <string name="help_topic5_summary">色分けされたカロリーバー、基礎消費、運動、実際の収支差の見方。</string>
+    <string name="help_topic5_body">OMADometer は次の2つのシンプルな計算式で1日のエネルギー収支を動的に算出します:\n\n\u2022 1日の摂取目安 = 基礎消費 + 記録した運動 - 1日の減量幅目標\n\u2022 実際の収支差 = 基礎消費 + 記録した運動 - 摂取カロリー\n\n\u2022 運動を記録: ホーム、今日、またはカレンダーの任意の日付で「運動を記録（消費カロリー）」をタップしてワークアウトを追加します。記録するたびに1日の総消費量が増え、摂取目安が自動で広がります。\n\u2022 カラーバーの見方: バー全体の幅が総消費量（基礎消費 + 運動）を表します。青は摂取カロリー、グレーは目安までの残り、緑は目標の不足ゾーン、オレンジは目安を超えても不足状態を保っている状態です。総消費量を超えて摂取するとバー全体が赤くなります。\n\u2022 収支差カード: 1日を通して現在の収支を「-X kcal 不足」「維持」「+X kcal 超過」と表示します。維持モード（目標 = 0）では緑やオレンジのゾーンはなく、青が総消費量まで伸びて超過時に赤くなります。</string>
 
     <string name="help_topic6_title">6. 体重測定、プロフィール &amp; 減量トラッカー</string>
     <string name="help_topic6_summary">体重グラフ、月間平均、目標体重までの残りを追跡。</string>
-    <string name="help_topic6_body">ホームダッシュボードまたは体重タブから体重と進捗を追跡できます:\n\n\u2022 体重を記録: ホーム（またはカレンダーの任意の日 / 体重タブ）で「体重を記録」をタップします。初回は身長、生年月日、生物学的性別（男性 / 女性）も入力でき、後からいつでも更新可能です。\n\u2022 日別・月別ビュー: カレンダーの各日別ビューにはその日に記録された最新の体重が表示されます。身長が設定されていると BMI が自動計算され、ホーム・カレンダーの日別ビュー・体重タブに体重と並んで表示されます。体重タブでは月間の「体重の推移」グラフ（ピンチまたはボタンによる横方向 1x〜4x ズームと分かりやすい 5 kg / 10 lbs 刻み）、目標体重までの残りキログラム/グラム（または lbs/oz）、摂取・消費・正味カロリーの月間平均を確認できます。\n\u2022 単位: 設定 \u2192 外観と表示 から、システム（端末の地域設定に連動）、メートル法（kg, cm, g, ml）、またはヤード・ポンド法（lbs, ft/in, oz, fl oz）を選択できます。切り替えると保存済みの食事・体重・グラフはすべて自動変換されます。</string>
+    <string name="help_topic6_body">ホームダッシュボードまたは体重タブから体重と進捗を追跡できます:\n\n\u2022 体重を記録: ホーム（またはカレンダーの任意の日 / 体重タブ）で「体重を記録」をタップします。設定 \u2192 ユーザー設定 \u2192 身体プロフィール で身長、生年月日、生物学的性別（男性 / 女性）、日常の活動レベルを入力してください。\n\u2022 目標達成と維持モード: 体重が目標体重以下になると目標を保持したまま「目標達成！」を表示します。自動目標は自動で維持モード（0 kcal）に切り替わり、後から体重が目標を上回ると再び減量幅目標に戻ります。\n\u2022 日別・月別ビュー: カレンダーの各日別ビューにはその日に記録された最新の体重が表示されます。身長が設定されていると BMI が自動計算され、ホーム・カレンダーの日別ビュー・体重タブに体重と並んで表示されます。体重タブでは月間の「体重の推移」グラフ（ピンチまたはボタンによる横方向 1x〜4x ズームと分かりやすい 5 kg / 10 lbs 刻み）、目標体重までの残り、摂取カロリー・運動消費・実際の収支差の月間平均を確認できます。\n\u2022 単位: 設定 \u2192 外観と表示 から、システム（端末の地域設定に連動）、メートル法（kg, cm, g, ml）、またはヤード・ポンド法（lbs, ft/in, oz, fl oz）を選択できます。切り替えると保存済みの食事・体重・グラフはすべて自動変換されます。</string>
 
     <string name="help_topic7_title">7. 1日の目標 &amp; 自動 AI 目標</string>
-    <string name="help_topic7_summary">手動で目標を設定するか、身体データから AI に自動計算させます。</string>
-    <string name="help_topic7_body">設定 \u2192 ユーザー設定 \u2192 1日の栄養目標 で、摂取カロリー、タンパク質、炭水化物、脂質、消費カロリーの目標を設定できます。管理しない項目は空欄のままにできます。\n\n\u2022 自動目標（AI）: 「自動目標」を有効にすると、現在の AI プロバイダーが体重、身長、年齢（生年月日）、性別、目標体重から推奨される1日の摂取目標と消費目標を算出します。\n\u2022 自動更新: 自動目標が有効な状態で新しい体重を記録したり、身長・生年月日・性別・目標体重を編集したりすると、バックグラウンドで目標が自動更新されます。\n\u2022 履歴スナップショット: 今日目標を更新しても過去の記録は変わりません。過去の日付にはそれぞれ当時有効だった目標と断食スケジュールが保持されます。</string>
+    <string name="help_topic7_summary">推定基礎消費、1日の減量幅目標、マクロ栄養素を手動または AI で設定。</string>
+    <string name="help_topic7_body">設定 \u2192 ユーザー設定 \u2192 1日の栄養目標 で1日のエネルギー収支を設定します:\n\n\u2022 推定基礎消費カロリー: 基礎代謝（BMR）と運動以外の日常活動（NEAT + TEF、歩行や消化など）を合わせた推定値（目標ではありません）で、別途記録する運動は含みません。\n\u2022 1日の減量幅目標: 希望する1日のカロリー不足量を設定します（維持モードは 0）。記録した運動は「基礎消費 - 目標」に自動で加算されます。\n\u2022 自動目標（AI）: 「自動目標」を有効にすると、体重、身長、年齢（生年月日）、性別、日常の活動レベル、目標体重をもとに、現在の AI プロバイダーが基礎消費、減量幅目標（目標達成時・未設定時は 0）、マクロ目標を推定します。\n\u2022 履歴スナップショット: 今日目標を更新しても過去の記録は変わりません。過去の日付にはそれぞれ当時有効だった目標と断食スケジュールが保持されます。</string>
 
     <string name="help_topic8_title">8. OMAD タイマー、食事時間枠 &amp; リマインダー</string>
     <string name="help_topic8_summary">OMAD の食事時刻、食事時間枠、体重測定アラートを設定。</string>
@@ -693,11 +706,11 @@
 
     <string name="help_topic9_title">9. カレンダー &amp; 24時間タイムライン</string>
     <string name="help_topic9_summary">過去や未来の日付を1時間単位で確認。</string>
-    <string name="help_topic9_body">\u2022 カレンダータブ: 1か月全体を一覧で確認できます。各日には摂取カロリー（その日の目標に応じて色分け）が表示され、運動が記録された日にはその下に消費カロリーも表示されます。\n\u2022 今日タブ（全画面タイムライン）: 今日の時系列24時間グリッドを画面の高さ全体に表示し、食事・運動・食事時間枠または OMAD マーカー・+ 記録ボタンを確認できます。\n\u2022 カレンダーの日別ビュー: カレンダーで任意の日付（今日を含む）を開くと、24時間タイムラインの上にサマリーカード（栄養・体重・スケジュール・1日のまとめ）を配置したページが表示されます。現在時刻または過去の日時に対して食事・運動・体重を追加・遡及記録できます（未来の時刻への記録はブロックされます）。\n\u2022 未来の日付: 今日以降の日付には、現在有効な目標と断食スケジュールが引き継がれます。</string>
+    <string name="help_topic9_body">\u2022 カレンダータブ: 1か月全体を一覧で確認できます。各日にはエネルギー収支に応じて色分けされた摂取カロリー（目安以下なら緑、目安を超えて不足ゾーンならオレンジ、総消費量を超過したら赤）が表示され、運動が記録された日にはその下に消費カロリーも表示されます。過去の日付は当時のスナップショットの色分けが維持されます。\n\u2022 今日タブ（全画面タイムライン）: 今日の時系列24時間グリッドを画面の高さ全体に表示し、食事・運動・食事時間枠または OMAD マーカー・+ 記録ボタンを確認できます。\n\u2022 カレンダーの日別ビュー: カレンダーで任意の日付（今日を含む）を開くと、24時間タイムラインの上にサマリーカード（栄養・体重・スケジュール・1日のまとめ）を配置したページが表示されます。現在時刻または過去の日時に対して食事・運動・体重を追加・遡及記録できます（未来の時刻への記録はブロックされます）。\n\u2022 未来の日付: 今日以降の日付には、現在有効な目標と断食スケジュールが引き継がれます。</string>
 
     <string name="help_topic10_title">10. 表示、言語、プライバシー、フィードバック &amp; アップデート</string>
     <string name="help_topic10_summary">言語、テーマ、表示形式、ダッシュボードカード、フィードバック、アップデートをカスタマイズ。</string>
-    <string name="help_topic10_body">\u2022 言語と保存済み食品: 設定 \u2192 外観と表示 \u2192 言語 から「システムのデフォルト」または対応する12言語（ヘブライ語・アラビア語の完全 RTL レイアウト含む）を選べます。新しい言語に切り替えると、保存済み食品が有効な AI プロバイダーによって自動翻訳され、新しい検索も自然に一致します。過去に記録された食事や運動は元の言語のまま残ります。\n\u2022 表示とナビゲーションバーのカスタマイズ: テーマ（システム / ライト / ダーク）、単位系（メートル法 / ヤード・ポンド法 / システム）、12時間・24時間表示、日付形式（システム、DD/MM/YYYY、または MM/DD/YYYY）を選択し、ホームとカレンダーの日別ビューに表示するカード（カロリー、マクロ栄養素、消費/正味、体重、断食スケジュール、1日のまとめ）の切り替えや、ナビゲーションバーで「今日」「体重」タブを非表示にすることができます（「体重」を非表示にした場合は、ホームの体重カードをタップして開きます）。\n\u2022 ホーム画面ウィジェット: 5種類の OMADometer ウィジェットをホーム画面に追加できます: 栄養サマリー（3\u00D72\u20134\u00D72）、摂取・正味カロリー（2\u00D71\u20134\u00D71）、断食タイマー（2\u00D71）、カロリーと断食（4\u00D71）、体重と目標（2\u00D71\u20134\u00D71）。すべてのウィジェットは端末のライト/ダークテーマとアプリの言語設定に自動追従します。\n\u2022 ローカルプライバシー: すべての食事記録、写真、体重、保存済み食品、生成された1日のまとめ、暗号化された認証情報は端末内にローカル保存されます。栄養や体重のクラウドデータベースは使用しません。\n\u2022 不具合報告と機能提案: 設定 \u2192 不具合の報告 / 機能の提案（ヘルプの下）からアプリ内で直接フィードバックを送信できます。最大3枚のスクリーンショット、任意の連絡先、任意で端末診断情報を含められます。\n\u2022 アップデート: 設定の「アップデートを確認」（またはアプリ起動時の自動チェック）からアプリ内のリリースノートを確認でき、最新の場合は「過去のリリースを見る」を閲覧し、GitHub から新しいリリースを直接ダウンロード・インストールできます。</string>
+    <string name="help_topic10_body">\u2022 言語と保存済み食品: 設定 \u2192 外観と表示 \u2192 言語 から「システムのデフォルト」または対応する12言語（ヘブライ語・アラビア語の完全 RTL レイアウト含む）を選べます。新しい言語に切り替えると、保存済み食品が有効な AI プロバイダーによって自動翻訳され、新しい検索も自然に一致します。過去に記録された食事や運動は元の言語のまま残ります。\n\u2022 表示とナビゲーションバーのカスタマイズ: テーマ（システム / ライト / ダーク）、単位系（メートル法 / ヤード・ポンド法 / システム）、12時間・24時間表示、日付形式（システム、DD/MM/YYYY、または MM/DD/YYYY）を選択し、ホームとカレンダーの日別ビューに表示するカード（カロリー、基礎消費、運動、1日の収支差、マクロ栄養素、体重、断食スケジュール、1日のまとめ）の切り替えや、ナビゲーションバーで「今日」「体重」タブを非表示にすることができます（「体重」を非表示にした場合は、ホームの体重カードをタップして開きます）。\n\u2022 ホーム画面ウィジェット: 5種類の OMADometer ウィジェットをホーム画面に追加できます: 栄養サマリー（3\u00D72\u20134\u00D72）、カロリーと収支（2\u00D71\u20134\u00D71）、断食タイマー（2\u00D71）、カロリーと断食（4\u00D71）、体重と目標（2\u00D71\u20134\u00D71）。すべてのウィジェットは端末のライト/ダークテーマとアプリの言語設定に自動追従します。\n\u2022 ローカルプライバシー: すべての食事記録、写真、体重、保存済み食品、生成された1日のまとめ、暗号化された認証情報は端末内にローカル保存されます。栄養や体重のクラウドデータベースは使用しません。\n\u2022 不具合報告と機能提案: 設定 \u2192 不具合の報告 / 機能の提案（ヘルプの下）からアプリ内で直接フィードバックを送信できます。最大3枚のスクリーンショット、任意の連絡先、任意で端末診断情報を含められます。\n\u2022 アップデート: 設定の「アップデートを確認」（またはアプリ起動時の自動チェック）からアプリ内のリリースノートを確認でき、最新の場合は「過去のリリースを見る」を閲覧し、GitHub から新しいリリースを直接ダウンロード・インストールできます。</string>
 
     <!-- Daily Summary Reminder & AI Coaching Report -->
     <string name="notif_daily_summary_title">1日のまとめが完成しました</string>

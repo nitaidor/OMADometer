@@ -1,6 +1,7 @@
 package com.omadometer.app.data.remote
 
 import com.omadometer.app.domain.logic.UnitConverter
+import com.omadometer.app.domain.model.ActivityLevel
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.AppLanguage
@@ -104,6 +105,7 @@ interface FoodAiClient {
         heightCm: Double,
         currentWeightKg: Double,
         desiredWeightKg: Double?,
+        activityLevel: ActivityLevel = ActivityLevel.SEDENTARY,
         provider: AiProvider = AiProvider.GEMINI
     ): AutoTargetsDto
 
@@ -252,17 +254,23 @@ internal object AiPrompts {
 
     val AUTO_TARGETS_SYSTEM = """
         You are a clinical sports nutritionist and exercise physiologist.
-        Calculate safe, sustainable DAILY food intake targets AND a daily active exercise burn target for an adult using metric body measurements.
+        Estimate a realistic daily BASELINE BURN (excluding intentional logged workouts), a safe DAILY DEFICIT TARGET (or 0 for maintenance), and daily macronutrient targets for an adult using metric body measurements.
         Instructions:
-        1. Estimate resting metabolic rate (Mifflin-St Jeor for the given biological sex, age, height in cm, and current weight in kg) and baseline daily non-exercise expenditure.
-        2. Return realistic daily FOOD INTAKE targets:
-           - calories (integer kcal): If desired weight < current weight, recommend a healthy, sustainable daily food calorie intake (never below unsafe crash-diet floors). If desired weight > current weight, recommend a lean surplus; otherwise maintenance.
-           - protein_g (integer grams): Prioritize adequate protein (~1.6–2.0 g per kg of reference/target body weight) to preserve lean mass.
-           - fat_g (integer grams): Balanced essential healthy fats (~25–30% of intake calories).
-           - carbs_g (integer grams): Remaining intake calories from carbohydrates.
-        3. Return a realistic daily ACTIVE EXERCISE BURN target:
-           - calories_burned (integer kcal): Intentional daily activity/workout calories to burn and log (e.g., walking, running, gym — typically 150–600 kcal depending on body size, age, and goal). CRITICAL: Do NOT return total daily TDEE or resting BMR; return ONLY the active exercise calories burned that the user logs from workouts/movement.
-        4. All 5 outputs must be positive integers consistent with each other.
+        1. resting_calories (integer kcal): Estimate BMR (Mifflin-St Jeor for the given biological sex, age, height in cm, and current weight in kg) plus everyday non-exercise lifestyle movement (NEAT + TEF) using the user's daily lifestyle activity level:
+           - SEDENTARY (desk job, mostly sitting, <5,000 steps/day): roughly 1.2x BMR
+           - LIGHTLY_ACTIVE (some walking/standing, 5,000-7,500 steps/day): roughly 1.3x BMR
+           - MODERATELY_ACTIVE (on your feet much of the day, 7,500-10,000 steps/day): roughly 1.4x BMR
+           - VERY_ACTIVE (physical job / constantly moving, 10,000+ steps/day): roughly 1.5x BMR
+           CRITICAL: Do NOT include intentional workouts, gym sessions, running, or exercise the user logs separately, because the app adds logged activities dynamically on top of resting_calories.
+        2. daily_deficit_target (integer kcal, >= 0):
+           - If desired weight is not set OR current weight <= desired weight + 0.05 kg, return 0 (maintenance mode).
+           - If current weight > desired weight + 0.05 kg, recommend a safe, sustainable daily caloric deficit (typically 300-750 kcal depending on body size and gap to goal), ensuring rest-day budget (resting_calories - daily_deficit_target) stays above safe minimum floors.
+           - NEVER return a negative number (no weight gain or surplus mode).
+        3. Calculate macros calibrated to the rest-day calorie budget (budget = resting_calories - daily_deficit_target):
+           - protein_g (integer grams): Prioritize adequate protein (~1.6-2.0 g per kg of reference/target body weight) to preserve lean mass.
+           - fat_g (integer grams): Balanced essential healthy fats (~25-30% of budget).
+           - carbs_g (integer grams): Remaining budget calories from carbohydrates (0 or positive integer).
+        4. All outputs must be integers consistent with each other. Do NOT use em dashes.
     """.trimIndent()
 
     fun autoTargetsUser(
@@ -270,21 +278,30 @@ internal object AiPrompts {
         ageYears: Int,
         heightCm: Double,
         currentWeightKg: Double,
-        desiredWeightKg: Double?
+        desiredWeightKg: Double?,
+        activityLevel: ActivityLevel = ActivityLevel.SEDENTARY
     ): String {
         val wStr = UnitConverter.formatDecimal(currentWeightKg, 2)
         val hStr = UnitConverter.formatDecimal(heightCm, 1)
-        val goalLine = if (desiredWeightKg != null) {
-            "Reach target weight of ${UnitConverter.formatDecimal(desiredWeightKg, 1)} kg"
+        val isLosing = desiredWeightKg != null && currentWeightKg > desiredWeightKg + 0.05
+        val goalLine = if (isLosing) {
+            "Weight loss: reach target weight of ${UnitConverter.formatDecimal(desiredWeightKg!!, 1)} kg"
         } else {
-            "Maintain current weight and general health"
+            "Maintenance mode: maintain current weight and general health (daily_deficit_target = 0)"
+        }
+        val activityDesc = when (activityLevel) {
+            ActivityLevel.SEDENTARY -> "Sedentary (desk job, mostly sitting, <5,000 steps/day outside logged workouts)"
+            ActivityLevel.LIGHTLY_ACTIVE -> "Lightly Active (some walking/standing, 5,000-7,500 steps/day outside logged workouts)"
+            ActivityLevel.MODERATELY_ACTIVE -> "Moderately Active (on feet much of the day, 7,500-10,000 steps/day outside logged workouts)"
+            ActivityLevel.VERY_ACTIVE -> "Very Active (physical job / constantly moving, 10,000+ steps/day outside logged workouts)"
         }
         return """
-            Calculate recommended daily nutrition intake targets and daily active exercise calories burned for:
+            Estimate daily baseline burn (excluding logged workouts), daily caloric deficit target, and macronutrient targets for:
             - Biological Sex: ${sex.displayName}
             - Age: $ageYears years
             - Height: $hStr cm
             - Current Weight: $wStr kg
+            - Daily Lifestyle Activity (excluding logged workouts): $activityDesc
             - Goal: $goalLine
         """.trimIndent()
     }
@@ -304,7 +321,7 @@ internal object AiPrompts {
             2. Express weights, heights, and portion sizes in $unitsLabel (matching the user's preferred units).
             3. Analyze ONLY the facts present in the JSON. Never invent missing meals, activities, weigh-ins, or targets. If the target day is missing one data category (for example, no meals logged today, only a weigh-in or activity), acknowledge it briefly and focus on what IS logged and the recent 7-day / weigh-in context.
             4. In 'daily_meals', do NOT recite or list out every food item, gram weight, or macro total the user already logged and sees on their timeline. Go straight into nutritional takeaways: protein density, carb/fat quality, fiber and micronutrient gaps, satiety, meal spacing/timing, and how today compares to their 7-day eating pattern (mentioning a specific food only when making a concrete point about it).
-            5. In 'schedule_and_targets', evaluate how the target day stacked up against calorie, macro, and burn targets, fasting duration before the first meal, and OMAD/eating-window adherence (note plainly if targets or schedule are not set).
+            5. In 'schedule_and_targets', evaluate how the target day stacked up against the dynamic energy balance (estimated baseline burn + logged activities = total daily burn, calorie budget = total daily burn - deficit target, actual daily deficit vs deficit target or maintenance mode), macros, fasting duration before the first meal, and OMAD/eating-window adherence (note plainly if targets or schedule are not set). For older legacy days that only carry a static calorie target ('model': 'legacy_static'), evaluate against that target without inventing a deficit. Do NOT use the phrase 'net calories'.
             6. In 'activity', connect today's and recent days' workouts/activities to today's nutrition and recovery. Return null ONLY when there are zero activities across the entire 7-day window.
             7. In 'weight_and_goal', evaluate the dated weigh-in trend, BMI if present, and realistic adjustments toward the desired weight goal. Return null ONLY when there are zero weigh-ins AND no desired weight.
             8. In 'actionable_tips', provide 2 to 3 concrete, realistic focus tips for tomorrow.
@@ -574,6 +591,7 @@ class GeminiInteractionsClient(
         heightCm: Double,
         currentWeightKg: Double,
         desiredWeightKg: Double?,
+        activityLevel: ActivityLevel,
         provider: AiProvider
     ): AutoTargetsDto {
         val input = buildJsonArray {
@@ -589,7 +607,8 @@ class GeminiInteractionsClient(
                         ageYears = ageYears,
                         heightCm = heightCm,
                         currentWeightKg = currentWeightKg,
-                        desiredWeightKg = desiredWeightKg
+                        desiredWeightKg = desiredWeightKg,
+                        activityLevel = activityLevel
                     )
                 )
             })

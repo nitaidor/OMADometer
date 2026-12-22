@@ -80,11 +80,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omadometer.app.R
 import com.omadometer.app.data.local.WeighInEntity
+import com.omadometer.app.domain.logic.EnergyBalanceCalculator
 import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.domain.logic.UnitConverter
+import com.omadometer.app.ui.components.deficitStatusColor
 import com.omadometer.app.ui.components.BurnAccent
 import com.omadometer.app.ui.components.WeighInDialog
-import com.omadometer.app.ui.components.formatSignedNetCalories
 import com.omadometer.app.util.DateTimeFormatters
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -504,22 +505,27 @@ fun WeightLossScreen(
                                 modifier = Modifier.weight(1f)
                             )
                             MonthStatChip(
-                                label = stringResource(R.string.weight_avg_burned),
+                                label = stringResource(R.string.weight_avg_activity),
                                 value = stringResource(
-                                    R.string.metric_calories_negative,
-                                    PortionRatioEngine.formatCalories(state.avgCaloriesBurned)
+                                    R.string.metric_calories_value,
+                                    PortionRatioEngine.formatCalories(state.avgActivityCalories)
                                 ),
                                 valueColor = BurnAccent,
                                 modifier = Modifier.weight(1f)
                             )
+                            val avgDeficit = state.avgDailyDeficit
                             MonthStatChip(
-                                label = stringResource(R.string.weight_avg_net),
-                                value = if (state.loggedDaysCount > 0) {
-                                    formatSignedNetCalories(context, state.avgCaloriesEaten, state.avgCaloriesBurned)
+                                label = stringResource(R.string.weight_avg_deficit),
+                                value = if (avgDeficit != null) {
+                                    EnergyBalanceCalculator.formatActualDeficit(context, avgDeficit)
                                 } else {
-                                    stringResource(R.string.metric_net_zero)
+                                    "--"
                                 },
-                                valueColor = MaterialTheme.colorScheme.primary,
+                                valueColor = if (avgDeficit != null) {
+                                    deficitStatusColor(EnergyBalanceCalculator.statusFromAverageDeficit(avgDeficit))
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                                 modifier = Modifier.weight(1f)
                             )
                         }

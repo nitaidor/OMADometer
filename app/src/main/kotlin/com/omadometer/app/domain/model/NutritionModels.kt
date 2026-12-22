@@ -88,6 +88,21 @@ enum class BiologicalSex(val displayName: String) {
     FEMALE("Female")
 }
 
+enum class ActivityLevel(val wireName: String, val displayName: String) {
+    SEDENTARY("SEDENTARY", "Sedentary"),
+    LIGHTLY_ACTIVE("LIGHTLY_ACTIVE", "Lightly Active"),
+    MODERATELY_ACTIVE("MODERATELY_ACTIVE", "Moderately Active"),
+    VERY_ACTIVE("VERY_ACTIVE", "Very Active");
+
+    companion object {
+        fun fromWireName(raw: String?): ActivityLevel? {
+            if (raw.isNullOrBlank()) return null
+            val cleaned = raw.trim().uppercase(Locale.US)
+            return entries.firstOrNull { it.wireName == cleaned || it.name == cleaned }
+        }
+    }
+}
+
 enum class AiAccessMode {
     BYOK,
     BUILT_IN
@@ -196,15 +211,25 @@ data class NutritionTargets(
     val proteinGrams: Int? = null,
     val carbsGrams: Int? = null,
     val fatGrams: Int? = null,
-    val caloriesBurned: Int? = null
-)
+    val caloriesBurned: Int? = null,
+    val restingCalories: Int? = null,
+    val dailyDeficitTarget: Int? = null
+) {
+    val hasDynamicEnergyModel: Boolean
+        get() = restingCalories != null && restingCalories > 0
+
+    val isLegacyOnly: Boolean
+        get() = !hasDynamicEnergyModel && calories != null
+}
 
 data class DashboardVisibilityConfig(
     val showCalories: Boolean = true,
+    val showBaseline: Boolean = true,
+    val showActivity: Boolean = true,
+    val showDailyDeficit: Boolean = true,
     val showProtein: Boolean = true,
     val showCarbs: Boolean = true,
     val showFat: Boolean = true,
-    val showCaloriesBurned: Boolean = true,
     val showWeightGoal: Boolean = true,
     val showFastingSchedule: Boolean = true,
     val showDailySummary: Boolean = true,
@@ -217,6 +242,7 @@ data class UserProfileConfig(
     val birthDateIso: String? = null,
     val sex: BiologicalSex? = null,
     val desiredWeightKg: Double? = null,
+    val activityLevel: ActivityLevel? = null,
     val automaticTargetsEnabled: Boolean = false
 )
 

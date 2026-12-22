@@ -531,6 +531,7 @@ fun TodayContent(
                 caloriesBurned = state.caloriesBurned,
                 targets = state.settings.targets,
                 visibility = state.settings.dashboardVisibility,
+                isLegacyDay = false,
                 onMissingTargetClick = onOpenSettings
             )
         }

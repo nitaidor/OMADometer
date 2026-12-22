@@ -168,7 +168,9 @@ class MealRepository(
             targetProteinGrams = targets.proteinGrams,
             targetCarbsGrams = targets.carbsGrams,
             targetFatGrams = targets.fatGrams,
-            targetCaloriesBurned = targets.caloriesBurned
+            targetCaloriesBurned = targets.caloriesBurned,
+            restingCalories = targets.restingCalories,
+            dailyDeficitTarget = targets.dailyDeficitTarget
         )
 
         fun computeTotals(meals: List<MealWithItems>): NutritionTotals {
@@ -201,7 +203,9 @@ fun DailyDaySnapshotEntity.toDomain(): DayScheduleAndTargets {
             proteinGrams = targetProteinGrams,
             carbsGrams = targetCarbsGrams,
             fatGrams = targetFatGrams,
-            caloriesBurned = targetCaloriesBurned
+            caloriesBurned = targetCaloriesBurned,
+            restingCalories = restingCalories,
+            dailyDeficitTarget = dailyDeficitTarget
         )
     )
 }

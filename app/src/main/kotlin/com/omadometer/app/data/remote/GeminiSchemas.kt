@@ -1,6 +1,7 @@
 package com.omadometer.app.data.remote
 
 import com.omadometer.app.domain.logic.UnitConverter
+import com.omadometer.app.domain.model.ActivityLevel
 import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.domain.model.FoodBaseline
 import com.omadometer.app.domain.model.NutritionTargets
@@ -88,19 +89,28 @@ data class TextBatchMealDto(
 
 @Serializable
 data class AutoTargetsDto(
-    val calories: Int,
+    @SerialName("resting_calories") val restingCalories: Int? = null,
+    @SerialName("daily_deficit_target") val dailyDeficitTarget: Int? = null,
     @SerialName("protein_g") val proteinG: Int,
     @SerialName("carbs_g") val carbsG: Int,
     @SerialName("fat_g") val fatG: Int,
-    @SerialName("calories_burned") val caloriesBurned: Int
+    val calories: Int? = null,
+    @SerialName("calories_burned") val caloriesBurned: Int? = null
 ) {
-    fun toNutritionTargets(): NutritionTargets = NutritionTargets(
-        calories = calories.coerceAtLeast(1),
-        proteinGrams = proteinG.coerceAtLeast(1),
-        carbsGrams = carbsG.coerceAtLeast(0),
-        fatGrams = fatG.coerceAtLeast(1),
-        caloriesBurned = caloriesBurned.coerceAtLeast(1)
-    )
+    fun toNutritionTargets(): NutritionTargets {
+        val resting = (restingCalories ?: calories)?.coerceAtLeast(1)
+        val deficit = (dailyDeficitTarget ?: 0).coerceAtLeast(0)
+        val baseBudget = resting?.let { (it - deficit).coerceAtLeast(1) } ?: calories?.coerceAtLeast(1)
+        return NutritionTargets(
+            calories = baseBudget,
+            proteinGrams = proteinG.coerceAtLeast(1),
+            carbsGrams = carbsG.coerceAtLeast(0),
+            fatGrams = fatG.coerceAtLeast(1),
+            caloriesBurned = null,
+            restingCalories = resting,
+            dailyDeficitTarget = deficit
+        )
+    }
 }
 
 @Serializable
@@ -307,16 +317,24 @@ object GeminiSchemas {
         put("type", "object")
         put("additionalProperties", false)
         put("properties", buildJsonObject {
-            put("calories", positiveIntProp("Recommended daily food intake calories (kcal)."))
+            put("resting_calories", positiveIntProp("Estimated daily baseline burn in kcal (BMR plus everyday non-exercise lifestyle movement NEAT/TEF, strictly excluding intentional logged workouts)."))
+            put("daily_deficit_target", buildJsonObject {
+                put("type", "integer")
+                put("minimum", 0)
+                put("description", "Daily caloric deficit target in kcal (0 for maintenance mode when at/below desired weight or when no desired weight is set; never negative).")
+            })
             put("protein_g", positiveIntProp("Recommended daily protein intake in grams."))
-            put("carbs_g", positiveIntProp("Recommended daily carbohydrate intake in grams."))
+            put("carbs_g", buildJsonObject {
+                put("type", "integer")
+                put("minimum", 0)
+                put("description", "Recommended daily carbohydrate intake in grams.")
+            })
             put("fat_g", positiveIntProp("Recommended daily fat intake in grams."))
-            put("calories_burned", positiveIntProp("Recommended daily active exercise calories to burn (kcal, NOT total TDEE/BMR)."))
         })
         put(
             "required",
             JsonArray(
-                listOf("calories", "protein_g", "carbs_g", "fat_g", "calories_burned")
+                listOf("resting_calories", "daily_deficit_target", "protein_g", "carbs_g", "fat_g")
                     .map { JsonPrimitive(it) }
             )
         )
@@ -331,7 +349,7 @@ object GeminiSchemas {
                 put("headline", stringProp("Short, punchy 4-8 word headline summarizing the day, written in $langName."))
                 put("overview", stringProp("Concise 1-2 sentence overall takeaway for the target day in $langName."))
                 put("daily_meals", stringProp("Nutritional takeaways for the target day in $langName (protein density, carb/fat quality, fiber/micronutrient gaps, satiety, meal spacing, and 7-day pattern). Do NOT list back every food item, gram weight, or macro total the user already logged."))
-                put("schedule_and_targets", stringProp("Analysis of how the target day stacked up against calorie/macro/burn targets, fasting duration, and OMAD/eating-window adherence, written in $langName."))
+                put("schedule_and_targets", stringProp("Analysis of how the target day stacked up against the dynamic calorie budget (baseline burn + logged activities - deficit target), actual daily deficit vs target (or maintenance), macros, fasting duration, and OMAD/eating-window adherence, written in $langName."))
                 put("activity", buildJsonObject {
                     put("type", JsonArray(listOf(JsonPrimitive("string"), JsonPrimitive("null"))))
                     put("description", "Analysis of today's and recent days' activities and how nutrition supports recovery/performance, written in $langName. Return null ONLY if there are zero activities in the entire 7-day window.")

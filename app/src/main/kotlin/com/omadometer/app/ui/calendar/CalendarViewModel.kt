@@ -23,7 +23,9 @@ data class CalendarDaySummary(
     val totalCalories: Double,
     val activityCount: Int,
     val totalCaloriesBurned: Double,
-    val targetCalories: Int?
+    val targetCalories: Int?,
+    val restingCalories: Int? = null,
+    val dailyDeficitTarget: Int? = null
 )
 
 data class CalendarUiState(
@@ -76,10 +78,21 @@ class CalendarViewModel(
             val dayActivities = activitiesByDate[dateIso].orEmpty()
             val dayCalories = MealRepository.computeTotals(dayMeals).calories
             val dayBurned = ActivityRepository.computeTotalBurned(dayActivities)
+            val snapTargets = snapshotsInMonth[dateIso]?.targets
             val targetCal = if (date.isBefore(today)) {
-                snapshotsInMonth[dateIso]?.targets?.calories
+                snapTargets?.calories
             } else {
-                snapshotsInMonth[dateIso]?.targets?.calories ?: settings.targets.calories
+                snapTargets?.calories ?: settings.targets.calories
+            }
+            val restingCal = if (date.isBefore(today)) {
+                snapTargets?.restingCalories
+            } else {
+                snapTargets?.restingCalories ?: settings.targets.restingCalories
+            }
+            val deficitTarget = if (date.isBefore(today)) {
+                snapTargets?.dailyDeficitTarget
+            } else {
+                snapTargets?.dailyDeficitTarget ?: settings.targets.dailyDeficitTarget
             }
             summaries[date] = CalendarDaySummary(
                 date = date,
@@ -87,7 +100,9 @@ class CalendarViewModel(
                 totalCalories = dayCalories,
                 activityCount = dayActivities.size,
                 totalCaloriesBurned = dayBurned,
-                targetCalories = targetCal
+                targetCalories = targetCal,
+                restingCalories = restingCal,
+                dailyDeficitTarget = deficitTarget
             )
         }
 

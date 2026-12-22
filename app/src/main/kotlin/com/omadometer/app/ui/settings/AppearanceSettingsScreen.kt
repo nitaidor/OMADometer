@@ -491,6 +491,15 @@ fun AppearanceSettingsScreen(
                     VisibilitySwitchRow(stringResource(R.string.settings_show_calories), vis.showCalories) {
                         viewModel.updateDashboardVisibility(vis.copy(showCalories = it))
                     }
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_baseline), vis.showBaseline) {
+                        viewModel.updateDashboardVisibility(vis.copy(showBaseline = it))
+                    }
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_activity), vis.showActivity) {
+                        viewModel.updateDashboardVisibility(vis.copy(showActivity = it))
+                    }
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_daily_deficit), vis.showDailyDeficit) {
+                        viewModel.updateDashboardVisibility(vis.copy(showDailyDeficit = it))
+                    }
                     VisibilitySwitchRow(stringResource(R.string.settings_show_protein), vis.showProtein) {
                         viewModel.updateDashboardVisibility(vis.copy(showProtein = it))
                     }
@@ -499,9 +508,6 @@ fun AppearanceSettingsScreen(
                     }
                     VisibilitySwitchRow(stringResource(R.string.settings_show_fat), vis.showFat) {
                         viewModel.updateDashboardVisibility(vis.copy(showFat = it))
-                    }
-                    VisibilitySwitchRow(stringResource(R.string.settings_show_burned_net), vis.showCaloriesBurned) {
-                        viewModel.updateDashboardVisibility(vis.copy(showCaloriesBurned = it))
                     }
                     VisibilitySwitchRow(stringResource(R.string.settings_show_weight_goal), vis.showWeightGoal) {
                         viewModel.updateDashboardVisibility(vis.copy(showWeightGoal = it))

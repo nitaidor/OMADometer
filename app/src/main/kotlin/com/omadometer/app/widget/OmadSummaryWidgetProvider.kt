@@ -18,8 +18,9 @@ import com.omadometer.app.OmadApplication
 import com.omadometer.app.R
 import com.omadometer.app.data.repository.ActivityRepository
 import com.omadometer.app.data.repository.MealRepository
+import com.omadometer.app.domain.logic.DeficitStatus
+import com.omadometer.app.domain.logic.EnergyBalanceCalculator
 import com.omadometer.app.domain.logic.PortionRatioEngine
-import com.omadometer.app.ui.components.formatSignedNetCalories
 import com.omadometer.app.util.AppLocaleHelper
 import java.time.LocalDate
 import kotlin.math.roundToInt
@@ -134,12 +135,19 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                 R.string.metric_calories_value,
                 PortionRatioEngine.formatCalories(consumed.calories)
             )
-            val validCalTarget = targets.calories?.takeIf { it > 0 }
+            val energy = EnergyBalanceCalculator.compute(targets, consumed.calories, burned)
+            val validCalTarget = energy?.calorieBudget?.roundToInt()
             val calRemaining = if (validCalTarget != null) validCalTarget - consumed.calories.roundToInt() else 0
             val calRemainingLabel = when {
-                validCalTarget == null -> localizedCtx.getString(R.string.metric_no_target_set)
+                energy == null -> localizedCtx.getString(R.string.metric_no_target_set)
                 calRemaining >= 0 -> localizedCtx.getString(R.string.metric_calories_left, calRemaining)
                 else -> localizedCtx.getString(R.string.metric_calories_over, -calRemaining)
+            }
+            val calRemainingColor = when {
+                energy == null -> secondaryText
+                calRemaining >= 0 -> accentText
+                energy.deficitStatus == DeficitStatus.GAINING_RED -> WidgetEnergyBarRenderer.statusColor(DeficitStatus.GAINING_RED)
+                else -> WidgetEnergyBarRenderer.statusColor(DeficitStatus.PARTIAL_DEFICIT_ORANGE)
             }
             val calTargetLabel = if (validCalTarget != null) {
                 localizedCtx.getString(R.string.metric_target_kcal, validCalTarget)
@@ -147,24 +155,39 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                 localizedCtx.getString(R.string.metric_tap_to_configure)
             }
 
-            val burnedValueText = localizedCtx.getString(
-                R.string.metric_burned_value,
+            val baselineLabelText = localizedCtx.getString(R.string.metric_baseline)
+            val restingVal = targets.restingCalories?.takeIf { it > 0 }
+            val baselineValueText = if (restingVal != null) {
+                localizedCtx.getString(R.string.metric_calories_value, restingVal.toString())
+            } else {
+                localizedCtx.getString(R.string.label_not_set)
+            }
+            val baselineSubtitleText = localizedCtx.getString(
+                if (restingVal != null) R.string.metric_estimated else R.string.metric_tap_to_set_short
+            )
+
+            val activityLabelText = localizedCtx.getString(R.string.metric_activity)
+            val activityValueText = localizedCtx.getString(
+                R.string.metric_calories_value,
                 PortionRatioEngine.formatCalories(burned)
             )
-            val netBadgeText = localizedCtx.getString(
-                R.string.metric_net_badge,
-                formatSignedNetCalories(localizedCtx, consumed.calories, burned)
-            )
-            val burnTarget = targets.caloriesBurned
-            val burnSubtitle = if (burnTarget != null && burnTarget > 0) {
-                val rem = burnTarget - burned.roundToInt()
-                if (rem > 0) {
-                    localizedCtx.getString(R.string.metric_kcal_left_to_burn, rem, burnTarget)
-                } else {
-                    localizedCtx.getString(R.string.metric_burn_target_reached, burnTarget)
-                }
+            val activitySubtitleText = localizedCtx.getString(R.string.metric_burned_subtitle)
+
+            val deficitLabelText = localizedCtx.getString(R.string.metric_deficit)
+            val deficitValueText = if (energy != null) {
+                EnergyBalanceCalculator.formatActualDeficit(localizedCtx, energy.actualDeficit)
             } else {
-                localizedCtx.getString(R.string.metric_no_burn_target)
+                "--"
+            }
+            val deficitAccentColor = if (energy != null) {
+                WidgetEnergyBarRenderer.statusColor(energy.deficitStatus)
+            } else {
+                secondaryText
+            }
+            val deficitSubtitleText = when (val d = targets.dailyDeficitTarget) {
+                null -> localizedCtx.getString(R.string.metric_no_target_short)
+                0 -> localizedCtx.getString(R.string.metric_maintain)
+                else -> localizedCtx.getString(R.string.metric_target_kcal, d)
             }
 
             for (widgetId in appWidgetIds) {
@@ -210,45 +233,44 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                 val macroValueSp = (12.5f * heightScale).coerceIn(9.5f, 15.5f)
                 val macroTargetSp = (10f * heightScale).coerceIn(8f, 12f)
 
-                val burnedInnerPx = (innerPx - 20f * dm.density).coerceAtLeast(120f)
-                val netBadgeSp = (10.5f * heightScale).coerceIn(9f, 13f)
-                val burnedValueSp = WidgetLayoutSizing.fitAsymmetricRowLeftSp(
-                    leftText = burnedValueText,
-                    rightText = netBadgeText,
-                    leftMaxSp = (12f * heightScale).coerceIn(10f, 15f),
-                    rightSp = netBadgeSp,
-                    leftMinSp = 9f,
-                    leftBold = true,
-                    rightBold = true,
+                val energyLabelSp = (9.5f * heightScale).coerceIn(7.5f, 11.5f)
+                val energyCellInnerPx = ((innerPx / 3f) - 18f * dm.density).coerceAtLeast(60f)
+                val deficitValueSp = WidgetLayoutSizing.fitSingleLineSp(
+                    text = deficitValueText,
+                    maxSp = (11.5f * heightScale).coerceIn(8.5f, 14f),
+                    minSp = 7f,
+                    isBold = true,
                     dm = dm,
-                    availWidthPx = burnedInnerPx,
-                    gapPx = 6f * dm.density,
-                    rightExtraPx = 12f * dm.density
+                    availWidthPx = energyCellInnerPx
                 )
-                val burnedSubtitleSp = WidgetLayoutSizing.fitSingleLineSp(
-                    text = burnSubtitle,
-                    maxSp = (10f * heightScale).coerceIn(8.5f, 12f),
-                    minSp = 7.5f,
-                    isBold = false,
-                    dm = dm,
-                    availWidthPx = burnedInnerPx
-                )
+                val energyValueSp = (11.5f * heightScale).coerceIn(8.5f, 14f)
+                val energySubtitleSp = (9f * heightScale).coerceIn(7f, 11f)
 
                 val layoutRes = if (isRtl) R.layout.widget_omad_summary_rtl else R.layout.widget_omad_summary
                 val views = RemoteViews(context.packageName, layoutRes)
                 views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
 
                 views.setInt(R.id.widget_nutrition_card, "setBackgroundResource", cardBg)
+                views.setInt(R.id.widget_baseline_col, "setBackgroundResource", innerBg)
+                views.setInt(R.id.widget_activity_col, "setBackgroundResource", innerBg)
+                views.setInt(R.id.widget_deficit_col, "setBackgroundResource", innerBg)
                 views.setInt(R.id.widget_protein_col, "setBackgroundResource", innerBg)
                 views.setInt(R.id.widget_carbs_col, "setBackgroundResource", innerBg)
                 views.setInt(R.id.widget_fat_col, "setBackgroundResource", innerBg)
-                views.setInt(R.id.widget_burned_section, "setBackgroundResource", innerBg)
-                views.setInt(R.id.widget_net_badge, "setBackgroundResource", chipBg)
 
                 views.setTextViewTextSize(R.id.widget_calories_label, TypedValue.COMPLEX_UNIT_SP, calLabelSp)
                 views.setTextViewTextSize(R.id.widget_calories_value, TypedValue.COMPLEX_UNIT_SP, calValueSp)
                 views.setTextViewTextSize(R.id.widget_calories_remaining, TypedValue.COMPLEX_UNIT_SP, calRemainingSp)
                 views.setTextViewTextSize(R.id.widget_calories_target, TypedValue.COMPLEX_UNIT_SP, calTargetSp)
+                views.setTextViewTextSize(R.id.widget_baseline_label, TypedValue.COMPLEX_UNIT_SP, energyLabelSp)
+                views.setTextViewTextSize(R.id.widget_baseline_value, TypedValue.COMPLEX_UNIT_SP, energyValueSp)
+                views.setTextViewTextSize(R.id.widget_baseline_subtitle, TypedValue.COMPLEX_UNIT_SP, energySubtitleSp)
+                views.setTextViewTextSize(R.id.widget_activity_label, TypedValue.COMPLEX_UNIT_SP, energyLabelSp)
+                views.setTextViewTextSize(R.id.widget_activity_value, TypedValue.COMPLEX_UNIT_SP, energyValueSp)
+                views.setTextViewTextSize(R.id.widget_activity_subtitle, TypedValue.COMPLEX_UNIT_SP, energySubtitleSp)
+                views.setTextViewTextSize(R.id.widget_deficit_label, TypedValue.COMPLEX_UNIT_SP, energyLabelSp)
+                views.setTextViewTextSize(R.id.widget_deficit_value, TypedValue.COMPLEX_UNIT_SP, deficitValueSp)
+                views.setTextViewTextSize(R.id.widget_deficit_subtitle, TypedValue.COMPLEX_UNIT_SP, energySubtitleSp)
                 views.setTextViewTextSize(R.id.widget_protein_label, TypedValue.COMPLEX_UNIT_SP, macroLabelSp)
                 views.setTextViewTextSize(R.id.widget_protein_value, TypedValue.COMPLEX_UNIT_SP, macroValueSp)
                 views.setTextViewTextSize(R.id.widget_protein_target, TypedValue.COMPLEX_UNIT_SP, macroTargetSp)
@@ -258,22 +280,25 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                 views.setTextViewTextSize(R.id.widget_fat_label, TypedValue.COMPLEX_UNIT_SP, macroLabelSp)
                 views.setTextViewTextSize(R.id.widget_fat_value, TypedValue.COMPLEX_UNIT_SP, macroValueSp)
                 views.setTextViewTextSize(R.id.widget_fat_target, TypedValue.COMPLEX_UNIT_SP, macroTargetSp)
-                views.setTextViewTextSize(R.id.widget_burned_value, TypedValue.COMPLEX_UNIT_SP, burnedValueSp)
-                views.setTextViewTextSize(R.id.widget_net_badge, TypedValue.COMPLEX_UNIT_SP, netBadgeSp)
-                views.setTextViewTextSize(R.id.widget_burned_subtitle, TypedValue.COMPLEX_UNIT_SP, burnedSubtitleSp)
 
                 views.setTextColor(R.id.widget_calories_label, secondaryText)
                 views.setTextColor(R.id.widget_calories_value, primaryText)
                 views.setTextColor(R.id.widget_calories_target, secondaryText)
+                views.setTextColor(R.id.widget_baseline_label, accentText)
+                views.setTextColor(R.id.widget_baseline_value, if (restingVal != null) primaryText else secondaryText)
+                views.setTextColor(R.id.widget_baseline_subtitle, secondaryText)
+                views.setTextColor(R.id.widget_activity_label, burnColor)
+                views.setTextColor(R.id.widget_activity_value, primaryText)
+                views.setTextColor(R.id.widget_activity_subtitle, secondaryText)
+                views.setTextColor(R.id.widget_deficit_label, deficitAccentColor)
+                views.setTextColor(R.id.widget_deficit_value, deficitAccentColor)
+                views.setTextColor(R.id.widget_deficit_subtitle, secondaryText)
                 views.setTextColor(R.id.widget_protein_value, primaryText)
                 views.setTextColor(R.id.widget_protein_target, secondaryText)
                 views.setTextColor(R.id.widget_carbs_value, primaryText)
                 views.setTextColor(R.id.widget_carbs_target, secondaryText)
                 views.setTextColor(R.id.widget_fat_value, primaryText)
                 views.setTextColor(R.id.widget_fat_target, secondaryText)
-                views.setTextColor(R.id.widget_burned_value, primaryText)
-                views.setTextColor(R.id.widget_net_badge, chipText)
-                views.setTextColor(R.id.widget_burned_subtitle, secondaryText)
 
                 views.setTextViewText(R.id.widget_calories_label, caloriesLabelText)
                 views.setTextViewText(R.id.widget_protein_label, proteinLabelText)
@@ -287,31 +312,34 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                 )
                 if (visibility.showCalories) {
                     views.setTextViewText(R.id.widget_calories_value, calValueText)
-                    if (validCalTarget != null) {
-                        views.setTextViewText(R.id.widget_calories_remaining, calRemainingLabel)
-                        views.setTextColor(
-                            R.id.widget_calories_remaining,
-                            if (calRemaining >= 0) accentText else errorText
-                        )
-                        views.setTextViewText(R.id.widget_calories_target, calTargetLabel)
-                        val progress = ((consumed.calories / validCalTarget.toDouble()) * 100.0)
-                            .roundToInt()
-                            .coerceIn(0, 100)
-                        views.setProgressBar(R.id.widget_calories_progress, 100, progress, false)
-                        tintProgressBar(
-                            views,
-                            R.id.widget_calories_progress,
-                            if (consumed.calories > validCalTarget) errorText else accentText,
-                            trackColor
-                        )
-                    } else {
-                        views.setTextViewText(R.id.widget_calories_remaining, calRemainingLabel)
-                        views.setTextColor(R.id.widget_calories_remaining, secondaryText)
-                        views.setTextViewText(R.id.widget_calories_target, calTargetLabel)
-                        views.setProgressBar(R.id.widget_calories_progress, 100, 0, false)
-                        tintProgressBar(views, R.id.widget_calories_progress, accentText, trackColor)
-                    }
+                    views.setTextViewText(R.id.widget_calories_remaining, calRemainingLabel)
+                    views.setTextColor(R.id.widget_calories_remaining, calRemainingColor)
+                    views.setTextViewText(R.id.widget_calories_target, calTargetLabel)
+                    val barBmp = WidgetEnergyBarRenderer.render(
+                        segments = energy?.barSegments,
+                        widthPx = innerPx.roundToInt(),
+                        heightPx = (7f * dm.density).roundToInt(),
+                        isDark = isDark,
+                        isRtl = isRtl
+                    )
+                    views.setImageViewBitmap(R.id.widget_calories_progress, barBmp)
                 }
+
+                // Energy Balance Row
+                val anyEnergy = visibility.showBaseline || visibility.showActivity || visibility.showDailyDeficit
+                views.setViewVisibility(R.id.widget_energy_row, if (anyEnergy) View.VISIBLE else View.GONE)
+                views.setViewVisibility(R.id.widget_baseline_col, if (visibility.showBaseline) View.VISIBLE else View.GONE)
+                views.setViewVisibility(R.id.widget_activity_col, if (visibility.showActivity) View.VISIBLE else View.GONE)
+                views.setViewVisibility(R.id.widget_deficit_col, if (visibility.showDailyDeficit) View.VISIBLE else View.GONE)
+                views.setTextViewText(R.id.widget_baseline_label, baselineLabelText)
+                views.setTextViewText(R.id.widget_baseline_value, baselineValueText)
+                views.setTextViewText(R.id.widget_baseline_subtitle, baselineSubtitleText)
+                views.setTextViewText(R.id.widget_activity_label, activityLabelText)
+                views.setTextViewText(R.id.widget_activity_value, activityValueText)
+                views.setTextViewText(R.id.widget_activity_subtitle, activitySubtitleText)
+                views.setTextViewText(R.id.widget_deficit_label, deficitLabelText)
+                views.setTextViewText(R.id.widget_deficit_value, deficitValueText)
+                views.setTextViewText(R.id.widget_deficit_subtitle, deficitSubtitleText)
 
                 // Macros
                 val anyMacros = visibility.showProtein || visibility.showCarbs || visibility.showFat
@@ -365,24 +393,6 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                     accentColor = fatColor,
                     trackColor = trackColor
                 )
-
-                // Burned & Net
-                views.setViewVisibility(
-                    R.id.widget_burned_section,
-                    if (visibility.showCaloriesBurned) View.VISIBLE else View.GONE
-                )
-                if (visibility.showCaloriesBurned) {
-                    views.setTextViewText(R.id.widget_burned_value, burnedValueText)
-                    views.setTextViewText(R.id.widget_net_badge, netBadgeText)
-                    val burnProgress = if (burnTarget != null && burnTarget > 0) {
-                        ((burned / burnTarget.toDouble()) * 100.0).roundToInt().coerceIn(0, 100)
-                    } else {
-                        0
-                    }
-                    views.setProgressBar(R.id.widget_burned_progress, 100, burnProgress, false)
-                    tintProgressBar(views, R.id.widget_burned_progress, burnColor, trackColor)
-                    views.setTextViewText(R.id.widget_burned_subtitle, burnSubtitle)
-                }
 
                 appWidgetManager.updateAppWidget(widgetId, views)
             }

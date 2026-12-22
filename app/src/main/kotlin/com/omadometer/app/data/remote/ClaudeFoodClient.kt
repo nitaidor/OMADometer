@@ -1,5 +1,6 @@
 package com.omadometer.app.data.remote
 
+import com.omadometer.app.domain.model.ActivityLevel
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.AppLanguage
@@ -228,6 +229,7 @@ class ClaudeFoodClient(
         heightCm: Double,
         currentWeightKg: Double,
         desiredWeightKg: Double?,
+        activityLevel: ActivityLevel,
         provider: AiProvider
     ): AutoTargetsDto {
         val content = buildJsonArray {
@@ -240,7 +242,8 @@ class ClaudeFoodClient(
                         ageYears = ageYears,
                         heightCm = heightCm,
                         currentWeightKg = currentWeightKg,
-                        desiredWeightKg = desiredWeightKg
+                        desiredWeightKg = desiredWeightKg,
+                        activityLevel = activityLevel
                     )
                 )
             })

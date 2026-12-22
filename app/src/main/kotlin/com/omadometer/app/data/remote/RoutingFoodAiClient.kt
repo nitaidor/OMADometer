@@ -1,5 +1,6 @@
 package com.omadometer.app.data.remote
 
+import com.omadometer.app.domain.model.ActivityLevel
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.domain.model.BiologicalSex
@@ -76,6 +77,7 @@ class RoutingFoodAiClient(
         heightCm: Double,
         currentWeightKg: Double,
         desiredWeightKg: Double?,
+        activityLevel: ActivityLevel,
         provider: AiProvider
     ): AutoTargetsDto = delegateFor(provider).calculateNutritionTargets(
         apiKey = apiKey,
@@ -84,6 +86,7 @@ class RoutingFoodAiClient(
         heightCm = heightCm,
         currentWeightKg = currentWeightKg,
         desiredWeightKg = desiredWeightKg,
+        activityLevel = activityLevel,
         provider = provider
     )
 

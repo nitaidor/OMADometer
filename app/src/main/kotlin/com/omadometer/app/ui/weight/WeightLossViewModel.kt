@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.omadometer.app.R
+import com.omadometer.app.data.local.ActivityEntity
+import com.omadometer.app.data.local.MealWithItems
 import com.omadometer.app.data.local.WeighInEntity
 import com.omadometer.app.data.preferences.AppSettings
 import com.omadometer.app.data.preferences.SettingsRepository
@@ -12,6 +14,7 @@ import com.omadometer.app.data.repository.AutoTargetsResult
 import com.omadometer.app.data.repository.AutomaticTargetsManager
 import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.data.repository.WeighInRepository
+import com.omadometer.app.domain.model.DayScheduleAndTargets
 import com.omadometer.app.domain.model.UserProfileConfig
 import java.time.LocalDate
 import java.time.YearMonth
@@ -41,8 +44,8 @@ data class WeightLossUiState(
     val monthWeighInsDesc: List<WeighInEntity> = emptyList(),
     val loggedDaysCount: Int = 0,
     val avgCaloriesEaten: Double = 0.0,
-    val avgCaloriesBurned: Double = 0.0,
-    val avgNetCalories: Double = 0.0,
+    val avgActivityCalories: Double = 0.0,
+    val avgDailyDeficit: Double? = null,
     val settings: AppSettings = AppSettings(),
     val isAutoTargetsUpdating: Boolean = false,
     val statusMessage: String? = null
@@ -53,9 +56,9 @@ private data class WeightLossMonthData(
     val weighIns: List<WeighInEntity>,
     val previousWeighIn: WeighInEntity?,
     val nextWeighIn: WeighInEntity?,
-    val loggedDaysCount: Int,
-    val totalEaten: Double,
-    val totalBurned: Double
+    val meals: List<MealWithItems>,
+    val activities: List<ActivityEntity>,
+    val snapshots: Map<String, DayScheduleAndTargets>
 )
 
 private data class WeightLossMetaData(
@@ -80,27 +83,26 @@ class WeightLossViewModel(
     private val monthDataFlow = displayedMonthFlow.flatMapLatest { month ->
         val startIso = month.atDay(1).toString()
         val endIso = month.atEndOfMonth().toString()
-        combine(
+        val weighInBundleFlow = combine(
             weighInRepository.observeWeighInsInRange(startIso, endIso),
             weighInRepository.observeLatestWeighInBefore(startIso),
-            weighInRepository.observeEarliestDayWeighInAfter(endIso),
-            mealRepository.observeMealsInRange(startIso, endIso),
-            activityRepository.observeActivitiesInRange(startIso, endIso)
-        ) { weighIns, previousWeighIn, nextWeighIn, meals, activities ->
-            val mealDates = meals.map { it.meal.dateIso }.toSet()
-            val activityDates = activities.map { it.dateIso }.toSet()
-            val loggedDates = mealDates + activityDates
-            val totalEaten = MealRepository.computeTotals(meals).calories
-            val totalBurned = ActivityRepository.computeTotalBurned(activities)
+            weighInRepository.observeEarliestDayWeighInAfter(endIso)
+        ) { weighIns, prev, next -> Triple(weighIns, prev, next) }
 
+        combine(
+            weighInBundleFlow,
+            mealRepository.observeMealsInRange(startIso, endIso),
+            activityRepository.observeActivitiesInRange(startIso, endIso),
+            mealRepository.observeSnapshotsInRange(startIso, endIso)
+        ) { (weighIns, previousWeighIn, nextWeighIn), meals, activities, snapshots ->
             WeightLossMonthData(
                 month = month,
                 weighIns = weighIns,
                 previousWeighIn = previousWeighIn,
                 nextWeighIn = nextWeighIn,
-                loggedDaysCount = loggedDates.size,
-                totalEaten = totalEaten,
-                totalBurned = totalBurned
+                meals = meals,
+                activities = activities,
+                snapshots = snapshots
             )
         }
     }
@@ -144,10 +146,27 @@ class WeightLossViewModel(
                 .thenByDescending { it.timestampEpochMs }
         )
 
-        val days = monthData.loggedDaysCount
-        val avgEaten = if (days > 0) monthData.totalEaten / days else 0.0
-        val avgBurned = if (days > 0) monthData.totalBurned / days else 0.0
-        val avgNet = if (days > 0) (monthData.totalEaten - monthData.totalBurned) / days else 0.0
+        val today = LocalDate.now()
+        val mealsByDate = monthData.meals.groupBy { it.meal.dateIso }
+        val activitiesByDate = monthData.activities.groupBy { it.dateIso }
+        val loggedDates = mealsByDate.keys + activitiesByDate.keys
+        val days = loggedDates.size
+        val totalEaten = MealRepository.computeTotals(monthData.meals).calories
+        val totalBurned = ActivityRepository.computeTotalBurned(monthData.activities)
+        val avgEaten = if (days > 0) totalEaten / days else 0.0
+        val avgActivity = if (days > 0) totalBurned / days else 0.0
+
+        val deficitValues = loggedDates.mapNotNull { dateIso ->
+            val parsedDate = runCatching { LocalDate.parse(dateIso) }.getOrNull() ?: return@mapNotNull null
+            val resting = monthData.snapshots[dateIso]?.targets?.restingCalories?.takeIf { it > 0 }
+                ?: if (!parsedDate.isBefore(today)) meta.settings.targets.restingCalories?.takeIf { it > 0 } else null
+            resting?.let { baseline ->
+                val dayEaten = MealRepository.computeTotals(mealsByDate[dateIso].orEmpty()).calories
+                val dayBurned = ActivityRepository.computeTotalBurned(activitiesByDate[dateIso].orEmpty())
+                baseline + dayBurned - dayEaten
+            }
+        }
+        val avgDailyDeficit = deficitValues.takeIf { it.isNotEmpty() }?.average()
 
         val prevEdgePoint = monthData.previousWeighIn?.let { entity ->
             runCatching { LocalDate.parse(entity.dateIso) }.getOrNull()?.let { parsed ->
@@ -162,7 +181,7 @@ class WeightLossViewModel(
 
         WeightLossUiState(
             displayedMonth = monthData.month,
-            today = LocalDate.now(),
+            today = today,
             latestWeighInOverall = meta.latestOverall,
             previousMonthEdgePoint = prevEdgePoint,
             dailyChartPoints = latestPerDay,
@@ -170,8 +189,8 @@ class WeightLossViewModel(
             monthWeighInsDesc = descList,
             loggedDaysCount = days,
             avgCaloriesEaten = avgEaten,
-            avgCaloriesBurned = avgBurned,
-            avgNetCalories = avgNet,
+            avgActivityCalories = avgActivity,
+            avgDailyDeficit = avgDailyDeficit,
             settings = meta.settings,
             isAutoTargetsUpdating = meta.isCalculating,
             statusMessage = meta.message

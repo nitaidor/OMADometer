@@ -60,7 +60,6 @@
     <!-- Weight Remaining -->
     <string name="weight_goal_reached">Goal reached!</string>
     <string name="weight_to_lose">%1$s %2$s to lose</string>
-    <string name="weight_to_gain">%1$s %2$s to gain</string>
 
     <!-- Fasting Timer -->
     <string name="timer_off_headline">Fasting Schedule Off</string>
@@ -102,7 +101,6 @@
     <string name="metric_fat">Fat</string>
     <string name="metric_calories_value">%s kcal</string>
     <string name="metric_calories_burned_short">-%s kcal burned</string>
-    <string name="metric_calories_negative">-%s kcal</string>
     <string name="metric_grams_value">%sg</string>
     <string name="metric_of_grams_target">of %dg</string>
     <string name="metric_calories_left">%d kcal left</string>
@@ -111,20 +109,18 @@
     <string name="metric_no_target_set">No target set</string>
     <string name="metric_no_target_short">No target</string>
     <string name="metric_tap_to_configure">Tap to configure</string>
+    <string name="metric_tap_to_set_short">Tap to set</string>
     <string name="metric_for_this_date">For this date</string>
     <string name="metric_all_hidden">All dashboard nutrition metrics are hidden in Settings.</string>
-    <string name="metric_burned_value">Burned: %s kcal</string>
-    <string name="metric_net_badge">Net: %s</string>
-    <string name="metric_kcal_left_to_burn">%1$d kcal left to burn \u00B7 Target: %2$d kcal</string>
-    <string name="metric_left_to_burn_only">%d kcal left to burn</string>
-    <string name="metric_burn_target_reached">Burn target reached! \u00B7 Target: %d kcal</string>
-    <string name="metric_burn_target_reached_only">Burn target reached!</string>
-    <string name="metric_no_burn_target_tap">No burn target \u00B7 Tap to configure</string>
-    <string name="metric_no_burn_target_date">No burn target (%s)</string>
-    <string name="metric_no_burn_target">No burn target</string>
-    <string name="metric_net_signed_positive">+%d kcal</string>
-    <string name="metric_net_signed_negative">%d kcal</string>
-    <string name="metric_net_zero">0 kcal</string>
+    <string name="metric_baseline">Baseline</string>
+    <string name="metric_estimated">Estimated</string>
+    <string name="metric_activity">Activity</string>
+    <string name="metric_burned_subtitle">Burned</string>
+    <string name="metric_deficit">Deficit</string>
+    <string name="metric_deficit_lost">Lost %s kcal</string>
+    <string name="metric_deficit_gained">Gained %s kcal</string>
+    <string name="metric_deficit_maintained">Maintained</string>
+    <string name="metric_maintain">Maintain</string>
     <string name="widget_current_weight">Current Weight</string>
     <string name="widget_desired_weight">Desired Weight</string>
     <string name="widget_no_weighin_yet">No weigh-in yet</string>
@@ -132,7 +128,7 @@
 
     <!-- Widget Labels -->
     <string name="widget_label_summary">Nutrition Summary</string>
-    <string name="widget_label_calories">Calories &amp; Net</string>
+    <string name="widget_label_calories">Calories &amp; Deficit</string>
     <string name="widget_label_timer">Fasting Timer</string>
     <string name="widget_label_compact">Calories &amp; Fasting</string>
     <string name="widget_label_weight">Weight &amp; Goal</string>
@@ -202,6 +198,16 @@
     <string name="profile_select_dob">Select Date of Birth</string>
     <string name="profile_dob_button">Date of Birth: %s</string>
     <string name="profile_biological_sex">Biological Sex</string>
+    <string name="profile_activity_level">Daily Lifestyle Activity</string>
+    <string name="profile_activity_level_hint">Everyday movement outside of logged workouts (prevents double-counting).</string>
+    <string name="activity_level_sedentary">Sedentary</string>
+    <string name="activity_level_sedentary_desc">Desk job, mostly sitting (&lt; 5,000 steps/day)</string>
+    <string name="activity_level_lightly_active">Lightly Active</string>
+    <string name="activity_level_lightly_active_desc">Some walking or standing (5,000-7,500 steps/day)</string>
+    <string name="activity_level_moderately_active">Moderately Active</string>
+    <string name="activity_level_moderately_active_desc">On your feet much of the day (7,500-10,000 steps/day)</string>
+    <string name="activity_level_very_active">Very Active</string>
+    <string name="activity_level_very_active_desc">Physical job or constantly moving (10,000+ steps/day)</string>
     <string name="sex_male">Male</string>
     <string name="sex_female">Female</string>
     <string name="error_invalid_weight">Please enter a valid weight greater than 0.</string>
@@ -231,8 +237,8 @@
         <item quantity="other">%d logged days</item>
     </plurals>
     <string name="weight_avg_eaten">Avg Eaten</string>
-    <string name="weight_avg_burned">Avg Burned</string>
-    <string name="weight_avg_net">Avg Net</string>
+    <string name="weight_avg_activity">Avg Activity</string>
+    <string name="weight_avg_deficit">Avg Deficit</string>
     <string name="weight_weighins_month">Weigh-Ins (%s)</string>
     <string name="weight_tap_to_edit">Tap any entry to edit</string>
     <string name="weight_none_in_month">No weigh-ins logged in %s yet. Tap + Weigh In above to start tracking.</string>
@@ -359,8 +365,8 @@
     <!-- Activity Editor & Details -->
     <string name="activity_details_title">Activity Details</string>
     <string name="activity_delete_title">Delete Activity?</string>
-    <string name="activity_delete_confirm_details">This will permanently remove this activity and update that day\'s burned &amp; net calories.</string>
-    <string name="activity_delete_confirm_editor">This will remove the activity and recalculate that day\'s burned &amp; net calories.</string>
+    <string name="activity_delete_confirm_details">This will permanently remove this activity and update that day\'s calorie budget &amp; deficit.</string>
+    <string name="activity_delete_confirm_editor">This will remove the activity and recalculate that day\'s calorie budget &amp; deficit.</string>
     <string name="activity_edit_btn">Edit Activity</string>
     <string name="activity_log_title">Log Activity</string>
     <string name="activity_not_found">Activity not found.</string>
@@ -457,15 +463,20 @@
     <string name="settings_weighin_reminder_time">Weigh-In Reminder Time</string>
     <string name="settings_targets_section">Daily Nutrition Targets</string>
     <string name="settings_auto_targets_title">Automatic Targets (AI)</string>
-    <string name="settings_auto_targets_desc">Automatically pulls your latest weigh-in, height, age (from date of birth), biological sex, and desired weight (if set) to ask your active AI for recommended daily food intake &amp; active burn targets.</string>
+    <string name="settings_auto_targets_desc">Automatically pulls your latest weigh-in, height, age (from date of birth), biological sex, daily lifestyle activity, and desired weight (if set) to estimate your baseline burn, daily deficit target (or maintenance), and macros.</string>
     <string name="settings_auto_targets_missing">Missing for automatic targets: %s.</string>
     <string name="settings_calculating_ai_targets">Calculating AI targets...</string>
     <string name="settings_recalculate_now">Recalculate Now</string>
-    <string name="settings_calories_label">Calories</string>
-    <string name="settings_daily_burn_target">Daily Burn Target</string>
+    <string name="settings_baseline_burn_label">Baseline Burn (Est.)</string>
+    <string name="settings_baseline_burn_field">Estimated Baseline Burn (kcal)</string>
+    <string name="settings_baseline_burn_hint">Estimated daily burn excluding logged workouts (BMR + everyday movement).</string>
+    <string name="settings_deficit_target_label">Daily Deficit Target</string>
+    <string name="settings_deficit_target_field">Daily Deficit Target (kcal, 0 = Maintain)</string>
+    <string name="settings_deficit_target_hint">Enter 0 for Maintenance mode. Logged activities add to your calorie budget automatically.</string>
+    <string name="settings_base_calorie_budget">Base Rest-Day Budget</string>
+    <string name="settings_base_budget_value">%s kcal + activities</string>
     <string name="settings_edit_targets">Edit Targets</string>
-    <string name="settings_targets_hint">Leave any field empty to keep its target section grayed out. Updating targets preserves past days\' targets.</string>
-    <string name="settings_daily_burn_target_kcal">Daily Burn Target (kcal)</string>
+    <string name="settings_targets_hint">Set your estimated baseline burn, daily deficit target (0 for maintain), and macro targets. Updating today preserves past days\' snapshots.</string>
     <string name="settings_save_targets">Save Targets</string>
     <string name="settings_clear_targets">Clear</string>
     <string name="settings_omad_section">OMAD &amp; Fasting Schedule</string>
@@ -512,10 +523,12 @@
     <string name="settings_date_summary_year_month_day">Year/Month/Day</string>
     <string name="settings_dashboard_visibility">Home &amp; Day Dashboard Visibility</string>
     <string name="settings_show_calories">Show Calories Eaten</string>
+    <string name="settings_show_baseline">Show Baseline</string>
+    <string name="settings_show_activity">Show Activity</string>
+    <string name="settings_show_daily_deficit">Show Daily Deficit</string>
     <string name="settings_show_protein">Show Protein</string>
     <string name="settings_show_carbs">Show Carbs</string>
     <string name="settings_show_fat">Show Fat</string>
-    <string name="settings_show_burned_net">Show Calories Burned &amp; Net</string>
     <string name="settings_show_weight_goal">Show Weight &amp; Remaining Goal</string>
     <string name="settings_show_fasting_schedule">Show Fasting Schedule</string>
     <string name="settings_show_daily_summary">Show Daily Summary</string>
@@ -681,17 +694,17 @@
     <string name="help_topic4_summary">1-unit food baselines protected from AI overwrites.</string>
     <string name="help_topic4_body">Whenever AI analyzes a new food, its baseline ratio is saved to Saved Foods standardized to 1 friendly unit (for example, 1 slice = 10 g = 70 kcal). Saved Foods are sorted alphabetically in your active app language.\n\n\u2022 Protected Against Overwrites: Initial photo scans, batch text lookups, and + Add requests will never overwrite foods already in Saved Foods. Whenever AI detects a food you already customized, your saved numbers stay intact.\n\u2022 Adding, Searching, Editing &amp; Deleting: Open Settings \u2192 Saved Foods to search, tap + to add a new food manually, edit a food\'s name, 1-unit name, exact unit (g/mg/ml or oz/fl oz/mg), exact quantity, calories, or macros, or delete items (with confirmation). In non-English languages, editing only numbers or the exact unit works offline, while adding or renaming a food translates its name and unit to English using 1 AI request. Tap Select or long-press any entry to multi-select and batch-delete items.</string>
 
-    <string name="help_topic5_title">5. Activities, Calories Burned &amp; Net Calories</string>
-    <string name="help_topic5_summary">Log workouts manually and track Eaten, Burned, and Net calories.</string>
-    <string name="help_topic5_body">Alongside meals, you can log calories burned from exercise or daily activity on Home, Today, or any Calendar day:\n\n\u2022 Manual Entry: Tap Log Activity (Calories Burned), enter an activity name, calories burned, date, time, and optional notes.\n\u2022 Eaten vs. Burned vs. Net: Your daily progress bar compares against Food Eaten so your daily intake budget stays consistent. Right below your macros, the dashboard shows total Calories Burned against your optional Burn Target and your Net Calories (Eaten minus Burned, e.g. +200 kcal or -200 kcal).</string>
+    <string name="help_topic5_title">5. Dynamic Energy Balance &amp; Activities</string>
+    <string name="help_topic5_summary">Understand your color-coded calorie bar, Baseline, Activity, and actual Deficit.</string>
+    <string name="help_topic5_body">OMADometer calculates your daily energy balance dynamically using two simple formulas:\n\n\u2022 Daily Calorie Budget = Baseline Burn + Logged Activities - Daily Deficit Target\n\u2022 Actual Daily Deficit = Baseline Burn + Logged Activities - Calories Eaten\n\n\u2022 Logging Activities: Tap Log Activity (Calories Burned) on Home, Today, or any Calendar day to add workouts. Every logged activity raises your Total Daily Burn and gives you more room in your calorie budget automatically.\n\u2022 Reading the Color Bar: The full width equals your Total Daily Burn (Baseline + Activity). Blue is calories eaten, Gray is calories left within your budget, Green is your target deficit zone, and Orange appears when you eat past your budget while still staying in a deficit. If you eat above your Total Daily Burn, the entire bar turns Red.\n\u2022 Deficit Card: Shows your live actual deficit throughout the day as Lost X kcal (deficit), Maintained (break-even), or Gained X kcal (surplus). In Maintenance mode (Deficit Target = 0), there is no green or orange deficit zone: Blue fills toward Total Daily Burn and turns Red if you go over.</string>
 
     <string name="help_topic6_title">6. Weigh-Ins, Profile &amp; Weight Loss Tracker</string>
     <string name="help_topic6_summary">Track your weight graph, monthly averages, and remaining weight to goal.</string>
-    <string name="help_topic6_body">Track body weight and progress over time from the Home dashboard or the Weight tab:\n\n\u2022 Logging a Weigh-In: Tap Weigh In on Home (or on any day in Calendar / the Weight tab). The first time, you can also enter your Height, Date of Birth, and Biological Sex (Male / Female), and update them anytime later.\n\u2022 Daily &amp; Monthly Views: Each Calendar day view shows the most recent weigh-in logged on that date. When your height is set, your BMI is automatically calculated and shown alongside your weight on Home, Calendar day views, and the Weight tab. The Weight tab displays a monthly Weight Trend chart (with horizontal 1x to 4x pinch/button zoom and clean 5 kg / 10 lbs steps), your remaining kilos/grams (or lbs/oz) to reach your Desired Weight, and monthly averages for calories eaten, burned, and net.\n\u2022 Units: In Settings \u2192 Appearance &amp; Display, choose System (follows your device\'s region format), Metric (kg, cm, g, ml), or Imperial (lbs, ft/in, oz, fl oz). All saved meals, weights, and charts convert automatically when you switch.</string>
+    <string name="help_topic6_body">Track body weight and progress over time from the Home dashboard or the Weight tab:\n\n\u2022 Logging a Weigh-In: Tap Weigh In on Home (or on any day in Calendar / the Weight tab). Enter your Height, Date of Birth, Biological Sex (Male / Female), and Daily Lifestyle Activity in Settings \u2192 User Settings \u2192 Body Profile.\n\u2022 Goal Reached &amp; Maintenance Mode: When your weight reaches or drops below your Desired Weight, the app displays Goal reached! while keeping your goal saved. Automatic Targets automatically switches to Maintenance mode (0 kcal deficit) and resumes a deficit target if a future weigh-in rises above your goal.\n\u2022 Daily &amp; Monthly Views: Each Calendar day view shows the most recent weigh-in logged on that date. When your height is set, your BMI is automatically calculated and shown alongside your weight on Home, Calendar day views, and the Weight tab. The Weight tab displays a monthly Weight Trend chart (with horizontal 1x to 4x pinch/button zoom and clean 5 kg / 10 lbs steps), remaining weight to your Desired Weight, and monthly averages for calories eaten, activity burned, and actual daily deficit.\n\u2022 Units: In Settings \u2192 Appearance &amp; Display, choose System (follows your device\'s region format), Metric (kg, cm, g, ml), or Imperial (lbs, ft/in, oz, fl oz). All saved meals, weights, and charts convert automatically when you switch.</string>
 
     <string name="help_topic7_title">7. Daily Targets &amp; Automatic AI Targets</string>
-    <string name="help_topic7_summary">Set manual goals or let AI recalculate targets from your body stats.</string>
-    <string name="help_topic7_body">In Settings \u2192 User Settings \u2192 Daily Nutrition Targets, you can set goals for Calories Eaten, Protein, Carbs, Fat, and Calories Burned. Leave any field empty if you prefer not to track a target for that metric.\n\n\u2022 Automatic Targets (AI): Check Automatic Targets to let your active AI provider calculate recommended daily intake and active exercise burn targets from your Weight, Height, Age (Date of Birth), Sex, and Desired Weight.\n\u2022 Automatic Updates: Whenever you log a new weigh-in or edit your height, birth date, sex, or desired weight while Automatic Targets is enabled, targets update automatically in the background.\n\u2022 Historical Snapshots: Updating targets today never changes past days: every past date keeps the targets and fasting schedule that were active on that day.</string>
+    <string name="help_topic7_summary">Set Estimated Baseline Burn, Daily Deficit Target, and macros manually or with AI.</string>
+    <string name="help_topic7_body">In Settings \u2192 User Settings \u2192 Daily Nutrition Targets, configure your daily energy balance:\n\n\u2022 Estimated Baseline Burn: This is an estimate (not a target) combining your resting metabolic rate (BMR) and everyday non-exercise lifestyle movement (NEAT + TEF, such as walking and digesting food), strictly excluding intentional workouts you log separately.\n\u2022 Daily Deficit Target: Set your desired daily caloric deficit (enter 0 for Maintenance mode). Logged workouts automatically add to your daily calorie budget on top of Baseline - Deficit.\n\u2022 Automatic Targets (AI): Check Automatic Targets to let your active AI provider estimate Baseline Burn, Daily Deficit Target (0 when at/below your desired weight or when no goal weight is set), and macro targets from your Weight, Height, Age (Date of Birth), Sex, Daily Lifestyle Activity, and Desired Weight.\n\u2022 Historical Snapshots: Updating targets today never changes past days: every past logged date keeps the targets and fasting schedule that were active on that day.</string>
 
     <string name="help_topic8_title">8. OMAD Timer, Fasting Windows &amp; Reminders</string>
     <string name="help_topic8_summary">Configure OMAD meal time, eating windows, and weigh-in alerts.</string>
@@ -699,11 +712,11 @@
 
     <string name="help_topic9_title">9. Calendar &amp; 24-Hour Timeline</string>
     <string name="help_topic9_summary">Browse past and future days hour by hour.</string>
-    <string name="help_topic9_body">\u2022 Calendar Tab: View an entire month at a glance. Days show Food Eaten (colored relative to your target for that day) with Calories Burned underneath when activities were logged.\n\u2022 Today Tab (Full-Screen Timeline): Shows today\'s chronological 24-hour grid at full screen height with your meals, activities, eating window or OMAD marker, and + Log button.\n\u2022 Calendar Day View: Opening any date in Calendar (including today) shows a full day page with your summary cards (nutrition, weight, schedule, Daily Summary) above the 24-hour timeline. You can log or backdate meals, activities, and weigh-ins for the current time or any past date/time (logging in the future is blocked).\n\u2022 Future Dates: Any date from today forward inherits your current live targets and fasting schedule.</string>
+    <string name="help_topic9_body">\u2022 Calendar Tab: View an entire month at a glance. Days show Food Eaten colored by your energy balance (Green when at or below your budget, Orange when eating into your deficit zone, Red when above your total daily burn) with Calories Burned underneath when activities were logged. Older past days preserve their original snapshot coloring.\n\u2022 Today Tab (Full-Screen Timeline): Shows today\'s chronological 24-hour grid at full screen height with your meals, activities, eating window or OMAD marker, and + Log button.\n\u2022 Calendar Day View: Opening any date in Calendar (including today) shows a full day page with your summary cards (nutrition, weight, schedule, Daily Summary) above the 24-hour timeline. You can log or backdate meals, activities, and weigh-ins for the current time or any past date/time (logging in the future is blocked).\n\u2022 Future Dates: Any date from today forward inherits your current live targets and fasting schedule.</string>
 
     <string name="help_topic10_title">10. Display, Languages, Privacy, Feedback &amp; Updates</string>
     <string name="help_topic10_summary">Customize languages, themes, formats, dashboard cards, feedback, and updates.</string>
-    <string name="help_topic10_body">\u2022 Language &amp; Saved Foods: Under Settings \u2192 Appearance &amp; Display \u2192 Language, pick System Default or any of the 12 supported languages (including full RTL layout for Hebrew and Arabic). Switching to a new language automatically translates your Saved Foods using your active AI provider so new lookups match cleanly, while previously logged meals and activities remain in their original language.\n\u2022 Personalize Display &amp; Navigation Bar: Choose System / Light / Dark theme, Metric / Imperial / System units, 12-hour or 24-hour clocks, date format (System, DD/MM/YYYY, or MM/DD/YYYY), toggle which cards appear on Home and Calendar day views (calories, macros, burned/net, weight, fasting schedule, and Daily Summary), and hide the Today and/or Weight tabs in the Navigation Bar (when Weight is hidden, tap the Weight card on Home to open it).\n\u2022 Home Screen Widgets: Add any of the 5 OMADometer widgets to your phone\'s home screen: Nutrition Summary (3\u00D72\u20134\u00D72), Calories &amp; Net (2\u00D71\u20134\u00D71), Fasting Timer (2\u00D71), Calories &amp; Fasting (4\u00D71), or Weight &amp; Goal (2\u00D71\u20134\u00D71). All widgets automatically follow your device\'s Light/Dark theme and active app language.\n\u2022 Local Privacy: All meal logs, photos, weights, Saved Foods, generated Daily Summaries, and encrypted credentials stay locally on your device. No cloud nutrition or weight database is used.\n\u2022 Bug Reports &amp; Feature Requests: Open Settings \u2192 Report a Bug / Suggest a Feature (below Help) to send feedback directly from the app, with up to 3 optional screenshots, optional contact info, and opt-in device diagnostics.\n\u2022 Updates: Use Check for Updates in Settings (or the automatic startup check when opening the app) to view in-app release notes, browse View Past Releases when up to date, and download/install new releases directly from GitHub.</string>
+    <string name="help_topic10_body">\u2022 Language &amp; Saved Foods: Under Settings \u2192 Appearance &amp; Display \u2192 Language, pick System Default or any of the 12 supported languages (including full RTL layout for Hebrew and Arabic). Switching to a new language automatically translates your Saved Foods using your active AI provider so new lookups match cleanly, while previously logged meals and activities remain in their original language.\n\u2022 Personalize Display &amp; Navigation Bar: Choose System / Light / Dark theme, Metric / Imperial / System units, 12-hour or 24-hour clocks, date format (System, DD/MM/YYYY, or MM/DD/YYYY), toggle which cards appear on Home and Calendar day views (calories, baseline, activity, daily deficit, macros, weight, fasting schedule, and Daily Summary), and hide the Today and/or Weight tabs in the Navigation Bar (when Weight is hidden, tap the Weight card on Home to open it).\n\u2022 Home Screen Widgets: Add any of the 5 OMADometer widgets to your phone\'s home screen: Nutrition Summary (3\u00D72\u20134\u00D72), Calories &amp; Deficit (2\u00D71\u20134\u00D71), Fasting Timer (2\u00D71), Calories &amp; Fasting (4\u00D71), or Weight &amp; Goal (2\u00D71\u20134\u00D71). All widgets automatically follow your device\'s Light/Dark theme and active app language.\n\u2022 Local Privacy: All meal logs, photos, weights, Saved Foods, generated Daily Summaries, and encrypted credentials stay locally on your device. No cloud nutrition or weight database is used.\n\u2022 Bug Reports &amp; Feature Requests: Open Settings \u2192 Report a Bug / Suggest a Feature (below Help) to send feedback directly from the app, with up to 3 optional screenshots, optional contact info, and opt-in device diagnostics.\n\u2022 Updates: Use Check for Updates in Settings (or the automatic startup check when opening the app) to view in-app release notes, browse View Past Releases when up to date, and download/install new releases directly from GitHub.</string>
 
     <!-- Daily Summary & Reminder -->
     <string name="notif_daily_summary_title">Daily Summary Ready</string>

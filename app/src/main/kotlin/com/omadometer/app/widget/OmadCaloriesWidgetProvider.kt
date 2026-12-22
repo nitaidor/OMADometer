@@ -20,8 +20,9 @@ import com.omadometer.app.OmadApplication
 import com.omadometer.app.R
 import com.omadometer.app.data.repository.ActivityRepository
 import com.omadometer.app.data.repository.MealRepository
+import com.omadometer.app.domain.logic.DeficitStatus
+import com.omadometer.app.domain.logic.EnergyBalanceCalculator
 import com.omadometer.app.domain.logic.PortionRatioEngine
-import com.omadometer.app.ui.components.formatSignedNetCalories
 import com.omadometer.app.util.AppLocaleHelper
 import java.time.LocalDate
 import kotlin.math.roundToInt
@@ -120,20 +121,34 @@ class OmadCaloriesWidgetProvider : AppWidgetProvider() {
 
             val isRtl = AppLocaleHelper.resolveEffectiveLanguage(context, settings.languagePreference).isRtl
             val localizedCtx = AppLocaleHelper.localizedContext(context, settings.languagePreference)
+            val energy = EnergyBalanceCalculator.compute(settings.targets, consumed.calories, burned)
+            val validTarget = energy?.calorieBudget?.roundToInt()
+
             val calText = localizedCtx.getString(
                 R.string.metric_calories_value,
                 PortionRatioEngine.formatCalories(consumed.calories)
             )
-            val netText = localizedCtx.getString(
-                R.string.metric_net_badge,
-                formatSignedNetCalories(localizedCtx, consumed.calories, burned)
-            )
-            val validTarget = targetCal?.takeIf { it > 0 }
+            val deficitText = if (energy != null) {
+                EnergyBalanceCalculator.formatActualDeficit(localizedCtx, energy.actualDeficit)
+            } else {
+                "--"
+            }
+            val deficitBadgeColor = if (energy != null) {
+                WidgetEnergyBarRenderer.statusColor(energy.deficitStatus)
+            } else {
+                chipText
+            }
             val remaining = if (validTarget != null) validTarget - consumed.calories.roundToInt() else 0
             val remainingLabel = when {
-                validTarget == null -> localizedCtx.getString(R.string.metric_no_target_set)
+                energy == null -> localizedCtx.getString(R.string.metric_no_target_set)
                 remaining >= 0 -> localizedCtx.getString(R.string.metric_calories_left, remaining)
                 else -> localizedCtx.getString(R.string.metric_calories_over, -remaining)
+            }
+            val remainingColor = when {
+                energy == null -> secondaryText
+                remaining >= 0 -> accentText
+                energy.deficitStatus == DeficitStatus.GAINING_RED -> WidgetEnergyBarRenderer.statusColor(DeficitStatus.GAINING_RED)
+                else -> WidgetEnergyBarRenderer.statusColor(DeficitStatus.PARTIAL_DEFICIT_ORANGE)
             }
             val targetLabel = if (validTarget != null) {
                 localizedCtx.getString(R.string.metric_target_kcal, validTarget)
@@ -159,7 +174,7 @@ class OmadCaloriesWidgetProvider : AppWidgetProvider() {
 
                 val (calValueSp, netBadgeSp) = WidgetLayoutSizing.fitPairedRowSp(
                     leftText = calText,
-                    rightText = netText,
+                    rightText = deficitText,
                     leftMaxSp = (15.5f * heightScale).coerceIn(11f, 21f),
                     leftPreferredMinSp = if (isNarrow) 11f else 12f,
                     leftMinSp = 8.5f,
@@ -199,53 +214,23 @@ class OmadCaloriesWidgetProvider : AppWidgetProvider() {
                 views.setTextViewTextSize(R.id.widget_cal_target, TypedValue.COMPLEX_UNIT_SP, bottomSizeSp)
 
                 views.setTextColor(R.id.widget_cal_value, primaryText)
-                views.setTextColor(R.id.widget_cal_net_badge, chipText)
+                views.setTextColor(R.id.widget_cal_net_badge, deficitBadgeColor)
                 views.setTextColor(R.id.widget_cal_target, secondaryText)
 
                 views.setTextViewText(R.id.widget_cal_value, calText)
-                views.setTextViewText(R.id.widget_cal_net_badge, netText)
+                views.setTextViewText(R.id.widget_cal_net_badge, deficitText)
+                views.setTextViewText(R.id.widget_cal_remaining, remainingLabel)
+                views.setTextColor(R.id.widget_cal_remaining, remainingColor)
+                views.setTextViewText(R.id.widget_cal_target, targetLabel)
 
-                if (validTarget != null) {
-                    views.setTextViewText(R.id.widget_cal_remaining, remainingLabel)
-                    views.setTextColor(
-                        R.id.widget_cal_remaining,
-                        if (remaining >= 0) accentText else errorText
-                    )
-                    views.setTextViewText(R.id.widget_cal_target, targetLabel)
-                    val progress = ((consumed.calories / validTarget.toDouble()) * 100.0)
-                        .roundToInt()
-                        .coerceIn(0, 100)
-                    views.setProgressBar(R.id.widget_cal_progress, 100, progress, false)
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        views.setColorStateList(
-                            R.id.widget_cal_progress,
-                            "setProgressTintList",
-                            ColorStateList.valueOf(if (consumed.calories > validTarget) errorText else accentText)
-                        )
-                        views.setColorStateList(
-                            R.id.widget_cal_progress,
-                            "setProgressBackgroundTintList",
-                            ColorStateList.valueOf(trackColor)
-                        )
-                    }
-                } else {
-                    views.setTextViewText(R.id.widget_cal_remaining, remainingLabel)
-                    views.setTextColor(R.id.widget_cal_remaining, secondaryText)
-                    views.setTextViewText(R.id.widget_cal_target, targetLabel)
-                    views.setProgressBar(R.id.widget_cal_progress, 100, 0, false)
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        views.setColorStateList(
-                            R.id.widget_cal_progress,
-                            "setProgressTintList",
-                            ColorStateList.valueOf(accentText)
-                        )
-                        views.setColorStateList(
-                            R.id.widget_cal_progress,
-                            "setProgressBackgroundTintList",
-                            ColorStateList.valueOf(trackColor)
-                        )
-                    }
-                }
+                val barBmp = WidgetEnergyBarRenderer.render(
+                    segments = energy?.barSegments,
+                    widthPx = availWidthPx.roundToInt(),
+                    heightPx = (7f * dm.density).roundToInt(),
+                    isDark = isDark,
+                    isRtl = isRtl
+                )
+                views.setImageViewBitmap(R.id.widget_cal_progress, barBmp)
 
                 appWidgetManager.updateAppWidget(widgetId, views)
             }

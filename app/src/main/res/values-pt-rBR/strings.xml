@@ -60,7 +60,6 @@
     <!-- Weight Remaining -->
     <string name="weight_goal_reached">Meta alcançada!</string>
     <string name="weight_to_lose">%1$s %2$s a perder</string>
-    <string name="weight_to_gain">%1$s %2$s a ganhar</string>
 
     <!-- Fasting Timer -->
     <string name="timer_off_headline">Cronograma de jejum desativado</string>
@@ -102,7 +101,6 @@
     <string name="metric_fat">Gorduras</string>
     <string name="metric_calories_value">%s kcal</string>
     <string name="metric_calories_burned_short">-%s kcal gastas</string>
-    <string name="metric_calories_negative">-%s kcal</string>
     <string name="metric_grams_value">%sg</string>
     <string name="metric_of_grams_target">de %dg</string>
     <string name="metric_calories_left">Faltam %d kcal</string>
@@ -111,20 +109,18 @@
     <string name="metric_no_target_set">Sem meta definida</string>
     <string name="metric_no_target_short">Sem meta</string>
     <string name="metric_tap_to_configure">Toque para configurar</string>
+    <string name="metric_tap_to_set_short">Toque para definir</string>
     <string name="metric_for_this_date">Para esta data</string>
     <string name="metric_all_hidden">Todas as métricas nutricionais do painel estão ocultas em Ajustes.</string>
-    <string name="metric_burned_value">Gastas: %s kcal</string>
-    <string name="metric_net_badge">Líquido: %s</string>
-    <string name="metric_kcal_left_to_burn">Faltam %1$d kcal para gastar \u00B7 Meta: %2$d kcal</string>
-    <string name="metric_left_to_burn_only">Faltam %d kcal para gastar</string>
-    <string name="metric_burn_target_reached">Meta de gasto alcançada! \u00B7 Meta: %d kcal</string>
-    <string name="metric_burn_target_reached_only">Meta de gasto alcançada!</string>
-    <string name="metric_no_burn_target_tap">Sem meta de gasto \u00B7 Toque para configurar</string>
-    <string name="metric_no_burn_target_date">Sem meta de gasto (%s)</string>
-    <string name="metric_no_burn_target">Sem meta de gasto</string>
-    <string name="metric_net_signed_positive">+%d kcal</string>
-    <string name="metric_net_signed_negative">%d kcal</string>
-    <string name="metric_net_zero">0 kcal</string>
+    <string name="metric_baseline">Basal</string>
+    <string name="metric_estimated">Estimado</string>
+    <string name="metric_activity">Atividade</string>
+    <string name="metric_burned_subtitle">Gastas</string>
+    <string name="metric_deficit">Déficit</string>
+    <string name="metric_deficit_lost">Perdeu %s kcal</string>
+    <string name="metric_deficit_gained">Ganhou %s kcal</string>
+    <string name="metric_deficit_maintained">Mantido</string>
+    <string name="metric_maintain">Manter</string>
     <string name="widget_current_weight">Peso atual</string>
     <string name="widget_desired_weight">Peso desejado</string>
     <string name="widget_no_weighin_yet">Sem pesagem ainda</string>
@@ -132,7 +128,7 @@
 
     <!-- Widget Labels -->
     <string name="widget_label_summary">Resumo nutricional</string>
-    <string name="widget_label_calories">Calorias e líquido</string>
+    <string name="widget_label_calories">Calorias e déficit</string>
     <string name="widget_label_timer">Timer de jejum</string>
     <string name="widget_label_compact">Calorias e jejum</string>
     <string name="widget_label_weight">Peso e meta</string>
@@ -202,6 +198,16 @@
     <string name="profile_select_dob">Selecionar data de nascimento</string>
     <string name="profile_dob_button">Data de nascimento: %s</string>
     <string name="profile_biological_sex">Sexo biológico</string>
+    <string name="profile_activity_level">Atividade física diária</string>
+    <string name="profile_activity_level_hint">Movimento do dia a dia fora dos treinos registrados (evita contagem duplicada).</string>
+    <string name="activity_level_sedentary">Sedentário</string>
+    <string name="activity_level_sedentary_desc">Trabalho sentado, pouca movimentação (&lt; 5.000 passos/dia)</string>
+    <string name="activity_level_lightly_active">Levemente ativo</string>
+    <string name="activity_level_lightly_active_desc">Algumas caminhadas ou em pé (5.000-7.500 passos/dia)</string>
+    <string name="activity_level_moderately_active">Moderadamente ativo</string>
+    <string name="activity_level_moderately_active_desc">Em pé boa parte do dia (7.500-10.000 passos/dia)</string>
+    <string name="activity_level_very_active">Muito ativo</string>
+    <string name="activity_level_very_active_desc">Trabalho físico ou sempre em movimento (10.000+ passos/dia)</string>
     <string name="sex_male">Masculino</string>
     <string name="sex_female">Feminino</string>
     <string name="error_invalid_weight">Digite um peso válido maior que 0.</string>
@@ -231,8 +237,8 @@
         <item quantity="other">%d dias registrados</item>
     </plurals>
     <string name="weight_avg_eaten">Média ingerida</string>
-    <string name="weight_avg_burned">Média gasta</string>
-    <string name="weight_avg_net">Média líquida</string>
+    <string name="weight_avg_activity">Média atividade</string>
+    <string name="weight_avg_deficit">Média déficit</string>
     <string name="weight_weighins_month">Pesagens (%s)</string>
     <string name="weight_tap_to_edit">Toque em qualquer registro para editar</string>
     <string name="weight_none_in_month">Nenhuma pesagem registrada em %s ainda. Toque em + Pesar-se acima para começar a acompanhar.</string>
@@ -359,8 +365,8 @@
     <!-- Activity Editor & Details -->
     <string name="activity_details_title">Detalhes da atividade</string>
     <string name="activity_delete_title">Excluir atividade?</string>
-    <string name="activity_delete_confirm_details">Isso removerá permanentemente esta atividade e atualizará as calorias gastas e líquidas daquele dia.</string>
-    <string name="activity_delete_confirm_editor">Isso removerá a atividade e recalculará as calorias gastas e líquidas daquele dia.</string>
+    <string name="activity_delete_confirm_details">Isso removerá permanentemente esta atividade e atualizará o orçamento calórico e déficit daquele dia.</string>
+    <string name="activity_delete_confirm_editor">Isso removerá a atividade e recalculará o orçamento calórico e déficit daquele dia.</string>
     <string name="activity_edit_btn">Editar atividade</string>
     <string name="activity_log_title">Registrar atividade</string>
     <string name="activity_not_found">Atividade não encontrada.</string>
@@ -457,15 +463,20 @@
     <string name="settings_weighin_reminder_time">Horário do lembrete de pesagem</string>
     <string name="settings_targets_section">Metas nutricionais diárias</string>
     <string name="settings_auto_targets_title">Metas automáticas (IA)</string>
-    <string name="settings_auto_targets_desc">Usa automaticamente sua última pesagem, altura, idade (pela data de nascimento), sexo biológico e peso desejado (se definido) para pedir à sua IA ativa as metas diárias recomendadas de ingestão e gasto ativo.</string>
+    <string name="settings_auto_targets_desc">Usa automaticamente sua última pesagem, altura, idade (pela data de nascimento), sexo biológico, atividade física diária e peso desejado (se definido) para estimar seu gasto basal, meta diária de déficit (ou manutenção) e macros.</string>
     <string name="settings_auto_targets_missing">Falta para metas automáticas: %s.</string>
     <string name="settings_calculating_ai_targets">Calculando metas com IA...</string>
     <string name="settings_recalculate_now">Recalcular agora</string>
-    <string name="settings_calories_label">Calorias</string>
-    <string name="settings_daily_burn_target">Meta diária de gasto</string>
+    <string name="settings_baseline_burn_label">Gasto basal (Est.)</string>
+    <string name="settings_baseline_burn_field">Gasto basal estimado (kcal)</string>
+    <string name="settings_baseline_burn_hint">Gasto diário estimado excluindo treinos registrados (TMB + movimento do dia a dia).</string>
+    <string name="settings_deficit_target_label">Meta diária de déficit</string>
+    <string name="settings_deficit_target_field">Meta diária de déficit (kcal, 0 = Manter)</string>
+    <string name="settings_deficit_target_hint">Digite 0 para o modo Manutenção. As atividades registradas são adicionadas automaticamente ao seu orçamento calórico.</string>
+    <string name="settings_base_calorie_budget">Orçamento base (dia sem treino)</string>
+    <string name="settings_base_budget_value">%s kcal + atividades</string>
     <string name="settings_edit_targets">Editar metas</string>
-    <string name="settings_targets_hint">Deixe qualquer campo vazio para manter sua seção desativada. Atualizar metas preserva as metas de dias anteriores.</string>
-    <string name="settings_daily_burn_target_kcal">Meta diária de gasto (kcal)</string>
+    <string name="settings_targets_hint">Defina seu gasto basal estimado, meta diária de déficit (0 para manter) e metas de macros. Atualizar hoje preserva os registros de dias anteriores.</string>
     <string name="settings_save_targets">Salvar metas</string>
     <string name="settings_clear_targets">Limpar</string>
     <string name="settings_omad_section">OMAD e cronograma de jejum</string>
@@ -512,10 +523,12 @@
     <string name="settings_date_summary_year_month_day">Ano/Mês/Dia</string>
     <string name="settings_dashboard_visibility">Visibilidade do painel de Início e Dia</string>
     <string name="settings_show_calories">Mostrar calorias ingeridas</string>
+    <string name="settings_show_baseline">Mostrar gasto basal</string>
+    <string name="settings_show_activity">Mostrar atividade</string>
+    <string name="settings_show_daily_deficit">Mostrar déficit diário</string>
     <string name="settings_show_protein">Mostrar proteínas</string>
     <string name="settings_show_carbs">Mostrar carboidratos</string>
     <string name="settings_show_fat">Mostrar gorduras</string>
-    <string name="settings_show_burned_net">Mostrar calorias gastas e líquido</string>
     <string name="settings_show_weight_goal">Mostrar peso e meta restante</string>
     <string name="settings_show_fasting_schedule">Mostrar cronograma de jejum</string>
     <string name="settings_show_daily_summary">Mostrar resumo diário</string>
@@ -681,17 +694,17 @@
     <string name="help_topic4_summary">Referências por 1 unidade protegidas contra sobrescritas da IA.</string>
     <string name="help_topic4_body">Sempre que a IA analisa um novo alimento, sua proporção base é salva em Alimentos salvos padronizada para 1 unidade prática (por exemplo, 1 fatia = 10 g = 70 kcal). Os Alimentos salvos são ordenados alfabeticamente no idioma ativo do app.\n\n\u2022 Protegida contra sobrescritas: Escaneamentos iniciais de fotos, consultas de texto em lote e solicitações de + Adicionar nunca sobrescreverão alimentos já presentes em Alimentos salvos. Quando a IA detecta um alimento que você já personalizou, seus números salvos permanecem intactos.\n\u2022 Adicionar, buscar, editar e excluir: Abra Ajustes \u2192 Alimentos salvos para buscar, toque em + para adicionar um novo alimento manualmente, editar o nome do alimento, o nome de 1 unidade, a unidade exata (g/mg/ml ou oz/fl oz/mg), a quantidade exata, as calorias ou os macros, ou excluir itens (com confirmação). Em idiomas diferentes do inglês, editar apenas números ou a unidade exata funciona offline, enquanto adicionar ou renomear um alimento traduz seu nome e unidade para o inglês usando 1 solicitação de IA. Toque em Selecionar ou pressione e segure qualquer item para selecionar vários e excluir em lote.</string>
 
-    <string name="help_topic5_title">5. Atividades, calorias gastas e calorias líquidas</string>
-    <string name="help_topic5_summary">Registre treinos manualmente e acompanhe calorias ingeridas, gastas e líquidas.</string>
-    <string name="help_topic5_body">Junto com as refeições, você pode registrar calorias gastas em exercícios ou atividades diárias em Início, Hoje ou em qualquer dia do Calendário:\n\n\u2022 Registro manual: Toque em Registrar atividade (calorias gastas), digite o nome da atividade, calorias gastas, data, hora e observações opcionais.\n\u2022 Ingeridas vs. Gastas vs. Líquidas: Sua barra de progresso diário compara com Alimentos ingeridos para manter seu orçamento diário de ingestão consistente. Logo abaixo dos macros, o painel mostra o total de Calorias gastas em relação à sua Meta de gasto opcional e suas Calorias líquidas (Ingeridas menos Gastas, ex.: +200 kcal ou -200 kcal).</string>
+    <string name="help_topic5_title">5. Balanço energético dinâmico e atividades</string>
+    <string name="help_topic5_summary">Entenda sua barra de calorias por cores, gasto basal, atividade e déficit real.</string>
+    <string name="help_topic5_body">O OMADometer calcula seu balanço energético diário de forma dinâmica usando duas fórmulas simples:\n\n\u2022 Orçamento calórico diário = Gasto basal + Atividades registradas - Meta diária de déficit\n\u2022 Déficit diário real = Gasto basal + Atividades registradas - Calorias ingeridas\n\n\u2022 Registrando atividades: Toque em Registrar atividade (calorias gastas) em Início, Hoje ou em qualquer dia do Calendário para adicionar treinos. Cada atividade registrada aumenta seu Gasto diário total e libera mais espaço no seu orçamento calórico automaticamente.\n\u2022 Lendo a barra de cores: A largura total equivale ao seu Gasto diário total (Gasto basal + Atividade). Azul são as calorias ingeridas, Cinza são as calorias restantes dentro do seu orçamento, Verde é a sua zona alvo de déficit e Laranja aparece quando você come além do seu orçamento mas ainda permanece em déficit. Se você comer acima do seu Gasto diário total, a barra inteira fica Vermelha.\n\u2022 Cartão de déficit: Mostra seu déficit real em tempo real ao longo do dia como Perdeu X kcal (déficit), Mantido (equilíbrio) ou Ganhou X kcal (superávit). No modo Manutenção (Meta de déficit = 0), não há zona verde ou laranja de déficit: o Azul preenche em direção ao Gasto diário total e fica Vermelho se você ultrapassar.</string>
 
     <string name="help_topic6_title">6. Pesagens, perfil e controle de perda de peso</string>
     <string name="help_topic6_summary">Acompanhe seu gráfico de peso, médias mensais e o peso restante até a meta.</string>
-    <string name="help_topic6_body">Acompanhe seu peso corporal e progresso ao longo do tempo pelo painel Início ou pela aba Peso:\n\n\u2022 Registrando uma pesagem: Toque em Pesar-se em Início (ou em qualquer dia no Calendário / aba Peso). Na primeira vez, você também pode informar sua Altura, Data de nascimento e Sexo biológico (Masculino / Feminino) e atualizá-los quando quiser depois.\n\u2022 Visualizações diária e mensal: Cada visualização de dia do Calendário mostra a pesagem mais recente registrada naquela data. Quando sua altura está definida, seu IMC é calculado automaticamente e exibido ao lado do seu peso em Início, nas visualizações de dia do Calendário e na aba Peso. A aba Peso mostra um gráfico mensal de Tendência de peso (com zoom horizontal de 1x a 4x por pinça ou botões e intervalos claros de 5 kg / 10 lbs), os quilos/gramas (ou lbs/oz) restantes para atingir seu Peso desejado e as médias mensais de calorias ingeridas, gastas e líquidas.\n\u2022 Unidades: Em Ajustes \u2192 Aparência e exibição, escolha Sistema (segue o formato regional do dispositivo), Métrico (kg, cm, g, ml) ou Imperial (lbs, ft/in, oz, fl oz). Todas as refeições salvas, pesos e gráficos são convertidos automaticamente ao alternar.</string>
+    <string name="help_topic6_body">Acompanhe seu peso corporal e progresso ao longo do tempo pelo painel Início ou pela aba Peso:\n\n\u2022 Registrando uma pesagem: Toque em Pesar-se em Início (ou em qualquer dia no Calendário / aba Peso). Informe sua Altura, Data de nascimento, Sexo biológico (Masculino / Feminino) e Atividade física diária em Ajustes \u2192 Configurações do usuário \u2192 Perfil corporal.\n\u2022 Meta alcançada e modo Manutenção: Quando seu peso atinge ou fica abaixo do seu Peso desejado, o app exibe Meta alcançada! mantendo sua meta salva. Metas automáticas muda automaticamente para o modo Manutenção (0 kcal de déficit) e retoma uma meta de déficit se uma pesagem futura ficar acima da sua meta.\n\u2022 Visualizações diária e mensal: Cada visualização de dia do Calendário mostra a pesagem mais recente registrada naquela data. Quando sua altura está definida, seu IMC é calculado automaticamente e exibido ao lado do seu peso em Início, nas visualizações de dia do Calendário e na aba Peso. A aba Peso mostra um gráfico mensal de Tendência de peso (com zoom horizontal de 1x a 4x por pinça ou botões e intervalos claros de 5 kg / 10 lbs), o peso restante para atingir seu Peso desejado e as médias mensais de calorias ingeridas, gastas em atividade e déficit diário real.\n\u2022 Unidades: Em Ajustes \u2192 Aparência e exibição, escolha Sistema (segue o formato regional do dispositivo), Métrico (kg, cm, g, ml) ou Imperial (lbs, ft/in, oz, fl oz). Todas as refeições salvas, pesos e gráficos são convertidos automaticamente ao alternar.</string>
 
     <string name="help_topic7_title">7. Metas diárias e metas automáticas com IA</string>
-    <string name="help_topic7_summary">Defina metas manuais ou deixe a IA recalcular metas com base nos seus dados corporais.</string>
-    <string name="help_topic7_body">Em Ajustes \u2192 Configurações do usuário \u2192 Metas nutricionais diárias, você pode definir objetivos para Calorias ingeridas, Proteínas, Carboidratos, Gorduras e Calorias gastas. Deixe qualquer campo vazio se preferir não acompanhar uma meta para essa métrica.\n\n\u2022 Metas automáticas (IA): Marque Metas automáticas para permitir que seu provedor de IA ativo calcule a ingestão diária recomendada e as metas de gasto ativo em exercícios a partir de Peso, Altura, Idade (Data de nascimento), Sexo e Peso desejado.\n\u2022 Atualizações automáticas: Sempre que você registrar uma nova pesagem ou editar altura, data de nascimento, sexo ou peso desejado com Metas automáticas ativadas, as metas são atualizadas automaticamente em segundo plano.\n\u2022 Histórico preservado: Atualizar metas hoje nunca altera dias passados: cada data anterior mantém as metas e o cronograma de jejum que estavam ativos naquele dia.</string>
+    <string name="help_topic7_summary">Defina o gasto basal estimado, meta diária de déficit e macros manualmente ou com IA.</string>
+    <string name="help_topic7_body">Em Ajustes \u2192 Configurações do usuário \u2192 Metas nutricionais diárias, configure seu balanço energético diário:\n\n\u2022 Gasto basal estimado: É uma estimativa (não uma meta) que combina sua taxa metabólica basal (TMB) e o movimento cotidiano fora de exercícios (NEAT + TEF, como caminhar e digerir alimentos), excluindo estritamente os treinos intencionais que você registra separadamente.\n\u2022 Meta diária de déficit: Defina seu déficit calórico diário desejado (digite 0 para o modo Manutenção). Os treinos registrados são adicionados automaticamente ao seu orçamento calórico diário acima de Gasto basal - Déficit.\n\u2022 Metas automáticas (IA): Marque Metas automáticas para permitir que seu provedor de IA ativo estime o Gasto basal, a Meta diária de déficit (0 quando estiver no ou abaixo do seu peso desejado ou quando nenhuma meta de peso estiver definida) e as metas de macros com base em Peso, Altura, Idade (Data de nascimento), Sexo, Atividade física diária e Peso desejado.\n\u2022 Histórico preservado: Atualizar metas hoje nunca altera dias passados: cada data anterior mantém as metas e o cronograma de jejum que estavam ativos naquele dia.</string>
 
     <string name="help_topic8_title">8. Timer OMAD, janelas de jejum e lembretes</string>
     <string name="help_topic8_summary">Configure o horário da refeição OMAD, janelas alimentares e alertas de pesagem.</string>
@@ -699,11 +712,11 @@
 
     <string name="help_topic9_title">9. Calendário e linha do tempo de 24 horas</string>
     <string name="help_topic9_summary">Navegue por dias passados e futuros hora a hora.</string>
-    <string name="help_topic9_body">\u2022 Aba Calendário: Veja um mês inteiro rapidamente. Os dias mostram Alimentos ingeridos (coloridos em relação à sua meta daquele dia) com Calorias gastas abaixo quando houver atividades registradas.\n\u2022 Aba Hoje (linha do tempo em tela cheia): Exibe a grade cronológica de 24 horas de hoje em altura total de tela com suas refeições, atividades, janela alimentar ou marcador OMAD e o botão + Registrar.\n\u2022 Visualização de dia do Calendário: Abrir qualquer data no Calendário (incluindo hoje) exibe uma página de dia completa com seus cartões de resumo (nutrição, peso, cronograma e Resumo diário) acima da linha do tempo de 24 horas. Você pode registrar ou lançar retroativamente refeições, atividades e pesagens para o horário atual ou qualquer data/hora passada (registros no futuro são bloqueados).\n\u2022 Datas futuras: Qualquer data de hoje em diante herda suas metas atuais e seu cronograma de jejum ativos.</string>
+    <string name="help_topic9_body">\u2022 Aba Calendário: Veja um mês inteiro rapidamente. Os dias mostram Alimentos ingeridos coloridos pelo seu balanço energético (Verde quando está no ou abaixo do orçamento, Laranja quando entra na sua zona de déficit, Vermelho quando ultrapassa seu gasto diário total) com Calorias gastas abaixo quando houver atividades registradas. Dias passados mais antigos mantêm a cor da sua instantânea original.\n\u2022 Aba Hoje (linha do tempo em tela cheia): Exibe a grade cronológica de 24 horas de hoje em altura total de tela com suas refeições, atividades, janela alimentar ou marcador OMAD e o botão + Registrar.\n\u2022 Visualização de dia do Calendário: Abrir qualquer data no Calendário (incluindo hoje) exibe uma página de dia completa com seus cartões de resumo (nutrição, peso, cronograma e Resumo diário) acima da linha do tempo de 24 horas. Você pode registrar ou lançar retroativamente refeições, atividades e pesagens para o horário atual ou qualquer data/hora passada (registros no futuro são bloqueados).\n\u2022 Datas futuras: Qualquer data de hoje em diante herda suas metas atuais e seu cronograma de jejum ativos.</string>
 
     <string name="help_topic10_title">10. Exibição, idiomas, privacidade, feedback e atualizações</string>
     <string name="help_topic10_summary">Personalize idiomas, temas, formatos, cartões do painel, feedback e atualizações.</string>
-    <string name="help_topic10_body">\u2022 Idioma e alimentos salvos: Em Ajustes \u2192 Aparência e exibição \u2192 Idioma, escolha Padrão do sistema ou qualquer um dos 12 idiomas suportados (incluindo layout RTL completo para hebraico e árabe). Ao mudar para um novo idioma, seus Alimentos salvos são traduzidos automaticamente usando seu provedor de IA ativo para que novas consultas correspondam perfeitamente, enquanto refeições e atividades registradas anteriormente permanecem no idioma original.\n\u2022 Personalizar exibição e Barra de navegação: Escolha tema Sistema / Claro / Escuro, unidades Métrico / Imperial / Sistema, relógio de 12 ou 24 horas, formato de data (Sistema, DD/MM/AAAA ou MM/DD/AAAA), ative ou desative quais cartões aparecem em Início e nas visualizações de dia do Calendário (calorias, macros, gastas/líquidas, peso, cronograma de jejum e Resumo diário) e oculte as abas Hoje e/ou Peso na Barra de navegação (quando Peso estiver oculta, toque no cartão Peso em Início para abri-la).\n\u2022 Widgets da tela inicial: Adicione qualquer um dos 5 widgets do OMADometer à tela inicial do seu celular: Resumo nutricional (3\u00D72\u20134\u00D72), Calorias e líquido (2\u00D71\u20134\u00D71), Timer de jejum (2\u00D71), Calorias e jejum (4\u00D71) ou Peso e meta (2\u00D71\u20134\u00D71). Todos os widgets acompanham automaticamente o tema Claro/Escuro e o idioma ativo do app.\n\u2022 Privacidade local: Todos os registros de refeições, fotos, pesos, Alimentos salvos, Resumos diários gerados e credenciais criptografadas ficam localmente no seu dispositivo. Nenhum banco de dados nutricional ou de peso na nuvem é usado.\n\u2022 Relatos de bugs e sugestões de recursos: Abra Ajustes \u2192 Relatar um bug / Sugerir recurso (abaixo de Ajuda) para enviar feedback diretamente pelo app, com até 3 capturas de tela opcionais, contato opcional e diagnósticos opcionais do dispositivo.\n\u2022 Atualizações: Use Verificar atualizações em Ajustes (ou a verificação automática ao abrir o app) para ver notas de lançamento no app, navegar em Ver versões anteriores quando estiver atualizado e baixar/instalar novas versões diretamente do GitHub.</string>
+    <string name="help_topic10_body">\u2022 Idioma e alimentos salvos: Em Ajustes \u2192 Aparência e exibição \u2192 Idioma, escolha Padrão do sistema ou qualquer um dos 12 idiomas suportados (incluindo layout RTL completo para hebraico e árabe). Ao mudar para um novo idioma, seus Alimentos salvos são traduzidos automaticamente usando seu provedor de IA ativo para que novas consultas correspondam perfeitamente, enquanto refeições e atividades registradas anteriormente permanecem no idioma original.\n\u2022 Personalizar exibição e Barra de navegação: Escolha tema Sistema / Claro / Escuro, unidades Métrico / Imperial / Sistema, relógio de 12 ou 24 horas, formato de data (Sistema, DD/MM/AAAA ou MM/DD/AAAA), ative ou desative quais cartões aparecem em Início e nas visualizações de dia do Calendário (calorias, gasto basal, atividade, déficit diário, macros, peso, cronograma de jejum e Resumo diário) e oculte as abas Hoje e/ou Peso na Barra de navegação (quando Peso estiver oculta, toque no cartão Peso em Início para abri-la).\n\u2022 Widgets da tela inicial: Adicione qualquer um dos 5 widgets do OMADometer à tela inicial do seu celular: Resumo nutricional (3\u00D72\u20134\u00D72), Calorias e déficit (2\u00D71\u20134\u00D71), Timer de jejum (2\u00D71), Calorias e jejum (4\u00D71) ou Peso e meta (2\u00D71\u20134\u00D71). Todos os widgets acompanham automaticamente o tema Claro/Escuro e o idioma ativo do app.\n\u2022 Privacidade local: Todos os registros de refeições, fotos, pesos, Alimentos salvos, Resumos diários gerados e credenciais criptografadas ficam localmente no seu dispositivo. Nenhum banco de dados nutricional ou de peso na nuvem é usado.\n\u2022 Relatos de bugs e sugestões de recursos: Abra Ajustes \u2192 Relatar um bug / Sugerir recurso (abaixo de Ajuda) para enviar feedback diretamente pelo app, com até 3 capturas de tela opcionais, contato opcional e diagnósticos opcionais do dispositivo.\n\u2022 Atualizações: Use Verificar atualizações em Ajustes (ou a verificação automática ao abrir o app) para ver notas de lançamento no app, navegar em Ver versões anteriores quando estiver atualizado e baixar/instalar novas versões diretamente do GitHub.</string>
 
     <!-- Lembrete de resumo diário e relatório de orientação com IA -->
     <string name="notif_daily_summary_title">Resumo diário pronto</string>

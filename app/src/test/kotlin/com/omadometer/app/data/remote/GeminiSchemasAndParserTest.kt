@@ -200,7 +200,7 @@ class GeminiSchemasAndParserTest {
                   "choices": [
                     {
                       "message": {
-                        "content": "{\"calories\":1950,\"protein_g\":155,\"carbs_g\":175,\"fat_g\":65,\"calories_burned\":350}"
+                        "content": "{\"resting_calories\":2450,\"daily_deficit_target\":500,\"protein_g\":155,\"carbs_g\":175,\"fat_g\":65}"
                       }
                     }
                   ]
@@ -220,8 +220,9 @@ class GeminiSchemasAndParserTest {
         val chatReq = server.takeRequest()
         assertEquals("/v1/chat/completions", chatReq.path)
         assertFalse(chatReq.body.readUtf8().contains("\"minimum\""))
-        assertEquals(1950, openAiTargets.calories)
-        assertEquals(350, openAiTargets.caloriesBurned)
+        assertEquals(2450, openAiTargets.restingCalories)
+        assertEquals(500, openAiTargets.dailyDeficitTarget)
+        assertEquals(1950, openAiTargets.toNutritionTargets().calories)
 
         // Claude validation + auto targets
         server.enqueue(MockResponse().setResponseCode(200).setBody("""{"data":[]}"""))
@@ -240,11 +241,11 @@ class GeminiSchemasAndParserTest {
                       "type": "tool_use",
                       "name": "submit_nutrition_result",
                       "input": {
-                        "calories": 1650,
+                        "resting_calories": 1650,
+                        "daily_deficit_target": 0,
                         "protein_g": 125,
                         "carbs_g": 145,
-                        "fat_g": 55,
-                        "calories_burned": 300
+                        "fat_g": 55
                       }
                     }
                   ]
@@ -263,8 +264,9 @@ class GeminiSchemasAndParserTest {
         )
         val claudeMsgReq = server.takeRequest()
         assertEquals("/v1/messages", claudeMsgReq.path)
-        assertEquals(1650, claudeTargets.calories)
-        assertEquals(300, claudeTargets.caloriesBurned)
+        assertEquals(1650, claudeTargets.restingCalories)
+        assertEquals(0, claudeTargets.dailyDeficitTarget)
+        assertEquals(1650, claudeTargets.toNutritionTargets().calories)
     }
 
     @Test

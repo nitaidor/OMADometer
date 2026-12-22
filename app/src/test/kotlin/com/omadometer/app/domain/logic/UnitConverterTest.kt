@@ -70,7 +70,7 @@ class UnitConverterTest {
         assertEquals("4.2 kg to lose", UnitConverter.formatRemainingWeight(74.2, 70.0, isImperial = false))
         assertEquals("650 g to lose", UnitConverter.formatRemainingWeight(70.65, 70.0, isImperial = false))
         assertEquals("Goal reached!", UnitConverter.formatRemainingWeight(70.02, 70.0, isImperial = false))
-        assertEquals("2.5 kg to gain", UnitConverter.formatRemainingWeight(67.5, 70.0, isImperial = false))
+        assertEquals("Goal reached!", UnitConverter.formatRemainingWeight(67.5, 70.0, isImperial = false))
 
         assertEquals("10 lbs to lose", UnitConverter.formatRemainingWeight(70.0 + 10.0 * UnitConverter.KG_PER_LB, 70.0, isImperial = true))
         assertEquals("8 oz to lose", UnitConverter.formatRemainingWeight(70.0 + 0.5 * UnitConverter.KG_PER_LB, 70.0, isImperial = true))

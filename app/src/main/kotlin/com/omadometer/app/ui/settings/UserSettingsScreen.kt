@@ -93,6 +93,7 @@ import com.omadometer.app.OmadApplication
 import com.omadometer.app.R
 import com.omadometer.app.data.repository.AutomaticTargetsManager
 import com.omadometer.app.domain.logic.UnitConverter
+import com.omadometer.app.domain.model.ActivityLevel
 import com.omadometer.app.domain.model.BiologicalSex
 import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.OmadMode
@@ -206,7 +207,8 @@ fun UserSettingsScreen(
     val hasAnyProfileData = profile.heightCm != null ||
         profile.birthDateIso != null ||
         profile.sex != null ||
-        profile.desiredWeightKg != null
+        profile.desiredWeightKg != null ||
+        profile.activityLevel != null
 
     var isEditingProfile by remember { mutableStateOf(false) }
     var initializedProfileMode by remember { mutableStateOf(false) }
@@ -223,6 +225,7 @@ fun UserSettingsScreen(
     var heightInchesText by remember { mutableStateOf("") }
     var birthDateIso by remember { mutableStateOf<String?>(null) }
     var selectedSex by remember { mutableStateOf<BiologicalSex?>(null) }
+    var selectedActivityLevel by remember { mutableStateOf<ActivityLevel?>(null) }
     var desiredWeightText by remember { mutableStateOf("") }
 
     fun syncProfileDraftFromSaved() {
@@ -243,6 +246,7 @@ fun UserSettingsScreen(
         }
         birthDateIso = profile.birthDateIso
         selectedSex = profile.sex
+        selectedActivityLevel = profile.activityLevel
         desiredWeightText = profile.desiredWeightKg?.let {
             UnitConverter.formatWeightValue(it, isImperial, maxDecimals = 1)
         }.orEmpty()
@@ -307,17 +311,17 @@ fun UserSettingsScreen(
         )
     }
 
-    var caloriesText by remember { mutableStateOf("") }
+    var restingText by remember { mutableStateOf("") }
+    var deficitText by remember { mutableStateOf("") }
     var proteinText by remember { mutableStateOf("") }
     var carbsText by remember { mutableStateOf("") }
     var fatText by remember { mutableStateOf("") }
-    var burnedText by remember { mutableStateOf("") }
 
-    val hasAnyTargetData = settings.targets.calories != null ||
+    val hasAnyTargetData = settings.targets.restingCalories != null ||
+        settings.targets.dailyDeficitTarget != null ||
         settings.targets.proteinGrams != null ||
         settings.targets.carbsGrams != null ||
-        settings.targets.fatGrams != null ||
-        settings.targets.caloriesBurned != null
+        settings.targets.fatGrams != null
 
     var isEditingTargets by remember { mutableStateOf(false) }
     var initializedTargetsMode by remember { mutableStateOf(false) }
@@ -330,11 +334,11 @@ fun UserSettingsScreen(
     }
 
     fun syncTargetsDraftFromSaved() {
-        caloriesText = settings.targets.calories?.toString().orEmpty()
+        restingText = settings.targets.restingCalories?.toString().orEmpty()
+        deficitText = settings.targets.dailyDeficitTarget?.toString().orEmpty()
         proteinText = settings.targets.proteinGrams?.toString().orEmpty()
         carbsText = settings.targets.carbsGrams?.toString().orEmpty()
         fatText = settings.targets.fatGrams?.toString().orEmpty()
-        burnedText = settings.targets.caloriesBurned?.toString().orEmpty()
     }
 
     LaunchedEffect(settings.targets) {
@@ -736,11 +740,30 @@ fun UserSettingsScreen(
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 ProfileReadOnlyRow(
-                                    label = stringResource(R.string.settings_calories_label),
-                                    value = settings.targets.calories?.let {
+                                    label = stringResource(R.string.settings_baseline_burn_label),
+                                    value = settings.targets.restingCalories?.let {
                                         stringResource(R.string.metric_calories_value, it.toString())
                                     } ?: notSetLabel
                                 )
+                                ProfileReadOnlyRow(
+                                    label = stringResource(R.string.settings_deficit_target_label),
+                                    value = when (val d = settings.targets.dailyDeficitTarget) {
+                                        null -> notSetLabel
+                                        0 -> stringResource(R.string.metric_maintain)
+                                        else -> stringResource(R.string.metric_calories_value, d.toString())
+                                    }
+                                )
+                                val savedResting = settings.targets.restingCalories
+                                val savedDeficit = settings.targets.dailyDeficitTarget
+                                if (savedResting != null && savedResting > 0 && savedDeficit != null) {
+                                    ProfileReadOnlyRow(
+                                        label = stringResource(R.string.settings_base_calorie_budget),
+                                        value = stringResource(
+                                            R.string.settings_base_budget_value,
+                                            (savedResting - savedDeficit).coerceAtLeast(0).toString()
+                                        )
+                                    )
+                                }
                                 ProfileReadOnlyRow(
                                     label = stringResource(R.string.metric_protein),
                                     value = settings.targets.proteinGrams?.let {
@@ -757,12 +780,6 @@ fun UserSettingsScreen(
                                     label = stringResource(R.string.metric_fat),
                                     value = settings.targets.fatGrams?.let {
                                         stringResource(R.string.metric_grams_value, it.toString())
-                                    } ?: notSetLabel
-                                )
-                                ProfileReadOnlyRow(
-                                    label = stringResource(R.string.settings_daily_burn_target),
-                                    value = settings.targets.caloriesBurned?.let {
-                                        stringResource(R.string.metric_calories_value, it.toString())
                                     } ?: notSetLabel
                                 )
 
@@ -796,27 +813,39 @@ fun UserSettingsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
 
+                        TargetNumberField(
+                            value = restingText,
+                            onValueChange = { restingText = it.filter(Char::isDigit) },
+                            label = stringResource(R.string.settings_baseline_burn_field),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_baseline_burn_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        TargetNumberField(
+                            value = deficitText,
+                            onValueChange = { deficitText = it.filter(Char::isDigit) },
+                            label = stringResource(R.string.settings_deficit_target_field),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_deficit_target_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            TargetNumberField(
-                                value = caloriesText,
-                                onValueChange = { caloriesText = it.filter(Char::isDigit) },
-                                label = stringResource(R.string.saved_chart_calories_label),
-                                modifier = Modifier.weight(1f)
-                            )
                             TargetNumberField(
                                 value = proteinText,
                                 onValueChange = { proteinText = it.filter(Char::isDigit) },
                                 label = stringResource(R.string.saved_chart_protein_label),
                                 modifier = Modifier.weight(1f)
                             )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
                             TargetNumberField(
                                 value = carbsText,
                                 onValueChange = { carbsText = it.filter(Char::isDigit) },
@@ -830,12 +859,6 @@ fun UserSettingsScreen(
                                 modifier = Modifier.weight(1f)
                             )
                         }
-                        TargetNumberField(
-                            value = burnedText,
-                            onValueChange = { burnedText = it.filter(Char::isDigit) },
-                            label = stringResource(R.string.settings_daily_burn_target_kcal),
-                            modifier = Modifier.fillMaxWidth()
-                        )
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -856,19 +879,24 @@ fun UserSettingsScreen(
                             }
                             Button(
                                 onClick = {
+                                    val resting = restingText.toIntOrNull()?.takeIf { it > 0 }
+                                    val deficit = deficitText.toIntOrNull()?.coerceAtLeast(0)
+                                    val baseBudget = resting?.let { (it - (deficit ?: 0)).coerceAtLeast(1) }
                                     val newTargets = NutritionTargets(
-                                        calories = caloriesText.toIntOrNull(),
+                                        calories = baseBudget,
                                         proteinGrams = proteinText.toIntOrNull(),
                                         carbsGrams = carbsText.toIntOrNull(),
                                         fatGrams = fatText.toIntOrNull(),
-                                        caloriesBurned = burnedText.toIntOrNull()
+                                        caloriesBurned = null,
+                                        restingCalories = resting,
+                                        dailyDeficitTarget = deficit
                                     )
                                     viewModel.updateTargets(newTargets)
-                                    val hasAnyNewTarget = newTargets.calories != null ||
+                                    val hasAnyNewTarget = newTargets.restingCalories != null ||
+                                        newTargets.dailyDeficitTarget != null ||
                                         newTargets.proteinGrams != null ||
                                         newTargets.carbsGrams != null ||
-                                        newTargets.fatGrams != null ||
-                                        newTargets.caloriesBurned != null
+                                        newTargets.fatGrams != null
                                     isEditingTargets = !hasAnyNewTarget
                                 },
                                 modifier = Modifier
@@ -881,11 +909,11 @@ fun UserSettingsScreen(
                             }
                             OutlinedButton(
                                 onClick = {
-                                    caloriesText = ""
+                                    restingText = ""
+                                    deficitText = ""
                                     proteinText = ""
                                     carbsText = ""
                                     fatText = ""
-                                    burnedText = ""
                                     viewModel.updateTargets(NutritionTargets())
                                     isEditingTargets = true
                                 },
@@ -978,6 +1006,19 @@ fun UserSettingsScreen(
                                         BiologicalSex.FEMALE -> stringResource(R.string.sex_female)
                                         null -> notSetLabel
                                     }
+                                )
+                                ProfileReadOnlyRow(
+                                    label = stringResource(R.string.profile_activity_level),
+                                    value = profile.activityLevel?.let { level ->
+                                        stringResource(
+                                            when (level) {
+                                                ActivityLevel.SEDENTARY -> R.string.activity_level_sedentary
+                                                ActivityLevel.LIGHTLY_ACTIVE -> R.string.activity_level_lightly_active
+                                                ActivityLevel.MODERATELY_ACTIVE -> R.string.activity_level_moderately_active
+                                                ActivityLevel.VERY_ACTIVE -> R.string.activity_level_very_active
+                                            }
+                                        )
+                                    } ?: notSetLabel
                                 )
                                 ProfileReadOnlyRow(
                                     label = stringResource(R.string.settings_desired_weight_label),
@@ -1108,6 +1149,80 @@ fun UserSettingsScreen(
                             }
                         }
 
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                text = stringResource(R.string.profile_activity_level),
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                            Text(
+                                text = stringResource(R.string.profile_activity_level_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            ActivityLevel.entries.forEach { level ->
+                                val isSelected = selectedActivityLevel == level
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (isSelected) {
+                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { selectedActivityLevel = level }
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = stringResource(
+                                                    when (level) {
+                                                        ActivityLevel.SEDENTARY -> R.string.activity_level_sedentary
+                                                        ActivityLevel.LIGHTLY_ACTIVE -> R.string.activity_level_lightly_active
+                                                        ActivityLevel.MODERATELY_ACTIVE -> R.string.activity_level_moderately_active
+                                                        ActivityLevel.VERY_ACTIVE -> R.string.activity_level_very_active
+                                                    }
+                                                ),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                                color = if (isSelected) {
+                                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                                } else {
+                                                    MaterialTheme.colorScheme.onSurface
+                                                }
+                                            )
+                                            Text(
+                                                text = stringResource(
+                                                    when (level) {
+                                                        ActivityLevel.SEDENTARY -> R.string.activity_level_sedentary_desc
+                                                        ActivityLevel.LIGHTLY_ACTIVE -> R.string.activity_level_lightly_active_desc
+                                                        ActivityLevel.MODERATELY_ACTIVE -> R.string.activity_level_moderately_active_desc
+                                                        ActivityLevel.VERY_ACTIVE -> R.string.activity_level_very_active_desc
+                                                    }
+                                                ),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = if (isSelected) {
+                                                    MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                                                } else {
+                                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                                }
+                                            )
+                                        }
+                                        androidx.compose.material3.RadioButton(
+                                            selected = isSelected,
+                                            onClick = { selectedActivityLevel = level }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
                         val weightUnitStr = UnitConverter.weightUnitLabel(context, isImperial)
                         OutlinedTextField(
                             value = desiredWeightText,
@@ -1171,6 +1286,7 @@ fun UserSettingsScreen(
                                             heightCm = resolvedHeightCm,
                                             birthDateIso = birthDateIso,
                                             sex = selectedSex,
+                                            activityLevel = selectedActivityLevel,
                                             desiredWeightKg = resolvedDesiredKg
                                         )
                                     )

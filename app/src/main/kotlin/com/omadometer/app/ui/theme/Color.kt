@@ -54,3 +54,11 @@ val CarbsAccent = Color(0xFFE68A00)
 val FatAccent = Color(0xFFD8436B)
 val WindowBandLight = Color(0x3314B8A6)
 val WindowBandBorder = Color(0xFF0E6B63)
+
+// Energy balance bar and deficit status colors
+val EnergyBarBlue = Color(0xFF0091EA)
+val EnergyBarGreen = Color(0xFF2E9E47)
+val EnergyBarOrange = Color(0xFFEF6C00)
+val EnergyBarRed = Color(0xFFD32F2F)
+val EnergyBarGrayLight = Color(0xFFBFCBC8)
+val EnergyBarGrayDark = Color(0xFF4B5754)

@@ -42,8 +42,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omadometer.app.R
+import com.omadometer.app.domain.logic.DeficitStatus
+import com.omadometer.app.domain.logic.EnergyBalanceCalculator
 import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.ui.components.BurnAccent
+import com.omadometer.app.ui.theme.EnergyBarOrange
 import com.omadometer.app.util.DateTimeFormatters
 import java.time.LocalDate
 import java.time.YearMonth
@@ -209,11 +212,28 @@ private fun CalendarDayCell(
 ) {
     val hasMeals = (summary?.mealCount ?: 0) > 0
     val hasBurn = (summary?.totalCaloriesBurned ?: 0.0) > 0.0
-    val target = summary?.targetCalories
-    val overTarget = hasMeals && target != null && target > 0 && (summary?.totalCalories ?: 0.0) > target
+    val resting = summary?.restingCalories?.takeIf { it > 0 }
+    val dynamicResult = if (hasMeals && resting != null && summary != null) {
+        EnergyBalanceCalculator.compute(
+            restingCalories = resting,
+            dailyDeficitTarget = summary.dailyDeficitTarget,
+            eatenCalories = summary.totalCalories,
+            activityCalories = summary.totalCaloriesBurned
+        )
+    } else {
+        null
+    }
+    val legacyTarget = summary?.targetCalories
+    val legacyOverTarget = hasMeals && dynamicResult == null && legacyTarget != null && legacyTarget > 0 &&
+        (summary?.totalCalories ?: 0.0) > legacyTarget
 
     val bgColor = when {
-        hasMeals && overTarget -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f)
+        dynamicResult != null -> when (dynamicResult.deficitStatus) {
+            DeficitStatus.ON_TARGET_GREEN -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+            DeficitStatus.PARTIAL_DEFICIT_ORANGE -> EnergyBarOrange.copy(alpha = 0.24f)
+            DeficitStatus.GAINING_RED -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f)
+        }
+        hasMeals && legacyOverTarget -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f)
         hasMeals -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
         hasBurn -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f)
         isToday -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
@@ -259,10 +279,14 @@ private fun CalendarDayCell(
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Clip,
-                    color = if (overTarget) {
-                        MaterialTheme.colorScheme.onErrorContainer
-                    } else {
-                        MaterialTheme.colorScheme.onPrimaryContainer
+                    color = when {
+                        dynamicResult != null -> when (dynamicResult.deficitStatus) {
+                            DeficitStatus.ON_TARGET_GREEN -> MaterialTheme.colorScheme.onPrimaryContainer
+                            DeficitStatus.PARTIAL_DEFICIT_ORANGE -> EnergyBarOrange
+                            DeficitStatus.GAINING_RED -> MaterialTheme.colorScheme.onErrorContainer
+                        }
+                        legacyOverTarget -> MaterialTheme.colorScheme.onErrorContainer
+                        else -> MaterialTheme.colorScheme.onPrimaryContainer
                     }
                 )
             }

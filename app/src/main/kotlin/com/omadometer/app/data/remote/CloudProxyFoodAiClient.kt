@@ -1,5 +1,6 @@
 package com.omadometer.app.data.remote
 
+import com.omadometer.app.domain.model.ActivityLevel
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.AppLanguage
@@ -224,6 +225,7 @@ class CloudProxyFoodAiClient(
         heightCm: Double,
         currentWeightKg: Double,
         desiredWeightKg: Double?,
+        activityLevel: ActivityLevel,
         provider: AiProvider
     ): AutoTargetsDto {
         val payload = buildJsonObject {
@@ -231,6 +233,7 @@ class CloudProxyFoodAiClient(
             put("age_years", ageYears)
             put("height_cm", heightCm)
             put("current_weight_kg", currentWeightKg)
+            put("activity_level", activityLevel.wireName)
             if (desiredWeightKg != null) put("desired_weight_kg", desiredWeightKg)
         }
         return executeTask("/ai/auto-targets", apiKey, payload)

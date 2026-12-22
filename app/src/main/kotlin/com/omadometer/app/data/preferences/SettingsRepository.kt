@@ -13,6 +13,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.omadometer.app.data.remote.CloudProxyFoodAiClient
 import com.omadometer.app.data.security.ApiKeyCrypto
 import com.omadometer.app.data.security.SecretCipher
+import com.omadometer.app.domain.model.ActivityLevel
 import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
@@ -156,11 +157,15 @@ class SettingsRepository(
         val TARGET_CARBS = intPreferencesKey("target_carbs")
         val TARGET_FAT = intPreferencesKey("target_fat")
         val TARGET_CALORIES_BURNED = intPreferencesKey("target_calories_burned")
+        val TARGET_RESTING_CALORIES = intPreferencesKey("target_resting_calories")
+        val TARGET_DAILY_DEFICIT = intPreferencesKey("target_daily_deficit")
         val SHOW_CALORIES = booleanPreferencesKey("show_calories")
+        val SHOW_BASELINE = booleanPreferencesKey("show_baseline")
+        val SHOW_ACTIVITY = booleanPreferencesKey("show_activity")
+        val SHOW_DAILY_DEFICIT = booleanPreferencesKey("show_daily_deficit")
         val SHOW_PROTEIN = booleanPreferencesKey("show_protein")
         val SHOW_CARBS = booleanPreferencesKey("show_carbs")
         val SHOW_FAT = booleanPreferencesKey("show_fat")
-        val SHOW_CALORIES_BURNED = booleanPreferencesKey("show_calories_burned")
         val SHOW_WEIGHT_GOAL = booleanPreferencesKey("show_weight_goal")
         val SHOW_FASTING_SCHEDULE = booleanPreferencesKey("show_fasting_schedule")
         val SHOW_DAILY_SUMMARY = booleanPreferencesKey("show_daily_summary")
@@ -174,6 +179,7 @@ class SettingsRepository(
         val USER_BIRTH_DATE_ISO = stringPreferencesKey("user_birth_date_iso")
         val USER_SEX = stringPreferencesKey("user_sex")
         val USER_DESIRED_WEIGHT_KG = doublePreferencesKey("user_desired_weight_kg")
+        val USER_ACTIVITY_LEVEL = stringPreferencesKey("user_activity_level")
         val AUTOMATIC_TARGETS_ENABLED = booleanPreferencesKey("automatic_targets_enabled")
         val OMAD_SCHEDULE_JSON = stringPreferencesKey("omad_schedule_json")
         val PORTION_VIEW_MODE = stringPreferencesKey("portion_view_mode")
@@ -394,16 +400,20 @@ class SettingsRepository(
             setOrRemoveInt(prefs, Keys.TARGET_CARBS, targets.carbsGrams)
             setOrRemoveInt(prefs, Keys.TARGET_FAT, targets.fatGrams)
             setOrRemoveInt(prefs, Keys.TARGET_CALORIES_BURNED, targets.caloriesBurned)
+            setOrRemoveInt(prefs, Keys.TARGET_RESTING_CALORIES, targets.restingCalories)
+            setOrRemoveInt(prefs, Keys.TARGET_DAILY_DEFICIT, targets.dailyDeficitTarget)
         }
     }
 
     suspend fun updateDashboardVisibility(config: DashboardVisibilityConfig) {
         dataStore.edit { prefs ->
             prefs[Keys.SHOW_CALORIES] = config.showCalories
+            prefs[Keys.SHOW_BASELINE] = config.showBaseline
+            prefs[Keys.SHOW_ACTIVITY] = config.showActivity
+            prefs[Keys.SHOW_DAILY_DEFICIT] = config.showDailyDeficit
             prefs[Keys.SHOW_PROTEIN] = config.showProtein
             prefs[Keys.SHOW_CARBS] = config.showCarbs
             prefs[Keys.SHOW_FAT] = config.showFat
-            prefs[Keys.SHOW_CALORIES_BURNED] = config.showCaloriesBurned
             prefs[Keys.SHOW_WEIGHT_GOAL] = config.showWeightGoal
             prefs[Keys.SHOW_FASTING_SCHEDULE] = config.showFastingSchedule
             prefs[Keys.SHOW_DAILY_SUMMARY] = config.showDailySummary
@@ -442,6 +452,11 @@ class SettingsRepository(
             } else {
                 prefs.remove(Keys.USER_SEX)
             }
+            if (profile.activityLevel != null) {
+                prefs[Keys.USER_ACTIVITY_LEVEL] = profile.activityLevel.wireName
+            } else {
+                prefs.remove(Keys.USER_ACTIVITY_LEVEL)
+            }
             setOrRemoveDouble(prefs, Keys.USER_DESIRED_WEIGHT_KG, profile.desiredWeightKg)
             prefs[Keys.AUTOMATIC_TARGETS_ENABLED] = profile.automaticTargetsEnabled
         }
@@ -476,15 +491,19 @@ class SettingsRepository(
             proteinGrams = prefs[Keys.TARGET_PROTEIN],
             carbsGrams = prefs[Keys.TARGET_CARBS],
             fatGrams = prefs[Keys.TARGET_FAT],
-            caloriesBurned = prefs[Keys.TARGET_CALORIES_BURNED]
+            caloriesBurned = prefs[Keys.TARGET_CALORIES_BURNED],
+            restingCalories = prefs[Keys.TARGET_RESTING_CALORIES],
+            dailyDeficitTarget = prefs[Keys.TARGET_DAILY_DEFICIT]
         )
 
         val visibility = DashboardVisibilityConfig(
             showCalories = prefs[Keys.SHOW_CALORIES] ?: true,
+            showBaseline = prefs[Keys.SHOW_BASELINE] ?: true,
+            showActivity = prefs[Keys.SHOW_ACTIVITY] ?: true,
+            showDailyDeficit = prefs[Keys.SHOW_DAILY_DEFICIT] ?: true,
             showProtein = prefs[Keys.SHOW_PROTEIN] ?: true,
             showCarbs = prefs[Keys.SHOW_CARBS] ?: true,
             showFat = prefs[Keys.SHOW_FAT] ?: true,
-            showCaloriesBurned = prefs[Keys.SHOW_CALORIES_BURNED] ?: true,
             showWeightGoal = prefs[Keys.SHOW_WEIGHT_GOAL] ?: true,
             showFastingSchedule = prefs[Keys.SHOW_FASTING_SCHEDULE] ?: true,
             showDailySummary = prefs[Keys.SHOW_DAILY_SUMMARY] ?: true,
@@ -511,11 +530,14 @@ class SettingsRepository(
         val userSex = prefs[Keys.USER_SEX]
             ?.let { raw -> runCatching { BiologicalSex.valueOf(raw) }.getOrNull() }
 
+        val userActivityLevel = ActivityLevel.fromWireName(prefs[Keys.USER_ACTIVITY_LEVEL])
+
         val userProfile = UserProfileConfig(
             heightCm = prefs[Keys.USER_HEIGHT_CM],
             birthDateIso = prefs[Keys.USER_BIRTH_DATE_ISO],
             sex = userSex,
             desiredWeightKg = prefs[Keys.USER_DESIRED_WEIGHT_KG],
+            activityLevel = userActivityLevel,
             automaticTargetsEnabled = prefs[Keys.AUTOMATIC_TARGETS_ENABLED] ?: false
         )
 

@@ -54,6 +54,8 @@ class AutomaticTargetsManager(
             ?: return@withLock AutoTargetsResult.MissingProfile(listOf(ctx.getString(R.string.profile_field_dob)))
         val heightCm = profile.heightCm!!
         val sex = profile.sex!!
+        val activityLevel = profile.activityLevel
+            ?: return@withLock AutoTargetsResult.MissingProfile(listOf(ctx.getString(R.string.profile_activity_level)))
         val currentWeightKg = latestWeightKg!!
 
         val activeKeyPair = settingsRepository.getActiveApiKeyWithProvider()
@@ -71,6 +73,7 @@ class AutomaticTargetsManager(
                 heightCm = heightCm,
                 currentWeightKg = currentWeightKg,
                 desiredWeightKg = profile.desiredWeightKg,
+                activityLevel = activityLevel,
                 provider = provider
             )
             syncActiveKeyStatus(null, null)
@@ -163,6 +166,9 @@ class AutomaticTargetsManager(
             }
             if (profile.sex == null) {
                 add(context?.getString(R.string.profile_field_sex) ?: "Sex")
+            }
+            if (profile.activityLevel == null) {
+                add(context?.getString(R.string.profile_activity_level) ?: "Daily Lifestyle Activity")
             }
         }
     }

@@ -12,6 +12,7 @@ import com.omadometer.app.data.remote.GeminiApiException
 import com.omadometer.app.data.remote.GeminiErrorKind
 import com.omadometer.app.data.remote.PhotoMealScanDto
 import com.omadometer.app.data.remote.TextBatchMealDto
+import com.omadometer.app.domain.model.ActivityLevel
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.AppLanguage
@@ -87,6 +88,7 @@ class FoodTranslationRepositoryTest {
             heightCm: Double,
             currentWeightKg: Double,
             desiredWeightKg: Double?,
+            activityLevel: ActivityLevel,
             provider: AiProvider
         ): AutoTargetsDto = error("Unused in test")
 

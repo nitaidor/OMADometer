@@ -95,9 +95,27 @@ object DailySummaryContextBuilder {
         val fastHours = computeFastHoursBeforeFirstMeal(lastMealBeforeTarget, targetDayMeals, targetDate)
         val adherence = computeEatingWindowAdherence(targetScheduleAndTargets, targetDayMeals)
 
-        // Seven-day logged averages (only counting days with >=1 meal for intake, >=1 activity for burn)
+        // Seven-day logged averages (only counting days with >=1 meal for intake, >=1 activity for burn, dynamic baseline days for deficit)
         val mealDayTotals = mealsByDate.values.map { computeMealListTotals(it) }
         val activityDayBurns = activitiesByDate.values.map { list -> list.sumOf { it.caloriesBurned.coerceAtLeast(0.0) } }
+        val dynamicDeficits = buildList {
+            var c = windowStart
+            while (!c.isAfter(targetDate)) {
+                val dIso = c.toString()
+                val dayMeals = mealsByDate[dIso].orEmpty()
+                val dayActivities = activitiesByDate[dIso].orEmpty()
+                if (dayMeals.isNotEmpty() || dayActivities.isNotEmpty()) {
+                    val dayTargets = resolveScheduleAndTargets(dIso, input)?.targets
+                    if (dayTargets?.hasDynamicEnergyModel == true) {
+                        val totals = computeDayTotals(dayMeals, dayActivities)
+                        EnergyBalanceCalculator.compute(dayTargets, totals.calories, totals.burned)?.let {
+                            add(it.actualDeficit)
+                        }
+                    }
+                }
+                c = c.plusDays(1)
+            }
+        }
 
         val payload = buildJsonObject {
             put("target_date", targetDateIso)
@@ -114,7 +132,7 @@ object DailySummaryContextBuilder {
                 put("has_weigh_in", hasTargetWeighIn)
                 put("schedule", buildScheduleJson(targetScheduleAndTargets))
                 put("targets", buildTargetsJson(targetScheduleAndTargets?.targets))
-                put("totals", buildDayTotalsJson(targetTotals))
+                put("totals", buildDayTotalsJson(targetTotals, targetScheduleAndTargets?.targets))
                 put("target_deltas", buildTargetDeltasJson(targetTotals, targetScheduleAndTargets?.targets))
                 putNullableDouble("fast_hours_before_first_meal", fastHours?.let { round1(it) })
                 putNullableString("eating_window_adherence", adherence)
@@ -140,8 +158,12 @@ object DailySummaryContextBuilder {
                     mealDayTotals.takeIf { it.isNotEmpty() }?.let { list -> round1(list.sumOf { it.fat } / list.size) }
                 )
                 putNullableDouble(
-                    "avg_daily_calories_burned_on_logged_days",
+                    "avg_daily_activity_burned_on_logged_days",
                     activityDayBurns.takeIf { it.isNotEmpty() }?.let { list -> round1(list.sum() / list.size) }
+                )
+                putNullableDouble(
+                    "avg_daily_actual_deficit_on_dynamic_days",
+                    dynamicDeficits.takeIf { it.isNotEmpty() }?.let { list -> round1(list.sum() / list.size) }
                 )
 
                 put("days", buildJsonArray {
@@ -158,7 +180,7 @@ object DailySummaryContextBuilder {
                                 put("is_target_day", cursor == targetDate)
                                 put("schedule", buildScheduleJson(daySched))
                                 put("targets", buildTargetsJson(daySched?.targets))
-                                put("totals", buildDayTotalsJson(dayTotals))
+                                put("totals", buildDayTotalsJson(dayTotals, daySched?.targets))
                                 put("meals", buildMealsArray(dayMeals, input.isImperial))
                                 put("activities", buildActivitiesArray(dayActivities))
                             })
@@ -192,6 +214,7 @@ object DailySummaryContextBuilder {
         // Strictly send computed integer age as of targetDate, NEVER birthDateIso.
         val ageYears = UnitConverter.computeAgeYears(profile.birthDateIso, today = targetDate)
         putNullableString("biological_sex", profile.sex?.displayName)
+        putNullableString("activity_level", profile.activityLevel?.wireName)
         putNullableInt("age_years", ageYears)
         putNullableDouble("height_cm", profile.heightCm?.let { round1(it) })
         putNullableString("height_display", profile.heightCm?.let { UnitConverter.formatHeight(it, isImperial) })
@@ -260,11 +283,32 @@ object DailySummaryContextBuilder {
     }
 
     private fun buildTargetsJson(targets: NutritionTargets?): JsonObject = buildJsonObject {
-        putNullableInt("calories", targets?.calories)
-        putNullableInt("protein_g", targets?.proteinGrams)
-        putNullableInt("carbs_g", targets?.carbsGrams)
-        putNullableInt("fat_g", targets?.fatGrams)
-        putNullableInt("calories_burned", targets?.caloriesBurned)
+        when {
+            targets?.hasDynamicEnergyModel == true -> {
+                put("model", "dynamic_energy_balance")
+                putNullableInt("baseline_burn_kcal", targets.restingCalories)
+                putNullableInt("daily_deficit_target_kcal", targets.dailyDeficitTarget)
+                putNullableInt("protein_g", targets.proteinGrams)
+                putNullableInt("carbs_g", targets.carbsGrams)
+                putNullableInt("fat_g", targets.fatGrams)
+            }
+            targets?.isLegacyOnly == true -> {
+                put("model", "legacy_static")
+                putNullableInt("calorie_target_kcal", targets.calories)
+                putNullableInt("protein_g", targets.proteinGrams)
+                putNullableInt("carbs_g", targets.carbsGrams)
+                putNullableInt("fat_g", targets.fatGrams)
+                putNullableInt("legacy_activity_burn_target_kcal", targets.caloriesBurned)
+            }
+            else -> {
+                put("model", "unset")
+                put("baseline_burn_kcal", JsonNull)
+                put("daily_deficit_target_kcal", JsonNull)
+                putNullableInt("protein_g", targets?.proteinGrams)
+                putNullableInt("carbs_g", targets?.carbsGrams)
+                putNullableInt("fat_g", targets?.fatGrams)
+            }
+        }
     }
 
     private data class DayTotals(
@@ -273,9 +317,7 @@ object DailySummaryContextBuilder {
         val carbs: Double,
         val fat: Double,
         val burned: Double
-    ) {
-        val net: Double get() = calories - burned
-    }
+    )
 
     private fun computeMealListTotals(meals: List<MealWithItems>): DayTotals {
         var cal = 0.0
@@ -300,21 +342,38 @@ object DailySummaryContextBuilder {
         return mealTotals.copy(burned = burned)
     }
 
-    private fun buildDayTotalsJson(totals: DayTotals): JsonObject = buildJsonObject {
+    private fun buildDayTotalsJson(totals: DayTotals, targets: NutritionTargets?): JsonObject = buildJsonObject {
         put("calories_eaten", round1(totals.calories))
         put("protein_g", round1(totals.protein))
         put("carbs_g", round1(totals.carbs))
         put("fat_g", round1(totals.fat))
-        put("calories_burned", round1(totals.burned))
-        put("net_calories", round1(totals.net))
+        put("activity_burned_kcal", round1(totals.burned))
+        val energy = targets?.let { EnergyBalanceCalculator.compute(it, totals.calories, totals.burned) }
+        if (energy != null) {
+            put("total_daily_burn_kcal", round1(energy.totalDailyBurn))
+            put("calorie_budget_kcal", round1(energy.calorieBudget))
+            put("actual_deficit_kcal", round1(energy.actualDeficit))
+        }
     }
 
     private fun buildTargetDeltasJson(totals: DayTotals, targets: NutritionTargets?): JsonObject = buildJsonObject {
-        putNullableDouble("calories_diff", targets?.calories?.let { round1(totals.calories - it) })
+        if (targets?.hasDynamicEnergyModel == true) {
+            val energy = EnergyBalanceCalculator.compute(targets, totals.calories, totals.burned)
+            putNullableDouble("calories_vs_budget_diff", energy?.let { round1(totals.calories - it.calorieBudget) })
+            putNullableDouble(
+                "deficit_vs_target_diff",
+                if (energy != null && targets.dailyDeficitTarget != null) {
+                    round1(energy.actualDeficit - targets.dailyDeficitTarget)
+                } else {
+                    null
+                }
+            )
+        } else if (targets?.isLegacyOnly == true) {
+            putNullableDouble("calories_diff", targets.calories?.let { round1(totals.calories - it) })
+        }
         putNullableDouble("protein_g_diff", targets?.proteinGrams?.let { round1(totals.protein - it) })
         putNullableDouble("carbs_g_diff", targets?.carbsGrams?.let { round1(totals.carbs - it) })
         putNullableDouble("fat_g_diff", targets?.fatGrams?.let { round1(totals.fat - it) })
-        putNullableDouble("calories_burned_diff", targets?.caloriesBurned?.let { round1(totals.burned - it) })
     }
 
     private fun buildMealsArray(meals: List<MealWithItems>, isImperial: Boolean): JsonArray = buildJsonArray {

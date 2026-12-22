@@ -5,6 +5,7 @@ import com.omadometer.app.data.local.MealEntity
 import com.omadometer.app.data.local.MealItemEntity
 import com.omadometer.app.data.local.MealWithItems
 import com.omadometer.app.data.local.WeighInEntity
+import com.omadometer.app.domain.model.ActivityLevel
 import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.domain.model.BiologicalSex
 import com.omadometer.app.domain.model.DayScheduleAndTargets
@@ -124,27 +125,41 @@ class DailySummaryContextBuilderTest {
                 ),
                 recentWeighInsUpToTarget = weighIns,
                 snapshotsInWindow = mapOf(
+                    "2026-12-09" to DayScheduleAndTargets(
+                        dateIso = "2026-12-09",
+                        mode = OmadMode.SINGLE_MEAL_TIME,
+                        startMinutesOfDay = 17 * 60,
+                        endMinutesOfDay = null,
+                        targets = NutritionTargets(
+                            calories = 1800,
+                            proteinGrams = 140,
+                            carbsGrams = 160,
+                            fatGrams = 55,
+                            caloriesBurned = 300
+                        )
+                    ),
                     "2026-12-10" to DayScheduleAndTargets(
                         dateIso = "2026-12-10",
                         mode = OmadMode.EATING_WINDOW,
                         startMinutesOfDay = 16 * 60,
                         endMinutesOfDay = 19 * 60,
                         targets = NutritionTargets(
-                            calories = 1800,
+                            restingCalories = 2100,
+                            dailyDeficitTarget = 500,
                             proteinGrams = 150,
                             carbsGrams = 150,
-                            fatGrams = 60,
-                            caloriesBurned = 300
+                            fatGrams = 60
                         )
                     )
                 ),
                 liveScheduleForToday = OmadScheduleConfig(mode = OmadMode.OFF),
-                liveTargetsForToday = NutritionTargets(calories = 5000),
+                liveTargetsForToday = NutritionTargets(restingCalories = 5000, dailyDeficitTarget = 0),
                 userProfile = UserProfileConfig(
                     heightCm = 180.0,
                     birthDateIso = "1996-05-01",
                     sex = BiologicalSex.MALE,
-                    desiredWeightKg = 80.0
+                    desiredWeightKg = 80.0,
+                    activityLevel = ActivityLevel.LIGHTLY_ACTIVE
                 ),
                 isImperial = false,
                 targetLanguage = AppLanguage.EN
@@ -164,14 +179,26 @@ class DailySummaryContextBuilderTest {
         val root = Json.parseToJsonElement(jsonStr).jsonObject
         assertEquals("2026-12-10", root["target_date"]!!.jsonPrimitive.content)
         assertEquals(30, root["profile"]!!.jsonObject["age_years"]!!.jsonPrimitive.int)
+        assertEquals("LIGHTLY_ACTIVE", root["profile"]!!.jsonObject["activity_level"]!!.jsonPrimitive.content)
+        assertFalse("net_calories must not be emitted", jsonStr.contains("net_calories"))
 
         val targetSummary = root["target_day_summary"]!!.jsonObject
         assertEquals(23.0, targetSummary["fast_hours_before_first_meal"]!!.jsonPrimitive.double, 0.01)
+        assertEquals("dynamic_energy_balance", targetSummary["targets"]!!.jsonObject["model"]!!.jsonPrimitive.content)
         assertEquals(1600.0, targetSummary["totals"]!!.jsonObject["calories_eaten"]!!.jsonPrimitive.double, 0.01)
-        assertEquals(350.0, targetSummary["totals"]!!.jsonObject["calories_burned"]!!.jsonPrimitive.double, 0.01)
-        assertEquals(1250.0, targetSummary["totals"]!!.jsonObject["net_calories"]!!.jsonPrimitive.double, 0.01)
-        assertEquals(-200.0, targetSummary["target_deltas"]!!.jsonObject["calories_diff"]!!.jsonPrimitive.double, 0.01)
+        assertEquals(350.0, targetSummary["totals"]!!.jsonObject["activity_burned_kcal"]!!.jsonPrimitive.double, 0.01)
+        assertEquals(2450.0, targetSummary["totals"]!!.jsonObject["total_daily_burn_kcal"]!!.jsonPrimitive.double, 0.01)
+        assertEquals(1950.0, targetSummary["totals"]!!.jsonObject["calorie_budget_kcal"]!!.jsonPrimitive.double, 0.01)
+        assertEquals(850.0, targetSummary["totals"]!!.jsonObject["actual_deficit_kcal"]!!.jsonPrimitive.double, 0.01)
+        assertEquals(-350.0, targetSummary["target_deltas"]!!.jsonObject["calories_vs_budget_diff"]!!.jsonPrimitive.double, 0.01)
+        assertEquals(350.0, targetSummary["target_deltas"]!!.jsonObject["deficit_vs_target_diff"]!!.jsonPrimitive.double, 0.01)
         assertTrue(targetSummary["eating_window_adherence"]!!.jsonPrimitive.content.contains("inside eating window"))
+
+        // Mixed 7-day window: older day preserves legacy_static without fabricating deficit
+        val days = root["seven_day_context"]!!.jsonObject["days"]!!.jsonArray
+        val legacyDay = days.first { it.jsonObject["date"]!!.jsonPrimitive.content == "2026-12-09" }.jsonObject
+        assertEquals("legacy_static", legacyDay["targets"]!!.jsonObject["model"]!!.jsonPrimitive.content)
+        assertFalse(legacyDay["totals"]!!.jsonObject.containsKey("actual_deficit_kcal"))
 
         val weighInHistory = root["weigh_in_history_up_to_target"]!!.jsonArray
         assertEquals(30, weighInHistory.size)
@@ -181,6 +208,7 @@ class DailySummaryContextBuilderTest {
         val sevenDay = root["seven_day_context"]!!.jsonObject
         assertEquals(2, sevenDay["logged_meal_days_count"]!!.jsonPrimitive.int)
         assertEquals(1400.0, sevenDay["avg_daily_calories_eaten_on_logged_days"]!!.jsonPrimitive.double, 0.01)
+        assertEquals(850.0, sevenDay["avg_daily_actual_deficit_on_dynamic_days"]!!.jsonPrimitive.double, 0.01)
     }
 
     @Test

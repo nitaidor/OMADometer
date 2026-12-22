@@ -1,16 +1,20 @@
 package com.omadometer.app.ui.components
 
 import android.content.Context
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -47,6 +51,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -54,7 +59,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -64,18 +72,29 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.omadometer.app.R
 import com.omadometer.app.data.local.ActivityEntity
 import com.omadometer.app.data.local.MealWithItems
 import com.omadometer.app.data.repository.MealRepository
+import com.omadometer.app.domain.logic.DeficitStatus
+import com.omadometer.app.domain.logic.EnergyBalanceCalculator
+import com.omadometer.app.domain.logic.EnergyBalanceResult
+import com.omadometer.app.domain.logic.EnergyBarSegments
 import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.domain.model.DashboardVisibilityConfig
 import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.NutritionTotals
 import com.omadometer.app.domain.model.TimeFormatPreference
 import com.omadometer.app.ui.theme.CarbsAccent
+import com.omadometer.app.ui.theme.EnergyBarBlue
+import com.omadometer.app.ui.theme.EnergyBarGrayDark
+import com.omadometer.app.ui.theme.EnergyBarGrayLight
+import com.omadometer.app.ui.theme.EnergyBarGreen
+import com.omadometer.app.ui.theme.EnergyBarOrange
+import com.omadometer.app.ui.theme.EnergyBarRed
 import com.omadometer.app.ui.theme.FatAccent
 import com.omadometer.app.ui.theme.ProteinAccent
 import com.omadometer.app.util.AppLocaleHelper
@@ -89,21 +108,64 @@ import kotlin.math.roundToInt
 
 val BurnAccent = Color(0xFFFF7043)
 
-fun formatSignedNetCalories(eaten: Double, burned: Double): String {
-    val netRounded = (eaten - burned).roundToInt()
-    return when {
-        netRounded > 0 -> "+$netRounded kcal"
-        netRounded < 0 -> "$netRounded kcal"
-        else -> "0 kcal"
-    }
+fun deficitStatusColor(status: DeficitStatus): Color = when (status) {
+    DeficitStatus.ON_TARGET_GREEN -> EnergyBarGreen
+    DeficitStatus.PARTIAL_DEFICIT_ORANGE -> EnergyBarOrange
+    DeficitStatus.GAINING_RED -> EnergyBarRed
 }
 
-fun formatSignedNetCalories(context: Context, eaten: Double, burned: Double): String {
-    val netRounded = (eaten - burned).roundToInt()
-    return when {
-        netRounded > 0 -> context.getString(R.string.metric_net_signed_positive, netRounded)
-        netRounded < 0 -> context.getString(R.string.metric_net_signed_negative, netRounded)
-        else -> context.getString(R.string.metric_net_zero)
+@Composable
+fun EnergyBalanceBar(
+    segments: EnergyBarSegments?,
+    modifier: Modifier = Modifier
+) {
+    val isDarkSurface = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val grayColor = if (isDarkSurface) EnergyBarGrayDark else EnergyBarGrayLight
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(8.dp)
+            .clip(RoundedCornerShape(4.dp))
+    ) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+
+        if (segments == null) {
+            drawRect(color = grayColor.copy(alpha = 0.35f), size = size)
+            return@Canvas
+        }
+
+        if (segments.isAllRed) {
+            drawRect(color = EnergyBarRed, size = size)
+            return@Canvas
+        }
+
+        val ordered = buildList {
+            if (segments.blueFraction > 0f) add(EnergyBarBlue to segments.blueFraction)
+            if (segments.grayFraction > 0f) add(grayColor to segments.grayFraction)
+            if (segments.orangeFraction > 0f) add(EnergyBarOrange to segments.orangeFraction)
+            if (segments.greenFraction > 0f) add(EnergyBarGreen to segments.greenFraction)
+        }
+        val totalFraction = ordered.sumOf { it.second.toDouble() }.toFloat().coerceAtLeast(0.0001f)
+        if (!isRtl) {
+            var x = 0f
+            ordered.forEachIndexed { idx, (color, frac) ->
+                val segW = if (idx == ordered.lastIndex) (w - x).coerceAtLeast(0f) else (w * (frac / totalFraction))
+                drawRect(color = color, topLeft = Offset(x, 0f), size = Size(segW, h))
+                x += segW
+            }
+        } else {
+            var rightX = w
+            ordered.forEachIndexed { idx, (color, frac) ->
+                val segW = if (idx == ordered.lastIndex) rightX.coerceAtLeast(0f) else (w * (frac / totalFraction))
+                val leftX = (rightX - segW).coerceAtLeast(0f)
+                drawRect(color = color, topLeft = Offset(leftX, 0f), size = Size(segW, h))
+                rightX = leftX
+            }
+        }
     }
 }
 
@@ -114,11 +176,13 @@ fun DailyNutritionSummaryCard(
     visibility: DashboardVisibilityConfig,
     modifier: Modifier = Modifier,
     caloriesBurned: Double = 0.0,
+    isLegacyDay: Boolean = false,
     unsetTargetSubtitle: String = stringResource(R.string.metric_for_this_date),
     onMissingTargetClick: (() -> Unit)? = null
 ) {
-    val anyVisible = visibility.showCalories || visibility.showProtein ||
-        visibility.showCarbs || visibility.showFat || visibility.showCaloriesBurned
+    val anyVisible = visibility.showCalories ||
+        visibility.showBaseline || visibility.showActivity || visibility.showDailyDeficit ||
+        visibility.showProtein || visibility.showCarbs || visibility.showFat
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -138,61 +202,348 @@ fun DailyNutritionSummaryCard(
                 return@Column
             }
 
+            if (isLegacyDay) {
+                if (visibility.showCalories) {
+                    CaloriesHeadlineSection(
+                        consumedKcal = consumed.calories,
+                        targetKcal = targets.calories,
+                        unsetTargetSubtitle = unsetTargetSubtitle,
+                        onMissingTargetClick = onMissingTargetClick
+                    )
+                }
+                MacroRowSection(
+                    consumed = consumed,
+                    targets = targets,
+                    visibility = visibility
+                )
+                if (visibility.showActivity) {
+                    LegacyActivitySummarySection(
+                        burnedKcal = caloriesBurned,
+                        burnedTargetKcal = targets.caloriesBurned
+                    )
+                }
+                return@Column
+            }
+
+            val energy = EnergyBalanceCalculator.compute(
+                targets = targets,
+                eatenCalories = consumed.calories,
+                activityCalories = caloriesBurned
+            )
+
             if (visibility.showCalories) {
-                CaloriesHeadlineSection(
+                EnergyCaloriesHeadlineSection(
                     consumedKcal = consumed.calories,
-                    targetKcal = targets.calories,
+                    energy = energy,
                     unsetTargetSubtitle = unsetTargetSubtitle,
                     onMissingTargetClick = onMissingTargetClick
                 )
             }
 
-            data class MacroDisplaySpec(
-                val tagSuffix: String,
-                val label: String,
-                val consumedGrams: Double,
-                val targetGrams: Int?,
-                val accent: Color
-            )
-            val visibleMacros = buildList {
-                if (visibility.showProtein) {
-                    add(MacroDisplaySpec("protein", stringResource(R.string.metric_protein), consumed.proteinGrams, targets.proteinGrams, ProteinAccent))
-                }
-                if (visibility.showCarbs) {
-                    add(MacroDisplaySpec("carbs", stringResource(R.string.metric_carbs), consumed.carbsGrams, targets.carbsGrams, CarbsAccent))
-                }
-                if (visibility.showFat) {
-                    add(MacroDisplaySpec("fat", stringResource(R.string.metric_fat), consumed.fatGrams, targets.fatGrams, FatAccent))
-                }
+            val showAnyEnergyCard = visibility.showBaseline || visibility.showActivity || visibility.showDailyDeficit
+            if (showAnyEnergyCard) {
+                EnergyBalanceCardsRow(
+                    targets = targets,
+                    energy = energy,
+                    activityCalories = caloriesBurned,
+                    visibility = visibility,
+                    onMissingTargetClick = onMissingTargetClick
+                )
             }
 
-            if (visibleMacros.isNotEmpty()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    visibleMacros.forEach { spec ->
-                        MacroTargetCard(
-                            tagSuffix = spec.tagSuffix,
-                            label = spec.label,
-                            consumedGrams = spec.consumedGrams,
-                            targetGrams = spec.targetGrams,
-                            accent = spec.accent,
-                            modifier = Modifier.weight(1f)
+            MacroRowSection(
+                consumed = consumed,
+                targets = targets,
+                visibility = visibility
+            )
+        }
+    }
+}
+
+@Composable
+private fun MacroRowSection(
+    consumed: NutritionTotals,
+    targets: NutritionTargets,
+    visibility: DashboardVisibilityConfig
+) {
+    data class MacroDisplaySpec(
+        val tagSuffix: String,
+        val label: String,
+        val consumedGrams: Double,
+        val targetGrams: Int?,
+        val accent: Color
+    )
+    val visibleMacros = buildList {
+        if (visibility.showProtein) {
+            add(MacroDisplaySpec("protein", stringResource(R.string.metric_protein), consumed.proteinGrams, targets.proteinGrams, ProteinAccent))
+        }
+        if (visibility.showCarbs) {
+            add(MacroDisplaySpec("carbs", stringResource(R.string.metric_carbs), consumed.carbsGrams, targets.carbsGrams, CarbsAccent))
+        }
+        if (visibility.showFat) {
+            add(MacroDisplaySpec("fat", stringResource(R.string.metric_fat), consumed.fatGrams, targets.fatGrams, FatAccent))
+        }
+    }
+
+    if (visibleMacros.isNotEmpty()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            visibleMacros.forEach { spec ->
+                MacroTargetCard(
+                    tagSuffix = spec.tagSuffix,
+                    label = spec.label,
+                    consumedGrams = spec.consumedGrams,
+                    targetGrams = spec.targetGrams,
+                    accent = spec.accent,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EnergyCaloriesHeadlineSection(
+    consumedKcal: Double,
+    energy: EnergyBalanceResult?,
+    unsetTargetSubtitle: String,
+    onMissingTargetClick: (() -> Unit)?
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("calories_section"),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text(
+                    text = stringResource(R.string.metric_calories_eaten),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = stringResource(R.string.metric_calories_value, PortionRatioEngine.formatCalories(consumedKcal)),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            if (energy != null) {
+                val budgetRounded = energy.calorieBudget.roundToInt()
+                val remaining = budgetRounded - consumedKcal.roundToInt()
+                val remainingLabel = if (remaining >= 0) {
+                    stringResource(R.string.metric_calories_left, remaining)
+                } else {
+                    stringResource(R.string.metric_calories_over, -remaining)
+                }
+                val remainingColor = when {
+                    remaining >= 0 -> MaterialTheme.colorScheme.primary
+                    energy.deficitStatus == DeficitStatus.GAINING_RED -> EnergyBarRed
+                    else -> EnergyBarOrange
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        text = remainingLabel,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = remainingColor
+                    )
+                    Text(
+                        text = stringResource(R.string.metric_target_kcal, budgetRounded),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else {
+                if (onMissingTargetClick != null) {
+                    OutlinedButton(
+                        onClick = onMissingTargetClick,
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        modifier = Modifier.testTag("calories_target_unset")
+                    ) {
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                text = stringResource(R.string.metric_no_target_set),
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                            Text(
+                                text = stringResource(R.string.metric_tap_to_configure),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                } else {
+                    Column(
+                        horizontalAlignment = Alignment.End,
+                        modifier = Modifier
+                            .alpha(0.45f)
+                            .testTag("calories_target_unset")
+                    ) {
+                        Text(
+                            text = stringResource(R.string.metric_no_target_set),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = unsetTargetSubtitle,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
             }
+        }
 
-            if (visibility.showCaloriesBurned) {
-                CaloriesBurnedAndNetSection(
-                    eatenKcal = consumed.calories,
-                    burnedKcal = caloriesBurned,
-                    burnedTargetKcal = targets.caloriesBurned,
-                    unsetTargetSubtitle = unsetTargetSubtitle,
-                    onMissingTargetClick = onMissingTargetClick
-                )
-            }
+        EnergyBalanceBar(segments = energy?.barSegments)
+    }
+}
+
+@Composable
+private fun EnergyBalanceCardsRow(
+    targets: NutritionTargets,
+    energy: EnergyBalanceResult?,
+    activityCalories: Double,
+    visibility: DashboardVisibilityConfig,
+    onMissingTargetClick: (() -> Unit)?
+) {
+    val context = LocalContext.current
+    val deficitTarget = targets.dailyDeficitTarget
+    val deficitSubtitle = when {
+        deficitTarget == null -> stringResource(R.string.metric_no_target_short)
+        deficitTarget == 0 -> stringResource(R.string.metric_maintain)
+        else -> stringResource(R.string.metric_target_kcal, deficitTarget)
+    }
+    val deficitValue = if (energy != null) {
+        EnergyBalanceCalculator.formatActualDeficit(context, energy.actualDeficit)
+    } else {
+        "--"
+    }
+    val deficitAccent = if (energy != null) {
+        deficitStatusColor(energy.deficitStatus)
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        if (visibility.showBaseline) {
+            val resting = targets.restingCalories?.takeIf { it > 0 }
+            val clickableUnset = resting == null && onMissingTargetClick != null
+            EnergyMetricCard(
+                tagSuffix = "baseline",
+                label = stringResource(R.string.metric_baseline),
+                labelColor = MaterialTheme.colorScheme.primary,
+                value = if (resting != null) {
+                    stringResource(R.string.metric_calories_value, resting.toString())
+                } else {
+                    stringResource(R.string.label_not_set)
+                },
+                valueColor = if (resting != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                subtitle = if (resting != null) {
+                    stringResource(R.string.metric_estimated)
+                } else if (clickableUnset) {
+                    stringResource(R.string.metric_tap_to_set_short)
+                } else {
+                    stringResource(R.string.metric_estimated)
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .then(if (clickableUnset) Modifier.clickable(onClick = onMissingTargetClick!!) else Modifier)
+            )
+        }
+        if (visibility.showActivity) {
+            EnergyMetricCard(
+                tagSuffix = "activity",
+                label = stringResource(R.string.metric_activity),
+                labelColor = BurnAccent,
+                value = stringResource(R.string.metric_calories_value, PortionRatioEngine.formatCalories(activityCalories)),
+                valueColor = MaterialTheme.colorScheme.onSurface,
+                subtitle = stringResource(R.string.metric_burned_subtitle),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
+        }
+        if (visibility.showDailyDeficit) {
+            EnergyMetricCard(
+                tagSuffix = "deficit",
+                label = stringResource(R.string.metric_deficit),
+                labelColor = deficitAccent,
+                value = deficitValue,
+                valueColor = if (energy != null) deficitAccent else MaterialTheme.colorScheme.onSurfaceVariant,
+                subtitle = deficitSubtitle,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
+        }
+    }
+}
+
+@Composable
+private fun EnergyMetricCard(
+    tagSuffix: String,
+    label: String,
+    labelColor: Color,
+    value: String,
+    valueColor: Color,
+    subtitle: String,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.testTag("energy_card_$tagSuffix"),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = labelColor,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            var valueScale by remember(value) { mutableFloatStateOf(1f) }
+            val baseSize = MaterialTheme.typography.titleSmall.fontSize
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleSmall,
+                fontSize = baseSize * valueScale,
+                fontWeight = FontWeight.Bold,
+                color = valueColor,
+                maxLines = 1,
+                softWrap = false,
+                onTextLayout = { result ->
+                    if (result.didOverflowWidth && valueScale > 0.65f) {
+                        valueScale = (valueScale * 0.90f).coerceAtLeast(0.65f)
+                    }
+                }
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
@@ -329,21 +680,16 @@ private fun CaloriesHeadlineSection(
 }
 
 @Composable
-private fun CaloriesBurnedAndNetSection(
-    eatenKcal: Double,
+private fun LegacyActivitySummarySection(
     burnedKcal: Double,
-    burnedTargetKcal: Int?,
-    unsetTargetSubtitle: String,
-    onMissingTargetClick: (() -> Unit)?
+    burnedTargetKcal: Int?
 ) {
-    val context = LocalContext.current
-    val burnedRounded = burnedKcal.roundToInt()
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
         modifier = Modifier
             .fillMaxWidth()
-            .testTag("calories_burned_section")
+            .testTag("legacy_activity_section")
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
@@ -365,38 +711,24 @@ private fun CaloriesBurnedAndNetSection(
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = stringResource(R.string.metric_burned_value, PortionRatioEngine.formatCalories(burnedKcal)),
+                        text = stringResource(R.string.metric_activity),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
-                ) {
-                    Text(
-                        text = stringResource(R.string.metric_net_badge, formatSignedNetCalories(context, eatenKcal, burnedKcal)),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        maxLines = 1,
-                        softWrap = false,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
-                }
+                Text(
+                    text = stringResource(R.string.metric_calories_value, PortionRatioEngine.formatCalories(burnedKcal)),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = BurnAccent,
+                    maxLines = 1,
+                    softWrap = false
+                )
             }
-
             if (burnedTargetKcal != null && burnedTargetKcal > 0) {
                 val progress = (burnedKcal / burnedTargetKcal.toDouble()).toFloat().coerceIn(0f, 1f)
-                val remaining = burnedTargetKcal - burnedRounded
-                val statusLabel = if (remaining > 0) {
-                    stringResource(R.string.metric_left_to_burn_only, remaining)
-                } else {
-                    stringResource(R.string.metric_burn_target_reached_only)
-                }
                 LinearProgressIndicator(
                     progress = { progress },
                     modifier = Modifier
@@ -407,52 +739,10 @@ private fun CaloriesBurnedAndNetSection(
                     drawStopIndicator = {},
                     gapSize = 0.dp
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = statusLabel,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (remaining <= 0) BurnAccent else MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = if (remaining <= 0) FontWeight.SemiBold else FontWeight.Normal
-                    )
-                    Text(
-                        text = stringResource(R.string.metric_target_kcal, burnedTargetKcal),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            } else {
-                LinearProgressIndicator(
-                    progress = { 0f },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(5.dp)
-                        .clip(RoundedCornerShape(3.dp))
-                        .alpha(0.28f),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    drawStopIndicator = {},
-                    gapSize = 0.dp
-                )
-                val subtitle = if (onMissingTargetClick != null) {
-                    stringResource(R.string.metric_no_burn_target_tap)
-                } else {
-                    stringResource(R.string.metric_no_burn_target_date, unsetTargetSubtitle)
-                }
                 Text(
-                    text = subtitle,
+                    text = stringResource(R.string.metric_target_kcal, burnedTargetKcal),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .alpha(0.50f)
-                        .then(
-                            if (onMissingTargetClick != null) {
-                                Modifier.clickable(onClick = onMissingTargetClick)
-                            } else {
-                                Modifier
-                            }
-                        )
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

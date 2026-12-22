@@ -294,11 +294,15 @@ fun DayTimelineScreen(
         }
     ) { innerPadding ->
         val vis = state.settings.dashboardVisibility
-        val showNutritionCard = vis.showCalories || vis.showProtein || vis.showCarbs || vis.showFat || vis.showCaloriesBurned
+        val showNutritionCard = vis.showCalories || vis.showBaseline || vis.showActivity || vis.showDailyDeficit ||
+            vis.showProtein || vis.showCarbs || vis.showFat
         val showWeightBanner = vis.showWeightGoal
         val showScheduleBanner = vis.showFastingSchedule
         val showSummaryBanner = !isFutureDate && vis.showDailySummary
         val hasAnySummaryBanner = showNutritionCard || showWeightBanner || showScheduleBanner || showSummaryBanner
+        val effectiveTargets = schedule?.targets ?: NutritionTargets()
+        val hasLoggedMealsOrActivities = state.meals.isNotEmpty() || state.activities.isNotEmpty()
+        val isLegacyDay = state.date.isBefore(today) && hasLoggedMealsOrActivities && effectiveTargets.isLegacyOnly
 
         if (showTopSummary) {
             Column(
@@ -326,8 +330,9 @@ fun DayTimelineScreen(
                             DailyNutritionSummaryCard(
                                 consumed = state.consumedTotals,
                                 caloriesBurned = state.caloriesBurned,
-                                targets = schedule?.targets ?: NutritionTargets(),
+                                targets = effectiveTargets,
                                 visibility = vis,
+                                isLegacyDay = isLegacyDay,
                                 onMissingTargetClick = if (canConfigureTargets) onOpenSettings else null
                             )
                         }

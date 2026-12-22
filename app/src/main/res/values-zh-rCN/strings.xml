@@ -60,7 +60,6 @@
     <!-- Weight Remaining -->
     <string name="weight_goal_reached">已达成目标！</string>
     <string name="weight_to_lose">还需减重 %1$s %2$s</string>
-    <string name="weight_to_gain">还需增重 %1$s %2$s</string>
 
     <!-- Fasting Timer -->
     <string name="timer_off_headline">断食计划已关闭</string>
@@ -102,7 +101,6 @@
     <string name="metric_fat">脂肪</string>
     <string name="metric_calories_value">%s 千卡</string>
     <string name="metric_calories_burned_short">已消耗 -%s 千卡</string>
-    <string name="metric_calories_negative">-%s 千卡</string>
     <string name="metric_grams_value">%sg</string>
     <string name="metric_of_grams_target">目标 %dg</string>
     <string name="metric_calories_left">剩余 %d 千卡</string>
@@ -111,20 +109,18 @@
     <string name="metric_no_target_set">未设目标</string>
     <string name="metric_no_target_short">无目标</string>
     <string name="metric_tap_to_configure">点击配置</string>
+    <string name="metric_tap_to_set_short">点击设置</string>
     <string name="metric_for_this_date">当前日期</string>
     <string name="metric_all_hidden">所有仪表盘营养指标已在设置中隐藏。</string>
-    <string name="metric_burned_value">已消耗：%s 千卡</string>
-    <string name="metric_net_badge">净热量：%s</string>
-    <string name="metric_kcal_left_to_burn">还需消耗 %1$d 千卡 \u00B7 目标：%2$d 千卡</string>
-    <string name="metric_left_to_burn_only">还需消耗 %d 千卡</string>
-    <string name="metric_burn_target_reached">消耗目标已达成！ \u00B7 目标：%d 千卡</string>
-    <string name="metric_burn_target_reached_only">消耗目标已达成！</string>
-    <string name="metric_no_burn_target_tap">无消耗目标 \u00B7 点击配置</string>
-    <string name="metric_no_burn_target_date">无消耗目标（%s）</string>
-    <string name="metric_no_burn_target">无消耗目标</string>
-    <string name="metric_net_signed_positive">+%d 千卡</string>
-    <string name="metric_net_signed_negative">%d 千卡</string>
-    <string name="metric_net_zero">0 千卡</string>
+    <string name="metric_baseline">基础消耗</string>
+    <string name="metric_estimated">估算</string>
+    <string name="metric_activity">活动</string>
+    <string name="metric_burned_subtitle">消耗</string>
+    <string name="metric_deficit">热量缺口</string>
+    <string name="metric_deficit_lost">缺口 %s 千卡</string>
+    <string name="metric_deficit_gained">盈余 %s 千卡</string>
+    <string name="metric_deficit_maintained">已维持</string>
+    <string name="metric_maintain">维持</string>
     <string name="widget_current_weight">当前体重</string>
     <string name="widget_desired_weight">目标体重</string>
     <string name="widget_no_weighin_yet">暂无称重记录</string>
@@ -132,7 +128,7 @@
 
     <!-- Widget Labels -->
     <string name="widget_label_summary">营养摘要</string>
-    <string name="widget_label_calories">摄入与净热量</string>
+    <string name="widget_label_calories">热量与缺口</string>
     <string name="widget_label_timer">断食计时器</string>
     <string name="widget_label_compact">热量与断食</string>
     <string name="widget_label_weight">体重与目标</string>
@@ -201,6 +197,16 @@
     <string name="profile_select_dob">选择出生日期</string>
     <string name="profile_dob_button">出生日期：%s</string>
     <string name="profile_biological_sex">生理性别</string>
+    <string name="profile_activity_level">日常活动水平</string>
+    <string name="profile_activity_level_hint">已记录运动之外的日常活动（避免重复计算）。</string>
+    <string name="activity_level_sedentary">久坐</string>
+    <string name="activity_level_sedentary_desc">办公室工作，多数时间久坐（每天 &lt; 5,000 步）</string>
+    <string name="activity_level_lightly_active">轻度活动</string>
+    <string name="activity_level_lightly_active_desc">有适量步行或站立（每天 5,000-7,500 步）</string>
+    <string name="activity_level_moderately_active">中度活动</string>
+    <string name="activity_level_moderately_active_desc">一天大部分时间在走动或站立（每天 7,500-10,000 步）</string>
+    <string name="activity_level_very_active">高度活动</string>
+    <string name="activity_level_very_active_desc">体力工作或持续活动（每天 10,000 步以上）</string>
     <string name="sex_male">男</string>
     <string name="sex_female">女</string>
     <string name="error_invalid_weight">请输入大于 0 的有效体重。</string>
@@ -229,8 +235,8 @@
         <item quantity="other">已记录 %d 天</item>
     </plurals>
     <string name="weight_avg_eaten">日均摄入</string>
-    <string name="weight_avg_burned">日均消耗</string>
-    <string name="weight_avg_net">日均净热量</string>
+    <string name="weight_avg_activity">日均活动</string>
+    <string name="weight_avg_deficit">日均缺口</string>
     <string name="weight_weighins_month">称重记录（%s）</string>
     <string name="weight_tap_to_edit">点击任意记录即可编辑</string>
     <string name="weight_none_in_month">%s 尚无称重记录。点击上方“+ 记体重”开始追踪。</string>
@@ -357,8 +363,8 @@
     <!-- Activity Editor & Details -->
     <string name="activity_details_title">活动详情</string>
     <string name="activity_delete_title">删除活动？</string>
-    <string name="activity_delete_confirm_details">此操作将永久移除该活动，并更新当天的消耗热量与净热量。</string>
-    <string name="activity_delete_confirm_editor">此操作将移除该活动，并重新计算当天的消耗热量与净热量。</string>
+    <string name="activity_delete_confirm_details">此操作将永久移除该活动，并更新当天的热量预算与缺口。</string>
+    <string name="activity_delete_confirm_editor">此操作将移除该活动，并重新计算当天的热量预算与缺口。</string>
     <string name="activity_edit_btn">编辑活动</string>
     <string name="activity_log_title">记录活动</string>
     <string name="activity_not_found">未找到活动。</string>
@@ -454,15 +460,20 @@
     <string name="settings_weighin_reminder_time">称重提醒时间</string>
     <string name="settings_targets_section">每日营养目标</string>
     <string name="settings_auto_targets_title">自动目标（AI）</string>
-    <string name="settings_auto_targets_desc">自动读取您最新的称重、身高、年龄（根据出生日期计算）、生理性别与目标体重（如有设置），向当前使用的 AI 请求推荐的每日食物摄入及活动消耗目标。</string>
+    <string name="settings_auto_targets_desc">自动读取您最新的称重、身高、年龄（根据出生日期计算）、生理性别、日常活动水平与目标体重（如有设置），估算您的基础消耗、每日缺口目标（或维持）以及三大营养素。</string>
     <string name="settings_auto_targets_missing">自动目标缺少以下信息：%s。</string>
     <string name="settings_calculating_ai_targets">正在计算 AI 目标...</string>
     <string name="settings_recalculate_now">立即重新计算</string>
-    <string name="settings_calories_label">热量</string>
-    <string name="settings_daily_burn_target">每日消耗目标</string>
+    <string name="settings_baseline_burn_label">基础消耗（估算）</string>
+    <string name="settings_baseline_burn_field">估算基础消耗（千卡）</string>
+    <string name="settings_baseline_burn_hint">不含已记录运动的每日估算消耗（基础代谢 + 日常活动）。</string>
+    <string name="settings_deficit_target_label">每日缺口目标</string>
+    <string name="settings_deficit_target_field">每日缺口目标（千卡，0 = 维持）</string>
+    <string name="settings_deficit_target_hint">输入 0 进入维持模式。已记录的活动会自动增加您的热量预算。</string>
+    <string name="settings_base_calorie_budget">休息日基础预算</string>
+    <string name="settings_base_budget_value">%s 千卡 + 活动</string>
     <string name="settings_edit_targets">编辑目标</string>
-    <string name="settings_targets_hint">将任意字段留空可使其目标区域保持灰显。更新目标不会更改过去日期的历史目标。</string>
-    <string name="settings_daily_burn_target_kcal">每日消耗目标（千卡）</string>
+    <string name="settings_targets_hint">设置估算基础消耗、每日缺口目标（0 为维持）和三大营养素目标。今日更新会保留过往日期的快照。</string>
     <string name="settings_save_targets">保存目标</string>
     <string name="settings_clear_targets">清空</string>
     <string name="settings_omad_section">OMAD 与断食计划</string>
@@ -508,10 +519,12 @@
     <string name="settings_date_summary_year_month_day">年/月/日</string>
     <string name="settings_dashboard_visibility">首页与单日仪表盘显示项</string>
     <string name="settings_show_calories">显示摄入热量</string>
+    <string name="settings_show_baseline">显示基础消耗</string>
+    <string name="settings_show_activity">显示活动</string>
+    <string name="settings_show_daily_deficit">显示每日缺口</string>
     <string name="settings_show_protein">显示蛋白质</string>
     <string name="settings_show_carbs">显示碳水化合物</string>
     <string name="settings_show_fat">显示脂肪</string>
-    <string name="settings_show_burned_net">显示消耗与净热量</string>
     <string name="settings_show_weight_goal">显示体重与剩余目标</string>
     <string name="settings_show_fasting_schedule">显示断食计划</string>
     <string name="settings_show_daily_summary">显示每日总结</string>
@@ -675,17 +688,17 @@
     <string name="help_topic4_summary">受保护、不会被 AI 覆盖的 1 单位食物基准库。</string>
     <string name="help_topic4_body">每当 AI 分析一种新食物时，其基准比例都会标准化为 1 个常用单位并保存到已保存食物中（例如：1 片 = 10 克 = 70 千卡）。已保存食物会按您当前的应用语言以字母顺序排序。\n\n\u2022 防止覆盖：初次拍照识别、批量文本查询以及 + 添加请求绝不会覆盖您已保存食物中的项目。当 AI 识别到您自定义过的食物时，您保存的数值将保持不变。\n\u2022 添加、搜索、编辑与删除：打开 设置 \u2192 已保存食物，可搜索食物、点击 + 手动添加新食物、编辑食物名称、1 单位名称、精确单位（g/mg/ml 或 oz/fl oz/mg）、精确数量、热量或营养素，或确认后删除条目。在非英语语言下，仅修改数值或精确单位可离线完成；添加或重命名食物时，会消耗 1 次 AI 请求将其名称和单位翻译为英文。点击选择或长按任意条目即可多选并批量删除。</string>
 
-    <string name="help_topic5_title">5. 活动、消耗热量与净热量</string>
-    <string name="help_topic5_summary">手动记录运动并追踪摄入、消耗与净热量。</string>
-    <string name="help_topic5_body">除餐食外，您还可以在首页、今日或日历任意日期记录运动或日常活动消耗的热量：\n\n\u2022 手动录入：点击记录活动（消耗热量），填写活动名称、消耗热量、日期、时间和可选备注。\n\u2022 摄入 vs. 消耗 vs. 净热量：每日进度条会对照饮食摄入量，以保持每日饮食预算一致。在三大营养素下方，仪表盘会显示相对于可选消耗目标的总消耗热量，以及净热量（摄入减去消耗，例如 +200 千卡或 -200 千卡）。</string>
+    <string name="help_topic5_title">5. 动态能量平衡与活动</string>
+    <string name="help_topic5_summary">了解彩色热量条、基础消耗、活动和实际热量缺口。</string>
+    <string name="help_topic5_body">OMADometer 通过两个简单的公式动态计算您的每日能量平衡：\n\n\u2022 每日热量预算 = 基础消耗 + 已记录活动 - 每日缺口目标\n\u2022 实际每日缺口 = 基础消耗 + 已记录活动 - 摄入热量\n\n\u2022 记录活动：在首页、今日或日历任意日期点击记录活动（消耗热量）即可添加运动。每记录一次活动，每日总消耗都会增加，热量预算也会自动放宽。\n\u2022 看懂彩色热量条：总宽度等于每日总消耗（基础 + 活动）。蓝色代表摄入热量，灰色代表剩余预算，绿色代表目标缺口区，橙色表示超出预算但仍处于缺口。若摄入超过每日总消耗，整个进度条会变为红色。\n\u2022 缺口卡片：全天实时显示当前实际缺口，如缺口 X 千卡、已维持（收支平衡）或盈余 X 千卡。在维持模式（缺口目标 = 0）下没有绿色或橙色区：蓝色向总消耗填充，超出后变为红色。</string>
 
     <string name="help_topic6_title">6. 称重、档案与减重追踪</string>
     <string name="help_topic6_summary">追踪体重曲线、月度平均值及距离目标的剩余重量。</string>
-    <string name="help_topic6_body">可在首页仪表盘或体重标签页追踪您的体重与减重进度：\n\n\u2022 记录称重：在首页（或日历/体重标签页的任意日期）点击记体重。首次使用时，您还可以填写身高、出生日期与生理性别（男 / 女），之后可随时修改。\n\u2022 日视图与月视图：每个日历单日视图都会显示当天最后一次记录的体重。设置身高后，系统会自动计算 BMI 并显示在首页、日历单日视图和体重标签页的体重旁。体重标签页展示月度体重趋势图（支持横向 1x 至 4x 双指缩放/按钮缩放，以及清晰的 5 kg / 10 lbs 刻度）、距离目标体重还差的公斤/克（或磅/盎司），以及摄入、消耗与净热量的月度平均值。\n\u2022 单位：在 设置 \u2192 外观与显示 中选择跟随系统（遵循设备地区格式）、公制（kg, cm, g, ml）或英制（lbs, ft/in, oz, fl oz）。切换时，所有已保存的餐食、体重和图表都会自动换算。</string>
+    <string name="help_topic6_body">可在首页仪表盘或体重标签页追踪您的体重与减重进度：\n\n\u2022 记录称重：在首页（或日历/体重标签页的任意日期）点击记体重。请在 设置 \u2192 用户设置 \u2192 身体档案 中填写身高、出生日期、生理性别（男 / 女）和日常活动水平。\n\u2022 达成目标与维持模式：当体重达到或低于目标体重时，应用会显示已达成目标！并保留您的目标。自动目标会自动切换至维持模式（0 千卡缺口），若之后称重高于目标则自动恢复缺口目标。\n\u2022 日视图与月视图：每个日历单日视图都会显示当天最后一次记录的体重。设置身高后，系统会自动计算 BMI 并显示在首页、日历单日视图和体重标签页的体重旁。体重标签页展示月度体重趋势图（支持横向 1x 至 4x 双指缩放/按钮缩放，以及清晰的 5 kg / 10 lbs 刻度）、距离目标体重还差的重量，以及摄入热量、活动消耗与实际缺口的月度平均值。\n\u2022 单位：在 设置 \u2192 外观与显示 中选择跟随系统（遵循设备地区格式）、公制（kg, cm, g, ml）或英制（lbs, ft/in, oz, fl oz）。切换时，所有已保存的餐食、体重和图表都会自动换算。</string>
 
     <string name="help_topic7_title">7. 每日目标与自动 AI 目标</string>
-    <string name="help_topic7_summary">手动设定目标，或让 AI 根据您的身体数据重新计算目标。</string>
-    <string name="help_topic7_body">在 设置 \u2192 用户设置 \u2192 每日营养目标 中，您可以设定摄入热量、蛋白质、碳水化合物、脂肪和消耗热量的目标。不想追踪的项目可将输入框留空。\n\n\u2022 自动目标（AI）：勾选自动目标，即可让当前启用的 AI 服务商根据您的体重、身高、年龄（出生日期）、性别和目标体重，计算推荐的每日摄入与活动消耗目标。\n\u2022 自动更新：开启自动目标后，每当您记录新体重或修改身高、出生日期、性别或目标体重，目标都会在后台自动更新。\n\u2022 历史快照：今天更新目标绝不会影响过去日期，每个过往日期都会保留当天生效的目标与断食计划。</string>
+    <string name="help_topic7_summary">手动或通过 AI 设置估算基础消耗、每日缺口目标及三大营养素。</string>
+    <string name="help_topic7_body">在 设置 \u2192 用户设置 \u2192 每日营养目标 中配置您的每日能量平衡：\n\n\u2022 估算基础消耗：这是估算值（非目标），包含基础代谢率（BMR）和日常非运动活动（NEAT + TEF，如步行和消化），不包含您单独记录的运动。\n\u2022 每日缺口目标：设定理想的每日热量缺口（输入 0 进入维持模式）。已记录的运动会自动叠加在基础消耗减去缺口目标之上。\n\u2022 自动目标（AI）：勾选自动目标，即可让当前 AI 服务商根据您的体重、身高、年龄（出生日期）、性别、日常活动水平与目标体重，估算基础消耗、每日缺口目标（达到/低于目标体重或未设目标时为 0）和营养素目标。\n\u2022 历史快照：今天更新目标绝不会影响过去日期，每个过往日期都会保留当天生效的目标与断食计划。</string>
 
     <string name="help_topic8_title">8. OMAD 计时器、进食窗口与提醒</string>
     <string name="help_topic8_summary">配置 OMAD 用餐时间、进食窗口与称重提醒。</string>
@@ -693,11 +706,11 @@
 
     <string name="help_topic9_title">9. 日历与 24 小时时间线</string>
     <string name="help_topic9_summary">按小时浏览过去和未来的每一天。</string>
-    <string name="help_topic9_body">\u2022 日历标签页：整月情况一目了然。每天都会显示摄入热量（按当天目标着色），若记录了活动，下方还会显示消耗热量。\n\u2022 今日标签页（全屏时间线）：以全屏高度按时间顺序展示今日的 24 小时网格，包含您的餐食、活动、进食窗口或 OMAD 标记以及 + 记录按钮。\n\u2022 日历单日视图：在日历中打开任意日期（包括今天）会显示完整的单日页面，在 24 小时时间线上方展示摘要卡片（营养、体重、计划、每日总结）。您可以为当前时间或任何过去的日期/时间补录餐食、活动和称重（未来时间禁止记录）。\n\u2022 未来日期：从今天起的任何日期都会继承您当前生效的目标与断食计划。</string>
+    <string name="help_topic9_body">\u2022 日历标签页：整月情况一目了然。每天都会显示按能量平衡着色的摄入热量（预算内为绿色，超出预算但仍处于缺口为橙色，超过每日总消耗为红色），若记录了活动，下方还会显示消耗热量。较早的过往日期会保留原有快照颜色。\n\u2022 今日标签页（全屏时间线）：以全屏高度按时间顺序展示今日的 24 小时网格，包含您的餐食、活动、进食窗口或 OMAD 标记以及 + 记录按钮。\n\u2022 日历单日视图：在日历中打开任意日期（包括今天）会显示完整的单日页面，在 24 小时时间线上方展示摘要卡片（营养、体重、计划、每日总结）。您可以为当前时间或任何过去的日期/时间补录餐食、活动和称重（未来时间禁止记录）。\n\u2022 未来日期：从今天起的任何日期都会继承您当前生效的目标与断食计划。</string>
 
     <string name="help_topic10_title">10. 显示、语言、隐私、反馈与更新</string>
     <string name="help_topic10_summary">自定义语言、主题、格式、仪表盘卡片、反馈与更新。</string>
-    <string name="help_topic10_body">\u2022 语言与已保存食物：在 设置 \u2192 外观与显示 \u2192 语言 中选择系统默认或 12 种支持语言中的任意一种（包括对希伯来语和阿拉伯语的完整 RTL 布局）。切换到新语言时，系统会通过您当前的 AI 服务商自动翻译您的已保存食物，使后续查询精准匹配，而此前已记录的餐食和活动仍保留原语言。\n\u2022 个性化显示与导航栏：选择系统 / 浅色 / 深色主题、公制 / 英制 / 系统单位、12 小时或 24 小时制时钟、日期格式（系统、DD/MM/YYYY 或 MM/DD/YYYY），自由开关首页和日历单日视图中显示的卡片（热量、营养素、消耗/净热量、体重、断食计划和每日总结），以及在导航栏中隐藏今日和/或体重标签页（隐藏体重后，可点击首页上的体重卡片打开）。\n\u2022 主屏幕小组件：可将 5 款 OMADometer 小组件中的任意一款添加到手机主屏幕：营养摘要（3\u00D72\u20134\u00D72）、摄入与净热量（2\u00D71\u20134\u00D71）、断食计时器（2\u00D71）、热量与断食（4\u00D71）或体重与目标（2\u00D71\u20134\u00D71）。所有小组件都会自动适配设备的浅色/深色主题与当前应用语言。\n\u2022 本地隐私：所有餐食记录、照片、体重、已保存食物、生成的每日总结以及加密凭据均仅保存在您的设备本地，不使用任何云端营养或体重数据库。\n\u2022 问题反馈与功能建议：打开 设置 \u2192 报告问题 / 建议功能（位于帮助下方），即可直接从应用内发送反馈，最多可附带 3 张可选截图、可选联系方式以及可选的设备诊断信息。\n\u2022 更新：使用设置中的检查更新（或打开应用时的自动启动检查）可在应用内查看更新日志；处于最新版本时可浏览查看历史版本，并直接从 GitHub 下载和安装新版本。</string>
+    <string name="help_topic10_body">\u2022 语言与已保存食物：在 设置 \u2192 外观与显示 \u2192 语言 中选择系统默认或 12 种支持语言中的任意一种（包括对希伯来语和阿拉伯语的完整 RTL 布局）。切换到新语言时，系统会通过您当前的 AI 服务商自动翻译您的已保存食物，使后续查询精准匹配，而此前已记录的餐食和活动仍保留原语言。\n\u2022 个性化显示与导航栏：选择系统 / 浅色 / 深色主题、公制 / 英制 / 系统单位、12 小时或 24 小时制时钟、日期格式（系统、DD/MM/YYYY 或 MM/DD/YYYY），自由开关首页和日历单日视图中显示的卡片（热量、基础消耗、活动、每日缺口、营养素、体重、断食计划和每日总结），以及在导航栏中隐藏今日和/或体重标签页（隐藏体重后，可点击首页上的体重卡片打开）。\n\u2022 主屏幕小组件：可将 5 款 OMADometer 小组件中的任意一款添加到手机主屏幕：营养摘要（3\u00D72\u20134\u00D72）、热量与缺口（2\u00D71\u20134\u00D71）、断食计时器（2\u00D71）、热量与断食（4\u00D71）或体重与目标（2\u00D71\u20134\u00D71）。所有小组件都会自动适配设备的浅色/深色主题与当前应用语言。\n\u2022 本地隐私：所有餐食记录、照片、体重、已保存食物、生成的每日总结以及加密凭据均仅保存在您的设备本地，不使用任何云端营养或体重数据库。\n\u2022 问题反馈与功能建议：打开 设置 \u2192 报告问题 / 建议功能（位于帮助下方），即可直接从应用内发送反馈，最多可附带 3 张可选截图、可选联系方式以及可选的设备诊断信息。\n\u2022 更新：使用设置中的检查更新（或打开应用时的自动启动检查）可在应用内查看更新日志；处于最新版本时可浏览查看历史版本，并直接从 GitHub 下载和安装新版本。</string>
 
     <!-- Daily Summary Reminder & AI Coaching Report -->
     <string name="notif_daily_summary_title">每日总结已就绪</string>

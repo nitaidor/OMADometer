@@ -19,14 +19,18 @@ import com.omadometer.app.data.preferences.SettingsRepository
 import com.omadometer.app.data.remote.AiFoodRatioDto
 import com.omadometer.app.data.remote.ApiKeyCheckResult
 import com.omadometer.app.data.remote.AutoTargetsDto
+import com.omadometer.app.data.remote.DailySummaryDto
+import com.omadometer.app.data.remote.DailySummaryFollowUpDto
 import com.omadometer.app.data.remote.FoodAiClient
 import com.omadometer.app.data.remote.PhotoMealScanDto
 import com.omadometer.app.data.remote.TextBatchFoodDto
 import com.omadometer.app.data.remote.TextBatchMealDto
 import com.omadometer.app.data.repository.FoodConversionRepository
+import com.omadometer.app.data.repository.FoodTranslationRepository
 import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
+import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.domain.model.BiologicalSex
 import com.omadometer.app.domain.model.FoodBaseline
 import com.omadometer.app.domain.model.MeasurementUnitPreference
@@ -52,14 +56,17 @@ private class FakeFoodAiClient : FoodAiClient {
         jpegBase64: String,
         mimeType: String,
         savedFoodsContext: String?,
-        provider: AiProvider
+        userNote: String?,
+        provider: AiProvider,
+        targetLanguage: AppLanguage
     ) = PhotoMealScanDto("Meal", emptyList())
 
     override suspend fun analyzeTextMealList(
         apiKey: String,
         rawFoodsText: String,
         savedFoodsContext: String?,
-        provider: AiProvider
+        provider: AiProvider,
+        targetLanguage: AppLanguage
     ) = TextBatchMealDto(
         mealTitle = "Test Meal",
         items = listOf(
@@ -83,7 +90,8 @@ private class FakeFoodAiClient : FoodAiClient {
         apiKey: String,
         foodName: String,
         savedFoodsContext: String?,
-        provider: AiProvider
+        provider: AiProvider,
+        targetLanguage: AppLanguage
     ): AiFoodRatioDto {
         singleCalls++
         avocadoGate.await()
@@ -97,8 +105,34 @@ private class FakeFoodAiClient : FoodAiClient {
         heightCm: Double,
         currentWeightKg: Double,
         desiredWeightKg: Double?,
+        activityLevel: com.omadometer.app.domain.model.ActivityLevel,
         provider: AiProvider
-    ) = AutoTargetsDto(2000, 150, 180, 65, 350)
+    ) = AutoTargetsDto(
+        restingCalories = 2350,
+        dailyDeficitTarget = 350,
+        proteinG = 150,
+        carbsG = 180,
+        fatG = 65
+    )
+
+    override suspend fun generateDailySummary(
+        apiKey: String,
+        summaryContextJson: String,
+        targetLanguage: AppLanguage,
+        isImperial: Boolean,
+        provider: AiProvider
+    ): DailySummaryDto = error("Unused in test")
+
+    override suspend fun askDailySummaryFollowUp(
+        apiKey: String,
+        summaryContextJson: String,
+        summaryJson: String,
+        previousFollowUpsJson: String,
+        question: String,
+        targetLanguage: AppLanguage,
+        isImperial: Boolean,
+        provider: AiProvider
+    ): DailySummaryFollowUpDto = error("Unused in test")
 }
 
 class MealEditorScreenTest {
@@ -115,6 +149,7 @@ class MealEditorScreenTest {
         val chartRepo = FoodConversionRepository(db.foodConversionDao())
         val mealRepo = MealRepository(db)
         val fakeAi = FakeFoodAiClient()
+        val translationRepo = FoodTranslationRepository(db.textTranslationDao(), fakeAi)
 
         val (prevUnit, testKey) = runBlocking {
             val previous = settingsRepo.getCurrentSettings().measurementUnit
@@ -138,6 +173,7 @@ class MealEditorScreenTest {
                 foodConversionRepository = chartRepo,
                 settingsRepository = settingsRepo,
                 foodAiClient = fakeAi,
+                foodTranslationRepository = translationRepo,
                 imageStorageHelper = ImageStorageHelper(app)
             )
 
