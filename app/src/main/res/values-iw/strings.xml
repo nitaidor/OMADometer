@@ -106,6 +106,7 @@
     <string name="metric_calories_left">נותרו %d קק״ל</string>
     <string name="metric_calories_over">חריגה של %d קק״ל</string>
     <string name="metric_target_kcal">יעד: %d קק״ל</string>
+    <string name="metric_target_lose_kcal">יעד: לרדת %d קק״ל</string>
     <string name="metric_no_target_set">לא הוגדר יעד</string>
     <string name="metric_no_target_short">אין יעד</string>
     <string name="metric_tap_to_configure">הקש להגדרה</string>

@@ -106,6 +106,7 @@
     <string name="metric_calories_left">متبقي %d سعرة</string>
     <string name="metric_calories_over">تجاوز بـ %d سعرة</string>
     <string name="metric_target_kcal">الهدف: %d سعرة</string>
+    <string name="metric_target_lose_kcal">الهدف: خسارة %d سعرة</string>
     <string name="metric_no_target_set">لم يتم تعيين هدف</string>
     <string name="metric_no_target_short">بلا هدف</string>
     <string name="metric_tap_to_configure">اضغط للضبط</string>

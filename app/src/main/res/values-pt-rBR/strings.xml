@@ -106,6 +106,7 @@
     <string name="metric_calories_left">Faltam %d kcal</string>
     <string name="metric_calories_over">%d kcal acima</string>
     <string name="metric_target_kcal">Meta: %d kcal</string>
+    <string name="metric_target_lose_kcal">Meta: perder %d kcal</string>
     <string name="metric_no_target_set">Sem meta definida</string>
     <string name="metric_no_target_short">Sem meta</string>
     <string name="metric_tap_to_configure">Toque para configurar</string>

@@ -433,7 +433,7 @@ private fun EnergyBalanceCardsRow(
     val deficitSubtitle = when {
         deficitTarget == null -> stringResource(R.string.metric_no_target_short)
         deficitTarget == 0 -> stringResource(R.string.metric_maintain)
-        else -> stringResource(R.string.metric_target_kcal, deficitTarget)
+        else -> stringResource(R.string.metric_target_lose_kcal, deficitTarget)
     }
     val deficitValue = if (energy != null) {
         EnergyBalanceCalculator.formatActualDeficit(context, energy.actualDeficit)
@@ -550,12 +550,20 @@ private fun EnergyMetricCard(
                     }
                 }
             )
+            var subtitleScale by remember(subtitle) { mutableFloatStateOf(1f) }
+            val subtitleBaseSize = MaterialTheme.typography.labelSmall.fontSize
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.labelSmall,
+                fontSize = subtitleBaseSize * subtitleScale,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                softWrap = false,
+                onTextLayout = { result ->
+                    if (result.didOverflowWidth && subtitleScale > 0.65f) {
+                        subtitleScale = (subtitleScale * 0.90f).coerceAtLeast(0.65f)
+                    }
+                }
             )
         }
     }

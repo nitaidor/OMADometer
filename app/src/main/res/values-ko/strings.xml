@@ -106,6 +106,7 @@
     <string name="metric_calories_left">%d kcal 남음</string>
     <string name="metric_calories_over">%d kcal 초과</string>
     <string name="metric_target_kcal">목표: %d kcal</string>
+    <string name="metric_target_lose_kcal">목표: %d kcal 감량</string>
     <string name="metric_no_target_set">목표 미설정</string>
     <string name="metric_no_target_short">목표 없음</string>
     <string name="metric_tap_to_configure">탭하여 설정</string>

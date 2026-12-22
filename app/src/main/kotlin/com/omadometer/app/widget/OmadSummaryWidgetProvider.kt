@@ -187,7 +187,7 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
             val deficitSubtitleText = when (val d = targets.dailyDeficitTarget) {
                 null -> localizedCtx.getString(R.string.metric_no_target_short)
                 0 -> localizedCtx.getString(R.string.metric_maintain)
-                else -> localizedCtx.getString(R.string.metric_target_kcal, d)
+                else -> localizedCtx.getString(R.string.metric_target_lose_kcal, d)
             }
 
             for (widgetId in appWidgetIds) {
@@ -245,6 +245,14 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                 )
                 val energyValueSp = (11.5f * heightScale).coerceIn(8.5f, 14f)
                 val energySubtitleSp = (9f * heightScale).coerceIn(7f, 11f)
+                val deficitSubtitleSp = WidgetLayoutSizing.fitSingleLineSp(
+                    text = deficitSubtitleText,
+                    maxSp = energySubtitleSp,
+                    minSp = 6.5f,
+                    isBold = false,
+                    dm = dm,
+                    availWidthPx = energyCellInnerPx
+                )
 
                 val layoutRes = if (isRtl) R.layout.widget_omad_summary_rtl else R.layout.widget_omad_summary
                 val views = RemoteViews(context.packageName, layoutRes)
@@ -270,7 +278,7 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                 views.setTextViewTextSize(R.id.widget_activity_subtitle, TypedValue.COMPLEX_UNIT_SP, energySubtitleSp)
                 views.setTextViewTextSize(R.id.widget_deficit_label, TypedValue.COMPLEX_UNIT_SP, energyLabelSp)
                 views.setTextViewTextSize(R.id.widget_deficit_value, TypedValue.COMPLEX_UNIT_SP, deficitValueSp)
-                views.setTextViewTextSize(R.id.widget_deficit_subtitle, TypedValue.COMPLEX_UNIT_SP, energySubtitleSp)
+                views.setTextViewTextSize(R.id.widget_deficit_subtitle, TypedValue.COMPLEX_UNIT_SP, deficitSubtitleSp)
                 views.setTextViewTextSize(R.id.widget_protein_label, TypedValue.COMPLEX_UNIT_SP, macroLabelSp)
                 views.setTextViewTextSize(R.id.widget_protein_value, TypedValue.COMPLEX_UNIT_SP, macroValueSp)
                 views.setTextViewTextSize(R.id.widget_protein_target, TypedValue.COMPLEX_UNIT_SP, macroTargetSp)
