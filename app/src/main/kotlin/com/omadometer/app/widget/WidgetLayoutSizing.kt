@@ -51,15 +51,23 @@ internal object WidgetLayoutSizing {
         isBold: Boolean,
         dm: DisplayMetrics,
         availWidthPx: Float,
-        gapPx: Float
+        gapPx: Float,
+        leftBold: Boolean = isBold,
+        rightBold: Boolean = isBold
     ): Float {
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = if (isBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        val leftPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = if (leftBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        }
+        val rightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = if (rightBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
         }
         var sp = maxSp
         while (sp > minSp) {
-            paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, dm)
-            if (paint.measureText(leftText) + paint.measureText(rightText) + gapPx <= availWidthPx) {
+            val px = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, dm)
+            leftPaint.textSize = px
+            rightPaint.textSize = px
+            val totalWidth = (leftPaint.measureText(leftText) + rightPaint.measureText(rightText)) * 1.06f + gapPx
+            if (totalWidth <= availWidthPx) {
                 return sp
             }
             sp -= 0.5f
@@ -81,7 +89,7 @@ internal object WidgetLayoutSizing {
         var sp = maxSp
         while (sp > minSp) {
             paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, dm)
-            if (paint.measureText(text) <= availWidthPx) {
+            if (paint.measureText(text) * 1.05f <= availWidthPx) {
                 return sp
             }
             sp -= 0.5f
@@ -106,7 +114,7 @@ internal object WidgetLayoutSizing {
             typeface = if (rightBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
             textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, rightSp, dm)
         }
-        val rightMeasuredPx = rightPaint.measureText(rightText) + rightExtraPx
+        val rightMeasuredPx = rightPaint.measureText(rightText) * 1.05f + rightExtraPx
 
         val leftPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = if (leftBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
@@ -114,7 +122,7 @@ internal object WidgetLayoutSizing {
         var sp = leftMaxSp
         while (sp > leftMinSp) {
             leftPaint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, dm)
-            if (leftPaint.measureText(leftText) + rightMeasuredPx + gapPx <= availWidthPx) {
+            if (leftPaint.measureText(leftText) * 1.05f + rightMeasuredPx + gapPx <= availWidthPx) {
                 return sp
             }
             sp -= 0.5f
@@ -147,7 +155,7 @@ internal object WidgetLayoutSizing {
         fun fits(lSp: Float, rSp: Float): Boolean {
             leftPaint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, lSp, dm)
             rightPaint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, rSp, dm)
-            return leftPaint.measureText(leftText) + rightPaint.measureText(rightText) + rightExtraPx + gapPx <= availWidthPx
+            return (leftPaint.measureText(leftText) + rightPaint.measureText(rightText)) * 1.05f + rightExtraPx + gapPx <= availWidthPx
         }
 
         var lSp = leftMaxSp

@@ -119,4 +119,14 @@ class WeightAxisScaleTest {
         assertNull(stats.avgDailyLossKg)
         assertEquals(0.6, stats.sinceStartLossKg!!, 1e-6)
     }
+
+    @Test
+    fun computeMonthXAxisTicks_scalesWithZoom() {
+        assertEquals(listOf(1, 5, 10, 15, 20, 25, 30), computeMonthXAxisTicks(daysInMonth = 31, zoomScale = 1f))
+        assertEquals(listOf(1, 5, 10, 15, 20, 25, 30), computeMonthXAxisTicks(daysInMonth = 30, zoomScale = 1f))
+        assertEquals(listOf(1, 5, 10, 15, 20, 25, 28), computeMonthXAxisTicks(daysInMonth = 28, zoomScale = 1f))
+        assertEquals((1..31 step 2).toList(), computeMonthXAxisTicks(daysInMonth = 31, zoomScale = 1.5f))
+        assertEquals((1..31).toList(), computeMonthXAxisTicks(daysInMonth = 31, zoomScale = 2.5f))
+        assertEquals((1..31).toList(), computeMonthXAxisTicks(daysInMonth = 31, zoomScale = 4f))
+    }
 }

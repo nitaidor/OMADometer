@@ -204,11 +204,13 @@ class OmadCompactRowWidgetProvider : AppWidgetProvider() {
                     leftText = remainingLabel,
                     rightText = targetLabel,
                     maxSp = (10f * heightScale).coerceAtMost(12.5f),
-                    minSp = 7f,
+                    minSp = 5.5f,
                     isBold = false,
                     dm = dm,
                     availWidthPx = leftWidthPx,
-                    gapPx = gapPx
+                    gapPx = 8f * dm.density,
+                    leftBold = true,
+                    rightBold = false
                 )
                 val headlineSp = WidgetLayoutSizing.fitSingleLineSp(
                     text = timerStatus.headline,

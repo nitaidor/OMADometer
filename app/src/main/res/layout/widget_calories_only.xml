@@ -52,7 +52,7 @@
                 android:maxLines="1"
                 android:paddingHorizontal="6dp"
                 android:paddingVertical="2dp"
-                android:text="Net: 1,000 kcal"
+                android:text="Lost 500 kcal"
                 android:textAlignment="center"
                 android:textColor="@color/widget_accent_chip"
                 android:textSize="10sp"
@@ -70,7 +70,8 @@
             android:layout_height="7dp"
             android:layout_marginVertical="3dp"
             android:importantForAccessibility="no"
-            android:scaleType="fitXY" />
+            android:scaleType="fitXY"
+            android:src="@drawable/widget_energy_bar_preview" />
 
         <LinearLayout
             android:layout_width="match_parent"

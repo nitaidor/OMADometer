@@ -191,11 +191,13 @@ class OmadCaloriesWidgetProvider : AppWidgetProvider() {
                     leftText = remainingLabel,
                     rightText = targetLabel,
                     maxSp = (10.5f * heightScale).coerceIn(8f, 13.5f),
-                    minSp = 6.5f,
+                    minSp = 5.5f,
                     isBold = false,
                     dm = dm,
                     availWidthPx = availWidthPx,
-                    gapPx = gapPx
+                    gapPx = (if (isNarrow) 6f else 8f) * dm.density,
+                    leftBold = true,
+                    rightBold = false
                 )
 
                 val layoutRes = if (isRtl) R.layout.widget_calories_only_rtl else R.layout.widget_calories_only

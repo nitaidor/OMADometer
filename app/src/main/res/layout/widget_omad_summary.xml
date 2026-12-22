@@ -106,7 +106,8 @@
                 android:layout_height="7dp"
                 android:layout_marginTop="4dp"
                 android:importantForAccessibility="no"
-                android:scaleType="fitXY" />
+                android:scaleType="fitXY"
+                android:src="@drawable/widget_energy_bar_preview" />
         </LinearLayout>
 
         <!-- Energy Balance Row -->

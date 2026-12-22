@@ -10,9 +10,9 @@ import com.omadometer.app.domain.logic.DeficitStatus
 import com.omadometer.app.domain.logic.EnergyBarSegments
 
 internal object WidgetEnergyBarRenderer {
-    private val COLOR_BLUE = Color.parseColor("#0091EA")
+    private val COLOR_BLUE = Color.parseColor("#458CC8")
     private val COLOR_GREEN = Color.parseColor("#2E9E47")
-    private val COLOR_ORANGE = Color.parseColor("#EF6C00")
+    private val COLOR_ORANGE = Color.parseColor("#CF7A33")
     private val COLOR_RED = Color.parseColor("#D32F2F")
     private val COLOR_GRAY_LIGHT = Color.parseColor("#BFCBC8")
     private val COLOR_GRAY_DARK = Color.parseColor("#4B5754")

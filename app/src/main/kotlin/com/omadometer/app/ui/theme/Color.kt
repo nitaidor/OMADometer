@@ -56,9 +56,9 @@ val WindowBandLight = Color(0x3314B8A6)
 val WindowBandBorder = Color(0xFF0E6B63)
 
 // Energy balance bar and deficit status colors
-val EnergyBarBlue = Color(0xFF0091EA)
+val EnergyBarBlue = Color(0xFF458CC8)
 val EnergyBarGreen = Color(0xFF2E9E47)
-val EnergyBarOrange = Color(0xFFEF6C00)
+val EnergyBarOrange = Color(0xFFCF7A33)
 val EnergyBarRed = Color(0xFFD32F2F)
 val EnergyBarGrayLight = Color(0xFFBFCBC8)
 val EnergyBarGrayDark = Color(0xFF4B5754)

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="8dp"
+    android:viewportWidth="200"
+    android:viewportHeight="8">
+    <group>
+        <clip-path
+            android:pathData="M4,0 L196,0 A4,4 0 0,1 200,4 A4,4 0 0,1 196,8 L4,8 A4,4 0 0,1 0,4 A4,4 0 0,1 4,0 Z" />
+        <!-- Blue eaten segment -->
+        <path
+            android:fillColor="#458CC8"
+            android:pathData="M0,0 H107 V8 H0 Z" />
+        <!-- Separator -->
+        <path
+            android:fillColor="#161E1D"
+            android:pathData="M107,0 H109 V8 H107 Z" />
+        <!-- Gray remaining budget segment -->
+        <path
+            android:fillColor="#4B5754"
+            android:pathData="M109,0 H160 V8 H109 Z" />
+        <!-- Green deficit target segment -->
+        <path
+            android:fillColor="#2E9E47"
+            android:pathData="M160,0 H200 V8 H160 Z" />
+    </group>
+</vector>

@@ -204,8 +204,8 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
 
                 val calLabelSp = (11f * heightScale).coerceIn(8.5f, 13f)
                 val calRemainingSp = WidgetLayoutSizing.fitAsymmetricRowLeftSp(
-                    leftText = caloriesLabelText,
-                    rightText = calRemainingLabel,
+                    leftText = calRemainingLabel,
+                    rightText = caloriesLabelText,
                     leftMaxSp = (12f * heightScale).coerceIn(9f, 14f),
                     rightSp = calLabelSp,
                     leftMinSp = 8.5f,

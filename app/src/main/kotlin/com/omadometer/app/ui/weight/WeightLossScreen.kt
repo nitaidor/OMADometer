@@ -62,9 +62,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -159,6 +161,30 @@ internal fun dayFractionToX(
     val linearPos = dayFraction * (w * zoom) - pan
     return if (rtl) w - linearPos else linearPos
 }
+
+internal fun computeMonthXAxisTicks(daysInMonth: Int, zoomScale: Float): List<Int> {
+    val total = daysInMonth.coerceAtLeast(1)
+    return when {
+        zoomScale >= 2.4f -> (1..total).toList()
+        zoomScale >= 1.5f -> (1..total step 2).toList()
+        else -> buildList {
+            add(1)
+            var d = 5
+            while (d <= total) {
+                add(d)
+                d += 5
+            }
+            if (total - last() >= 3) {
+                add(total)
+            }
+        }
+    }
+}
+
+private data class WeightXAxisTick(
+    val label: String,
+    val dayFraction: Float
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -1128,71 +1154,83 @@ private fun WeightGraphCard(
                     }
                 }
 
-                // Period-aware X-axis labels (Compose Row automatically flips order in RTL)
-                val visibleScaledW = (latestCanvasWidthPx * zoomScale).coerceAtLeast(1f)
-                val visibleStartOffset = if (latestCanvasWidthPx > 0f) {
-                    ((panOffsetPx / visibleScaledW) * totalSpanDays)
-                        .roundToInt()
-                        .coerceIn(0, totalSpanDays)
-                } else {
-                    0
-                }
-                val visibleEndOffset = if (latestCanvasWidthPx > 0f) {
-                    (((panOffsetPx + latestCanvasWidthPx) / visibleScaledW) * totalSpanDays)
-                        .roundToInt()
-                        .coerceIn(visibleStartOffset, totalSpanDays)
-                } else {
-                    totalSpanDays
-                }
-
-                val xLabels = remember(periodMode, periodStart, visibleStartOffset, visibleEndOffset, zoomScale, context) {
+                // Exact canvas-aligned X-axis ticks (automatically flipped in RTL via dayFractionToX)
+                val xTicks = remember(periodMode, periodStart, periodEnd, totalSpanDays, zoomScale, context) {
                     when (periodMode) {
                         TimePeriodMode.WEEK -> {
-                            (visibleStartOffset..visibleEndOffset).map { offset ->
-                                DateTimeFormatters.formatShortWeekday(periodStart.plusDays(offset.toLong()).dayOfWeek, context)
+                            (0..totalSpanDays).map { offset ->
+                                WeightXAxisTick(
+                                    label = DateTimeFormatters.formatShortWeekday(
+                                        periodStart.plusDays(offset.toLong()).dayOfWeek,
+                                        context
+                                    ),
+                                    dayFraction = offset.toFloat() / totalSpanDays.toFloat()
+                                )
                             }
                         }
                         TimePeriodMode.MONTH -> {
-                            val startDay = visibleStartOffset + 1
-                            val endDay = visibleEndOffset + 1
-                            val midDay = (startDay + endDay) / 2
-                            listOf(
-                                if (startDay == 1) context.getString(R.string.weight_day_1)
-                                else context.getString(R.string.weight_day_n, startDay),
-                                context.getString(R.string.weight_day_n, midDay),
-                                context.getString(R.string.weight_day_n, endDay)
-                            )
+                            val daysInMonth = periodStart.lengthOfMonth()
+                            computeMonthXAxisTicks(daysInMonth, zoomScale).map { day ->
+                                WeightXAxisTick(
+                                    label = day.toString(),
+                                    dayFraction = (day - 1).toFloat() / totalSpanDays.toFloat()
+                                )
+                            }
                         }
                         TimePeriodMode.YEAR -> {
-                            val span = (visibleEndOffset - visibleStartOffset).coerceAtLeast(0)
-                            val fractions = listOf(0f, 0.25f, 0.5f, 0.75f, 1f)
-                            fractions.map { frac ->
-                                val offset = visibleStartOffset + (span * frac).roundToInt()
-                                val date = periodStart.plusDays(offset.toLong().coerceIn(0L, totalSpanDays.toLong()))
-                                if (zoomScale <= 1.2f) {
-                                    DateTimeFormatters.formatShortMonth(date.month, context)
-                                } else {
-                                    DateTimeFormatters.formatShortMonthDay(date, context)
-                                }
+                            val year = periodStart.year
+                            (1..12).map { monthNum ->
+                                val midMonthDate = LocalDate.of(year, monthNum, 15)
+                                val offset = ChronoUnit.DAYS.between(periodStart, midMonthDate).toFloat()
+                                WeightXAxisTick(
+                                    label = monthNum.toString(),
+                                    dayFraction = (offset / totalSpanDays.toFloat()).coerceIn(0f, 1f)
+                                )
                             }
                         }
                     }
                 }
 
-                Row(
+                val effectivePanForLabels = panOffsetPx.coerceIn(
+                    0f,
+                    ((zoomScale - 1f) * latestCanvasWidthPx).coerceAtLeast(0f)
+                )
+                Layout(
+                    content = {
+                        xTicks.forEach { tick ->
+                            Text(
+                                text = tick.label,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 44.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    xLabels.forEach { label ->
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            softWrap = false
-                        )
+                        .padding(start = 50.dp, end = 6.dp)
+                ) { measurables, constraints ->
+                    val w = constraints.maxWidth.toFloat()
+                    val childConstraints = Constraints()
+                    val placeables = measurables.map { it.measure(childConstraints) }
+                    val maxHeight = placeables.maxOfOrNull { it.height } ?: 0
+                    layout(constraints.maxWidth, maxHeight) {
+                        placeables.forEachIndexed { idx, placeable ->
+                            val rawX = dayFractionToX(
+                                dayFraction = xTicks[idx].dayFraction,
+                                w = w,
+                                zoom = zoomScale,
+                                pan = effectivePanForLabels,
+                                rtl = isRtl
+                            )
+                            if (rawX in -8f..(w + 8f)) {
+                                val xPos = (rawX - placeable.width / 2f)
+                                    .roundToInt()
+                                    .coerceIn(0, (constraints.maxWidth - placeable.width).coerceAtLeast(0))
+                                placeable.place(x = xPos, y = 0)
+                            }
+                        }
                     }
                 }
 
