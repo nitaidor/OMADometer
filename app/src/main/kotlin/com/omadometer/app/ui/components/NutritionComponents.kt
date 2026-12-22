@@ -47,6 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -121,6 +122,7 @@ fun EnergyBalanceBar(
 ) {
     val isDarkSurface = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val grayColor = if (isDarkSurface) EnergyBarGrayDark else EnergyBarGrayLight
+    val separatorColor = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp)
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     Canvas(
@@ -168,13 +170,11 @@ fun EnergyBalanceBar(
         }
 
         val eatenFraction = ((segments.blueFraction + segments.orangeFraction) / totalFraction).coerceIn(0f, 1f)
-        if (eatenFraction > 0f) {
+        if (eatenFraction > 0.001f && eatenFraction < 0.999f) {
             val lineW = 2.dp.toPx()
-            val edgeInset = (h * 0.35f).coerceAtLeast(lineW / 2f)
-            val rawCenterX = if (!isRtl) w * eatenFraction else w * (1f - eatenFraction)
-            val cx = rawCenterX.coerceIn(edgeInset, (w - edgeInset).coerceAtLeast(edgeInset))
+            val cx = if (!isRtl) w * eatenFraction else w * (1f - eatenFraction)
             drawRect(
-                color = Color.Black,
+                color = separatorColor,
                 topLeft = Offset(cx - lineW / 2f, 0f),
                 size = Size(lineW, h)
             )

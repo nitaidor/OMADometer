@@ -389,8 +389,8 @@ fun TextBatchEntryScreen(
 
             Text(
                 text = stringResource(R.string.batch_intro_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             // SECTION 1: NEW FOODS TEXT BOX

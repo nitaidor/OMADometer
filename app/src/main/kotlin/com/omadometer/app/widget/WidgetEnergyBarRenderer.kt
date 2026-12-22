@@ -16,6 +16,8 @@ internal object WidgetEnergyBarRenderer {
     private val COLOR_RED = Color.parseColor("#D32F2F")
     private val COLOR_GRAY_LIGHT = Color.parseColor("#BFCBC8")
     private val COLOR_GRAY_DARK = Color.parseColor("#4B5754")
+    private val COLOR_CARD_LIGHT = Color.parseColor("#EDF4F2")
+    private val COLOR_CARD_DARK = Color.parseColor("#161E1D")
 
     fun statusColor(status: DeficitStatus): Int = when (status) {
         DeficitStatus.ON_TARGET_GREEN -> COLOR_GREEN
@@ -88,12 +90,10 @@ internal object WidgetEnergyBarRenderer {
         }
 
         val eatenFraction = ((segments.blueFraction + segments.orangeFraction) / totalFraction).coerceIn(0f, 1f)
-        if (eatenFraction > 0f) {
+        if (eatenFraction > 0.001f && eatenFraction < 0.999f) {
             val lineW = (h * 0.25f).coerceAtLeast(2f)
-            val edgeInset = (h * 0.35f).coerceAtLeast(lineW / 2f)
-            val rawCenterX = if (!isRtl) w * eatenFraction else w * (1f - eatenFraction)
-            val cx = rawCenterX.coerceIn(edgeInset, (w - edgeInset).coerceAtLeast(edgeInset))
-            paint.color = Color.BLACK
+            val cx = if (!isRtl) w * eatenFraction else w * (1f - eatenFraction)
+            paint.color = if (isDark) COLOR_CARD_DARK else COLOR_CARD_LIGHT
             canvas.drawRect(cx - lineW / 2f, 0f, cx + lineW / 2f, h.toFloat(), paint)
         }
 
