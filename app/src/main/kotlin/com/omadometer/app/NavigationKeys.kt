@@ -23,6 +23,9 @@ data object WeightRoute : NavKey
 data object WeightDetailsRoute : NavKey
 
 @Serializable
+data object BmiOverviewRoute : NavKey
+
+@Serializable
 data object CalendarRoute : NavKey
 
 @Serializable

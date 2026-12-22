@@ -190,7 +190,7 @@ private data class WeightXAxisTick(
 @Composable
 fun WeightLossScreen(
     viewModel: WeightLossViewModel,
-    onOpenSettings: () -> Unit,
+    onOpenBmiOverview: () -> Unit,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null
 ) {
@@ -316,7 +316,7 @@ fun WeightLossScreen(
                         tonalElevation = 2.dp,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable(onClick = onOpenSettings)
+                            .clickable(onClick = onOpenBmiOverview)
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),

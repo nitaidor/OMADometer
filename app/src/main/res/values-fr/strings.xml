@@ -271,6 +271,23 @@
     <string name="weight_zoom_in_desc">Zoomer horizontalement</string>
     <string name="weight_zoom_out_desc">Dézoomer horizontalement</string>
 
+    <!-- BMI Overview Screen -->
+    <string name="bmi_screen_title">Aperçu de l\'IMC</string>
+    <string name="bmi_category_underweight">Insuffisance pondérale</string>
+    <string name="bmi_category_healthy">Poids normal</string>
+    <string name="bmi_category_overweight">Surpoids</string>
+    <string name="bmi_category_obesity_1">Obésité classe I</string>
+    <string name="bmi_category_obesity_2">Obésité classe II</string>
+    <string name="bmi_category_obesity_3">Obésité classe III</string>
+    <string name="bmi_range_underweight">IMC inférieur à 18,5</string>
+    <string name="bmi_range_healthy">IMC 18,5 - 24,9</string>
+    <string name="bmi_range_overweight">IMC 25,0 - 29,9</string>
+    <string name="bmi_range_obesity_1">IMC 30,0 - 34,9</string>
+    <string name="bmi_range_obesity_2">IMC 35,0 - 39,9</string>
+    <string name="bmi_range_obesity_3">IMC 40,0 et plus</string>
+    <string name="bmi_missing_info">Ajoutez votre taille dans Profil corporel et enregistrez une pesée pour mettre en évidence votre catégorie d\'IMC.</string>
+    <string name="bmi_open_body_profile">Ouvrir le profil corporel</string>
+
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">Calendrier des repas</string>
     <string name="calendar_this_week">Cette semaine</string>

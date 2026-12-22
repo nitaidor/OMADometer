@@ -60,6 +60,7 @@ import com.omadometer.app.ui.summary.DailySummaryScreen
 import com.omadometer.app.ui.summary.DailySummaryViewModel
 import com.omadometer.app.ui.today.TodayScreen
 import com.omadometer.app.ui.today.TodayViewModel
+import com.omadometer.app.ui.weight.BmiOverviewScreen
 import com.omadometer.app.ui.weight.WeightLossScreen
 import com.omadometer.app.ui.weight.WeightLossViewModel
 import com.omadometer.app.util.DateTimeFormatters
@@ -92,6 +93,7 @@ fun MainNavigation() {
             it is DayTimelineRoute ||
             it is DailySummaryRoute ||
             it is WeightDetailsRoute ||
+            it is BmiOverviewRoute ||
             it is CameraCaptureRoute ||
             it is PhotoReviewRoute
     }
@@ -292,8 +294,8 @@ fun MainNavigation() {
                     }
                     WeightLossScreen(
                         viewModel = vm,
-                        onOpenSettings = {
-                            backStack.add(UserSettingsRoute)
+                        onOpenBmiOverview = {
+                            backStack.add(BmiOverviewRoute)
                         }
                     )
                 }
@@ -313,6 +315,22 @@ fun MainNavigation() {
                     }
                     WeightLossScreen(
                         viewModel = vm,
+                        onBack = { backStack.removeLastOrNull() },
+                        onOpenBmiOverview = {
+                            backStack.add(BmiOverviewRoute)
+                        }
+                    )
+                }
+            }
+
+            entry<BmiOverviewRoute> {
+                SubRouteScaffold {
+                    val latestWeighIn by container.weighInRepository
+                        .observeLatestWeighInOverall()
+                        .collectAsStateWithLifecycle(initialValue = null)
+                    BmiOverviewScreen(
+                        weightKg = latestWeighIn?.weightKg,
+                        heightCm = appSettings.userProfile.heightCm,
                         onBack = { backStack.removeLastOrNull() },
                         onOpenSettings = {
                             backStack.add(UserSettingsRoute)

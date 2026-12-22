@@ -1,6 +1,7 @@
 package com.omadometer.app.ui.weight
 
 import com.omadometer.app.data.local.WeighInEntity
+import com.omadometer.app.domain.logic.BmiCategory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -128,5 +129,21 @@ class WeightAxisScaleTest {
         assertEquals((1..31 step 2).toList(), computeMonthXAxisTicks(daysInMonth = 31, zoomScale = 1.5f))
         assertEquals((1..31).toList(), computeMonthXAxisTicks(daysInMonth = 31, zoomScale = 2.5f))
         assertEquals((1..31).toList(), computeMonthXAxisTicks(daysInMonth = 31, zoomScale = 4f))
+    }
+
+    @Test
+    fun bmiCategoryFromBmi_handlesBoundariesAndRounding() {
+        assertEquals(BmiCategory.UNDERWEIGHT, BmiCategory.fromBmi(18.4))
+        assertEquals(BmiCategory.HEALTHY, BmiCategory.fromBmi(18.5))
+        assertEquals(BmiCategory.HEALTHY, BmiCategory.fromBmi(24.9))
+        assertEquals(BmiCategory.OVERWEIGHT, BmiCategory.fromBmi(24.96))
+        assertEquals(BmiCategory.OVERWEIGHT, BmiCategory.fromBmi(25.0))
+        assertEquals(BmiCategory.OVERWEIGHT, BmiCategory.fromBmi(29.9))
+        assertEquals(BmiCategory.OBESITY_1, BmiCategory.fromBmi(30.0))
+        assertEquals(BmiCategory.OBESITY_1, BmiCategory.fromBmi(34.9))
+        assertEquals(BmiCategory.OBESITY_2, BmiCategory.fromBmi(35.0))
+        assertEquals(BmiCategory.OBESITY_2, BmiCategory.fromBmi(39.9))
+        assertEquals(BmiCategory.OBESITY_3, BmiCategory.fromBmi(40.0))
+        assertEquals(BmiCategory.OBESITY_3, BmiCategory.fromBmi(52.3))
     }
 }

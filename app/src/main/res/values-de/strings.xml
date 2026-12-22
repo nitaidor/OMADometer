@@ -271,6 +271,23 @@
     <string name="weight_zoom_in_desc">Horizontal hineinzoomen</string>
     <string name="weight_zoom_out_desc">Horizontal herauszoomen</string>
 
+    <!-- BMI Overview Screen -->
+    <string name="bmi_screen_title">BMI-Übersicht</string>
+    <string name="bmi_category_underweight">Untergewicht</string>
+    <string name="bmi_category_healthy">Normalgewicht</string>
+    <string name="bmi_category_overweight">Übergewicht</string>
+    <string name="bmi_category_obesity_1">Adipositas Grad I</string>
+    <string name="bmi_category_obesity_2">Adipositas Grad II</string>
+    <string name="bmi_category_obesity_3">Adipositas Grad III</string>
+    <string name="bmi_range_underweight">BMI unter 18,5</string>
+    <string name="bmi_range_healthy">BMI 18,5 - 24,9</string>
+    <string name="bmi_range_overweight">BMI 25,0 - 29,9</string>
+    <string name="bmi_range_obesity_1">BMI 30,0 - 34,9</string>
+    <string name="bmi_range_obesity_2">BMI 35,0 - 39,9</string>
+    <string name="bmi_range_obesity_3">BMI 40,0 und höher</string>
+    <string name="bmi_missing_info">Trage deine Größe im Körperprofil ein und erfasse ein Gewicht, um deine BMI-Kategorie hervorzuheben.</string>
+    <string name="bmi_open_body_profile">Körperprofil öffnen</string>
+
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">Mahlzeitenkalender</string>
     <string name="calendar_this_week">Diese Woche</string>

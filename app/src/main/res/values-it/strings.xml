@@ -271,6 +271,23 @@
     <string name="weight_zoom_in_desc">Ingrandisci orizzontalmente</string>
     <string name="weight_zoom_out_desc">Riduci orizzontalmente</string>
 
+    <!-- BMI Overview Screen -->
+    <string name="bmi_screen_title">Panoramica IMC</string>
+    <string name="bmi_category_underweight">Sottopeso</string>
+    <string name="bmi_category_healthy">Peso normale</string>
+    <string name="bmi_category_overweight">Sovrappeso</string>
+    <string name="bmi_category_obesity_1">Obesità di classe I</string>
+    <string name="bmi_category_obesity_2">Obesità di classe II</string>
+    <string name="bmi_category_obesity_3">Obesità di classe III</string>
+    <string name="bmi_range_underweight">IMC inferiore a 18,5</string>
+    <string name="bmi_range_healthy">IMC 18,5 - 24,9</string>
+    <string name="bmi_range_overweight">IMC 25,0 - 29,9</string>
+    <string name="bmi_range_obesity_1">IMC 30,0 - 34,9</string>
+    <string name="bmi_range_obesity_2">IMC 35,0 - 39,9</string>
+    <string name="bmi_range_obesity_3">IMC 40,0 e oltre</string>
+    <string name="bmi_missing_info">Aggiungi la tua altezza nel Profilo corporeo e registra una pesata per evidenziare la tua categoria di IMC.</string>
+    <string name="bmi_open_body_profile">Apri profilo corporeo</string>
+
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">Calendario pasti</string>
     <string name="calendar_this_week">Questa settimana</string>

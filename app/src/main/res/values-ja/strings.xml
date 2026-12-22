@@ -268,6 +268,23 @@
     <string name="weight_zoom_in_desc">横方向に拡大</string>
     <string name="weight_zoom_out_desc">横方向に縮小</string>
 
+    <!-- BMI Overview Screen -->
+    <string name="bmi_screen_title">BMI の概要</string>
+    <string name="bmi_category_underweight">低体重</string>
+    <string name="bmi_category_healthy">普通体重</string>
+    <string name="bmi_category_overweight">過体重</string>
+    <string name="bmi_category_obesity_1">肥満（I度）</string>
+    <string name="bmi_category_obesity_2">肥満（II度）</string>
+    <string name="bmi_category_obesity_3">肥満（III度）</string>
+    <string name="bmi_range_underweight">BMI 18.5 未満</string>
+    <string name="bmi_range_healthy">BMI 18.5 - 24.9</string>
+    <string name="bmi_range_overweight">BMI 25.0 - 29.9</string>
+    <string name="bmi_range_obesity_1">BMI 30.0 - 34.9</string>
+    <string name="bmi_range_obesity_2">BMI 35.0 - 39.9</string>
+    <string name="bmi_range_obesity_3">BMI 40.0 以上</string>
+    <string name="bmi_missing_info">身体プロフィールに身長を入力し、体重を記録すると該当する BMI 区分が強調表示されます。</string>
+    <string name="bmi_open_body_profile">身体プロフィールを開く</string>
+
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">食事カレンダー</string>
     <string name="calendar_this_week">今週</string>

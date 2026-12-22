@@ -273,6 +273,23 @@
     <string name="weight_zoom_in_desc">הגדלה אופקית</string>
     <string name="weight_zoom_out_desc">הקטנה אופקית</string>
 
+    <!-- BMI Overview Screen -->
+    <string name="bmi_screen_title">סקירת BMI</string>
+    <string name="bmi_category_underweight">תת-משקל</string>
+    <string name="bmi_category_healthy">משקל תקין</string>
+    <string name="bmi_category_overweight">עודף משקל</string>
+    <string name="bmi_category_obesity_1">השמנה דרגה 1</string>
+    <string name="bmi_category_obesity_2">השמנה דרגה 2</string>
+    <string name="bmi_category_obesity_3">השמנה דרגה 3</string>
+    <string name="bmi_range_underweight">BMI מתחת ל-18.5</string>
+    <string name="bmi_range_healthy">BMI \u206618.5 - 24.9\u2069</string>
+    <string name="bmi_range_overweight">BMI \u206625.0 - 29.9\u2069</string>
+    <string name="bmi_range_obesity_1">BMI \u206630.0 - 34.9\u2069</string>
+    <string name="bmi_range_obesity_2">BMI \u206635.0 - 39.9\u2069</string>
+    <string name="bmi_range_obesity_3">BMI 40.0 ומעלה</string>
+    <string name="bmi_missing_info">הוסף את הגובה שלך בפרופיל גוף ותעד שקילה כדי להדגיש את קטגוריית ה-BMI שלך.</string>
+    <string name="bmi_open_body_profile">פתיחת פרופיל גוף</string>
+
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">יומן ארוחות</string>
     <string name="calendar_this_week">השבוע</string>

@@ -282,6 +282,23 @@
     <string name="weight_zoom_in_desc">تكبير أفقي</string>
     <string name="weight_zoom_out_desc">تصغير أفقي</string>
 
+    <!-- BMI Overview Screen -->
+    <string name="bmi_screen_title">نظرة عامة على مؤشر كتلة الجسم</string>
+    <string name="bmi_category_underweight">نقص الوزن</string>
+    <string name="bmi_category_healthy">وزن صحي</string>
+    <string name="bmi_category_overweight">زيادة الوزن</string>
+    <string name="bmi_category_obesity_1">سمنة من الدرجة الأولى</string>
+    <string name="bmi_category_obesity_2">سمنة من الدرجة الثانية</string>
+    <string name="bmi_category_obesity_3">سمنة من الدرجة الثالثة</string>
+    <string name="bmi_range_underweight">مؤشر كتلة الجسم أقل من 18.5</string>
+    <string name="bmi_range_healthy">مؤشر كتلة الجسم \u206618.5 - 24.9\u2069</string>
+    <string name="bmi_range_overweight">مؤشر كتلة الجسم \u206625.0 - 29.9\u2069</string>
+    <string name="bmi_range_obesity_1">مؤشر كتلة الجسم \u206630.0 - 34.9\u2069</string>
+    <string name="bmi_range_obesity_2">مؤشر كتلة الجسم \u206635.0 - 39.9\u2069</string>
+    <string name="bmi_range_obesity_3">مؤشر كتلة الجسم 40.0 فأعلى</string>
+    <string name="bmi_missing_info">أضف طولك في ملف الجسم وسجّل وزنًا لتمييز فئة مؤشر كتلة الجسم الخاصة بك.</string>
+    <string name="bmi_open_body_profile">فتح ملف الجسم</string>
+
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">تقويم الوجبات</string>
     <string name="calendar_this_week">هذا الأسبوع</string>

@@ -268,6 +268,23 @@
     <string name="weight_zoom_in_desc">横向放大</string>
     <string name="weight_zoom_out_desc">横向缩小</string>
 
+    <!-- BMI Overview Screen -->
+    <string name="bmi_screen_title">BMI 概览</string>
+    <string name="bmi_category_underweight">偏瘦</string>
+    <string name="bmi_category_healthy">健康体重</string>
+    <string name="bmi_category_overweight">超重</string>
+    <string name="bmi_category_obesity_1">I 级肥胖</string>
+    <string name="bmi_category_obesity_2">II 级肥胖</string>
+    <string name="bmi_category_obesity_3">III 级肥胖</string>
+    <string name="bmi_range_underweight">BMI 低于 18.5</string>
+    <string name="bmi_range_healthy">BMI 18.5 - 24.9</string>
+    <string name="bmi_range_overweight">BMI 25.0 - 29.9</string>
+    <string name="bmi_range_obesity_1">BMI 30.0 - 34.9</string>
+    <string name="bmi_range_obesity_2">BMI 35.0 - 39.9</string>
+    <string name="bmi_range_obesity_3">BMI 40.0 及以上</string>
+    <string name="bmi_missing_info">在身体档案中填写身高并记录称重，即可高亮显示您的 BMI 分类。</string>
+    <string name="bmi_open_body_profile">打开身体档案</string>
+
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">饮食日历</string>
     <string name="calendar_this_week">本周</string>

@@ -268,6 +268,23 @@
     <string name="weight_zoom_in_desc">가로로 확대</string>
     <string name="weight_zoom_out_desc">가로로 축소</string>
 
+    <!-- BMI Overview Screen -->
+    <string name="bmi_screen_title">BMI 개요</string>
+    <string name="bmi_category_underweight">저체중</string>
+    <string name="bmi_category_healthy">정상 체중</string>
+    <string name="bmi_category_overweight">과체중</string>
+    <string name="bmi_category_obesity_1">1단계 비만</string>
+    <string name="bmi_category_obesity_2">2단계 비만</string>
+    <string name="bmi_category_obesity_3">3단계 비만</string>
+    <string name="bmi_range_underweight">BMI 18.5 미만</string>
+    <string name="bmi_range_healthy">BMI 18.5 - 24.9</string>
+    <string name="bmi_range_overweight">BMI 25.0 - 29.9</string>
+    <string name="bmi_range_obesity_1">BMI 30.0 - 34.9</string>
+    <string name="bmi_range_obesity_2">BMI 35.0 - 39.9</string>
+    <string name="bmi_range_obesity_3">BMI 40.0 이상</string>
+    <string name="bmi_missing_info">신체 프로필에 키를 입력하고 체중을 기록하면 해당하는 BMI 구간이 강조 표시됩니다.</string>
+    <string name="bmi_open_body_profile">신체 프로필 열기</string>
+
     <!-- Calendar & Day Timeline -->
     <string name="calendar_title">식사 캘린더</string>
     <string name="calendar_this_week">이번 주</string>
