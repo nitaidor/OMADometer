@@ -1,5 +1,6 @@
 package com.omadometer.app.ui.weight
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -7,18 +8,22 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -29,7 +34,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,9 +50,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.omadometer.app.R
+import com.omadometer.app.data.preferences.AppSettings
 import com.omadometer.app.domain.logic.BmiCategory
 import com.omadometer.app.domain.logic.UnitConverter
+import com.omadometer.app.domain.model.UserProfileConfig
+import com.omadometer.app.ui.components.WeighInDialog
+import java.time.LocalDate
 import kotlin.math.min
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,16 +65,36 @@ import kotlin.math.min
 fun BmiOverviewScreen(
     weightKg: Double?,
     heightCm: Double?,
+    settings: AppSettings,
     onBack: () -> Unit,
-    onOpenSettings: () -> Unit,
+    onSaveWeighIn: (weightKg: Double, date: LocalDate, minutesOfDay: Int, updatedProfile: UserProfileConfig) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val isSystem24Hour = DateFormat.is24HourFormat(context)
+    val isImperial = UnitConverter.isImperial(settings.measurementUnit)
+    var showWeighInDialog by remember { mutableStateOf(false) }
+
     val bmiValue = remember(weightKg, heightCm) {
         if (weightKg != null) UnitConverter.computeBmi(weightKg, heightCm) else null
     }
     val activeCategory = remember(bmiValue) {
         bmiValue?.let(BmiCategory::fromBmi)
+    }
+
+    if (showWeighInDialog) {
+        WeighInDialog(
+            existingProfile = settings.userProfile,
+            isImperial = isImperial,
+            timeFormat = settings.timeFormat,
+            dateFormat = settings.dateFormat,
+            isSystem24Hour = isSystem24Hour,
+            onDismiss = { showWeighInDialog = false },
+            onSave = { newWeightKg, date, minutes, updatedProfile ->
+                showWeighInDialog = false
+                onSaveWeighIn(newWeightKg, date, minutes, updatedProfile)
+            }
+        )
     }
 
     Scaffold(
@@ -118,12 +151,27 @@ fun BmiOverviewScreen(
                         }
                     }
 
-                    BmiNestedSilhouetteCanvas(
-                        activeCategory = activeCategory,
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(380.dp)
-                    )
+                    ) {
+                        BmiNestedSilhouetteCanvas(
+                            activeCategory = activeCategory,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        if (activeCategory == null) {
+                            Text(
+                                text = "?",
+                                fontSize = 56.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .padding(top = 108.dp)
+                            )
+                        }
+                    }
                 }
             }
 
@@ -195,10 +243,18 @@ fun BmiOverviewScreen(
                             textAlign = TextAlign.Center
                         )
                         FilledTonalButton(
-                            onClick = onOpenSettings,
-                            shape = RoundedCornerShape(12.dp)
+                            onClick = { showWeighInDialog = true },
+                            modifier = Modifier.height(44.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
                         ) {
-                            Text(stringResource(R.string.bmi_open_body_profile))
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(stringResource(R.string.action_weigh_in), maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -251,6 +307,7 @@ private fun BmiNestedSilhouetteCanvas(
     activeCategory: BmiCategory?,
     modifier: Modifier = Modifier
 ) {
+    val neutralColor = MaterialTheme.colorScheme.onSurface
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
@@ -263,18 +320,19 @@ private fun BmiNestedSilhouetteCanvas(
             category to buildHumanOutlinePath(cx = cx, topY = topY, s = unitH, tier = category.tierIndex)
         }
 
-        // Pass 1: Draw all 6 translucent layers from outermost to innermost so every ring is visible
+        // Pass 1: Draw all inactive silhouettes colorless and translucent from outermost to innermost
         for (i in paths.lastIndex downTo 0) {
             val (category, path) = paths[i]
+            if (category == activeCategory) continue
             drawPath(
                 path = path,
-                color = category.color.copy(alpha = 0.12f)
+                color = neutralColor.copy(alpha = 0.04f)
             )
             drawPath(
                 path = path,
-                color = category.color.copy(alpha = 0.45f),
+                color = neutralColor.copy(alpha = 0.30f),
                 style = Stroke(
-                    width = 1.4.dp.toPx(),
+                    width = 1.3.dp.toPx(),
                     cap = StrokeCap.Round,
                     join = StrokeJoin.Round
                 )
@@ -316,9 +374,10 @@ private fun buildHumanOutlinePath(
     s: Float,
     tier: Int
 ): Path {
-    val t = tier.toFloat()
+    // Shift every tier one step thinner (-1..4) to add a slimmer Underweight outline and drop the widest tier
+    val t = (tier - 1).toFloat()
 
-    // Normalized landmarks shared across all 6 tiers (strictly nested as t increases 0 -> 5)
+    // Normalized landmarks shared across all 6 tiers (strictly nested as t increases -1 -> 4)
     val headTopY = 0.030f
     val headMidY = 0.090f
     val headRx = 0.062f + t * 0.002f

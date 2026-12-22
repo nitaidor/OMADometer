@@ -20,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -32,7 +33,9 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import com.omadometer.app.data.local.WeighInEntity
 import com.omadometer.app.data.preferences.AppSettings
+import kotlinx.coroutines.launch
 import com.omadometer.app.ui.activity.ActivityDetailsScreen
 import com.omadometer.app.ui.activity.ActivityDetailsViewModel
 import com.omadometer.app.ui.activity.ActivityEditorScreen
@@ -325,15 +328,28 @@ fun MainNavigation() {
 
             entry<BmiOverviewRoute> {
                 SubRouteScaffold {
+                    val scope = rememberCoroutineScope()
                     val latestWeighIn by container.weighInRepository
                         .observeLatestWeighInOverall()
                         .collectAsStateWithLifecycle(initialValue = null)
                     BmiOverviewScreen(
                         weightKg = latestWeighIn?.weightKg,
                         heightCm = appSettings.userProfile.heightCm,
+                        settings = appSettings,
                         onBack = { backStack.removeLastOrNull() },
-                        onOpenSettings = {
-                            backStack.add(UserSettingsRoute)
+                        onSaveWeighIn = { weightKg, date, minutesOfDay, updatedProfile ->
+                            scope.launch {
+                                val entity = WeighInEntity(
+                                    id = UUID.randomUUID().toString(),
+                                    dateIso = date.toString(),
+                                    timestampEpochMs = System.currentTimeMillis(),
+                                    minutesOfDay = ((minutesOfDay % 1440) + 1440) % 1440,
+                                    weightKg = weightKg
+                                )
+                                container.weighInRepository.saveWeighIn(entity)
+                                container.settingsRepository.updateUserProfile(updatedProfile)
+                                container.automaticTargetsManager.recalculateIfEnabled()
+                            }
                         }
                     )
                 }

@@ -31,6 +31,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -54,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import com.omadometer.app.R
 import com.omadometer.app.data.local.WeighInEntity
 import com.omadometer.app.domain.logic.UnitConverter
+import com.omadometer.app.domain.model.ActivityLevel
 import com.omadometer.app.domain.model.BiologicalSex
 import com.omadometer.app.domain.model.DateFormatPreference
 import com.omadometer.app.domain.model.TimeFormatPreference
@@ -80,7 +82,8 @@ fun WeighInDialog(
     val context = LocalContext.current
     val needsProfileSetup = existingProfile.heightCm == null ||
         existingProfile.birthDateIso == null ||
-        existingProfile.sex == null
+        existingProfile.sex == null ||
+        existingProfile.activityLevel == null
 
     var weightText by remember(initialWeighIn?.id, isImperial) {
         mutableStateOf(
@@ -134,6 +137,9 @@ fun WeighInDialog(
     }
     var selectedSex by remember(existingProfile.sex) {
         mutableStateOf(existingProfile.sex)
+    }
+    var selectedActivityLevel by remember(existingProfile.activityLevel) {
+        mutableStateOf(existingProfile.activityLevel)
     }
 
     var showWeighInDatePicker by remember { mutableStateOf(false) }
@@ -298,6 +304,18 @@ fun WeighInDialog(
                         existingProfile.sex?.let { sex ->
                             add(context.getString(if (sex == BiologicalSex.MALE) R.string.sex_male else R.string.sex_female))
                         }
+                        existingProfile.activityLevel?.let { level ->
+                            add(
+                                context.getString(
+                                    when (level) {
+                                        ActivityLevel.SEDENTARY -> R.string.activity_level_sedentary
+                                        ActivityLevel.LIGHTLY_ACTIVE -> R.string.activity_level_lightly_active
+                                        ActivityLevel.MODERATELY_ACTIVE -> R.string.activity_level_moderately_active
+                                        ActivityLevel.VERY_ACTIVE -> R.string.activity_level_very_active
+                                    }
+                                )
+                            )
+                        }
                     }
                     Surface(
                         shape = RoundedCornerShape(12.dp),
@@ -433,6 +451,81 @@ fun WeighInDialog(
                             }
                         }
                     }
+
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = stringResource(R.string.profile_activity_level),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = stringResource(R.string.profile_activity_level_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        ActivityLevel.entries.forEach { level ->
+                            val isSelected = selectedActivityLevel == level
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (isSelected) {
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { selectedActivityLevel = level }
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = stringResource(
+                                                when (level) {
+                                                    ActivityLevel.SEDENTARY -> R.string.activity_level_sedentary
+                                                    ActivityLevel.LIGHTLY_ACTIVE -> R.string.activity_level_lightly_active
+                                                    ActivityLevel.MODERATELY_ACTIVE -> R.string.activity_level_moderately_active
+                                                    ActivityLevel.VERY_ACTIVE -> R.string.activity_level_very_active
+                                                }
+                                            ),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                            color = if (isSelected) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurface
+                                            }
+                                        )
+                                        Text(
+                                            text = stringResource(
+                                                when (level) {
+                                                    ActivityLevel.SEDENTARY -> R.string.activity_level_sedentary_desc
+                                                    ActivityLevel.LIGHTLY_ACTIVE -> R.string.activity_level_lightly_active_desc
+                                                    ActivityLevel.MODERATELY_ACTIVE -> R.string.activity_level_moderately_active_desc
+                                                    ActivityLevel.VERY_ACTIVE -> R.string.activity_level_very_active_desc
+                                                }
+                                            ),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = if (isSelected) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            }
+                                        )
+                                    }
+                                    RadioButton(
+                                        selected = isSelected,
+                                        onClick = { selectedActivityLevel = level }
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
 
                 validationError?.let { err ->
@@ -506,7 +599,8 @@ fun WeighInDialog(
                         val updatedProfile = existingProfile.copy(
                             heightCm = resolvedHeightCm,
                             birthDateIso = birthDateIso,
-                            sex = selectedSex
+                            sex = selectedSex,
+                            activityLevel = selectedActivityLevel
                         )
                         onSave(weightKg, selectedDate, selectedMinutes, updatedProfile)
                     },
