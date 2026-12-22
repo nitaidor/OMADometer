@@ -16,6 +16,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -44,6 +45,7 @@ import com.omadometer.app.ui.calendar.CalendarScreen
 import com.omadometer.app.ui.calendar.CalendarViewModel
 import com.omadometer.app.ui.calendar.DayTimelineScreen
 import com.omadometer.app.ui.calendar.DayTimelineViewModel
+import com.omadometer.app.ui.components.LocalFirstDayOfWeek
 import com.omadometer.app.ui.meal.CameraCaptureScreen
 import com.omadometer.app.ui.meal.MealDetailsScreen
 import com.omadometer.app.ui.meal.MealDetailsViewModel
@@ -133,6 +135,7 @@ fun MainNavigation() {
         onResumeFromInstallSettings = container.updateManager::onResumeFromPermissionSettings
     )
 
+    CompositionLocalProvider(LocalFirstDayOfWeek provides appSettings.firstDayOfWeek) {
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
@@ -773,6 +776,7 @@ fun MainNavigation() {
             }
         }
     )
+    }
 }
 
 @Composable

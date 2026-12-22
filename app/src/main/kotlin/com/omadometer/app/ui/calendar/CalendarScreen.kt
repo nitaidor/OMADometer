@@ -55,6 +55,7 @@ import com.omadometer.app.ui.components.PeriodNutritionAveragesCard
 import com.omadometer.app.ui.components.ReturnToCurrentPeriodButton
 import com.omadometer.app.ui.theme.EnergyBarOrange
 import com.omadometer.app.util.DateTimeFormatters
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -99,7 +100,12 @@ fun CalendarContent(
         datePreference = state.settings.dateFormat,
         context = context
     )
-    val isCurrentPeriod = TimePeriodRange.isCurrentPeriod(state.periodMode, state.anchorDate, state.today)
+    val isCurrentPeriod = TimePeriodRange.isCurrentPeriod(
+        state.periodMode,
+        state.anchorDate,
+        state.today,
+        state.firstDayOfWeek
+    )
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -196,6 +202,7 @@ fun CalendarContent(
                     CalendarMonthGrid(
                         displayedMonth = YearMonth.from(state.periodStart),
                         today = state.today,
+                        firstDayOfWeek = state.firstDayOfWeek,
                         daySummaries = state.daySummaries,
                         onDateClick = onDateClick
                     )
@@ -247,6 +254,7 @@ fun CalendarContent(
         YearMonthFolderDialog(
             openedMonth = openedMonth,
             today = state.today,
+            firstDayOfWeek = state.firstDayOfWeek,
             daySummaries = state.openedMonthDaySummaries,
             monthSummary = state.openedMonthSummary,
             onSelectMonth = onMonthClick,
@@ -260,15 +268,16 @@ fun CalendarContent(
 private fun CalendarMonthGrid(
     displayedMonth: YearMonth,
     today: LocalDate,
+    firstDayOfWeek: DayOfWeek,
     daySummaries: Map<LocalDate, CalendarDaySummary>,
     onDateClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val weekdayLabels = DateTimeFormatters.sundayFirstWeekdayShortLabels(context)
-    val cells: List<LocalDate?> = remember(displayedMonth) {
+    val weekdayLabels = DateTimeFormatters.orderedWeekdayShortLabels(firstDayOfWeek, context)
+    val cells: List<LocalDate?> = remember(displayedMonth, firstDayOfWeek) {
         val firstDay = displayedMonth.atDay(1)
-        val leadingEmpty = firstDay.dayOfWeek.value % 7
+        val leadingEmpty = TimePeriodRange.leadingEmptyDays(firstDay, firstDayOfWeek)
         val list = MutableList<LocalDate?>(leadingEmpty) { null }
         for (d in 1..displayedMonth.lengthOfMonth()) {
             list += displayedMonth.atDay(d)
@@ -330,6 +339,7 @@ private fun CalendarMonthGrid(
 private fun YearMonthFolderDialog(
     openedMonth: YearMonth,
     today: LocalDate,
+    firstDayOfWeek: DayOfWeek,
     daySummaries: Map<LocalDate, CalendarDaySummary>,
     monthSummary: CalendarMonthSummary?,
     onSelectMonth: (YearMonth) -> Unit,
@@ -397,6 +407,7 @@ private fun YearMonthFolderDialog(
                 CalendarMonthGrid(
                     displayedMonth = openedMonth,
                     today = today,
+                    firstDayOfWeek = firstDayOfWeek,
                     daySummaries = daySummaries,
                     onDateClick = onDateClick
                 )

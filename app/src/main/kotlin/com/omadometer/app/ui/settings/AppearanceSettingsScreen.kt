@@ -62,6 +62,7 @@ import com.omadometer.app.R
 import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.domain.model.DateFormatPreference
+import com.omadometer.app.domain.model.FirstDayOfWeekPreference
 import com.omadometer.app.domain.model.MeasurementUnitPreference
 import com.omadometer.app.domain.model.ThemePreference
 import com.omadometer.app.domain.model.TimeFormatPreference
@@ -476,6 +477,27 @@ fun AppearanceSettingsScreen(
                                     onClick = { viewModel.updateDateFormat(pref) },
                                     icon = {},
                                     shape = SegmentedButtonDefaults.itemShape(idx, dateOptions.size)
+                                ) {
+                                    AutoFitSegmentedLabel(label)
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(stringResource(R.string.settings_first_day_of_week), style = MaterialTheme.typography.labelLarge)
+                        val weekStartOptions = listOf(
+                            FirstDayOfWeekPreference.MATCH_SYSTEM to stringResource(R.string.settings_option_system),
+                            FirstDayOfWeekPreference.SUNDAY to stringResource(R.string.weekday_sunday),
+                            FirstDayOfWeekPreference.MONDAY to stringResource(R.string.weekday_monday),
+                            FirstDayOfWeekPreference.SATURDAY to stringResource(R.string.weekday_saturday)
+                        )
+                        DirectionalSingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                            weekStartOptions.forEachIndexed { idx, (pref, label) ->
+                                SegmentedButton(
+                                    selected = settings.firstDayOfWeek == pref,
+                                    onClick = { viewModel.updateFirstDayOfWeek(pref) },
+                                    icon = {},
+                                    shape = SegmentedButtonDefaults.itemShape(idx, weekStartOptions.size)
                                 ) {
                                     AutoFitSegmentedLabel(label)
                                 }

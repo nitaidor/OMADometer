@@ -23,6 +23,7 @@ import com.omadometer.app.domain.model.BiologicalSex
 import com.omadometer.app.domain.model.BuiltInAiConfig
 import com.omadometer.app.domain.model.DashboardVisibilityConfig
 import com.omadometer.app.domain.model.DateFormatPreference
+import com.omadometer.app.domain.model.FirstDayOfWeekPreference
 import com.omadometer.app.domain.model.MeasurementUnitPreference
 import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.OmadMode
@@ -121,6 +122,7 @@ data class AppSettings(
     val dashboardVisibility: DashboardVisibilityConfig = DashboardVisibilityConfig(),
     val timeFormat: TimeFormatPreference = TimeFormatPreference.MATCH_SYSTEM,
     val dateFormat: DateFormatPreference = DateFormatPreference.MATCH_SYSTEM,
+    val firstDayOfWeek: FirstDayOfWeekPreference = FirstDayOfWeekPreference.MATCH_SYSTEM,
     val themePreference: ThemePreference = ThemePreference.MATCH_SYSTEM,
     val measurementUnit: MeasurementUnitPreference = MeasurementUnitPreference.MATCH_SYSTEM,
     val userProfile: UserProfileConfig = UserProfileConfig(),
@@ -130,6 +132,9 @@ data class AppSettings(
     val weightZoomWeek: Float = 1f,
     val weightZoomMonth: Float = 1f,
     val weightZoomYear: Float = 1f,
+    val weightPanWeek: Float = 0f,
+    val weightPanMonth: Float = 0f,
+    val weightPanYear: Float = 0f,
     val weightPeriodMode: TimePeriodMode = TimePeriodMode.WEEK,
     val calendarPeriodMode: TimePeriodMode = TimePeriodMode.MONTH
 ) {
@@ -143,6 +148,12 @@ data class AppSettings(
         TimePeriodMode.WEEK -> weightZoomWeek
         TimePeriodMode.MONTH -> weightZoomMonth
         TimePeriodMode.YEAR -> weightZoomYear
+    }
+
+    fun weightPanFor(mode: TimePeriodMode): Float = when (mode) {
+        TimePeriodMode.WEEK -> weightPanWeek
+        TimePeriodMode.MONTH -> weightPanMonth
+        TimePeriodMode.YEAR -> weightPanYear
     }
 }
 
@@ -186,6 +197,7 @@ class SettingsRepository(
         val SHOW_WEIGHT_TAB = booleanPreferencesKey("show_weight_tab")
         val TIME_FORMAT = stringPreferencesKey("time_format")
         val DATE_FORMAT = stringPreferencesKey("date_format")
+        val FIRST_DAY_OF_WEEK = stringPreferencesKey("first_day_of_week")
         val THEME_PREFERENCE = stringPreferencesKey("theme_preference")
         val MEASUREMENT_UNIT = stringPreferencesKey("measurement_unit")
         val USER_HEIGHT_CM = doublePreferencesKey("user_height_cm")
@@ -200,6 +212,9 @@ class SettingsRepository(
         val WEIGHT_ZOOM_WEEK = floatPreferencesKey("weight_zoom_week")
         val WEIGHT_ZOOM_MONTH = floatPreferencesKey("weight_zoom_month")
         val WEIGHT_ZOOM_YEAR = floatPreferencesKey("weight_zoom_year")
+        val WEIGHT_PAN_WEEK = floatPreferencesKey("weight_pan_week")
+        val WEIGHT_PAN_MONTH = floatPreferencesKey("weight_pan_month")
+        val WEIGHT_PAN_YEAR = floatPreferencesKey("weight_pan_year")
         val WEIGHT_PERIOD_MODE = stringPreferencesKey("weight_period_mode")
         val CALENDAR_PERIOD_MODE = stringPreferencesKey("calendar_period_mode")
     }
@@ -448,6 +463,10 @@ class SettingsRepository(
         dataStore.edit { prefs -> prefs[Keys.DATE_FORMAT] = preference.name }
     }
 
+    suspend fun updateFirstDayOfWeek(preference: FirstDayOfWeekPreference) {
+        dataStore.edit { prefs -> prefs[Keys.FIRST_DAY_OF_WEEK] = preference.name }
+    }
+
     suspend fun updateThemePreference(preference: ThemePreference) {
         dataStore.edit { prefs -> prefs[Keys.THEME_PREFERENCE] = preference.name }
     }
@@ -506,6 +525,29 @@ class SettingsRepository(
         dataStore.edit { prefs -> prefs[key] = clamped }
     }
 
+    suspend fun updateWeightViewport(mode: TimePeriodMode, zoom: Float, panFraction: Float) {
+        val clampedZoom = zoom.takeIf { it.isFinite() }?.coerceIn(1f, 4f) ?: 1f
+        val clampedPan = if (clampedZoom <= 1.01f) {
+            0f
+        } else {
+            panFraction.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+        }
+        val zoomKey = when (mode) {
+            TimePeriodMode.WEEK -> Keys.WEIGHT_ZOOM_WEEK
+            TimePeriodMode.MONTH -> Keys.WEIGHT_ZOOM_MONTH
+            TimePeriodMode.YEAR -> Keys.WEIGHT_ZOOM_YEAR
+        }
+        val panKey = when (mode) {
+            TimePeriodMode.WEEK -> Keys.WEIGHT_PAN_WEEK
+            TimePeriodMode.MONTH -> Keys.WEIGHT_PAN_MONTH
+            TimePeriodMode.YEAR -> Keys.WEIGHT_PAN_YEAR
+        }
+        dataStore.edit { prefs ->
+            prefs[zoomKey] = clampedZoom
+            prefs[panKey] = clampedPan
+        }
+    }
+
     suspend fun updateWeightPeriodMode(mode: TimePeriodMode) {
         dataStore.edit { prefs -> prefs[Keys.WEIGHT_PERIOD_MODE] = mode.name }
     }
@@ -554,6 +596,10 @@ class SettingsRepository(
         val dateFormat = prefs[Keys.DATE_FORMAT]
             ?.let { raw -> runCatching { DateFormatPreference.valueOf(raw) }.getOrNull() }
             ?: DateFormatPreference.MATCH_SYSTEM
+
+        val firstDayOfWeek = prefs[Keys.FIRST_DAY_OF_WEEK]
+            ?.let { raw -> runCatching { FirstDayOfWeekPreference.valueOf(raw) }.getOrNull() }
+            ?: FirstDayOfWeekPreference.MATCH_SYSTEM
 
         val themePreference = prefs[Keys.THEME_PREFERENCE]
             ?.let { raw -> runCatching { ThemePreference.valueOf(raw) }.getOrNull() }
@@ -609,6 +655,9 @@ class SettingsRepository(
         val weightZoomWeek = (prefs[Keys.WEIGHT_ZOOM_WEEK] ?: 1f).takeIf { it.isFinite() }?.coerceIn(1f, 4f) ?: 1f
         val weightZoomMonth = (prefs[Keys.WEIGHT_ZOOM_MONTH] ?: 1f).takeIf { it.isFinite() }?.coerceIn(1f, 4f) ?: 1f
         val weightZoomYear = (prefs[Keys.WEIGHT_ZOOM_YEAR] ?: 1f).takeIf { it.isFinite() }?.coerceIn(1f, 4f) ?: 1f
+        val weightPanWeek = (prefs[Keys.WEIGHT_PAN_WEEK] ?: 0f).takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+        val weightPanMonth = (prefs[Keys.WEIGHT_PAN_MONTH] ?: 0f).takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+        val weightPanYear = (prefs[Keys.WEIGHT_PAN_YEAR] ?: 0f).takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
         val weightPeriodMode = prefs[Keys.WEIGHT_PERIOD_MODE]
             ?.let { raw -> runCatching { TimePeriodMode.valueOf(raw) }.getOrNull() }
             ?: TimePeriodMode.WEEK
@@ -625,6 +674,7 @@ class SettingsRepository(
             dashboardVisibility = visibility,
             timeFormat = timeFormat,
             dateFormat = dateFormat,
+            firstDayOfWeek = firstDayOfWeek,
             themePreference = themePreference,
             measurementUnit = measurementUnit,
             userProfile = userProfile,
@@ -634,6 +684,9 @@ class SettingsRepository(
             weightZoomWeek = weightZoomWeek,
             weightZoomMonth = weightZoomMonth,
             weightZoomYear = weightZoomYear,
+            weightPanWeek = weightPanWeek,
+            weightPanMonth = weightPanMonth,
+            weightPanYear = weightPanYear,
             weightPeriodMode = weightPeriodMode,
             calendarPeriodMode = calendarPeriodMode
         )

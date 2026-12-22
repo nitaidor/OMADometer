@@ -300,18 +300,59 @@ enum class TimePeriodMode {
     YEAR
 }
 
+enum class FirstDayOfWeekPreference {
+    MATCH_SYSTEM,
+    SUNDAY,
+    MONDAY,
+    SATURDAY;
+
+    fun resolve(locale: Locale = Locale.getDefault()): java.time.DayOfWeek = when (this) {
+        MATCH_SYSTEM -> java.time.temporal.WeekFields.of(locale).firstDayOfWeek
+        SUNDAY -> java.time.DayOfWeek.SUNDAY
+        MONDAY -> java.time.DayOfWeek.MONDAY
+        SATURDAY -> java.time.DayOfWeek.SATURDAY
+    }
+
+    fun applyToLocale(baseLocale: Locale): Locale {
+        val fw = when (this) {
+            MATCH_SYSTEM -> return baseLocale
+            SUNDAY -> "sun"
+            MONDAY -> "mon"
+            SATURDAY -> "sat"
+        }
+        return runCatching {
+            Locale.Builder()
+                .setLocale(baseLocale)
+                .setUnicodeLocaleKeyword("fw", fw)
+                .build()
+        }.getOrDefault(baseLocale)
+    }
+}
+
 object TimePeriodRange {
-    fun startOfSundayWeek(date: java.time.LocalDate): java.time.LocalDate {
-        val offset = (date.dayOfWeek.value % 7).toLong()
+    fun startOfWeek(
+        date: java.time.LocalDate,
+        firstDayOfWeek: java.time.DayOfWeek = java.time.DayOfWeek.SUNDAY
+    ): java.time.LocalDate {
+        val offset = ((date.dayOfWeek.value - firstDayOfWeek.value + 7) % 7).toLong()
         return date.minusDays(offset)
     }
 
+    fun startOfSundayWeek(date: java.time.LocalDate): java.time.LocalDate =
+        startOfWeek(date, java.time.DayOfWeek.SUNDAY)
+
+    fun leadingEmptyDays(
+        firstDayOfMonth: java.time.LocalDate,
+        firstDayOfWeek: java.time.DayOfWeek = java.time.DayOfWeek.SUNDAY
+    ): Int = (firstDayOfMonth.dayOfWeek.value - firstDayOfWeek.value + 7) % 7
+
     fun periodBounds(
         mode: TimePeriodMode,
-        anchorDate: java.time.LocalDate
+        anchorDate: java.time.LocalDate,
+        firstDayOfWeek: java.time.DayOfWeek = java.time.DayOfWeek.SUNDAY
     ): Pair<java.time.LocalDate, java.time.LocalDate> = when (mode) {
         TimePeriodMode.WEEK -> {
-            val start = startOfSundayWeek(anchorDate)
+            val start = startOfWeek(anchorDate, firstDayOfWeek)
             start to start.plusDays(6)
         }
         TimePeriodMode.MONTH -> {
@@ -327,9 +368,10 @@ object TimePeriodRange {
     fun shiftPeriod(
         mode: TimePeriodMode,
         anchorDate: java.time.LocalDate,
-        delta: Long
+        delta: Long,
+        firstDayOfWeek: java.time.DayOfWeek = java.time.DayOfWeek.SUNDAY
     ): java.time.LocalDate = when (mode) {
-        TimePeriodMode.WEEK -> startOfSundayWeek(anchorDate).plusWeeks(delta)
+        TimePeriodMode.WEEK -> startOfWeek(anchorDate, firstDayOfWeek).plusWeeks(delta)
         TimePeriodMode.MONTH -> java.time.YearMonth.from(anchorDate).plusMonths(delta).atDay(1)
         TimePeriodMode.YEAR -> java.time.LocalDate.of(anchorDate.year, 1, 1).plusYears(delta)
     }
@@ -337,8 +379,9 @@ object TimePeriodRange {
     fun isCurrentPeriod(
         mode: TimePeriodMode,
         anchorDate: java.time.LocalDate,
-        today: java.time.LocalDate
-    ): Boolean = periodBounds(mode, anchorDate) == periodBounds(mode, today)
+        today: java.time.LocalDate,
+        firstDayOfWeek: java.time.DayOfWeek = java.time.DayOfWeek.SUNDAY
+    ): Boolean = periodBounds(mode, anchorDate, firstDayOfWeek) == periodBounds(mode, today, firstDayOfWeek)
 }
 
 data class SavedApiKeyUi(

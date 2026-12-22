@@ -26,6 +26,7 @@ import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.domain.model.DashboardVisibilityConfig
 import com.omadometer.app.domain.model.DateFormatPreference
+import com.omadometer.app.domain.model.FirstDayOfWeekPreference
 import com.omadometer.app.domain.model.FoodBaseline
 import com.omadometer.app.domain.model.MeasurementUnitPreference
 import com.omadometer.app.domain.model.NutritionTargets
@@ -458,6 +459,12 @@ class SettingsViewModel(
     fun updateDateFormat(preference: DateFormatPreference) {
         viewModelScope.launch {
             settingsRepository.updateDateFormat(preference)
+        }
+    }
+
+    fun updateFirstDayOfWeek(preference: FirstDayOfWeekPreference) {
+        viewModelScope.launch {
+            settingsRepository.updateFirstDayOfWeek(preference)
         }
     }
 

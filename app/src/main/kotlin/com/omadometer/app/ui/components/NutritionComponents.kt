@@ -1,6 +1,7 @@
 package com.omadometer.app.ui.components
 
 import android.content.Context
+import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -50,6 +51,7 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -86,6 +88,7 @@ import com.omadometer.app.domain.logic.EnergyBalanceResult
 import com.omadometer.app.domain.logic.EnergyBarSegments
 import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.domain.model.DashboardVisibilityConfig
+import com.omadometer.app.domain.model.FirstDayOfWeekPreference
 import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.NutritionTotals
 import com.omadometer.app.domain.model.TimeFormatPreference
@@ -108,6 +111,8 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 val BurnAccent = Color(0xFFFF7043)
+
+val LocalFirstDayOfWeek = compositionLocalOf { FirstDayOfWeekPreference.MATCH_SYSTEM }
 
 fun deficitStatusColor(status: DeficitStatus): Color = when (status) {
     DeficitStatus.ON_TARGET_GREEN -> EnergyBarGreen
@@ -1194,6 +1199,13 @@ fun OmadDatePickerDialog(
     val activeLocale = remember(activeConfig, activeContext) {
         AppLocaleHelper.localeOf(activeContext)
     }
+    val firstDayOfWeekPref = LocalFirstDayOfWeek.current
+    val pickerLocale = remember(activeLocale, firstDayOfWeekPref) {
+        firstDayOfWeekPref.applyToLocale(activeLocale)
+    }
+    val pickerConfig = remember(activeConfig, pickerLocale) {
+        Configuration(activeConfig).apply { setLocale(pickerLocale) }
+    }
     val baseFormatter = remember { DatePickerDefaults.dateFormatter() }
     val lockedFormatter = remember(baseFormatter, activeLocale) {
         object : DatePickerFormatter {
@@ -1225,47 +1237,47 @@ fun OmadDatePickerDialog(
             }
         }
     }
-    key(activeLocale.toLanguageTag(), maxDate) {
-        val state = rememberDatePickerState(
-            initialSelectedDateMillis = initialMillis,
-            selectableDates = selectableDates
-        )
-        DatePickerDialog(
-            onDismissRequest = onDismiss,
-            confirmButton = {
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = onDismiss,
-                        shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+    key(pickerLocale.toLanguageTag(), maxDate) {
+        CompositionLocalProvider(
+            LocalContext provides activeContext,
+            LocalResources provides activeResources,
+            LocalConfiguration provides pickerConfig,
+            LocalLayoutDirection provides activeLayoutDir
+        ) {
+            val state = rememberDatePickerState(
+                initialSelectedDateMillis = initialMillis,
+                selectableDates = selectableDates
+            )
+            DatePickerDialog(
+                onDismissRequest = onDismiss,
+                confirmButton = {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(stringResource(R.string.action_cancel))
-                    }
-                    Button(
-                        onClick = {
-                            val selected = state.selectedDateMillis?.let {
-                                Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
-                            } ?: clampedInitial
-                            val finalDate = if (maxDate != null && selected.isAfter(maxDate)) maxDate else selected
-                            onConfirm(finalDate)
-                        },
-                        shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-                    ) {
-                        Text(stringResource(R.string.action_ok))
+                        OutlinedButton(
+                            onClick = onDismiss,
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                        ) {
+                            Text(stringResource(R.string.action_cancel))
+                        }
+                        Button(
+                            onClick = {
+                                val selected = state.selectedDateMillis?.let {
+                                    Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
+                                } ?: clampedInitial
+                                val finalDate = if (maxDate != null && selected.isAfter(maxDate)) maxDate else selected
+                                onConfirm(finalDate)
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                        ) {
+                            Text(stringResource(R.string.action_ok))
+                        }
                     }
                 }
-            }
-        ) {
-            CompositionLocalProvider(
-                LocalContext provides activeContext,
-                LocalResources provides activeResources,
-                LocalConfiguration provides activeConfig,
-                LocalLayoutDirection provides activeLayoutDir
             ) {
                 DatePicker(
                     state = state,

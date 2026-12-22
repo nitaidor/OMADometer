@@ -229,6 +229,23 @@ object DateTimeFormatters {
         return dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
     }
 
+    fun formatCompactWeekday(dayOfWeek: DayOfWeek, context: Context): String {
+        val locale = AppLocaleHelper.localeOf(context)
+        val lang = locale.language.lowercase(Locale.ROOT)
+        if (lang == "iw" || lang == "he") {
+            return when (dayOfWeek) {
+                DayOfWeek.SUNDAY -> "\u05D0\u05F3"
+                DayOfWeek.MONDAY -> "\u05D1\u05F3"
+                DayOfWeek.TUESDAY -> "\u05D2\u05F3"
+                DayOfWeek.WEDNESDAY -> "\u05D3\u05F3"
+                DayOfWeek.THURSDAY -> "\u05D4\u05F3"
+                DayOfWeek.FRIDAY -> "\u05D5\u05F3"
+                DayOfWeek.SATURDAY -> "\u05E9\u05F3"
+            }
+        }
+        return dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
+    }
+
     fun formatPeriodLabel(
         mode: TimePeriodMode,
         periodStart: LocalDate,
@@ -241,17 +258,12 @@ object DateTimeFormatters {
         TimePeriodMode.YEAR -> periodStart.year.toString()
     }
 
-    fun sundayFirstWeekdayShortLabels(context: Context): List<String> {
-        val locale = AppLocaleHelper.localeOf(context)
-        val days = listOf(
-            DayOfWeek.SUNDAY,
-            DayOfWeek.MONDAY,
-            DayOfWeek.TUESDAY,
-            DayOfWeek.WEDNESDAY,
-            DayOfWeek.THURSDAY,
-            DayOfWeek.FRIDAY,
-            DayOfWeek.SATURDAY
-        )
-        return days.map { it.getDisplayName(TextStyle.SHORT, locale) }
+    fun orderedWeekdayShortLabels(firstDayOfWeek: DayOfWeek, context: Context): List<String> {
+        return (0L..6L).map { offset ->
+            formatCompactWeekday(firstDayOfWeek.plus(offset), context)
+        }
     }
+
+    fun sundayFirstWeekdayShortLabels(context: Context): List<String> =
+        orderedWeekdayShortLabels(DayOfWeek.SUNDAY, context)
 }

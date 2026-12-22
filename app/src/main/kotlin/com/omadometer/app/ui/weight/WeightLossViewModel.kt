@@ -13,6 +13,8 @@ import com.omadometer.app.data.repository.WeighInRepository
 import com.omadometer.app.domain.model.TimePeriodMode
 import com.omadometer.app.domain.model.TimePeriodRange
 import com.omadometer.app.domain.model.UserProfileConfig
+import com.omadometer.app.util.AppLocaleHelper
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.util.UUID
@@ -87,6 +89,7 @@ data class WeightLossUiState(
     val anchorDate: LocalDate = LocalDate.now(),
     val periodStart: LocalDate = TimePeriodRange.periodBounds(TimePeriodMode.WEEK, LocalDate.now()).first,
     val periodEnd: LocalDate = TimePeriodRange.periodBounds(TimePeriodMode.WEEK, LocalDate.now()).second,
+    val firstDayOfWeek: DayOfWeek = DayOfWeek.SUNDAY,
     val today: LocalDate = LocalDate.now(),
     val latestWeighInOverall: WeighInEntity? = null,
     val previousPeriodEdgePoint: DailyWeightPoint? = null,
@@ -98,6 +101,7 @@ data class WeightLossUiState(
     val periodLossKg: Double? = null,
     val sinceStartLossKg: Double? = null,
     val savedZoomForCurrentMode: Float = 1f,
+    val savedPanFractionForCurrentMode: Float = 0f,
     val settings: AppSettings = AppSettings(),
     val isAutoTargetsUpdating: Boolean = false,
     val statusMessage: String? = null
@@ -106,6 +110,7 @@ data class WeightLossUiState(
 private data class WeightLossPeriodData(
     val mode: TimePeriodMode,
     val anchorDate: LocalDate,
+    val firstDayOfWeek: DayOfWeek,
     val periodStart: LocalDate,
     val periodEnd: LocalDate,
     val weighIns: List<WeighInEntity>,
@@ -131,13 +136,20 @@ class WeightLossViewModel(
     private val periodModeFlow = settingsRepository.settingsFlow
         .map { it.weightPeriodMode }
         .distinctUntilChanged()
+    private val firstDayOfWeekFlow = settingsRepository.settingsFlow
+        .map { it.firstDayOfWeek.resolve(AppLocaleHelper.systemLocale()) }
+        .distinctUntilChanged()
     private val anchorDateFlow = MutableStateFlow(LocalDate.now())
     private val statusMessageFlow = MutableStateFlow<String?>(null)
 
-    private val periodDataFlow = combine(periodModeFlow, anchorDateFlow) { mode, anchor ->
-        mode to anchor
-    }.flatMapLatest { (mode, anchor) ->
-        val (start, end) = TimePeriodRange.periodBounds(mode, anchor)
+    private val periodDataFlow = combine(
+        periodModeFlow,
+        anchorDateFlow,
+        firstDayOfWeekFlow
+    ) { mode, anchor, firstDay ->
+        Triple(mode, anchor, firstDay)
+    }.flatMapLatest { (mode, anchor, firstDay) ->
+        val (start, end) = TimePeriodRange.periodBounds(mode, anchor, firstDay)
         val startIso = start.toString()
         val endIso = end.toString()
         combine(
@@ -148,6 +160,7 @@ class WeightLossViewModel(
             WeightLossPeriodData(
                 mode = mode,
                 anchorDate = anchor,
+                firstDayOfWeek = firstDay,
                 periodStart = start,
                 periodEnd = end,
                 weighIns = weighIns,
@@ -220,6 +233,7 @@ class WeightLossViewModel(
             anchorDate = periodData.anchorDate,
             periodStart = periodData.periodStart,
             periodEnd = periodData.periodEnd,
+            firstDayOfWeek = periodData.firstDayOfWeek,
             today = LocalDate.now(),
             latestWeighInOverall = meta.latestOverall,
             previousPeriodEdgePoint = prevEdgePoint,
@@ -231,6 +245,7 @@ class WeightLossViewModel(
             periodLossKg = stats.periodLossKg,
             sinceStartLossKg = stats.sinceStartLossKg,
             savedZoomForCurrentMode = meta.settings.weightZoomFor(periodData.mode),
+            savedPanFractionForCurrentMode = meta.settings.weightPanFor(periodData.mode),
             settings = meta.settings,
             isAutoTargetsUpdating = meta.isCalculating,
             statusMessage = meta.message
@@ -244,21 +259,31 @@ class WeightLossViewModel(
     }
 
     fun previousPeriod() {
-        anchorDateFlow.value = TimePeriodRange.shiftPeriod(uiState.value.periodMode, anchorDateFlow.value, -1)
+        anchorDateFlow.value = TimePeriodRange.shiftPeriod(
+            uiState.value.periodMode,
+            anchorDateFlow.value,
+            -1,
+            uiState.value.firstDayOfWeek
+        )
     }
 
     fun nextPeriod() {
-        anchorDateFlow.value = TimePeriodRange.shiftPeriod(uiState.value.periodMode, anchorDateFlow.value, 1)
+        anchorDateFlow.value = TimePeriodRange.shiftPeriod(
+            uiState.value.periodMode,
+            anchorDateFlow.value,
+            1,
+            uiState.value.firstDayOfWeek
+        )
     }
 
     fun jumpToCurrentPeriod() {
         anchorDateFlow.value = LocalDate.now()
     }
 
-    fun setWeightZoom(zoom: Float) {
+    fun setWeightViewport(zoom: Float, panFraction: Float) {
         val mode = uiState.value.periodMode
         viewModelScope.launch {
-            settingsRepository.updateWeightZoom(mode, zoom)
+            settingsRepository.updateWeightViewport(mode, zoom, panFraction)
         }
     }
 

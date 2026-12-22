@@ -65,6 +65,7 @@ import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.res.pluralStringResource
@@ -254,7 +255,12 @@ fun WeightLossScreen(
         datePreference = state.settings.dateFormat,
         context = context
     )
-    val isCurrentPeriod = TimePeriodRange.isCurrentPeriod(state.periodMode, state.anchorDate, state.today)
+    val isCurrentPeriod = TimePeriodRange.isCurrentPeriod(
+        state.periodMode,
+        state.anchorDate,
+        state.today,
+        state.firstDayOfWeek
+    )
 
     val headerActions: @Composable () -> Unit = {
         Row(
@@ -326,69 +332,31 @@ fun WeightLossScreen(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
+                            // Top row: Current Weight label on start, Desired Weight cleanly tucked on end
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                Text(
+                                    text = stringResource(R.string.widget_current_weight),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                    modifier = Modifier.weight(1f)
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Default.MonitorWeight,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                    Column {
-                                        Text(
-                                            text = stringResource(R.string.widget_current_weight),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        val currentWeightDisplay = latestWeight?.let {
-                                            val weightText = UnitConverter.formatWeight(context, it.weightKg, isImperial)
-                                            val bmiText = UnitConverter.formatBmi(context, it.weightKg, heightCm)
-                                            if (bmiText != null) "$weightText \u00B7 $bmiText" else weightText
-                                        } ?: stringResource(R.string.widget_no_weighin_yet)
-                                        AutoFitSingleLineText(
-                                            text = currentWeightDisplay,
-                                            style = MaterialTheme.typography.titleLarge,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            minScale = 0.65f
-                                        )
-                                        if (latestWeight != null) {
-                                            Text(
-                                                text = DateTimeFormatters.formatDateTime(
-                                                    dateIso = latestWeight.dateIso,
-                                                    minutesOfDay = latestWeight.minutesOfDay,
-                                                    datePreference = state.settings.dateFormat,
-                                                    timePreference = state.settings.timeFormat,
-                                                    isSystem24Hour = isSystem24Hour,
-                                                    context = context
-                                                ),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                    }
-                                }
-
-                                Column(horizontalAlignment = Alignment.End) {
                                     Text(
                                         text = stringResource(R.string.widget_desired_weight),
-                                        style = MaterialTheme.typography.labelMedium,
+                                        style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Text(
                                         text = desiredKg?.let {
                                             UnitConverter.formatWeight(context, it, isImperial)
                                         } ?: stringResource(R.string.widget_tap_to_set),
-                                        style = MaterialTheme.typography.titleMedium,
+                                        style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         color = if (desiredKg != null) {
                                             MaterialTheme.colorScheme.onSurface
@@ -396,6 +364,49 @@ fun WeightLossScreen(
                                             MaterialTheme.colorScheme.primary
                                         }
                                     )
+                                }
+                            }
+
+                            // Main row: full width for icon, actual weight + BMI, and timestamp
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.MonitorWeight,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    val currentWeightDisplay = latestWeight?.let {
+                                        val weightText = UnitConverter.formatWeight(context, it.weightKg, isImperial)
+                                        val bmiText = UnitConverter.formatBmi(context, it.weightKg, heightCm)
+                                        if (bmiText != null) "$weightText \u00B7 $bmiText" else weightText
+                                    } ?: stringResource(R.string.widget_no_weighin_yet)
+                                    AutoFitSingleLineText(
+                                        text = currentWeightDisplay,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        minScale = 0.65f
+                                    )
+                                    if (latestWeight != null) {
+                                        Text(
+                                            text = DateTimeFormatters.formatDateTime(
+                                                dateIso = latestWeight.dateIso,
+                                                minutesOfDay = latestWeight.minutesOfDay,
+                                                datePreference = state.settings.dateFormat,
+                                                timePreference = state.settings.timeFormat,
+                                                isSystem24Hour = isSystem24Hour,
+                                                context = context
+                                            ),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
                                 }
                             }
 
@@ -500,7 +511,8 @@ fun WeightLossScreen(
                         isImperial = isImperial,
                         dateFormat = state.settings.dateFormat,
                         savedZoom = state.savedZoomForCurrentMode,
-                        onZoomCommitted = viewModel::setWeightZoom
+                        savedPanFraction = state.savedPanFractionForCurrentMode,
+                        onViewportCommitted = viewModel::setWeightViewport
                     )
                 }
 
@@ -671,9 +683,9 @@ private fun WeightProgressStatsCard(
         TimePeriodMode.YEAR -> R.string.weight_yearly_progress
     }
     val periodLossLabelRes = when (periodMode) {
-        TimePeriodMode.WEEK -> R.string.weight_stat_week_loss
-        TimePeriodMode.MONTH -> R.string.weight_stat_month_loss
-        TimePeriodMode.YEAR -> R.string.weight_stat_year_loss
+        TimePeriodMode.WEEK -> R.string.calendar_this_week
+        TimePeriodMode.MONTH -> R.string.calendar_this_month
+        TimePeriodMode.YEAR -> R.string.calendar_this_year
     }
 
     @Composable
@@ -763,7 +775,8 @@ private fun WeightGraphCard(
     isImperial: Boolean,
     dateFormat: DateFormatPreference,
     savedZoom: Float,
-    onZoomCommitted: (Float) -> Unit
+    savedPanFraction: Float,
+    onViewportCommitted: (zoom: Float, panFraction: Float) -> Unit
 ) {
     val context = LocalContext.current
     var selectedPoint by remember(periodMode, periodStart, points) { mutableStateOf(points.lastOrNull()) }
@@ -774,41 +787,49 @@ private fun WeightGraphCard(
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     var zoomScale by remember(periodMode) { mutableFloatStateOf(savedZoom.coerceIn(1f, 4f)) }
-    var isPinching by remember { mutableStateOf(false) }
-    var panOffsetPx by remember(periodMode, periodStart) { mutableFloatStateOf(0f) }
+    var panFraction by remember(periodMode) { mutableFloatStateOf(savedPanFraction.coerceIn(0f, 1f)) }
+    var isInteracting by remember { mutableStateOf(false) }
     var canvasWidthPx by remember { mutableFloatStateOf(0f) }
 
-    LaunchedEffect(periodMode, savedZoom) {
-        val clamped = savedZoom.coerceIn(1f, 4f)
-        if (!isPinching && abs(zoomScale - clamped) > 0.01f) {
-            zoomScale = clamped
-            val maxPan = ((clamped - 1f) * canvasWidthPx).coerceAtLeast(0f)
-            if (panOffsetPx > maxPan) {
-                panOffsetPx = maxPan
+    LaunchedEffect(periodMode, savedZoom, savedPanFraction) {
+        val clampedZoom = savedZoom.coerceIn(1f, 4f)
+        val clampedPan = if (clampedZoom <= 1.01f) 0f else savedPanFraction.coerceIn(0f, 1f)
+        if (!isInteracting) {
+            if (abs(zoomScale - clampedZoom) > 0.01f) {
+                zoomScale = clampedZoom
+            }
+            if (abs(panFraction - clampedPan) > 0.002f) {
+                panFraction = clampedPan
             }
         }
     }
 
     val latestZoomScale by rememberUpdatedState(zoomScale)
-    val latestPanOffsetPx by rememberUpdatedState(panOffsetPx)
+    val latestPanFraction by rememberUpdatedState(panFraction)
     val latestCanvasWidthPx by rememberUpdatedState(canvasWidthPx)
     val latestIsRtl by rememberUpdatedState(isRtl)
-    val latestOnZoomCommitted by rememberUpdatedState(onZoomCommitted)
+    val latestOnViewportCommitted by rememberUpdatedState(onViewportCommitted)
 
     fun applyZoom(targetScale: Float, anchorFraction: Float = 0.5f) {
         val currentScale = zoomScale
         val newScale = targetScale.coerceIn(1f, 4f)
         val width = canvasWidthPx
-        if (width > 0f && currentScale > 0f) {
+        val newPanFraction = if (newScale <= 1.01f) {
+            0f
+        } else if (width > 0f && currentScale > 0f) {
+            val currentMaxPan = ((currentScale - 1f) * width).coerceAtLeast(0f)
+            val currentPanPx = panFraction * currentMaxPan
             val anchorX = width * anchorFraction
-            val virtualAnchor = (anchorX + panOffsetPx) / currentScale
-            val maxPan = ((newScale - 1f) * width).coerceAtLeast(0f)
-            panOffsetPx = (virtualAnchor * newScale - anchorX).coerceIn(0f, maxPan)
+            val virtualAnchor = (anchorX + currentPanPx) / currentScale
+            val newMaxPan = ((newScale - 1f) * width).coerceAtLeast(0.0001f)
+            val newPanPx = (virtualAnchor * newScale - anchorX).coerceIn(0f, newMaxPan)
+            (newPanPx / newMaxPan).coerceIn(0f, 1f)
         } else {
-            panOffsetPx = 0f
+            panFraction.coerceIn(0f, 1f)
         }
         zoomScale = newScale
-        onZoomCommitted(newScale)
+        panFraction = newPanFraction
+        onViewportCommitted(newScale, newPanFraction)
     }
 
     Surface(
@@ -929,8 +950,8 @@ private fun WeightGraphCard(
                         OutlinedButton(
                             onClick = {
                                 zoomScale = 1f
-                                panOffsetPx = 0f
-                                onZoomCommitted(1f)
+                                panFraction = 0f
+                                onViewportCommitted(1f, 0f)
                             },
                             enabled = zoomScale > 1.01f,
                             shape = RoundedCornerShape(10.dp),
@@ -959,6 +980,7 @@ private fun WeightGraphCard(
                     }
                 }
 
+                val xPlotInsetPx = with(LocalDensity.current) { 14.dp.toPx() }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
@@ -986,13 +1008,10 @@ private fun WeightGraphCard(
                             .height(170.dp)
                             .padding(vertical = 8.dp, horizontal = 6.dp)
                             .onSizeChanged { sz ->
-                                canvasWidthPx = sz.width.toFloat()
-                                val maxPan = ((zoomScale - 1f) * canvasWidthPx).coerceAtLeast(0f)
-                                if (panOffsetPx > maxPan) {
-                                    panOffsetPx = maxPan
-                                }
+                                val plotW = (sz.width.toFloat() - 2f * xPlotInsetPx).coerceAtLeast(1f)
+                                canvasWidthPx = plotW
                             }
-                            .pointerInput(points, periodStart, periodEnd) {
+                            .pointerInput(points, periodStart, periodEnd, xPlotInsetPx) {
                                 val touchSlop = viewConfiguration.touchSlop
                                 awaitEachGesture {
                                     val firstDown = awaitFirstDown(requireUnconsumed = false)
@@ -1011,23 +1030,30 @@ private fun WeightGraphCard(
                                         if (pressed.size >= 2) {
                                             didDragOrPinch = true
                                             didPinch = true
-                                            isPinching = true
+                                            isInteracting = true
                                             val zoomChange = event.calculateZoom()
                                             val panChange = event.calculatePan()
-                                            val width = size.width.toFloat()
+                                            val plotW = (size.width.toFloat() - 2f * xPlotInsetPx).coerceAtLeast(1f)
                                             val curZoom = latestZoomScale
-                                            val curPan = latestPanOffsetPx
-                                            if (width > 0f) {
-                                                val centroidX = pressed.map { it.position.x }.average().toFloat()
-                                                val anchorLinear = if (latestIsRtl) width - centroidX else centroidX
+                                            val curMaxPan = ((curZoom - 1f) * plotW).coerceAtLeast(0f)
+                                            val curPan = latestPanFraction * curMaxPan
+                                            if (plotW > 0f) {
+                                                val centroidX = (pressed.map { it.position.x }.average().toFloat() - xPlotInsetPx)
+                                                    .coerceIn(0f, plotW)
+                                                val anchorLinear = if (latestIsRtl) plotW - centroidX else centroidX
                                                 val signedPanDelta = if (latestIsRtl) panChange.x else -panChange.x
                                                 val newZoom = (curZoom * zoomChange).coerceIn(1f, 4f)
                                                 val virtualAnchor = (anchorLinear + curPan) / curZoom
-                                                val maxPan = ((newZoom - 1f) * width).coerceAtLeast(0f)
-                                                val newPan = (virtualAnchor * newZoom - anchorLinear + signedPanDelta)
-                                                    .coerceIn(0f, maxPan)
+                                                val newMaxPan = ((newZoom - 1f) * plotW).coerceAtLeast(0f)
+                                                val newPanFraction = if (newMaxPan > 0f) {
+                                                    val newPan = (virtualAnchor * newZoom - anchorLinear + signedPanDelta)
+                                                        .coerceIn(0f, newMaxPan)
+                                                    (newPan / newMaxPan).coerceIn(0f, 1f)
+                                                } else {
+                                                    0f
+                                                }
                                                 zoomScale = newZoom
-                                                panOffsetPx = newPan
+                                                panFraction = newPanFraction
                                             }
                                             event.changes.forEach { change ->
                                                 if (change.positionChanged()) change.consume()
@@ -1045,28 +1071,39 @@ private fun WeightGraphCard(
                                                 didDragOrPinch = true
                                                 if (latestZoomScale > 1.01f && abs(totalDx) > abs(totalDy)) {
                                                     horizontalPanLocked = true
+                                                    isInteracting = true
                                                 }
                                             }
 
                                             if (horizontalPanLocked) {
-                                                val width = size.width.toFloat()
-                                                val maxPan = ((latestZoomScale - 1f) * width).coerceAtLeast(0f)
-                                                val signedDelta = if (latestIsRtl) delta.x else -delta.x
-                                                panOffsetPx = (latestPanOffsetPx + signedDelta).coerceIn(0f, maxPan)
+                                                val plotW = (size.width.toFloat() - 2f * xPlotInsetPx).coerceAtLeast(1f)
+                                                val maxPan = ((latestZoomScale - 1f) * plotW).coerceAtLeast(0f)
+                                                if (maxPan > 0f) {
+                                                    val curPan = latestPanFraction * maxPan
+                                                    val signedDelta = if (latestIsRtl) delta.x else -delta.x
+                                                    val newPan = (curPan + signedDelta).coerceIn(0f, maxPan)
+                                                    panFraction = (newPan / maxPan).coerceIn(0f, 1f)
+                                                } else {
+                                                    panFraction = 0f
+                                                }
                                                 if (change.positionChanged()) change.consume()
                                             }
                                         }
                                     }
 
-                                    if (didPinch) {
-                                        isPinching = false
-                                        latestOnZoomCommitted(latestZoomScale)
+                                    if (didPinch || horizontalPanLocked) {
+                                        isInteracting = false
+                                        latestOnViewportCommitted(latestZoomScale, latestPanFraction)
                                     }
 
                                     if (!didDragOrPinch && size.width > 0) {
-                                        val scaledW = size.width.toFloat() * latestZoomScale
-                                        val tapLinearX = if (latestIsRtl) size.width.toFloat() - downPos.x else downPos.x
-                                        val virtualX = tapLinearX + latestPanOffsetPx
+                                        val plotW = (size.width.toFloat() - 2f * xPlotInsetPx).coerceAtLeast(1f)
+                                        val scaledW = plotW * latestZoomScale
+                                        val maxPan = (scaledW - plotW).coerceAtLeast(0f)
+                                        val effectivePanPx = latestPanFraction * maxPan
+                                        val localX = (downPos.x - xPlotInsetPx).coerceIn(0f, plotW)
+                                        val tapLinearX = if (latestIsRtl) plotW - localX else localX
+                                        val virtualX = tapLinearX + effectivePanPx
                                         val clickedDayOffset = (virtualX / scaledW) * totalSpanDays.toFloat()
                                         val closest = points.minByOrNull { pt ->
                                             val offset = ChronoUnit.DAYS.between(periodStart, pt.date).toFloat()
@@ -1081,9 +1118,10 @@ private fun WeightGraphCard(
                     ) {
                         val w = size.width
                         val h = size.height
-                        val scaledW = w * zoomScale
-                        val maxPan = (scaledW - w).coerceAtLeast(0f)
-                        val effectivePan = panOffsetPx.coerceIn(0f, maxPan)
+                        val plotW = (w - 2f * xPlotInsetPx).coerceAtLeast(1f)
+                        val scaledW = plotW * zoomScale
+                        val maxPan = (scaledW - plotW).coerceAtLeast(0f)
+                        val effectivePan = (panFraction * maxPan).coerceIn(0f, maxPan)
 
                         // Horizontal gridlines matching Y-axis ticks
                         val intervals = (axisScale.ticksDescending.size - 1).coerceAtLeast(1)
@@ -1114,7 +1152,7 @@ private fun WeightGraphCard(
                             val displayVal = UnitConverter.kgToDisplayWeight(pt.weighIn.weightKg, isImperial)
                             val dayOffset = ChronoUnit.DAYS.between(periodStart, pt.date).toFloat()
                             val dayFrac = dayOffset / totalSpanDays.toFloat()
-                            val x = dayFractionToX(dayFrac, w, zoomScale, effectivePan, isRtl)
+                            val x = xPlotInsetPx + dayFractionToX(dayFrac, plotW, zoomScale, effectivePan, isRtl)
                             val y = (h - ((displayVal - minVal) / valRange).toFloat() * h).coerceIn(0f, h)
                             pt to Offset(x, y)
                         }
@@ -1124,7 +1162,7 @@ private fun WeightGraphCard(
                                 val displayVal = UnitConverter.kgToDisplayWeight(pt.weighIn.weightKg, isImperial)
                                 val daysFromStart = ChronoUnit.DAYS.between(periodStart, pt.date).toFloat()
                                 val dayFrac = daysFromStart / totalSpanDays.toFloat()
-                                val x = dayFractionToX(dayFrac, w, zoomScale, effectivePan, isRtl)
+                                val x = xPlotInsetPx + dayFractionToX(dayFrac, plotW, zoomScale, effectivePan, isRtl)
                                 // Unclamped Y so neighbor-period edge lines keep their exact slope when clipped
                                 val y = h - ((displayVal - minVal) / valRange).toFloat() * h
                                 Offset(x, y)
@@ -1176,7 +1214,7 @@ private fun WeightGraphCard(
                         TimePeriodMode.WEEK -> {
                             (0..totalSpanDays).map { offset ->
                                 WeightXAxisTick(
-                                    label = DateTimeFormatters.formatShortWeekday(
+                                    label = DateTimeFormatters.formatCompactWeekday(
                                         periodStart.plusDays(offset.toLong()).dayOfWeek,
                                         context
                                     ),
@@ -1207,10 +1245,8 @@ private fun WeightGraphCard(
                     }
                 }
 
-                val effectivePanForLabels = panOffsetPx.coerceIn(
-                    0f,
-                    ((zoomScale - 1f) * latestCanvasWidthPx).coerceAtLeast(0f)
-                )
+                val maxPanForLabels = ((zoomScale - 1f) * latestCanvasWidthPx).coerceAtLeast(0f)
+                val effectivePanForLabels = (panFraction * maxPanForLabels).coerceIn(0f, maxPanForLabels)
                 Layout(
                     content = {
                         xTicks.forEach { tick ->
@@ -1227,20 +1263,21 @@ private fun WeightGraphCard(
                         .fillMaxWidth()
                         .padding(start = 50.dp, end = 6.dp)
                 ) { measurables, constraints ->
-                    val w = constraints.maxWidth.toFloat()
+                    val totalW = constraints.maxWidth.toFloat()
+                    val plotW = (totalW - 2f * xPlotInsetPx).coerceAtLeast(1f)
                     val childConstraints = Constraints()
                     val placeables = measurables.map { it.measure(childConstraints) }
                     val maxHeight = placeables.maxOfOrNull { it.height } ?: 0
                     layout(constraints.maxWidth, maxHeight) {
                         placeables.forEachIndexed { idx, placeable ->
-                            val rawX = dayFractionToX(
+                            val rawX = xPlotInsetPx + dayFractionToX(
                                 dayFraction = xTicks[idx].dayFraction,
-                                w = w,
+                                w = plotW,
                                 zoom = zoomScale,
                                 pan = effectivePanForLabels,
                                 rtl = isRtl
                             )
-                            if (rawX in -8f..(w + 8f)) {
+                            if (rawX in -8f..(totalW + 8f)) {
                                 val xPos = (rawX - placeable.width / 2f)
                                     .roundToInt()
                                     .coerceIn(0, (constraints.maxWidth - placeable.width).coerceAtLeast(0))

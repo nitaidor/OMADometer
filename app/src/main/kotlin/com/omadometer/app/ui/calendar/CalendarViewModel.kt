@@ -12,6 +12,8 @@ import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.domain.model.DayScheduleAndTargets
 import com.omadometer.app.domain.model.TimePeriodMode
 import com.omadometer.app.domain.model.TimePeriodRange
+import com.omadometer.app.util.AppLocaleHelper
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -49,6 +51,7 @@ data class CalendarUiState(
     val anchorDate: LocalDate = LocalDate.now(),
     val periodStart: LocalDate = TimePeriodRange.periodBounds(TimePeriodMode.MONTH, LocalDate.now()).first,
     val periodEnd: LocalDate = TimePeriodRange.periodBounds(TimePeriodMode.MONTH, LocalDate.now()).second,
+    val firstDayOfWeek: DayOfWeek = DayOfWeek.SUNDAY,
     val today: LocalDate = LocalDate.now(),
     val daySummaries: Map<LocalDate, CalendarDaySummary> = emptyMap(),
     val monthSummaries: List<CalendarMonthSummary> = emptyList(),
@@ -65,6 +68,7 @@ data class CalendarUiState(
 private data class CalendarPeriodData(
     val mode: TimePeriodMode,
     val anchorDate: LocalDate,
+    val firstDayOfWeek: DayOfWeek,
     val periodStart: LocalDate,
     val periodEnd: LocalDate,
     val meals: List<MealWithItems>,
@@ -82,13 +86,20 @@ class CalendarViewModel(
     private val periodModeFlow = settingsRepository.settingsFlow
         .map { it.calendarPeriodMode }
         .distinctUntilChanged()
+    private val firstDayOfWeekFlow = settingsRepository.settingsFlow
+        .map { it.firstDayOfWeek.resolve(AppLocaleHelper.systemLocale()) }
+        .distinctUntilChanged()
     private val anchorDateFlow = MutableStateFlow(LocalDate.now())
     private val openedYearMonthFlow = MutableStateFlow<YearMonth?>(null)
 
-    private val periodDataFlow = combine(periodModeFlow, anchorDateFlow) { mode, anchor ->
-        mode to anchor
-    }.flatMapLatest { (mode, anchor) ->
-        val (start, end) = TimePeriodRange.periodBounds(mode, anchor)
+    private val periodDataFlow = combine(
+        periodModeFlow,
+        anchorDateFlow,
+        firstDayOfWeekFlow
+    ) { mode, anchor, firstDay ->
+        Triple(mode, anchor, firstDay)
+    }.flatMapLatest { (mode, anchor, firstDay) ->
+        val (start, end) = TimePeriodRange.periodBounds(mode, anchor, firstDay)
         val startIso = start.toString()
         val endIso = end.toString()
         combine(
@@ -99,6 +110,7 @@ class CalendarViewModel(
             CalendarPeriodData(
                 mode = mode,
                 anchorDate = anchor,
+                firstDayOfWeek = firstDay,
                 periodStart = start,
                 periodEnd = end,
                 meals = meals,
@@ -197,6 +209,7 @@ class CalendarViewModel(
             anchorDate = periodData.anchorDate,
             periodStart = periodData.periodStart,
             periodEnd = periodData.periodEnd,
+            firstDayOfWeek = periodData.firstDayOfWeek,
             today = today,
             daySummaries = daySummaries,
             monthSummaries = monthSummaries,
@@ -309,12 +322,22 @@ class CalendarViewModel(
 
     fun previousPeriod() {
         openedYearMonthFlow.value = null
-        anchorDateFlow.value = TimePeriodRange.shiftPeriod(uiState.value.periodMode, anchorDateFlow.value, -1)
+        anchorDateFlow.value = TimePeriodRange.shiftPeriod(
+            uiState.value.periodMode,
+            anchorDateFlow.value,
+            -1,
+            uiState.value.firstDayOfWeek
+        )
     }
 
     fun nextPeriod() {
         openedYearMonthFlow.value = null
-        anchorDateFlow.value = TimePeriodRange.shiftPeriod(uiState.value.periodMode, anchorDateFlow.value, 1)
+        anchorDateFlow.value = TimePeriodRange.shiftPeriod(
+            uiState.value.periodMode,
+            anchorDateFlow.value,
+            1,
+            uiState.value.firstDayOfWeek
+        )
     }
 
     fun jumpToCurrentPeriod() {

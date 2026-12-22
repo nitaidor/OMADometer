@@ -2,6 +2,11 @@ package com.omadometer.app.ui.weight
 
 import com.omadometer.app.data.local.WeighInEntity
 import com.omadometer.app.domain.logic.BmiCategory
+import com.omadometer.app.domain.model.FirstDayOfWeekPreference
+import com.omadometer.app.domain.model.TimePeriodMode
+import com.omadometer.app.domain.model.TimePeriodRange
+import java.time.DayOfWeek
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -145,5 +150,33 @@ class WeightAxisScaleTest {
         assertEquals(BmiCategory.OBESITY_2, BmiCategory.fromBmi(39.9))
         assertEquals(BmiCategory.OBESITY_3, BmiCategory.fromBmi(40.0))
         assertEquals(BmiCategory.OBESITY_3, BmiCategory.fromBmi(52.3))
+    }
+
+    @Test
+    fun timePeriodRange_respectsFirstDayOfWeek() {
+        // Wednesday 2026-12-23
+        val wed = LocalDate.of(2026, 12, 23)
+        assertEquals(
+            LocalDate.of(2026, 12, 20) to LocalDate.of(2026, 12, 26),
+            TimePeriodRange.periodBounds(TimePeriodMode.WEEK, wed, DayOfWeek.SUNDAY)
+        )
+        assertEquals(
+            LocalDate.of(2026, 12, 21) to LocalDate.of(2026, 12, 27),
+            TimePeriodRange.periodBounds(TimePeriodMode.WEEK, wed, DayOfWeek.MONDAY)
+        )
+        assertEquals(
+            LocalDate.of(2026, 12, 19) to LocalDate.of(2026, 12, 25),
+            TimePeriodRange.periodBounds(TimePeriodMode.WEEK, wed, DayOfWeek.SATURDAY)
+        )
+
+        // 2026-12-01 is a Tuesday
+        val dec1 = LocalDate.of(2026, 12, 1)
+        assertEquals(2, TimePeriodRange.leadingEmptyDays(dec1, DayOfWeek.SUNDAY))
+        assertEquals(1, TimePeriodRange.leadingEmptyDays(dec1, DayOfWeek.MONDAY))
+        assertEquals(3, TimePeriodRange.leadingEmptyDays(dec1, DayOfWeek.SATURDAY))
+
+        assertEquals(DayOfWeek.SUNDAY, FirstDayOfWeekPreference.SUNDAY.resolve())
+        assertEquals(DayOfWeek.MONDAY, FirstDayOfWeekPreference.MONDAY.resolve())
+        assertEquals(DayOfWeek.SATURDAY, FirstDayOfWeekPreference.SATURDAY.resolve())
     }
 }
