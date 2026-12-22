@@ -256,6 +256,34 @@ fun WeightLossScreen(
     )
     val isCurrentPeriod = TimePeriodRange.isCurrentPeriod(state.periodMode, state.anchorDate, state.today)
 
+    val headerActions: @Composable () -> Unit = {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (!isCurrentPeriod) {
+                ReturnToCurrentPeriodButton(
+                    periodMode = state.periodMode,
+                    onClick = viewModel::jumpToCurrentPeriod
+                )
+            }
+            FilledTonalButton(
+                onClick = { showNewWeighInDialog = true },
+                modifier = Modifier.height(44.dp),
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+            ) {
+                Icon(
+                    Icons.Default.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(stringResource(R.string.action_weigh_in), maxLines = 1, softWrap = false)
+            }
+        }
+    }
+
     val contentBody: @Composable (Modifier) -> Unit = { bodyModifier ->
         Box(modifier = bodyModifier.fillMaxSize()) {
             LazyColumn(
@@ -263,44 +291,20 @@ fun WeightLossScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = if (onBack == null) Arrangement.SpaceBetween else Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (onBack == null) {
+                if (onBack == null) {
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Text(
                                 text = stringResource(R.string.weight_loss_title),
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.weight(1f)
                             )
-                        }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            if (!isCurrentPeriod) {
-                                ReturnToCurrentPeriodButton(
-                                    periodMode = state.periodMode,
-                                    onClick = viewModel::jumpToCurrentPeriod
-                                )
-                            }
-                            FilledTonalButton(
-                                onClick = { showNewWeighInDialog = true },
-                                modifier = Modifier.height(44.dp),
-                                shape = RoundedCornerShape(12.dp),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                            ) {
-                                Icon(
-                                    Icons.Default.Add,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(stringResource(R.string.action_weigh_in), maxLines = 1, softWrap = false)
-                            }
+                            headerActions()
                         }
                     }
                 }
@@ -620,13 +624,25 @@ fun WeightLossScreen(
             modifier = modifier.fillMaxSize(),
             topBar = {
                 TopAppBar(
-                    title = { Text(stringResource(R.string.weight_loss_title)) },
+                    title = {
+                        AutoFitSingleLineText(
+                            text = stringResource(R.string.weight_loss_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            minScale = 0.72f
+                        )
+                    },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(R.string.action_back)
                             )
+                        }
+                    },
+                    actions = {
+                        Box(modifier = Modifier.padding(end = 12.dp)) {
+                            headerActions()
                         }
                     }
                 )
