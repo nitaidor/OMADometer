@@ -123,9 +123,8 @@
     <string name="metric_deficit_maintained">已维持</string>
     <string name="metric_maintain">维持</string>
     <string name="widget_current_weight">当前体重</string>
-    <string name="widget_desired_weight">目标体重</string>
+    <string name="weight_desired_inline">（目标体重：%s）</string>
     <string name="widget_no_weighin_yet">暂无称重记录</string>
-    <string name="widget_tap_to_set">点击设置</string>
 
     <!-- Widget Labels -->
     <string name="widget_label_summary">营养摘要</string>
@@ -511,9 +510,7 @@
     <string name="settings_baseline_burn_hint">不含已记录运动的每日估算消耗（基础代谢 + 日常活动）。</string>
     <string name="settings_deficit_target_label">每日缺口目标</string>
     <string name="settings_deficit_target_field">每日缺口目标（千卡，0 = 维持）</string>
-    <string name="settings_deficit_target_hint">输入 0 进入维持模式。已记录的活动会自动增加您的热量预算。</string>
-    <string name="settings_base_calorie_budget">休息日基础预算</string>
-    <string name="settings_base_budget_value">%s 千卡 + 活动</string>
+    <string name="settings_deficit_target_hint">输入 0 用于体重维持。已记录的活动会自动增加您的热量预算。</string>
     <string name="settings_edit_targets">编辑目标</string>
     <string name="settings_targets_hint">设置估算基础消耗、每日缺口目标（0 为维持）和三大营养素目标。今日更新会保留过往日期的快照。</string>
     <string name="settings_save_targets">保存目标</string>
@@ -736,15 +733,15 @@
 
     <string name="help_topic5_title">5. 动态能量平衡与活动</string>
     <string name="help_topic5_summary">了解彩色热量条、基础消耗、活动和实际热量缺口。</string>
-    <string name="help_topic5_body">OMADometer 通过两个简单的公式动态计算您的每日能量平衡：\n\n\u2022 每日热量预算 = 基础消耗 + 已记录活动 - 每日缺口目标\n\u2022 实际每日缺口 = 基础消耗 + 已记录活动 - 摄入热量\n\n\u2022 记录活动：在首页、今日或日历任意日期点击记录活动（消耗热量）即可添加运动。每记录一次活动，每日总消耗都会增加，热量预算也会自动放宽。\n\u2022 看懂彩色热量条：总宽度等于每日总消耗（基础 + 活动）。蓝色代表摄入热量，灰色代表剩余预算，绿色代表目标缺口区，橙色表示超出预算但仍处于缺口。若摄入超过每日总消耗，整个进度条会变为红色。\n\u2022 缺口卡片：全天实时显示当前实际缺口，如缺口 X 千卡、已维持（收支平衡）或盈余 X 千卡。在维持模式（缺口目标 = 0）下没有绿色或橙色区：蓝色向总消耗填充，超出后变为红色。</string>
+    <string name="help_topic5_body">OMADometer 通过两个简单的公式动态计算您的每日能量平衡：\n\n\u2022 每日热量预算 = 基础消耗 + 已记录活动 - 每日缺口目标\n\u2022 实际每日缺口 = 基础消耗 + 已记录活动 - 摄入热量\n\n\u2022 记录活动：在首页、今日或日历任意日期点击记录活动（消耗热量）即可添加运动。每记录一次活动，每日总消耗都会增加，热量预算也会自动放宽。\n\u2022 看懂彩色热量条：总宽度等于每日总消耗（基础 + 活动）。蓝色代表摄入热量，灰色代表剩余预算，绿色代表目标缺口区，橙色表示超出预算但仍处于缺口。若摄入超过每日总消耗，整个进度条会变为红色。\n\u2022 缺口卡片：全天实时显示当前实际缺口，如缺口 X 千卡、已维持（收支平衡）或盈余 X 千卡。在体重维持（缺口目标 = 0）下没有绿色或橙色区：蓝色向总消耗填充，超出后变为红色。</string>
 
     <string name="help_topic6_title">6. 称重、档案与减重追踪</string>
     <string name="help_topic6_summary">追踪周、月、年体重趋势、进度统计及距离目标的剩余重量。</string>
-    <string name="help_topic6_body">可在首页仪表盘或体重标签页追踪您的体重与减重进度：\n\n\u2022 记录称重：在首页（或日历/体重标签页的任意日期）点击记体重。您可以直接在称重对话框中或前往 设置 \u2192 用户设置 \u2192 身体档案 输入或更新身高、出生日期、生理性别（男 / 女）和日常活动水平。\n\u2022 达成目标与维持模式：当体重达到或低于目标体重时，应用会显示已达成目标！并保留您的目标。自动目标会自动切换至维持模式（0 千卡缺口），若之后称重高于目标则自动恢复缺口目标。\n\u2022 周、月与年视图：在体重标签页的周（默认）、月和年之间切换，查看体重趋势图（每个视图分别保存横向 1x 至 4x 缩放以及清晰的 5 kg / 10 lbs 刻度）、距离目标体重的剩余重量，以及显示日均变化、周期变化和自首次称重以来累计变化的进度统计。点击体重标签页顶部的体重卡片，即可打开包含全部 6 个 BMI 分类的 BMI 概览页面。每个日历单日视图也会显示当天最后一次称重记录，设置身高后会同时显示 BMI。\n\u2022 单位：在 设置 \u2192 外观与显示 中选择跟随系统（遵循设备地区格式）、公制（kg, cm, g, ml）或英制（lbs, ft/in, oz, fl oz）。切换时，所有已保存的餐食、体重和图表都会自动换算。</string>
+    <string name="help_topic6_body">可在首页仪表盘或体重标签页追踪您的体重与减重进度：\n\n\u2022 记录称重：在首页（或日历/体重标签页的任意日期）点击记体重。您可以直接在称重对话框中或前往 设置 \u2192 用户设置 \u2192 身体档案 输入或更新身高、出生日期、生理性别（男 / 女）和日常活动水平。\n\u2022 达成目标与体重维持：当体重达到或低于目标体重时，应用会显示已达成目标！并保留您的目标。自动目标会自动切换至体重维持（0 千卡缺口），若之后称重高于目标则自动恢复缺口目标。\n\u2022 周、月与年视图：在体重标签页的周（默认）、月和年之间切换，查看体重趋势图（每个视图分别保存横向 1x 至 4x 缩放以及清晰的 5 kg / 10 lbs 刻度）、距离目标体重的剩余重量，以及显示日均变化、周期变化和自首次称重以来累计变化的进度统计。点击体重标签页顶部的体重卡片，即可打开包含全部 6 个 BMI 分类的 BMI 概览页面。每个日历单日视图也会显示当天最后一次称重记录，设置身高后会同时显示 BMI。\n\u2022 单位：在 设置 \u2192 外观与显示 中选择跟随系统（遵循设备地区格式）、公制（kg, cm, g, ml）或英制（lbs, ft/in, oz, fl oz）。切换时，所有已保存的餐食、体重和图表都会自动换算。</string>
 
     <string name="help_topic7_title">7. 每日目标与自动 AI 目标</string>
     <string name="help_topic7_summary">手动或通过 AI 设置估算基础消耗、每日缺口目标及三大营养素。</string>
-    <string name="help_topic7_body">在 设置 \u2192 用户设置 \u2192 每日营养目标 中配置您的每日能量平衡：\n\n\u2022 估算基础消耗：这是估算值（非目标），包含基础代谢率（BMR）和日常非运动活动（NEAT + TEF，如步行和消化），不包含您单独记录的运动。\n\u2022 每日缺口目标：设定理想的每日热量缺口（输入 0 进入维持模式）。已记录的运动会自动叠加在基础消耗减去缺口目标之上。\n\u2022 自动目标（AI）：勾选自动目标，即可让当前 AI 服务商根据您的体重、身高、年龄、性别、日常活动水平与目标体重，估算基础消耗、每日缺口目标（达到/低于目标体重或未设目标时为 0）和营养素目标。\n\u2022 历史快照：今天更新目标绝不会影响过去日期，每个过往日期都会保留当天生效的目标与断食计划。</string>
+    <string name="help_topic7_body">在 设置 \u2192 用户设置 \u2192 每日营养目标 中配置您的每日能量平衡：\n\n\u2022 估算基础消耗：这是估算值（非目标），包含基础代谢率（BMR）和日常非运动活动（NEAT + TEF，如步行和消化），不包含您单独记录的运动。\n\u2022 每日缺口目标：设定理想的每日热量缺口（输入 0 用于体重维持）。已记录的运动会自动叠加在基础消耗减去缺口目标之上。\n\u2022 自动目标（AI）：勾选自动目标，即可让当前 AI 服务商根据您的体重、身高、年龄、性别、日常活动水平与目标体重，估算基础消耗、每日缺口目标（达到/低于目标体重或未设目标时为 0）和营养素目标。\n\u2022 历史快照：今天更新目标绝不会影响过去日期，每个过往日期都会保留当天生效的目标与断食计划。</string>
 
     <string name="help_topic8_title">8. OMAD 计时器、进食窗口与提醒</string>
     <string name="help_topic8_summary">配置 OMAD 用餐时间、进食窗口与称重提醒。</string>
@@ -762,8 +759,7 @@
     <string name="notif_daily_summary_title">每日总结已就绪</string>
     <string name="notif_daily_summary_body">打开 OMADometer 回顾您的一天（%s）。</string>
     <string name="settings_daily_summary_reminder_section">每日总结提醒</string>
-    <string name="settings_daily_summary_reminder_title">每日总结通知</string>
-    <string name="settings_daily_summary_reminder_desc">仅控制定时提醒。每日总结始终可在首页、今日和日历中查看。</string>
+    <string name="settings_daily_summary_reminder_title">每日总结提醒</string>
     <string name="settings_daily_summary_reminder_time">提醒时间</string>
     <string name="settings_daily_summary_picker">选择每日总结时间</string>
     <string name="daily_summary_title">每日总结</string>

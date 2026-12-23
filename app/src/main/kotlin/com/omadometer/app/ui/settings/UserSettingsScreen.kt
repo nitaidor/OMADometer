@@ -606,22 +606,13 @@ fun UserSettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(
+                        Text(
+                            text = stringResource(R.string.settings_daily_summary_reminder_title),
+                            style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier
                                 .weight(1f)
-                                .padding(end = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.settings_daily_summary_reminder_title),
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_daily_summary_reminder_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                                .padding(end = 12.dp)
+                        )
                         Switch(
                             checked = schedule.notifyDailySummaryEnabled,
                             onCheckedChange = { enable ->
@@ -754,17 +745,6 @@ fun UserSettingsScreen(
                                         else -> stringResource(R.string.metric_calories_value, d.toString())
                                     }
                                 )
-                                val savedResting = settings.targets.restingCalories
-                                val savedDeficit = settings.targets.dailyDeficitTarget
-                                if (savedResting != null && savedResting > 0 && savedDeficit != null) {
-                                    ProfileReadOnlyRow(
-                                        label = stringResource(R.string.settings_base_calorie_budget),
-                                        value = stringResource(
-                                            R.string.settings_base_budget_value,
-                                            (savedResting - savedDeficit).coerceAtLeast(0).toString()
-                                        )
-                                    )
-                                }
                                 ProfileReadOnlyRow(
                                     label = stringResource(R.string.metric_protein),
                                     value = settings.targets.proteinGrams?.let {
@@ -1335,8 +1315,7 @@ private fun ProfileReadOnlyRow(
                 MaterialTheme.colorScheme.onSurfaceVariant
             } else {
                 MaterialTheme.colorScheme.onSurface
-            },
-            modifier = Modifier.weight(1f, fill = false)
+            }
         )
     }
 }

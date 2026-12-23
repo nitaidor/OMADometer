@@ -123,9 +123,8 @@
     <string name="metric_deficit_maintained">維持</string>
     <string name="metric_maintain">維持</string>
     <string name="widget_current_weight">現在の体重</string>
-    <string name="widget_desired_weight">目標体重</string>
+    <string name="weight_desired_inline">（目標体重: %s）</string>
     <string name="widget_no_weighin_yet">まだ記録がありません</string>
-    <string name="widget_tap_to_set">タップして設定</string>
 
     <!-- Widget Labels -->
     <string name="widget_label_summary">栄養サマリー</string>
@@ -511,9 +510,7 @@
     <string name="settings_baseline_burn_hint">記録した運動を除く1日の推定消費量（基礎代謝 + 日常動作）。</string>
     <string name="settings_deficit_target_label">1日の減量幅目標</string>
     <string name="settings_deficit_target_field">1日の減量幅目標（kcal、0 = 維持）</string>
-    <string name="settings_deficit_target_hint">維持モードにする場合は 0 を入力します。記録した運動は摂取目安に自動で加算されます。</string>
-    <string name="settings_base_calorie_budget">休息日の基準摂取目安</string>
-    <string name="settings_base_budget_value">%s kcal + 運動</string>
+    <string name="settings_deficit_target_hint">体重維持にする場合は 0 を入力します。記録した運動は摂取目安に自動で加算されます。</string>
     <string name="settings_edit_targets">目標を編集</string>
     <string name="settings_targets_hint">推定基礎消費、1日の減量幅目標（0 で維持）、マクロ目標を設定します。今日更新しても過去の日付のスナップショットは保持されます。</string>
     <string name="settings_save_targets">目標を保存</string>
@@ -736,15 +733,15 @@
 
     <string name="help_topic5_title">5. 動的エネルギー収支 &amp; アクティビティ</string>
     <string name="help_topic5_summary">色分けされたカロリーバー、基礎消費、運動、実際の収支差の見方。</string>
-    <string name="help_topic5_body">OMADometer は次の2つのシンプルな計算式で1日のエネルギー収支を動的に算出します:\n\n\u2022 1日の摂取目安 = 基礎消費 + 記録した運動 - 1日の減量幅目標\n\u2022 実際の収支差 = 基礎消費 + 記録した運動 - 摂取カロリー\n\n\u2022 運動を記録: ホーム、今日、またはカレンダーの任意の日付で「運動を記録（消費カロリー）」をタップしてワークアウトを追加します。記録するたびに1日の総消費量が増え、摂取目安が自動で広がります。\n\u2022 カラーバーの見方: バー全体の幅が総消費量（基礎消費 + 運動）を表します。青は摂取カロリー、グレーは目安までの残り、緑は目標の不足ゾーン、オレンジは目安を超えても不足状態を保っている状態です。総消費量を超えて摂取するとバー全体が赤くなります。\n\u2022 収支差カード: 1日を通して現在の収支を「-X kcal 不足」「維持」「+X kcal 超過」と表示します。維持モード（目標 = 0）では緑やオレンジのゾーンはなく、青が総消費量まで伸びて超過時に赤くなります。</string>
+    <string name="help_topic5_body">OMADometer は次の2つのシンプルな計算式で1日のエネルギー収支を動的に算出します:\n\n\u2022 1日の摂取目安 = 基礎消費 + 記録した運動 - 1日の減量幅目標\n\u2022 実際の収支差 = 基礎消費 + 記録した運動 - 摂取カロリー\n\n\u2022 運動を記録: ホーム、今日、またはカレンダーの任意の日付で「運動を記録（消費カロリー）」をタップしてワークアウトを追加します。記録するたびに1日の総消費量が増え、摂取目安が自動で広がります。\n\u2022 カラーバーの見方: バー全体の幅が総消費量（基礎消費 + 運動）を表します。青は摂取カロリー、グレーは目安までの残り、緑は目標の不足ゾーン、オレンジは目安を超えても不足状態を保っている状態です。総消費量を超えて摂取するとバー全体が赤くなります。\n\u2022 収支差カード: 1日を通して現在の収支を「-X kcal 不足」「維持」「+X kcal 超過」と表示します。体重維持（目標 = 0）では緑やオレンジのゾーンはなく、青が総消費量まで伸びて超過時に赤くなります。</string>
 
     <string name="help_topic6_title">6. 体重測定、プロフィール &amp; 減量トラッカー</string>
     <string name="help_topic6_summary">週・月・年の体重推移、進捗データ、目標体重までの残りを追跡。</string>
-    <string name="help_topic6_body">ホームダッシュボードまたは体重タブから体重と進捗を追跡できます:\n\n\u2022 体重を記録: ホーム（またはカレンダーの任意の日 / 体重タブ）で「体重を記録」をタップします。身長、生年月日、生物学的性別（男性 / 女性）、日常の活動レベルは体重記録ダイアログ内または設定 \u2192 ユーザー設定 \u2192 身体プロフィールから入力・更新できます。\n\u2022 目標達成と維持モード: 体重が目標体重以下になると目標を保持したまま「目標達成！」を表示します。自動目標は自動で維持モード（0 kcal）に切り替わり、後から体重が目標を上回ると再び減量幅目標に戻ります。\n\u2022 週・月・年ビュー: 体重タブで週（デフォルト）・月・年を切り替え、「体重の推移」グラフ（ビューごとに個別保存される横方向 1x〜4x ズームと分かりやすい 5 kg / 10 lbs 刻み）、目標体重までの残り、1日平均の増減・期間内の増減・初回記録からの累計増減を確認できます。体重タブ上部の体重カードをタップすると、全6区分の BMI の概要ページが開きます。カレンダーの各日別ビューにもその日の最新体重が表示され、身長設定時は BMI も確認できます。\n\u2022 単位: 設定 \u2192 外観と表示 から、システム（端末の地域設定に連動）、メートル法（kg, cm, g, ml）、またはヤード・ポンド法（lbs, ft/in, oz, fl oz）を選択できます。切り替えると保存済みの食事・体重・グラフはすべて自動変換されます。</string>
+    <string name="help_topic6_body">ホームダッシュボードまたは体重タブから体重と進捗を追跡できます:\n\n\u2022 体重を記録: ホーム（またはカレンダーの任意の日 / 体重タブ）で「体重を記録」をタップします。身長、生年月日、生物学的性別（男性 / 女性）、日常の活動レベルは体重記録ダイアログ内または設定 \u2192 ユーザー設定 \u2192 身体プロフィールから入力・更新できます。\n\u2022 目標達成と体重維持: 体重が目標体重以下になると目標を保持したまま「目標達成！」を表示します。自動目標は自動で体重維持（0 kcal）に切り替わり、後から体重が目標を上回ると再び減量幅目標に戻ります。\n\u2022 週・月・年ビュー: 体重タブで週（デフォルト）・月・年を切り替え、「体重の推移」グラフ（ビューごとに個別保存される横方向 1x〜4x ズームと分かりやすい 5 kg / 10 lbs 刻み）、目標体重までの残り、1日平均の増減・期間内の増減・初回記録からの累計増減を確認できます。体重タブ上部の体重カードをタップすると、全6区分の BMI の概要ページが開きます。カレンダーの各日別ビューにもその日の最新体重が表示され、身長設定時は BMI も確認できます。\n\u2022 単位: 設定 \u2192 外観と表示 から、システム（端末の地域設定に連動）、メートル法（kg, cm, g, ml）、またはヤード・ポンド法（lbs, ft/in, oz, fl oz）を選択できます。切り替えると保存済みの食事・体重・グラフはすべて自動変換されます。</string>
 
     <string name="help_topic7_title">7. 1日の目標 &amp; 自動 AI 目標</string>
     <string name="help_topic7_summary">推定基礎消費、1日の減量幅目標、マクロ栄養素を手動または AI で設定。</string>
-    <string name="help_topic7_body">設定 \u2192 ユーザー設定 \u2192 1日の栄養目標 で1日のエネルギー収支を設定します:\n\n\u2022 推定基礎消費カロリー: 基礎代謝（BMR）と運動以外の日常活動（NEAT + TEF、歩行や消化など）を合わせた推定値（目標ではありません）で、別途記録する運動は含みません。\n\u2022 1日の減量幅目標: 希望する1日のカロリー不足量を設定します（維持モードは 0）。記録した運動は「基礎消費 - 目標」に自動で加算されます。\n\u2022 自動目標（AI）: 「自動目標」を有効にすると、体重、身長、年齢、性別、日常の活動レベル、目標体重をもとに、現在の AI プロバイダーが基礎消費、減量幅目標（目標達成時・未設定時は 0）、マクロ目標を推定します。\n\u2022 履歴スナップショット: 今日目標を更新しても過去の記録は変わりません。過去の日付にはそれぞれ当時有効だった目標と断食スケジュールが保持されます。</string>
+    <string name="help_topic7_body">設定 \u2192 ユーザー設定 \u2192 1日の栄養目標 で1日のエネルギー収支を設定します:\n\n\u2022 推定基礎消費カロリー: 基礎代謝（BMR）と運動以外の日常活動（NEAT + TEF、歩行や消化など）を合わせた推定値（目標ではありません）で、別途記録する運動は含みません。\n\u2022 1日の減量幅目標: 希望する1日のカロリー不足量を設定します（体重維持は 0）。記録した運動は「基礎消費 - 目標」に自動で加算されます。\n\u2022 自動目標（AI）: 「自動目標」を有効にすると、体重、身長、年齢、性別、日常の活動レベル、目標体重をもとに、現在の AI プロバイダーが基礎消費、減量幅目標（目標達成時・未設定時は 0）、マクロ目標を推定します。\n\u2022 履歴スナップショット: 今日目標を更新しても過去の記録は変わりません。過去の日付にはそれぞれ当時有効だった目標と断食スケジュールが保持されます。</string>
 
     <string name="help_topic8_title">8. OMAD タイマー、食事時間枠 &amp; リマインダー</string>
     <string name="help_topic8_summary">OMAD の食事時刻、食事時間枠、体重測定アラートを設定。</string>
@@ -762,8 +759,7 @@
     <string name="notif_daily_summary_title">1日のまとめが完成しました</string>
     <string name="notif_daily_summary_body">OMADometer を開いて %s の記録を振り返りましょう。</string>
     <string name="settings_daily_summary_reminder_section">1日のまとめリマインダー</string>
-    <string name="settings_daily_summary_reminder_title">1日のまとめ通知</string>
-    <string name="settings_daily_summary_reminder_desc">スケジュール通知のみを制御します。1日のまとめはホーム、今日、カレンダーからいつでも利用できます。</string>
+    <string name="settings_daily_summary_reminder_title">1日のまとめリマインダー</string>
     <string name="settings_daily_summary_reminder_time">リマインダー時刻</string>
     <string name="settings_daily_summary_picker">1日のまとめの時刻を選択</string>
     <string name="daily_summary_title">1日のまとめ</string>

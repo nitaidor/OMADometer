@@ -123,9 +123,8 @@
     <string name="metric_deficit_maintained">유지됨</string>
     <string name="metric_maintain">유지</string>
     <string name="widget_current_weight">현재 체중</string>
-    <string name="widget_desired_weight">목표 체중</string>
+    <string name="weight_desired_inline">(목표 체중: %s)</string>
     <string name="widget_no_weighin_yet">체중 기록 없음</string>
-    <string name="widget_tap_to_set">탭하여 설정</string>
 
     <!-- Widget Labels -->
     <string name="widget_label_summary">영양 요약</string>
@@ -511,9 +510,7 @@
     <string name="settings_baseline_burn_hint">기록된 운동을 제외한 일일 추정 소모량 (기초대사량 + 일상 움직임).</string>
     <string name="settings_deficit_target_label">일일 결손 목표</string>
     <string name="settings_deficit_target_field">일일 결손 목표 (kcal, 0 = 유지)</string>
-    <string name="settings_deficit_target_hint">유지 모드는 0을 입력하세요. 기록된 활동은 칼로리 예산에 자동으로 추가됩니다.</string>
-    <string name="settings_base_calorie_budget">휴식일 기본 예산</string>
-    <string name="settings_base_budget_value">%s kcal + 활동</string>
+    <string name="settings_deficit_target_hint">체중 유지는 0을 입력하세요. 기록된 활동은 칼로리 예산에 자동으로 추가됩니다.</string>
     <string name="settings_edit_targets">목표 편집</string>
     <string name="settings_targets_hint">추정 기초 소모량, 일일 결손 목표(유지는 0), 영양소 목표를 설정하세요. 오늘 업데이트해도 과거 날짜의 기록은 보존됩니다.</string>
     <string name="settings_save_targets">목표 저장</string>
@@ -736,15 +733,15 @@
 
     <string name="help_topic5_title">5. 동적 에너지 균형 및 활동</string>
     <string name="help_topic5_summary">색상으로 구분된 칼로리 막대, 기초 소모, 활동 및 실제 결손을 이해하세요.</string>
-    <string name="help_topic5_body">OMADometer는 두 가지 간단한 공식으로 일일 에너지 균형을 동적으로 계산합니다:\n\n\u2022 일일 칼로리 예산 = 기초 소모 + 기록된 활동 - 일일 결손 목표\n\u2022 실제 일일 결손 = 기초 소모 + 기록된 활동 - 섭취 칼로리\n\n\u2022 활동 기록하기: 홈, 오늘 또는 캘린더의 어느 날짜에서나 활동 기록 (소모 칼로리)을 탭해 운동을 추가하세요. 활동을 기록할 때마다 총 일일 소모량이 올라가고 칼로리 예산이 자동으로 늘어납니다.\n\u2022 색상 막대 읽기: 전체 너비는 총 일일 소모량(기초 + 활동)을 뜻합니다. 파란색은 섭취 칼로리, 회색은 남은 예산, 초록색은 목표 결손 구간이며, 주황색은 예산을 넘었지만 여전히 결손 상태임을 나타냅니다. 총 소모량을 초과해 섭취하면 막대 전체가 빨간색이 됩니다.\n\u2022 결손 카드: 하루 동안의 실시간 결손을 X kcal 결손, 유지됨(균형), X kcal 초과(흑자)로 표시합니다. 유지 모드(결손 목표 = 0)에서는 초록색과 주황색 구간이 없으며, 파란색이 총 소모량까지 차고 초과 시 빨간색으로 바뀝니다.</string>
+    <string name="help_topic5_body">OMADometer는 두 가지 간단한 공식으로 일일 에너지 균형을 동적으로 계산합니다:\n\n\u2022 일일 칼로리 예산 = 기초 소모 + 기록된 활동 - 일일 결손 목표\n\u2022 실제 일일 결손 = 기초 소모 + 기록된 활동 - 섭취 칼로리\n\n\u2022 활동 기록하기: 홈, 오늘 또는 캘린더의 어느 날짜에서나 활동 기록 (소모 칼로리)을 탭해 운동을 추가하세요. 활동을 기록할 때마다 총 일일 소모량이 올라가고 칼로리 예산이 자동으로 늘어납니다.\n\u2022 색상 막대 읽기: 전체 너비는 총 일일 소모량(기초 + 활동)을 뜻합니다. 파란색은 섭취 칼로리, 회색은 남은 예산, 초록색은 목표 결손 구간이며, 주황색은 예산을 넘었지만 여전히 결손 상태임을 나타냅니다. 총 소모량을 초과해 섭취하면 막대 전체가 빨간색이 됩니다.\n\u2022 결손 카드: 하루 동안의 실시간 결손을 X kcal 결손, 유지됨(균형), X kcal 초과(흑자)로 표시합니다. 체중 유지(결손 목표 = 0)에서는 초록색과 주황색 구간이 없으며, 파란색이 총 소모량까지 차고 초과 시 빨간색으로 바뀝니다.</string>
 
     <string name="help_topic6_title">6. 체중 기록, 프로필 및 체중 감량 추적</string>
     <string name="help_topic6_summary">주간, 월간, 연간 체중 추이, 진행 통계 및 목표까지 남은 체중을 확인하세요.</string>
-    <string name="help_topic6_body">홈 대시보드 또는 체중 탭에서 체중과 진행 상황을 추적하세요:\n\n\u2022 체중 기록하기: 홈(또는 캘린더의 임의 날짜 / 체중 탭)에서 체중 기록을 탭하세요. 키, 생년월일, 생물학적 성별(남성 / 여성), 일상 활동 수준은 체중 기록 대화상자 안에서 바로 입력하거나 수정할 수 있으며, 설정 \u2192 사용자 설정 \u2192 신체 프로필에서도 변경할 수 있습니다.\n\u2022 목표 달성 및 유지 모드: 체중이 목표 체중에 도달하거나 내려가면 목표를 유지한 채 목표 달성!이 표시됩니다. 자동 목표는 자동으로 유지 모드(결손 0 kcal)로 전환되며, 이후 체중이 다시 목표를 넘으면 결손 목표를 재개합니다.\n\u2022 주/월/연 보기: 체중 탭에서 주(기본값), 월, 년을 전환하며 체중 추이 그래프(보기별로 따로 저장되는 가로 1x~4x 확대 및 깔끔한 5 kg / 10 lbs 눈금), 목표 체중까지 남은 체중, 일평균 감량·기간 감량·첫 기록 이후 총 감량 통계를 확인하세요. 체중 탭 상단의 체중 카드를 탭하면 6개 BMI 구간이 모두 표시되는 BMI 개요 페이지가 열립니다. 각 캘린더 일별 보기에도 해당 날짜의 가장 최근 체중과 키 설정 시 BMI가 표시됩니다.\n\u2022 단위: 설정 \u2192 화면 및 표시에서 시스템(기기 지역 형식 따름), 미터법(kg, cm, g, ml) 또는 야드파운드법(lbs, ft/in, oz, fl oz)을 선택하세요. 전환 시 저장된 모든 식사, 체중 및 그래프가 자동으로 변환됩니다.</string>
+    <string name="help_topic6_body">홈 대시보드 또는 체중 탭에서 체중과 진행 상황을 추적하세요:\n\n\u2022 체중 기록하기: 홈(또는 캘린더의 임의 날짜 / 체중 탭)에서 체중 기록을 탭하세요. 키, 생년월일, 생물학적 성별(남성 / 여성), 일상 활동 수준은 체중 기록 대화상자 안에서 바로 입력하거나 수정할 수 있으며, 설정 \u2192 사용자 설정 \u2192 신체 프로필에서도 변경할 수 있습니다.\n\u2022 목표 달성 및 체중 유지: 체중이 목표 체중에 도달하거나 내려가면 목표를 유지한 채 목표 달성!이 표시됩니다. 자동 목표는 자동으로 체중 유지(결손 0 kcal)로 전환되며, 이후 체중이 다시 목표를 넘으면 결손 목표를 재개합니다.\n\u2022 주/월/연 보기: 체중 탭에서 주(기본값), 월, 년을 전환하며 체중 추이 그래프(보기별로 따로 저장되는 가로 1x~4x 확대 및 깔끔한 5 kg / 10 lbs 눈금), 목표 체중까지 남은 체중, 일평균 감량·기간 감량·첫 기록 이후 총 감량 통계를 확인하세요. 체중 탭 상단의 체중 카드를 탭하면 6개 BMI 구간이 모두 표시되는 BMI 개요 페이지가 열립니다. 각 캘린더 일별 보기에도 해당 날짜의 가장 최근 체중과 키 설정 시 BMI가 표시됩니다.\n\u2022 단위: 설정 \u2192 화면 및 표시에서 시스템(기기 지역 형식 따름), 미터법(kg, cm, g, ml) 또는 야드파운드법(lbs, ft/in, oz, fl oz)을 선택하세요. 전환 시 저장된 모든 식사, 체중 및 그래프가 자동으로 변환됩니다.</string>
 
     <string name="help_topic7_title">7. 일일 목표 및 자동 AI 목표</string>
     <string name="help_topic7_summary">추정 기초 소모량, 일일 결손 목표, 영양소 목표를 수동 또는 AI로 설정하세요.</string>
-    <string name="help_topic7_body">설정 \u2192 사용자 설정 \u2192 일일 영양 목표에서 일일 에너지 균형을 구성하세요:\n\n\u2022 추정 기초 소모량: 기초대사량(BMR)과 운동 외 일상 움직임(NEAT + TEF, 걷기나 소화 등)을 합한 추정치(목표 아님)이며, 따로 기록하는 운동은 제외됩니다.\n\u2022 일일 결손 목표: 원하는 일일 칼로리 결손량을 설정하세요(유지 모드는 0). 기록된 운동은 기초 - 결손 위에 자동으로 추가됩니다.\n\u2022 자동 목표 (AI): 자동 목표를 선택하면 활성 AI 제공업체가 체중, 키, 나이, 성별, 일상 활동 수준 및 목표 체중을 바탕으로 기초 소모량, 일일 결손 목표(목표 이하이거나 미설정 시 0) 및 영양소 목표를 추정합니다.\n\u2022 과거 기록 보존: 오늘 목표를 업데이트해도 지난 날짜는 절대 변경되지 않으며, 과거의 모든 날짜는 당시 적용되었던 목표와 단식 일정을 그대로 유지합니다.</string>
+    <string name="help_topic7_body">설정 \u2192 사용자 설정 \u2192 일일 영양 목표에서 일일 에너지 균형을 구성하세요:\n\n\u2022 추정 기초 소모량: 기초대사량(BMR)과 운동 외 일상 움직임(NEAT + TEF, 걷기나 소화 등)을 합한 추정치(목표 아님)이며, 따로 기록하는 운동은 제외됩니다.\n\u2022 일일 결손 목표: 원하는 일일 칼로리 결손량을 설정하세요(체중 유지는 0). 기록된 운동은 기초 - 결손 위에 자동으로 추가됩니다.\n\u2022 자동 목표 (AI): 자동 목표를 선택하면 활성 AI 제공업체가 체중, 키, 나이, 성별, 일상 활동 수준 및 목표 체중을 바탕으로 기초 소모량, 일일 결손 목표(목표 이하이거나 미설정 시 0) 및 영양소 목표를 추정합니다.\n\u2022 과거 기록 보존: 오늘 목표를 업데이트해도 지난 날짜는 절대 변경되지 않으며, 과거의 모든 날짜는 당시 적용되었던 목표와 단식 일정을 그대로 유지합니다.</string>
 
     <string name="help_topic8_title">8. OMAD 타이머, 식사 가능 시간 및 알림</string>
     <string name="help_topic8_summary">OMAD 식사 시간, 식사 가능 시간 및 체중 측정 알림을 설정하세요.</string>
@@ -762,8 +759,7 @@
     <string name="notif_daily_summary_title">일일 요약 준비 완료</string>
     <string name="notif_daily_summary_body">OMADometer를 열어 하루 기록(%s)을 확인하세요.</string>
     <string name="settings_daily_summary_reminder_section">일일 요약 알림</string>
-    <string name="settings_daily_summary_reminder_title">일일 요약 알림 받기</string>
-    <string name="settings_daily_summary_reminder_desc">예약된 알림만 제어합니다. 일일 요약은 홈, 오늘 및 캘린더에서 계속 이용할 수 있습니다.</string>
+    <string name="settings_daily_summary_reminder_title">일일 요약 알림</string>
     <string name="settings_daily_summary_reminder_time">알림 시간</string>
     <string name="settings_daily_summary_picker">일일 요약 시간 선택</string>
     <string name="daily_summary_title">일일 요약</string>

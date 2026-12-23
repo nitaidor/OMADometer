@@ -35,6 +35,7 @@ import com.omadometer.app.R
 import com.omadometer.app.domain.logic.EnergyBalanceCalculator
 import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.domain.model.TimePeriodMode
+import kotlin.math.roundToInt
 
 @Composable
 fun AutoFitSingleLineText(
@@ -248,28 +249,35 @@ fun PeriodNutritionAveragesCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                val avgEatenBase = stringResource(
+                    R.string.metric_calories_value,
+                    PortionRatioEngine.formatCalories(avgCaloriesEaten)
+                )
                 PeriodStatChip(
                     label = stringResource(R.string.weight_avg_eaten),
-                    value = stringResource(
-                        R.string.metric_calories_value,
-                        PortionRatioEngine.formatCalories(avgCaloriesEaten)
-                    ),
+                    value = stringResource(R.string.weight_delta_per_day, avgEatenBase),
                     valueColor = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f)
                 )
+                val avgActivityBase = stringResource(
+                    R.string.metric_calories_value,
+                    PortionRatioEngine.formatCalories(avgActivityCalories)
+                )
                 PeriodStatChip(
                     label = stringResource(R.string.weight_avg_activity),
-                    value = stringResource(
-                        R.string.metric_calories_value,
-                        PortionRatioEngine.formatCalories(avgActivityCalories)
-                    ),
+                    value = stringResource(R.string.weight_delta_per_day, avgActivityBase),
                     valueColor = BurnAccent,
                     modifier = Modifier.weight(1f)
                 )
                 PeriodStatChip(
                     label = stringResource(R.string.weight_avg_deficit),
                     value = if (avgDailyDeficit != null) {
-                        EnergyBalanceCalculator.formatActualDeficit(context, avgDailyDeficit)
+                        val base = EnergyBalanceCalculator.formatActualDeficit(context, avgDailyDeficit)
+                        if (avgDailyDeficit.roundToInt() != 0) {
+                            stringResource(R.string.weight_delta_per_day, base)
+                        } else {
+                            base
+                        }
                     } else {
                         "--"
                     },

@@ -62,6 +62,8 @@ import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.ThemePreference
 import com.omadometer.app.util.AppLocaleHelper
 import com.omadometer.app.util.DateTimeFormatters
+import java.time.DayOfWeek
+import java.time.format.TextStyle as JavaTextStyle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -227,10 +229,20 @@ fun SettingsScreen(
                     "YYYY/MM/DD" -> stringResource(R.string.settings_date_summary_year_month_day)
                     else -> stringResource(R.string.settings_date_summary_day_month)
                 }
+                val effectiveFirstDay = settings.firstDayOfWeek.resolve(AppLocaleHelper.systemLocale())
+                val firstDayLabel = when (effectiveFirstDay) {
+                    DayOfWeek.SUNDAY -> stringResource(R.string.weekday_sunday)
+                    DayOfWeek.MONDAY -> stringResource(R.string.weekday_monday)
+                    DayOfWeek.SATURDAY -> stringResource(R.string.weekday_saturday)
+                    else -> effectiveFirstDay.getDisplayName(
+                        JavaTextStyle.FULL,
+                        settings.languagePreference.toJavaLocale(AppLocaleHelper.systemLocale())
+                    )
+                }
                 SettingsNavigationRowCard(
                     icon = Icons.Default.Palette,
                     title = stringResource(R.string.settings_appearance_section),
-                    subtitle = "$langLabel \u00B7 $themeLabel \u00B7 $unitLabel \u00B7 $clockLabel \u00B7 $dateLabel",
+                    subtitle = "$langLabel \u00B7 $themeLabel \u00B7 $unitLabel \u00B7 $clockLabel \u00B7 $dateLabel \u00B7 $firstDayLabel",
                     onClick = onOpenAppearanceSettings
                 )
             }

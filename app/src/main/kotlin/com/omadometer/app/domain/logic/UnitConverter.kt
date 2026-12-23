@@ -75,14 +75,16 @@ object UnitConverter {
         return "${formatWeightValue(kg, isImperial, maxDecimals)} ${weightUnitLabel(context, isImperial)}"
     }
 
+    fun isGoalReached(currentKg: Double, desiredKg: Double): Boolean =
+        (currentKg - desiredKg) < 0.05
+
     fun formatRemainingWeight(
         currentKg: Double,
         desiredKg: Double,
         isImperial: Boolean
     ): String {
-        val diffKg = currentKg - desiredKg
-        if (diffKg < 0.05) return "Goal reached!"
-        val absKg = diffKg
+        if (isGoalReached(currentKg, desiredKg)) return "Goal reached!"
+        val absKg = currentKg - desiredKg
 
         return if (!isImperial) {
             if (absKg >= 1.0) {
@@ -108,9 +110,8 @@ object UnitConverter {
         desiredKg: Double,
         isImperial: Boolean
     ): String {
-        val diffKg = currentKg - desiredKg
-        if (diffKg < 0.05) return context.getString(R.string.weight_goal_reached)
-        val absKg = diffKg
+        if (isGoalReached(currentKg, desiredKg)) return context.getString(R.string.weight_goal_reached)
+        val absKg = currentKg - desiredKg
 
         return if (!isImperial) {
             if (absKg >= 1.0) {

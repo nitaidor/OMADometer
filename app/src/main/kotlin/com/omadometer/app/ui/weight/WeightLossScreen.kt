@@ -332,40 +332,12 @@ fun WeightLossScreen(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            // Top row: Current Weight label on start, Desired Weight cleanly tucked on end
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.widget_current_weight),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.widget_desired_weight),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    Text(
-                                        text = desiredKg?.let {
-                                            UnitConverter.formatWeight(context, it, isImperial)
-                                        } ?: stringResource(R.string.widget_tap_to_set),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = if (desiredKg != null) {
-                                            MaterialTheme.colorScheme.onSurface
-                                        } else {
-                                            MaterialTheme.colorScheme.primary
-                                        }
-                                    )
-                                }
-                            }
+                            // Top row: Current Weight label only
+                            Text(
+                                text = stringResource(R.string.widget_current_weight),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
 
                             // Main row: full width for icon, actual weight + BMI, and timestamp
                             Row(
@@ -410,24 +382,61 @@ fun WeightLossScreen(
                                 }
                             }
 
-                            if (latestWeight != null && desiredKg != null) {
+                            if (desiredKg != null) {
                                 Surface(
                                     shape = RoundedCornerShape(12.dp),
                                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Text(
-                                        text = UnitConverter.formatRemainingWeight(
+                                    if (latestWeight != null) {
+                                        val isGoalReached = UnitConverter.isGoalReached(latestWeight.weightKg, desiredKg)
+                                        val remainingText = UnitConverter.formatRemainingWeight(
                                             context = context,
                                             currentKg = latestWeight.weightKg,
                                             desiredKg = desiredKg,
                                             isImperial = isImperial
-                                        ),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                                    )
+                                        )
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            AutoFitSingleLineText(
+                                                text = remainingText,
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                minScale = 0.6f,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            if (!isGoalReached) {
+                                                AutoFitSingleLineText(
+                                                    text = stringResource(
+                                                        R.string.weight_desired_inline,
+                                                        UnitConverter.formatWeight(context, desiredKg, isImperial)
+                                                    ),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.Medium,
+                                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                                                    textAlign = TextAlign.End,
+                                                    minScale = 0.65f
+                                                )
+                                            }
+                                        }
+                                    } else {
+                                        Text(
+                                            text = stringResource(
+                                                R.string.home_goal_format,
+                                                UnitConverter.formatWeight(context, desiredKg, isImperial)
+                                            ),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                                        )
+                                    }
                                 }
                             }
 
