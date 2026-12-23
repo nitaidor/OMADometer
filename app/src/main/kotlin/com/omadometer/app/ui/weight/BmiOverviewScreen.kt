@@ -321,18 +321,20 @@ private fun BmiNestedSilhouetteCanvas(
         }
 
         // Pass 1: Draw all inactive silhouettes colorless and translucent from outermost to innermost
+        val inactiveFillAlpha = if (activeCategory == null) 0.035f else 0.025f
+        val inactiveStrokeAlpha = if (activeCategory == null) 0.22f else 0.15f
         for (i in paths.lastIndex downTo 0) {
             val (category, path) = paths[i]
             if (category == activeCategory) continue
             drawPath(
                 path = path,
-                color = neutralColor.copy(alpha = 0.04f)
+                color = neutralColor.copy(alpha = inactiveFillAlpha)
             )
             drawPath(
                 path = path,
-                color = neutralColor.copy(alpha = 0.30f),
+                color = neutralColor.copy(alpha = inactiveStrokeAlpha),
                 style = Stroke(
-                    width = 1.3.dp.toPx(),
+                    width = 1.2.dp.toPx(),
                     cap = StrokeCap.Round,
                     join = StrokeJoin.Round
                 )
@@ -344,22 +346,22 @@ private fun BmiNestedSilhouetteCanvas(
             val activePath = paths[activeCategory.tierIndex].second
             drawPath(
                 path = activePath,
-                color = activeCategory.color.copy(alpha = 0.24f),
+                color = activeCategory.color.copy(alpha = 0.36f),
                 style = Stroke(
-                    width = 7.dp.toPx(),
+                    width = 8.dp.toPx(),
                     cap = StrokeCap.Round,
                     join = StrokeJoin.Round
                 )
             )
             drawPath(
                 path = activePath,
-                color = activeCategory.color.copy(alpha = 0.30f)
+                color = activeCategory.color.copy(alpha = 0.48f)
             )
             drawPath(
                 path = activePath,
                 color = activeCategory.color,
                 style = Stroke(
-                    width = 3.dp.toPx(),
+                    width = 3.6.dp.toPx(),
                     cap = StrokeCap.Round,
                     join = StrokeJoin.Round
                 )
