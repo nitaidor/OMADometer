@@ -508,7 +508,7 @@
     <string name="settings_baseline_burn_field">推定基礎消費カロリー（kcal）</string>
     <string name="settings_baseline_burn_hint">記録した運動を除く1日の推定消費量（基礎代謝 + 日常動作）。</string>
     <string name="settings_deficit_target_label">1日の減量幅目標</string>
-    <string name="settings_deficit_target_field">1日の減量幅目標（kcal、0 = 維持）</string>
+    <string name="settings_deficit_target_field">1日の減量幅目標（kcal）</string>
     <string name="settings_deficit_target_hint">体重維持にする場合は 0 を入力します。記録した運動は摂取目安に自動で加算されます。</string>
     <string name="settings_edit_targets">目標を編集</string>
     <string name="settings_targets_hint">推定基礎消費、1日の減量幅目標（0 で維持）、マクロ目標を設定します。今日更新しても過去の日付のスナップショットは保持されます。</string>

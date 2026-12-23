@@ -508,7 +508,7 @@
     <string name="settings_baseline_burn_field">추정 기초 소모량 (kcal)</string>
     <string name="settings_baseline_burn_hint">기록된 운동을 제외한 일일 추정 소모량 (기초대사량 + 일상 움직임).</string>
     <string name="settings_deficit_target_label">일일 결손 목표</string>
-    <string name="settings_deficit_target_field">일일 결손 목표 (kcal, 0 = 유지)</string>
+    <string name="settings_deficit_target_field">일일 결손 목표 (kcal)</string>
     <string name="settings_deficit_target_hint">체중 유지는 0을 입력하세요. 기록된 활동은 칼로리 예산에 자동으로 추가됩니다.</string>
     <string name="settings_edit_targets">목표 편집</string>
     <string name="settings_targets_hint">추정 기초 소모량, 일일 결손 목표(유지는 0), 영양소 목표를 설정하세요. 오늘 업데이트해도 과거 날짜의 기록은 보존됩니다.</string>

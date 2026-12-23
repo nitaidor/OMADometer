@@ -508,7 +508,7 @@
     <string name="settings_baseline_burn_field">估算基础消耗（千卡）</string>
     <string name="settings_baseline_burn_hint">不含已记录运动的每日估算消耗（基础代谢 + 日常活动）。</string>
     <string name="settings_deficit_target_label">每日缺口目标</string>
-    <string name="settings_deficit_target_field">每日缺口目标（千卡，0 = 维持）</string>
+    <string name="settings_deficit_target_field">每日缺口目标（千卡）</string>
     <string name="settings_deficit_target_hint">输入 0 用于体重维持。已记录的活动会自动增加您的热量预算。</string>
     <string name="settings_edit_targets">编辑目标</string>
     <string name="settings_targets_hint">设置估算基础消耗、每日缺口目标（0 为维持）和三大营养素目标。今日更新会保留过往日期的快照。</string>

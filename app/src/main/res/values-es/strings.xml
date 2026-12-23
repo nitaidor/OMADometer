@@ -512,7 +512,7 @@
     <string name="settings_baseline_burn_field">Gasto base estimado (kcal)</string>
     <string name="settings_baseline_burn_hint">Gasto diario estimado sin entrenamientos registrados (TMB + movimiento cotidiano).</string>
     <string name="settings_deficit_target_label">Meta diaria de déficit</string>
-    <string name="settings_deficit_target_field">Meta diaria de déficit (kcal, 0 = Mantener)</string>
+    <string name="settings_deficit_target_field">Meta diaria de déficit (kcal)</string>
     <string name="settings_deficit_target_hint">Ingresa 0 para mantenimiento de peso. Las actividades registradas se suman automáticamente a tu presupuesto calórico.</string>
     <string name="settings_edit_targets">Editar metas</string>
     <string name="settings_targets_hint">Define tu gasto base estimado, meta diaria de déficit (0 para mantener) y metas de macros. Actualizar hoy conserva los registros de días pasados.</string>

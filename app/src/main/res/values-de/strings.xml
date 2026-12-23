@@ -512,7 +512,7 @@
     <string name="settings_baseline_burn_field">Geschätzter Grundverbrauch (kcal)</string>
     <string name="settings_baseline_burn_hint">Geschätzter täglicher Verbrauch ohne erfasste Workouts (BMR + Alltagsbewegung).</string>
     <string name="settings_deficit_target_label">Tägliches Defizitziel</string>
-    <string name="settings_deficit_target_field">Tägliches Defizitziel (kcal, 0 = Halten)</string>
+    <string name="settings_deficit_target_field">Tägliches Defizitziel (kcal)</string>
     <string name="settings_deficit_target_hint">0 für Gewichtserhaltung eingeben. Erfasste Aktivitäten erhöhen dein Kalorienbudget automatisch.</string>
     <string name="settings_edit_targets">Ziele bearbeiten</string>
     <string name="settings_targets_hint">Lege deinen geschätzten Grundverbrauch, dein tägliches Defizitziel (0 für Halten) und deine Makroziele fest. Änderungen heute bewahren die Momentaufnahmen vergangener Tage.</string>

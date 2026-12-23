@@ -512,7 +512,7 @@
     <string name="settings_baseline_burn_field">Consumo basale stimato (kcal)</string>
     <string name="settings_baseline_burn_hint">Consumo giornaliero stimato esclusi gli allenamenti registrati (BMR + movimento quotidiano).</string>
     <string name="settings_deficit_target_label">Obiettivo deficit giornaliero</string>
-    <string name="settings_deficit_target_field">Obiettivo deficit giornaliero (kcal, 0 = Mantieni)</string>
+    <string name="settings_deficit_target_field">Obiettivo deficit giornaliero (kcal)</string>
     <string name="settings_deficit_target_hint">Inserisci 0 per il mantenimento del peso. Le attività registrate si aggiungono automaticamente al tuo budget calorico.</string>
     <string name="settings_edit_targets">Modifica obiettivi</string>
     <string name="settings_targets_hint">Imposta il consumo basale stimato, l\'obiettivo di deficit giornaliero (0 per mantenere) e i macro. L\'aggiornamento di oggi conserva i dati dei giorni passati.</string>

@@ -514,7 +514,7 @@
     <string name="settings_baseline_burn_field">שריפה בסיסית משוערת (קק״ל)</string>
     <string name="settings_baseline_burn_hint">שריפה יומית משוערת ללא אימונים מתועדים (BMR + תנועה יומיומית).</string>
     <string name="settings_deficit_target_label">יעד גירעון יומי</string>
-    <string name="settings_deficit_target_field">יעד גירעון יומי (קק״ל, 0 = איזון)</string>
+    <string name="settings_deficit_target_field">יעד גירעון יומי (קק״ל)</string>
     <string name="settings_deficit_target_hint">הזן 0 לשמירת משקל. פעילויות מתועדות מתווספות אוטומטית לתקציב הקלוריות שלך.</string>
     <string name="settings_edit_targets">עריכת יעדים</string>
     <string name="settings_targets_hint">הגדר את השריפה הבסיסית המשוערת, יעד הגירעון היומי (0 לאיזון) ויעדי המאקרו. עדכון היום שומר על נתוני ימים קודמים.</string>

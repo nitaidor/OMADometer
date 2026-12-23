@@ -526,7 +526,7 @@
     <string name="settings_baseline_burn_field">الحرق الأساسي التقديري (سعرة)</string>
     <string name="settings_baseline_burn_hint">الحرق اليومي التقديري باستثناء التمارين المسجلة (معدل الأيض الأساسي + الحركة اليومية).</string>
     <string name="settings_deficit_target_label">هدف العجز اليومي</string>
-    <string name="settings_deficit_target_field">هدف العجز اليومي (سعرة، 0 = ثبات)</string>
+    <string name="settings_deficit_target_field">هدف العجز اليومي (سعرة)</string>
     <string name="settings_deficit_target_hint">أدخل 0 لتثبيت الوزن. تُضاف الأنشطة المسجلة إلى ميزانية سعراتك تلقائيًا.</string>
     <string name="settings_edit_targets">تعديل الأهداف</string>
     <string name="settings_targets_hint">حدد الحرق الأساسي التقديري وهدف العجز اليومي (0 للثبات) وأهداف الماكروز. تحديث اليوم يحفظ لقطات الأيام السابقة.</string>

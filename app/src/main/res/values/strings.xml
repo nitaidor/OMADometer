@@ -107,7 +107,7 @@
     <string name="metric_calories_over">%d kcal over</string>
     <string name="metric_target_kcal">Target: %d kcal</string>
     <string name="metric_target_lose_kcal">Target: lose %d kcal</string>
-    <string name="metric_target_maintain">Target: maintain</string>
+    <string name="metric_target_maintain">Target: Maintain</string>
     <string name="metric_no_target_set">No target set</string>
     <string name="metric_no_target_short">No target</string>
     <string name="metric_tap_to_configure">Tap to configure</string>
@@ -514,7 +514,7 @@
     <string name="settings_baseline_burn_field">Estimated Baseline Burn (kcal)</string>
     <string name="settings_baseline_burn_hint">Estimated daily burn excluding logged workouts (BMR + everyday movement).</string>
     <string name="settings_deficit_target_label">Daily Deficit Target</string>
-    <string name="settings_deficit_target_field">Daily Deficit Target (kcal, 0 = Maintain)</string>
+    <string name="settings_deficit_target_field">Daily Deficit Target (kcal)</string>
     <string name="settings_deficit_target_hint">Enter 0 for weight maintenance. Logged activities add to your calorie budget automatically.</string>
     <string name="settings_edit_targets">Edit Targets</string>
     <string name="settings_targets_hint">Set your estimated baseline burn, daily deficit target (0 for maintain), and macro targets. Updating today preserves past days\' snapshots.</string>

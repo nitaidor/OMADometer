@@ -512,7 +512,7 @@
     <string name="settings_baseline_burn_field">Dépense de base estimée (kcal)</string>
     <string name="settings_baseline_burn_hint">Dépense quotidienne estimée hors entraînements enregistrés (MB + mouvements du quotidien).</string>
     <string name="settings_deficit_target_label">Objectif de déficit quotidien</string>
-    <string name="settings_deficit_target_field">Objectif de déficit quotidien (kcal, 0 = Maintenir)</string>
+    <string name="settings_deficit_target_field">Objectif de déficit quotidien (kcal)</string>
     <string name="settings_deficit_target_hint">Saisissez 0 pour le maintien du poids. Les activités enregistrées s\'ajoutent automatiquement à votre budget calorique.</string>
     <string name="settings_edit_targets">Modifier les objectifs</string>
     <string name="settings_targets_hint">Définissez votre dépense de base estimée, votre objectif de déficit quotidien (0 pour maintenir) et vos macros. Mettre à jour aujourd\'hui préserve les données des jours passés.</string>

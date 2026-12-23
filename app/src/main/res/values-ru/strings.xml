@@ -520,7 +520,7 @@
     <string name="settings_baseline_burn_field">Оценочный базовый расход (ккал)</string>
     <string name="settings_baseline_burn_hint">Оценочный дневной расход без записанных тренировок (BMR + бытовое движение).</string>
     <string name="settings_deficit_target_label">Цель дневного дефицита</string>
-    <string name="settings_deficit_target_field">Цель дневного дефицита (ккал, 0 = поддержание)</string>
+    <string name="settings_deficit_target_field">Цель дневного дефицита (ккал)</string>
     <string name="settings_deficit_target_hint">Введите 0 для поддержания веса. Записанные активности автоматически добавляются к бюджету калорий.</string>
     <string name="settings_edit_targets">Изменить цели</string>
     <string name="settings_targets_hint">Укажите оценочный базовый расход, цель дневного дефицита (0 для поддержания) и цели БЖУ. Обновление сегодня сохраняет снимки прошлых дней.</string>
