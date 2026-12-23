@@ -437,7 +437,7 @@ private fun EnergyBalanceCardsRow(
     val deficitTarget = targets.dailyDeficitTarget
     val deficitSubtitle = when {
         deficitTarget == null -> stringResource(R.string.metric_no_target_short)
-        deficitTarget == 0 -> stringResource(R.string.metric_maintain)
+        deficitTarget == 0 -> stringResource(R.string.metric_target_maintain)
         else -> stringResource(R.string.metric_target_lose_kcal, deficitTarget)
     }
     val deficitValue = if (energy != null) {

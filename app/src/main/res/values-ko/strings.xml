@@ -107,6 +107,7 @@
     <string name="metric_calories_over">%d kcal 초과</string>
     <string name="metric_target_kcal">목표: %d kcal</string>
     <string name="metric_target_lose_kcal">목표: %d kcal 감량</string>
+    <string name="metric_target_maintain">목표: 유지</string>
     <string name="metric_no_target_set">목표 미설정</string>
     <string name="metric_no_target_short">목표 없음</string>
     <string name="metric_tap_to_configure">탭하여 설정</string>
@@ -498,10 +499,8 @@
     <string name="settings_desired_weight_hint">목표 체중 (선택 사항)</string>
     <string name="settings_save_profile_goal">프로필 및 목표 저장</string>
     <string name="settings_daily_weighin_reminder">매일 체중 측정 알림</string>
-    <string name="settings_weighin_reminder_time">체중 측정 알림 시간</string>
     <string name="settings_targets_section">일일 영양 목표</string>
     <string name="settings_auto_targets_title">자동 목표 (AI)</string>
-    <string name="settings_auto_targets_desc">최근 체중, 키, 나이, 생물학적 성별, 일상 활동 수준, 목표 체중(설정된 경우)을 자동으로 가져와 기초 소모량, 일일 결손 목표(또는 유지), 영양소 목표를 추정합니다.</string>
     <string name="settings_auto_targets_missing">자동 목표 계산에 부족한 항목: %s.</string>
     <string name="settings_calculating_ai_targets">AI 목표 계산 중...</string>
     <string name="settings_recalculate_now">지금 다시 계산</string>

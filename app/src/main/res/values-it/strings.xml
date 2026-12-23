@@ -107,6 +107,7 @@
     <string name="metric_calories_over">%d kcal in più</string>
     <string name="metric_target_kcal">Obiettivo: %d kcal</string>
     <string name="metric_target_lose_kcal">Obiettivo: perdi %d kcal</string>
+    <string name="metric_target_maintain">Obiettivo: mantieni</string>
     <string name="metric_no_target_set">Nessun obiettivo</string>
     <string name="metric_no_target_short">Nessun obiettivo</string>
     <string name="metric_tap_to_configure">Tocca per configurare</string>
@@ -502,10 +503,8 @@
     <string name="settings_desired_weight_hint">Peso obiettivo facoltativo</string>
     <string name="settings_save_profile_goal">Salva profilo e obiettivo</string>
     <string name="settings_daily_weighin_reminder">Promemoria pesata giornaliera</string>
-    <string name="settings_weighin_reminder_time">Ora promemoria pesata</string>
     <string name="settings_targets_section">Obiettivi nutrizionali giornalieri</string>
     <string name="settings_auto_targets_title">Obiettivi automatici (AI)</string>
-    <string name="settings_auto_targets_desc">Prende automaticamente l\'ultima pesata, l\'altezza, l\'età, il sesso biologico, l\'attività quotidiana e il peso desiderato (se impostato) per stimare il consumo basale, l\'obiettivo giornaliero di deficit (o mantenimento) e i macro.</string>
     <string name="settings_auto_targets_missing">Mancante per gli obiettivi automatici: %s.</string>
     <string name="settings_calculating_ai_targets">Calcolo obiettivi AI in corso...</string>
     <string name="settings_recalculate_now">Ricalcola ora</string>

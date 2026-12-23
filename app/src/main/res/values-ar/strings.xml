@@ -107,6 +107,7 @@
     <string name="metric_calories_over">تجاوز بـ %d سعرة</string>
     <string name="metric_target_kcal">الهدف: %d سعرة</string>
     <string name="metric_target_lose_kcal">الهدف: خسارة %d سعرة</string>
+    <string name="metric_target_maintain">الهدف: ثبات</string>
     <string name="metric_no_target_set">لم يتم تعيين هدف</string>
     <string name="metric_no_target_short">بلا هدف</string>
     <string name="metric_tap_to_configure">اضغط للضبط</string>
@@ -516,10 +517,8 @@
     <string name="settings_desired_weight_hint">وزن مستهدف اختياري</string>
     <string name="settings_save_profile_goal">حفظ الملف والهدف</string>
     <string name="settings_daily_weighin_reminder">تذكير الوزن اليومي</string>
-    <string name="settings_weighin_reminder_time">وقت تذكير الوزن</string>
     <string name="settings_targets_section">أهداف التغذية اليومية</string>
     <string name="settings_auto_targets_title">الأهداف التلقائية (AI)</string>
-    <string name="settings_auto_targets_desc">يسحب تلقائيًا آخر وزن لك وطولك وعمرك وجنسك البيولوجي ونشاطك اليومي المعتاد ووزنك المستهدف (إن وُجد) لتقدير الحرق الأساسي وهدف العجز اليومي (أو الثبات) وأهداف الماكروز.</string>
     <string name="settings_auto_targets_missing">ناقص للأهداف التلقائية: %s.</string>
     <string name="settings_calculating_ai_targets">جاري حساب أهداف الذكاء الاصطناعي...</string>
     <string name="settings_recalculate_now">إعادة الحساب الآن</string>

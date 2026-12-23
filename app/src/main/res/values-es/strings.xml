@@ -107,6 +107,7 @@
     <string name="metric_calories_over">%d kcal de más</string>
     <string name="metric_target_kcal">Meta: %d kcal</string>
     <string name="metric_target_lose_kcal">Meta: perder %d kcal</string>
+    <string name="metric_target_maintain">Meta: mantener</string>
     <string name="metric_no_target_set">Sin meta definida</string>
     <string name="metric_no_target_short">Sin meta</string>
     <string name="metric_tap_to_configure">Toca para configurar</string>
@@ -502,10 +503,8 @@
     <string name="settings_desired_weight_hint">Peso meta opcional</string>
     <string name="settings_save_profile_goal">Guardar perfil y meta</string>
     <string name="settings_daily_weighin_reminder">Recordatorio diario de pesaje</string>
-    <string name="settings_weighin_reminder_time">Hora del recordatorio de pesaje</string>
     <string name="settings_targets_section">Metas nutricionales diarias</string>
     <string name="settings_auto_targets_title">Metas automáticas (IA)</string>
-    <string name="settings_auto_targets_desc">Toma automáticamente tu último pesaje, estatura, edad, sexo biológico, actividad física diaria y peso deseado (si está configurado) para estimar tu gasto base, meta diaria de déficit (o mantenimiento) y macros.</string>
     <string name="settings_auto_targets_missing">Falta para metas automáticas: %s.</string>
     <string name="settings_calculating_ai_targets">Calculando metas con IA...</string>
     <string name="settings_recalculate_now">Recalcular ahora</string>

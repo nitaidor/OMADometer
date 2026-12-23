@@ -107,6 +107,7 @@
     <string name="metric_calories_over">超出 %d 千卡</string>
     <string name="metric_target_kcal">目标：%d 千卡</string>
     <string name="metric_target_lose_kcal">目标：减 %d 千卡</string>
+    <string name="metric_target_maintain">目标：维持</string>
     <string name="metric_no_target_set">未设目标</string>
     <string name="metric_no_target_short">无目标</string>
     <string name="metric_tap_to_configure">点击配置</string>
@@ -498,10 +499,8 @@
     <string name="settings_desired_weight_hint">可选目标体重</string>
     <string name="settings_save_profile_goal">保存档案与目标</string>
     <string name="settings_daily_weighin_reminder">每日称重提醒</string>
-    <string name="settings_weighin_reminder_time">称重提醒时间</string>
     <string name="settings_targets_section">每日营养目标</string>
     <string name="settings_auto_targets_title">自动目标（AI）</string>
-    <string name="settings_auto_targets_desc">自动读取您最新的称重、身高、年龄、生理性别、日常活动水平与目标体重（如有设置），估算您的基础消耗、每日缺口目标（或维持）以及三大营养素。</string>
     <string name="settings_auto_targets_missing">自动目标缺少以下信息：%s。</string>
     <string name="settings_calculating_ai_targets">正在计算 AI 目标...</string>
     <string name="settings_recalculate_now">立即重新计算</string>

@@ -186,7 +186,7 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
             }
             val deficitSubtitleText = when (val d = targets.dailyDeficitTarget) {
                 null -> localizedCtx.getString(R.string.metric_no_target_short)
-                0 -> localizedCtx.getString(R.string.metric_maintain)
+                0 -> localizedCtx.getString(R.string.metric_target_maintain)
                 else -> localizedCtx.getString(R.string.metric_target_lose_kcal, d)
             }
 

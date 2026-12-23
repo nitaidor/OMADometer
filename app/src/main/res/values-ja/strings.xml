@@ -107,6 +107,7 @@
     <string name="metric_calories_over">%d kcal 超過</string>
     <string name="metric_target_kcal">目標: %d kcal</string>
     <string name="metric_target_lose_kcal">目標: %d kcal 減</string>
+    <string name="metric_target_maintain">目標: 維持</string>
     <string name="metric_no_target_set">目標未設定</string>
     <string name="metric_no_target_short">目標なし</string>
     <string name="metric_tap_to_configure">タップして設定</string>
@@ -498,10 +499,8 @@
     <string name="settings_desired_weight_hint">目標体重（任意）</string>
     <string name="settings_save_profile_goal">プロフィールと目標を保存</string>
     <string name="settings_daily_weighin_reminder">毎日の体重測定リマインダー</string>
-    <string name="settings_weighin_reminder_time">体重測定リマインダー時刻</string>
     <string name="settings_targets_section">1日の栄養目標</string>
     <string name="settings_auto_targets_title">自動目標（AI）</string>
-    <string name="settings_auto_targets_desc">最新の体重、身長、年齢、生物学的性別、日常の活動レベル、目標体重（設定時）を自動的に取得し、基礎消費カロリー、1日の減量幅目標（または維持）、マクロ栄養素を推定します。</string>
     <string name="settings_auto_targets_missing">自動目標に不足している項目: %s。</string>
     <string name="settings_calculating_ai_targets">AI 目標を計算中...</string>
     <string name="settings_recalculate_now">今すぐ再計算</string>

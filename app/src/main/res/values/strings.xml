@@ -107,6 +107,7 @@
     <string name="metric_calories_over">%d kcal over</string>
     <string name="metric_target_kcal">Target: %d kcal</string>
     <string name="metric_target_lose_kcal">Target: lose %d kcal</string>
+    <string name="metric_target_maintain">Target: maintain</string>
     <string name="metric_no_target_set">No target set</string>
     <string name="metric_no_target_short">No target</string>
     <string name="metric_tap_to_configure">Tap to configure</string>
@@ -504,10 +505,8 @@
     <string name="settings_desired_weight_hint">Optional goal weight</string>
     <string name="settings_save_profile_goal">Save Profile &amp; Goal</string>
     <string name="settings_daily_weighin_reminder">Daily weigh-in reminder</string>
-    <string name="settings_weighin_reminder_time">Weigh-In Reminder Time</string>
     <string name="settings_targets_section">Daily Nutrition Targets</string>
     <string name="settings_auto_targets_title">Automatic Targets (AI)</string>
-    <string name="settings_auto_targets_desc">Automatically pulls your latest weigh-in, height, age, biological sex, daily lifestyle activity, and desired weight (if set) to estimate your baseline burn, daily deficit target (or maintenance), and macros.</string>
     <string name="settings_auto_targets_missing">Missing for automatic targets: %s.</string>
     <string name="settings_calculating_ai_targets">Calculating AI targets...</string>
     <string name="settings_recalculate_now">Recalculate Now</string>

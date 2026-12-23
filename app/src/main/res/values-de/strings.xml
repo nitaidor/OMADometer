@@ -107,6 +107,7 @@
     <string name="metric_calories_over">%d kcal drüber</string>
     <string name="metric_target_kcal">Ziel: %d kcal</string>
     <string name="metric_target_lose_kcal">Ziel: %d kcal Defizit</string>
+    <string name="metric_target_maintain">Ziel: Halten</string>
     <string name="metric_no_target_set">Kein Ziel festgelegt</string>
     <string name="metric_no_target_short">Kein Ziel</string>
     <string name="metric_tap_to_configure">Zum Einrichten tippen</string>
@@ -502,10 +503,8 @@
     <string name="settings_desired_weight_hint">Optionales Zielgewicht</string>
     <string name="settings_save_profile_goal">Profil &amp; Ziel speichern</string>
     <string name="settings_daily_weighin_reminder">Tägliche Wiege-Erinnerung</string>
-    <string name="settings_weighin_reminder_time">Uhrzeit der Wiege-Erinnerung</string>
     <string name="settings_targets_section">Tägliche Nährwertziele</string>
     <string name="settings_auto_targets_title">Automatische Ziele (KI)</string>
-    <string name="settings_auto_targets_desc">Verwendet automatisch dein letztes Gewicht, Größe, Alter, biologisches Geschlecht, tägliche Alltagsaktivität und Wunschgewicht (falls gesetzt), um deinen Grundumsatz, dein tägliches Defizitziel (oder Erhaltung) und deine Makros zu schätzen.</string>
     <string name="settings_auto_targets_missing">Fehlt für automatische Ziele: %s.</string>
     <string name="settings_calculating_ai_targets">KI-Ziele werden berechnet...</string>
     <string name="settings_recalculate_now">Jetzt neu berechnen</string>

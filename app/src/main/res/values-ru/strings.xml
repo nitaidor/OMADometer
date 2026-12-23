@@ -107,6 +107,7 @@
     <string name="metric_calories_over">Превышение на %d ккал</string>
     <string name="metric_target_kcal">Цель: %d ккал</string>
     <string name="metric_target_lose_kcal">Цель: дефицит %d ккал</string>
+    <string name="metric_target_maintain">Цель: поддержание</string>
     <string name="metric_no_target_set">Цель не задана</string>
     <string name="metric_no_target_short">Без цели</string>
     <string name="metric_tap_to_configure">Нажмите для настройки</string>
@@ -510,10 +511,8 @@
     <string name="settings_desired_weight_hint">Необязательный целевой вес</string>
     <string name="settings_save_profile_goal">Сохранить профиль и цель</string>
     <string name="settings_daily_weighin_reminder">Ежедневное напоминание о взвешивании</string>
-    <string name="settings_weighin_reminder_time">Время напоминания о взвешивании</string>
     <string name="settings_targets_section">Дневные нормы питания</string>
     <string name="settings_auto_targets_title">Автоматические цели (ИИ)</string>
-    <string name="settings_auto_targets_desc">Автоматически использует ваше последнее взвешивание, рост, возраст, биологический пол, повседневную активность и желаемый вес (если задан), чтобы оценить базовый расход, цель дневного дефицита (или поддержание) и БЖУ.</string>
     <string name="settings_auto_targets_missing">Не хватает для автоцелей: %s.</string>
     <string name="settings_calculating_ai_targets">Расчёт ИИ-целей...</string>
     <string name="settings_recalculate_now">Пересчитать сейчас</string>

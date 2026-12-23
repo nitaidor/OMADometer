@@ -585,7 +585,7 @@ fun UserSettingsScreen(
 
                     if (schedule.notifyWeighInEnabled) {
                         ScheduleTimeRow(
-                            label = stringResource(R.string.settings_weighin_reminder_time),
+                            label = stringResource(R.string.settings_daily_summary_reminder_time),
                             value = DateTimeFormatters.formatTime(
                                 schedule.weighInReminderMinutesOfDay,
                                 settings.timeFormat,
@@ -668,18 +668,12 @@ fun UserSettingsScreen(
                             onCheckedChange = { viewModel.setAutomaticTargetsEnabled(it) }
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.settings_auto_targets_title),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_auto_targets_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        Text(
+                            text = stringResource(R.string.settings_auto_targets_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f)
+                        )
                     }
 
                     if (isAuto) {
