@@ -470,7 +470,6 @@
     <string name="saved_chart_amount_per_unit_label">Cantidad por 1 %1$s (%2$s)</string>
     <string name="saved_chart_nutrition_per_basis">Nutrición por %1$s %2$s</string>
     <string name="saved_chart_link_macros_label">Vincular calorías y macros</string>
-    <string name="saved_chart_link_macros_hint">Actualiza las calorías según P/C/G (4/4/9) y ajusta los macros al cambiar las calorías.</string>
     <string name="saved_chart_add_method_title">Añadir a Alimentos guardados</string>
     <string name="saved_chart_add_manual">Añadir manualmente</string>
     <string name="saved_chart_add_manual_desc">Ingresa tú mismo la conversión de unidad y los valores nutricionales</string>
@@ -535,6 +534,7 @@
     <string name="settings_calculating_ai_targets">Calculando metas con IA...</string>
     <string name="settings_recalculate_now">Recalcular</string>
     <string name="settings_auto_notes_label">Contexto adicional para la IA (opcional)</string>
+    <string name="settings_auto_notes_saved_label">Contexto adicional para la IA</string>
     <string name="settings_auto_notes_placeholder">ej. Dieta keto, baja en carbos, vegetariana, entrenamiento de fuerza</string>
     <string name="settings_auto_notes_save">Guardar y recalcular</string>
     <string name="settings_macro_grams_pct">%1$dg (%2$d%%)</string>
@@ -557,7 +557,7 @@
     <string name="settings_advanced_activity_split">Avanzado: Reparto de macros por actividad</string>
     <string name="settings_activity_split_default_summary">Predeterminado: P %1$d%% \u00B7 C %2$d%% \u00B7 G %3$d%% (la proteína se mantiene fija)</string>
     <string name="settings_activity_split_customize">Personalizar reparto de calorías de actividad</string>
-    <string name="settings_activity_split_hint">Define cómo se distribuyen las calorías de actividades registradas entre tus metas diarias de macros (debe sumar 100%).</string>
+    <string name="settings_activity_split_hint">Define cómo se distribuyen las calorías de actividades registradas entre tus metas diarias de macros.</string>
     <string name="settings_p_pct_short">P (%)</string>
     <string name="settings_c_pct_short">C (%)</string>
     <string name="settings_f_pct_short">G (%)</string>

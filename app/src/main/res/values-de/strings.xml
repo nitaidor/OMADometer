@@ -470,7 +470,6 @@
     <string name="saved_chart_amount_per_unit_label">Menge pro 1 %1$s (%2$s)</string>
     <string name="saved_chart_nutrition_per_basis">Nährwerte pro %1$s %2$s</string>
     <string name="saved_chart_link_macros_label">Kalorien &amp; Makros verknüpfen</string>
-    <string name="saved_chart_link_macros_hint">Aktualisiert Kalorien aus P/KH/F (4/4/9) und skaliert Makros bei Änderung der Kalorien.</string>
     <string name="saved_chart_add_method_title">Zu Gespeicherte Lebensmittel hinzufügen</string>
     <string name="saved_chart_add_manual">Manuell hinzufügen</string>
     <string name="saved_chart_add_manual_desc">Einheitenumrechnung und Nährwerte selbst eingeben</string>
@@ -535,6 +534,7 @@
     <string name="settings_calculating_ai_targets">KI-Ziele werden berechnet...</string>
     <string name="settings_recalculate_now">Neu berechnen</string>
     <string name="settings_auto_notes_label">Zusätzlicher Kontext für die KI (optional)</string>
+    <string name="settings_auto_notes_saved_label">Zusätzlicher Kontext für die KI</string>
     <string name="settings_auto_notes_placeholder">z. B. Keto-Diät, Low-Carb, vegetarisch, Krafttraining</string>
     <string name="settings_auto_notes_save">Speichern &amp; neu berechnen</string>
     <string name="settings_macro_grams_pct">%1$dg (%2$d%%)</string>
@@ -557,7 +557,7 @@
     <string name="settings_advanced_activity_split">Erweitert: Aktivitäts-Makroaufteilung</string>
     <string name="settings_activity_split_default_summary">Standard: P %1$d%% \u00B7 KH %2$d%% \u00B7 F %3$d%% (Protein bleibt fest)</string>
     <string name="settings_activity_split_customize">Aktivitätskalorien-Aufteilung anpassen</string>
-    <string name="settings_activity_split_hint">Legt fest, wie erfasste Aktivitätskalorien auf deine täglichen Makroziele verteilt werden (Summe muss 100% ergeben).</string>
+    <string name="settings_activity_split_hint">Legt fest, wie erfasste Aktivitätskalorien auf deine täglichen Makroziele verteilt werden.</string>
     <string name="settings_p_pct_short">P (%)</string>
     <string name="settings_c_pct_short">KH (%)</string>
     <string name="settings_f_pct_short">F (%)</string>

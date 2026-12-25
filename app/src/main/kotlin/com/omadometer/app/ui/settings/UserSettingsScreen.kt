@@ -338,6 +338,7 @@ fun UserSettingsScreen(
     var actCarbsPctText by remember { mutableStateOf("") }
     var actFatPctText by remember { mutableStateOf("") }
     var autoNotesDraft by remember { mutableStateOf("") }
+    var isEditingAutoNotes by remember { mutableStateOf(false) }
 
     LaunchedEffect(profile.autoTargetsNotes) {
         autoNotesDraft = profile.autoTargetsNotes.orEmpty()
@@ -790,38 +791,96 @@ fun UserSettingsScreen(
                     if (isAuto) {
                         val savedNotesNorm = profile.autoTargetsNotes?.trim().orEmpty()
                         val notesChanged = autoNotesDraft.trim() != savedNotesNorm
-                        OutlinedTextField(
-                            value = autoNotesDraft,
-                            onValueChange = { if (it.length <= 400) autoNotesDraft = it },
-                            label = { Text(stringResource(R.string.settings_auto_notes_label)) },
-                            placeholder = { Text(stringResource(R.string.settings_auto_notes_placeholder)) },
-                            minLines = 2,
-                            maxLines = 4,
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .bringIntoViewAboveIme()
-                        )
-                        if (notesChanged) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                                verticalAlignment = Alignment.CenterVertically
+                        if (savedNotesNorm.isNotEmpty() && !isEditingAutoNotes) {
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                TextButton(
-                                    onClick = { autoNotesDraft = savedNotesNorm },
-                                    enabled = !state.isAutoTargetsCalculating
+                                Column(
+                                    modifier = Modifier.padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Text(stringResource(R.string.action_cancel))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.settings_auto_notes_saved_label),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        OutlinedButton(
+                                            onClick = {
+                                                autoNotesDraft = savedNotesNorm
+                                                isEditingAutoNotes = true
+                                            },
+                                            enabled = !state.isAutoTargetsCalculating,
+                                            shape = RoundedCornerShape(10.dp),
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                            modifier = Modifier.heightIn(min = 32.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Edit,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Text(
+                                                text = stringResource(R.string.action_edit),
+                                                style = MaterialTheme.typography.labelMedium
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = savedNotesNorm,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
                                 }
-                                Button(
-                                    onClick = { viewModel.updateAutoTargetsNotes(autoNotesDraft) },
-                                    enabled = !state.isAutoTargetsCalculating,
-                                    shape = RoundedCornerShape(12.dp),
-                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                                    modifier = Modifier.heightIn(min = 38.dp)
+                            }
+                        } else {
+                            OutlinedTextField(
+                                value = autoNotesDraft,
+                                onValueChange = { if (it.length <= 400) autoNotesDraft = it },
+                                label = { Text(stringResource(R.string.settings_auto_notes_label)) },
+                                placeholder = { Text(stringResource(R.string.settings_auto_notes_placeholder)) },
+                                minLines = 2,
+                                maxLines = 4,
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .bringIntoViewAboveIme()
+                            )
+                            if (notesChanged || (isEditingAutoNotes && savedNotesNorm.isNotEmpty())) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(stringResource(R.string.settings_auto_notes_save))
+                                    TextButton(
+                                        onClick = {
+                                            autoNotesDraft = savedNotesNorm
+                                            isEditingAutoNotes = false
+                                        },
+                                        enabled = !state.isAutoTargetsCalculating
+                                    ) {
+                                        Text(stringResource(R.string.action_cancel))
+                                    }
+                                    Button(
+                                        onClick = {
+                                            viewModel.updateAutoTargetsNotes(autoNotesDraft)
+                                            isEditingAutoNotes = false
+                                        },
+                                        enabled = notesChanged && !state.isAutoTargetsCalculating,
+                                        shape = RoundedCornerShape(12.dp),
+                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                                        modifier = Modifier.heightIn(min = 38.dp)
+                                    ) {
+                                        Text(stringResource(R.string.settings_auto_notes_save))
+                                    }
                                 }
                             }
                         }

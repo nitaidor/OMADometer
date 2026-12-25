@@ -466,7 +466,6 @@
     <string name="saved_chart_amount_per_unit_label">1 %1$s あたりの量（%2$s）</string>
     <string name="saved_chart_nutrition_per_basis">%1$s %2$s あたりの栄養成分</string>
     <string name="saved_chart_link_macros_label">カロリーとマクロ栄養素を連動</string>
-    <string name="saved_chart_link_macros_hint">P/C/F（4/4/9）からカロリーを自動更新し、カロリー変更時にマクロ栄養素を比例調整します。</string>
     <string name="saved_chart_add_method_title">保存済み食品に追加</string>
     <string name="saved_chart_add_manual">手動で追加</string>
     <string name="saved_chart_add_manual_desc">単位換算と栄養成分の値を自分で入力</string>
@@ -530,6 +529,7 @@
     <string name="settings_calculating_ai_targets">AI 目標を計算中...</string>
     <string name="settings_recalculate_now">再計算</string>
     <string name="settings_auto_notes_label">AI への補足情報（任意）</string>
+    <string name="settings_auto_notes_saved_label">AI への補足情報</string>
     <string name="settings_auto_notes_placeholder">例: ケトジェニック、低糖質、ベジタリアン、筋トレ</string>
     <string name="settings_auto_notes_save">保存して再計算</string>
     <string name="settings_macro_grams_pct">%1$dg（%2$d%%）</string>
@@ -552,7 +552,7 @@
     <string name="settings_advanced_activity_split">詳細設定: 運動分のマクロ配分</string>
     <string name="settings_activity_split_default_summary">既定: P %1$d%% \u00B7 C %2$d%% \u00B7 F %3$d%%（タンパク質固定）</string>
     <string name="settings_activity_split_customize">運動カロリーの配分をカスタマイズ</string>
-    <string name="settings_activity_split_hint">記録した運動の消費カロリーを1日のマクロ目標にどのように配分するかを設定します（合計100%）。</string>
+    <string name="settings_activity_split_hint">記録した運動の消費カロリーを1日のマクロ目標にどのように配分するかを設定します。</string>
     <string name="settings_p_pct_short">P（%）</string>
     <string name="settings_c_pct_short">C（%）</string>
     <string name="settings_f_pct_short">F（%）</string>

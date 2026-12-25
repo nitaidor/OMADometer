@@ -470,7 +470,6 @@
     <string name="saved_chart_amount_per_unit_label">Quantidade por 1 %1$s (%2$s)</string>
     <string name="saved_chart_nutrition_per_basis">Nutrição por %1$s %2$s</string>
     <string name="saved_chart_link_macros_label">Vincular calorias e macros</string>
-    <string name="saved_chart_link_macros_hint">Atualiza as calorias a partir de P/C/G (4/4/9) e ajusta os macros quando as calorias mudam.</string>
     <string name="saved_chart_add_method_title">Adicionar a Alimentos salvos</string>
     <string name="saved_chart_add_manual">Adicionar manualmente</string>
     <string name="saved_chart_add_manual_desc">Informe você mesmo a conversão de unidade e os valores nutricionais</string>
@@ -535,6 +534,7 @@
     <string name="settings_calculating_ai_targets">Calculando metas com IA...</string>
     <string name="settings_recalculate_now">Recalcular</string>
     <string name="settings_auto_notes_label">Contexto adicional para a IA (opcional)</string>
+    <string name="settings_auto_notes_saved_label">Contexto adicional para a IA</string>
     <string name="settings_auto_notes_placeholder">ex.: Dieta cetogênica, low-carb, vegetariana, musculação</string>
     <string name="settings_auto_notes_save">Salvar e recalcular</string>
     <string name="settings_macro_grams_pct">%1$dg (%2$d%%)</string>
@@ -557,7 +557,7 @@
     <string name="settings_advanced_activity_split">Avançado: Divisão de macros por atividade</string>
     <string name="settings_activity_split_default_summary">Padrão: P %1$d%% \u00B7 C %2$d%% \u00B7 G %3$d%% (proteína permanece fixa)</string>
     <string name="settings_activity_split_customize">Personalizar divisão de calorias de atividade</string>
-    <string name="settings_activity_split_hint">Define como as calorias de atividades registradas são distribuídas entre suas metas diárias de macros (deve somar 100%).</string>
+    <string name="settings_activity_split_hint">Define como as calorias de atividades registradas são distribuídas entre suas metas diárias de macros.</string>
     <string name="settings_p_pct_short">P (%)</string>
     <string name="settings_c_pct_short">C (%)</string>
     <string name="settings_f_pct_short">G (%)</string>

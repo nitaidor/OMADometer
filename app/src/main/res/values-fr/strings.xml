@@ -470,7 +470,6 @@
     <string name="saved_chart_amount_per_unit_label">Quantité pour 1 %1$s (%2$s)</string>
     <string name="saved_chart_nutrition_per_basis">Valeurs nutritionnelles pour %1$s %2$s</string>
     <string name="saved_chart_link_macros_label">Lier calories et macros</string>
-    <string name="saved_chart_link_macros_hint">Met à jour les calories selon P/G/L (4/4/9) et ajuste les macros lorsque les calories changent.</string>
     <string name="saved_chart_add_method_title">Ajouter aux Aliments enregistrés</string>
     <string name="saved_chart_add_manual">Ajouter manuellement</string>
     <string name="saved_chart_add_manual_desc">Saisissez vous-même la conversion d\'unité et les valeurs nutritionnelles</string>
@@ -535,6 +534,7 @@
     <string name="settings_calculating_ai_targets">Calcul des objectifs IA...</string>
     <string name="settings_recalculate_now">Recalculer</string>
     <string name="settings_auto_notes_label">Contexte supplémentaire pour l\'IA (facultatif)</string>
+    <string name="settings_auto_notes_saved_label">Contexte supplémentaire pour l\'IA</string>
     <string name="settings_auto_notes_placeholder">ex. Régime céto, pauvre en glucides, végétarien, musculation</string>
     <string name="settings_auto_notes_save">Enregistrer et recalculer</string>
     <string name="settings_macro_grams_pct">%1$dg (%2$d%%)</string>
@@ -557,7 +557,7 @@
     <string name="settings_advanced_activity_split">Avancé : Répartition des macros d\'activité</string>
     <string name="settings_activity_split_default_summary">Par défaut : P %1$d%% \u00B7 G %2$d%% \u00B7 L %3$d%% (les protéines restent fixes)</string>
     <string name="settings_activity_split_customize">Personnaliser la répartition des calories d\'activité</string>
-    <string name="settings_activity_split_hint">Définit comment les calories des activités enregistrées sont réparties entre vos objectifs quotidiens de macros (doit totaliser 100%).</string>
+    <string name="settings_activity_split_hint">Définit comment les calories des activités enregistrées sont réparties entre vos objectifs quotidiens de macros.</string>
     <string name="settings_p_pct_short">P (%)</string>
     <string name="settings_c_pct_short">G (%)</string>
     <string name="settings_f_pct_short">L (%)</string>

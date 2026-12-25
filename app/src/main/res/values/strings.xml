@@ -472,7 +472,6 @@
     <string name="saved_chart_amount_per_unit_label">Amount per 1 %1$s (%2$s)</string>
     <string name="saved_chart_nutrition_per_basis">Nutrition per %1$s %2$s</string>
     <string name="saved_chart_link_macros_label">Link calories &amp; macros</string>
-    <string name="saved_chart_link_macros_hint">Updates calories from P/C/F (4/4/9) and scales macros when calories change.</string>
     <string name="saved_chart_add_method_title">Add to Saved Foods</string>
     <string name="saved_chart_add_manual">Add Manually</string>
     <string name="saved_chart_add_manual_desc">Enter unit conversion and nutrition values yourself</string>
@@ -537,6 +536,7 @@
     <string name="settings_calculating_ai_targets">Calculating AI targets...</string>
     <string name="settings_recalculate_now">Recalculate</string>
     <string name="settings_auto_notes_label">Additional context for AI (optional)</string>
+    <string name="settings_auto_notes_saved_label">Additional context for AI</string>
     <string name="settings_auto_notes_placeholder">e.g. Keto diet, low-carb, vegetarian, strength training</string>
     <string name="settings_auto_notes_save">Save &amp; Recalculate</string>
     <string name="settings_macro_grams_pct">%1$dg (%2$d%%)</string>
@@ -559,7 +559,7 @@
     <string name="settings_advanced_activity_split">Advanced: Activity Macro Split</string>
     <string name="settings_activity_split_default_summary">Default: P %1$d%% \u00B7 C %2$d%% \u00B7 F %3$d%% (protein stays fixed)</string>
     <string name="settings_activity_split_customize">Customize activity calorie split</string>
-    <string name="settings_activity_split_hint">Sets how logged activity calories are distributed across your daily macro targets (must sum to 100%).</string>
+    <string name="settings_activity_split_hint">Sets how logged activity calories are distributed across your daily macro targets.</string>
     <string name="settings_p_pct_short">P (%)</string>
     <string name="settings_c_pct_short">C (%)</string>
     <string name="settings_f_pct_short">F (%)</string>

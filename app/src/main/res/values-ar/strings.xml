@@ -484,7 +484,6 @@
     <string name="saved_chart_amount_per_unit_label">الكمية لكل 1 %1$s (%2$s)</string>
     <string name="saved_chart_nutrition_per_basis">القيم الغذائية لكل %1$s %2$s</string>
     <string name="saved_chart_link_macros_label">ربط السعرات والماكروز</string>
-    <string name="saved_chart_link_macros_hint">يحدّث السعرات من البروتين/الكربوهيدرات/الدهون (4/4/9) ويضبط الماكروز نسبيًا عند تغيير السعرات.</string>
     <string name="saved_chart_add_method_title">إضافة إلى الأطعمة المحفوظة</string>
     <string name="saved_chart_add_manual">إضافة يدوية</string>
     <string name="saved_chart_add_manual_desc">أدخل تحويل الوحدة والقيم الغذائية بنفسك</string>
@@ -552,6 +551,7 @@
     <string name="settings_calculating_ai_targets">جاري حساب أهداف الذكاء الاصطناعي...</string>
     <string name="settings_recalculate_now">إعادة الحساب</string>
     <string name="settings_auto_notes_label">سياق إضافي للذكاء الاصطناعي (اختياري)</string>
+    <string name="settings_auto_notes_saved_label">سياق إضافي للذكاء الاصطناعي</string>
     <string name="settings_auto_notes_placeholder">مثال: نظام كيتو، منخفض الكربوهيدرات، نباتي، تمارين مقاومة</string>
     <string name="settings_auto_notes_save">حفظ وإعادة الحساب</string>
     <string name="settings_macro_grams_pct">%1$d غ (%2$d%%)</string>
@@ -574,7 +574,7 @@
     <string name="settings_advanced_activity_split">متقدم: توزيع الماكروز للنشاط</string>
     <string name="settings_activity_split_default_summary">الافتراضي: ب %1$d%% \u00B7 ك %2$d%% \u00B7 د %3$d%% (يبقى البروتين ثابتًا)</string>
     <string name="settings_activity_split_customize">تخصيص توزيع سعرات النشاط</string>
-    <string name="settings_activity_split_hint">يحدد كيفية توزيع سعرات الأنشطة المسجلة على أهداف الماكروز اليومية (يجب أن يكون المجموع 100%).</string>
+    <string name="settings_activity_split_hint">يحدد كيفية توزيع سعرات الأنشطة المسجلة على أهداف الماكروز اليومية.</string>
     <string name="settings_p_pct_short">ب (%)</string>
     <string name="settings_c_pct_short">ك (%)</string>
     <string name="settings_f_pct_short">د (%)</string>

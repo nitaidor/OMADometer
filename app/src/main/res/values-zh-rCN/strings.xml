@@ -466,7 +466,6 @@
     <string name="saved_chart_amount_per_unit_label">每 1 %1$s 的量（%2$s）</string>
     <string name="saved_chart_nutrition_per_basis">每 %1$s %2$s 的营养成分</string>
     <string name="saved_chart_link_macros_label">关联热量与营养素</string>
-    <string name="saved_chart_link_macros_hint">根据蛋白/碳水/脂肪（4/4/9）自动更新热量，修改热量时按比例缩放营养素。</string>
     <string name="saved_chart_add_method_title">添加到已保存食物</string>
     <string name="saved_chart_add_manual">手动添加</string>
     <string name="saved_chart_add_manual_desc">自行输入单位换算和营养数值</string>
@@ -530,6 +529,7 @@
     <string name="settings_calculating_ai_targets">正在计算 AI 目标...</string>
     <string name="settings_recalculate_now">重新计算</string>
     <string name="settings_auto_notes_label">给 AI 的补充说明（可选）</string>
+    <string name="settings_auto_notes_saved_label">给 AI 的补充说明</string>
     <string name="settings_auto_notes_placeholder">例如：生酮饮食、低碳水、素食、力量训练</string>
     <string name="settings_auto_notes_save">保存并重新计算</string>
     <string name="settings_macro_grams_pct">%1$d克（%2$d%%）</string>
@@ -552,7 +552,7 @@
     <string name="settings_advanced_activity_split">高级：活动营养素分配</string>
     <string name="settings_activity_split_default_summary">默认：蛋白 %1$d%% \u00B7 碳水 %2$d%% \u00B7 脂肪 %3$d%%（蛋白质保持固定）</string>
     <string name="settings_activity_split_customize">自定义活动热量分配</string>
-    <string name="settings_activity_split_hint">设置已记录的活动热量如何分配到每日营养素目标中（总和必须为 100%）。</string>
+    <string name="settings_activity_split_hint">设置已记录的活动热量如何分配到每日营养素目标中。</string>
     <string name="settings_p_pct_short">蛋白（%）</string>
     <string name="settings_c_pct_short">碳水（%）</string>
     <string name="settings_f_pct_short">脂肪（%）</string>

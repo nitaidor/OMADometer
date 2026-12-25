@@ -478,7 +478,6 @@
     <string name="saved_chart_amount_per_unit_label">Количество в 1 %1$s (%2$s)</string>
     <string name="saved_chart_nutrition_per_basis">Пищевая ценность на %1$s %2$s</string>
     <string name="saved_chart_link_macros_label">Связать калории и БЖУ</string>
-    <string name="saved_chart_link_macros_hint">Обновляет калории по Б/У/Ж (4/4/9) и пропорционально масштабирует БЖУ при изменении калорий.</string>
     <string name="saved_chart_add_method_title">Добавить в сохранённые продукты</string>
     <string name="saved_chart_add_manual">Добавить вручную</string>
     <string name="saved_chart_add_manual_desc">Введите соотношение единиц и пищевую ценность самостоятельно</string>
@@ -545,6 +544,7 @@
     <string name="settings_calculating_ai_targets">Расчёт ИИ-целей...</string>
     <string name="settings_recalculate_now">Пересчитать</string>
     <string name="settings_auto_notes_label">Дополнительный контекст для ИИ (необязательно)</string>
+    <string name="settings_auto_notes_saved_label">Дополнительный контекст для ИИ</string>
     <string name="settings_auto_notes_placeholder">напр. кето-диета, низкоуглеводная, вегетарианство, силовые тренировки</string>
     <string name="settings_auto_notes_save">Сохранить и пересчитать</string>
     <string name="settings_macro_grams_pct">%1$d г (%2$d%%)</string>
@@ -567,7 +567,7 @@
     <string name="settings_advanced_activity_split">Дополнительно: распределение БЖУ для активности</string>
     <string name="settings_activity_split_default_summary">По умолчанию: Б %1$d%% \u00B7 У %2$d%% \u00B7 Ж %3$d%% (белки фиксированы)</string>
     <string name="settings_activity_split_customize">Настроить распределение калорий активности</string>
-    <string name="settings_activity_split_hint">Задаёт, как калории записанных тренировок распределяются между дневными нормами БЖУ (сумма должна быть 100%).</string>
+    <string name="settings_activity_split_hint">Задаёт, как калории записанных тренировок распределяются между дневными нормами БЖУ.</string>
     <string name="settings_p_pct_short">Б (%)</string>
     <string name="settings_c_pct_short">У (%)</string>
     <string name="settings_f_pct_short">Ж (%)</string>
