@@ -12,6 +12,7 @@ import com.omadometer.app.data.remote.CloudProxyFoodAiClient
 import com.omadometer.app.data.remote.FoodAiClient
 import com.omadometer.app.data.remote.GeminiApiException
 import com.omadometer.app.data.remote.GeminiErrorKind
+import com.omadometer.app.data.remote.SavedFoodScanMode
 import com.omadometer.app.data.repository.AutoTargetsResult
 import com.omadometer.app.data.repository.AutomaticTargetsManager
 import com.omadometer.app.data.repository.FoodConversionStore
@@ -19,6 +20,7 @@ import com.omadometer.app.data.repository.FoodTranslationRepository
 import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.data.repository.WeighInRepository
 import com.omadometer.app.domain.logic.FoodNameNormalizer
+import com.omadometer.app.domain.logic.SavedFoodMath
 import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.AiProvider
@@ -52,6 +54,29 @@ import kotlinx.coroutines.sync.withLock
 sealed interface SavedFoodSaveOutcome {
     data object Success : SavedFoodSaveOutcome
     data class Error(val message: String, val needsAiSettings: Boolean = false) : SavedFoodSaveOutcome
+}
+
+data class ScannedSavedFoodDraft(
+    val id: String,
+    val englishName: String,
+    val localizedName: String,
+    val englishFriendlyUnit: String,
+    val localizedFriendlyUnit: String,
+    val baseline: FoodBaseline,
+    val isExistingDuplicate: Boolean,
+    val selected: Boolean,
+    val nameEdited: Boolean = false,
+    val unitEdited: Boolean = false
+)
+
+sealed interface SavedFoodPhotoScanOutcome {
+    data class Success(val drafts: List<ScannedSavedFoodDraft>) : SavedFoodPhotoScanOutcome
+    data class Error(val message: String, val needsAiSettings: Boolean = false) : SavedFoodPhotoScanOutcome
+}
+
+sealed interface SavedFoodBatchSaveOutcome {
+    data class Success(val savedCount: Int) : SavedFoodBatchSaveOutcome
+    data class Error(val message: String, val needsAiSettings: Boolean = false) : SavedFoodBatchSaveOutcome
 }
 
 sealed interface LanguageSwitchState {
@@ -638,17 +663,14 @@ class SettingsViewModel(
             }
         }
 
-        val baseline = UnitConverter.canonicalizeFoodBaseline(
-            FoodBaseline(
-                friendlyAmount = 1.0,
-                friendlyUnit = finalEnglishUnit,
-                detailedAmount = detailedAmount,
-                detailedUnit = detailedUnit,
-                calories = cal,
-                proteinGrams = p,
-                carbsGrams = c,
-                fatGrams = f
-            )
+        val baseline = SavedFoodMath.fromPerBasisToBaseline(
+            friendlyUnit = finalEnglishUnit,
+            amountPerFriendlyUnit = detailedAmount,
+            displayUnit = detailedUnit,
+            caloriesPerBasis = cal,
+            proteinPerBasis = p,
+            carbsPerBasis = c,
+            fatPerBasis = f
         )
 
         foodConversionRepository.replaceEntry(
@@ -660,6 +682,217 @@ class SettingsViewModel(
             foodTranslationRepository.saveTranslations(effectiveLang, translationsToSave)
         }
         return SavedFoodSaveOutcome.Success
+    }
+
+    suspend fun scanSavedFoodsFromPhoto(
+        jpegBase64: String,
+        mode: SavedFoodScanMode,
+        userNote: String?
+    ): SavedFoodPhotoScanOutcome {
+        val settings = settingsRepository.getCurrentSettings()
+        val sysLocale = AppLocaleHelper.systemLocale()
+        val effectiveLang = settings.languagePreference.resolveEffective(sysLocale)
+        val localizedCtx = settingsRepository.currentLocalizedContext()
+        val keyPair = settingsRepository.getActiveApiKeyWithProvider()
+        if (!settings.hasActiveAiCredential || keyPair == null) {
+            return SavedFoodPhotoScanOutcome.Error(
+                message = AiErrorLocalizer.localizeException(
+                    context = localizedCtx,
+                    error = GeminiApiException(
+                        kind = GeminiErrorKind.MISSING_API_KEY,
+                        message = "Missing AI credential"
+                    ),
+                    isBuiltInMode = settings.aiAccessMode == AiAccessMode.BUILT_IN
+                ),
+                needsAiSettings = true
+            )
+        }
+
+        val dto = try {
+            foodAiClient.scanSavedFoodsFromPhoto(
+                apiKey = keyPair.second,
+                jpegBase64 = jpegBase64,
+                mimeType = "image/jpeg",
+                mode = mode,
+                userNote = userNote?.trim()?.takeIf { it.isNotEmpty() },
+                provider = keyPair.first,
+                targetLanguage = effectiveLang
+            )
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (e: GeminiApiException) {
+            syncKeyStatusAfterLanguageError(settings, e.kind, e.message)
+            return SavedFoodPhotoScanOutcome.Error(
+                message = AiErrorLocalizer.localizeException(
+                    context = localizedCtx,
+                    error = e,
+                    isBuiltInMode = settings.aiAccessMode == AiAccessMode.BUILT_IN
+                ),
+                needsAiSettings = e.kind == GeminiErrorKind.UNAUTHORIZED
+            )
+        } catch (e: Exception) {
+            return SavedFoodPhotoScanOutcome.Error(
+                message = AiErrorLocalizer.localizeNetworkOrServerMessage(
+                    context = localizedCtx,
+                    rawMessage = e.localizedMessage
+                ) ?: str(R.string.saved_chart_scan_empty_error)
+            )
+        }
+
+        if (dto.items.isEmpty()) {
+            return SavedFoodPhotoScanOutcome.Error(str(R.string.saved_chart_scan_empty_error))
+        }
+
+        val existingByNorm = foodConversionRepository.getAllList().associateBy { it.normalizedName }
+        val drafts = dto.items.mapIndexedNotNull { idx, item ->
+            val enName = FoodTranslationRepository.canonicalKey(item.name)
+            if (enName.isEmpty()) return@mapIndexedNotNull null
+            val enUnit = FoodTranslationRepository.canonicalKey(item.friendlyUnit).ifEmpty { "serving" }
+            val locName = if (effectiveLang != AppLanguage.EN) {
+                item.nameLocalized?.trim()?.takeIf { it.isNotEmpty() } ?: enName
+            } else {
+                enName
+            }
+            val locUnit = if (effectiveLang != AppLanguage.EN) {
+                item.friendlyUnitLocalized?.trim()?.takeIf { it.isNotEmpty() } ?: enUnit
+            } else {
+                enUnit
+            }
+            val rawBaseline = item.toBaseline()
+            val factor = if (rawBaseline.friendlyAmount > 0.0) rawBaseline.friendlyAmount else 1.0
+            val oneUnitBaseline = UnitConverter.canonicalizeFoodBaseline(
+                rawBaseline.copy(
+                    friendlyAmount = 1.0,
+                    friendlyUnit = enUnit,
+                    detailedAmount = rawBaseline.detailedAmount / factor,
+                    calories = rawBaseline.calories / factor,
+                    proteinGrams = rawBaseline.proteinGrams / factor,
+                    carbsGrams = rawBaseline.carbsGrams / factor,
+                    fatGrams = rawBaseline.fatGrams / factor
+                )
+            )
+            val candidateKeys = FoodNameNormalizer.candidateKeys(enName)
+            val isDuplicate = candidateKeys.any { existingByNorm.containsKey(it) }
+            ScannedSavedFoodDraft(
+                id = "${idx}_${enName}_${System.nanoTime()}",
+                englishName = enName,
+                localizedName = locName,
+                englishFriendlyUnit = enUnit,
+                localizedFriendlyUnit = locUnit,
+                baseline = oneUnitBaseline,
+                isExistingDuplicate = isDuplicate,
+                selected = !isDuplicate
+            )
+        }
+
+        if (drafts.isEmpty()) {
+            return SavedFoodPhotoScanOutcome.Error(str(R.string.saved_chart_scan_empty_error))
+        }
+        return SavedFoodPhotoScanOutcome.Success(drafts)
+    }
+
+    suspend fun saveScannedSavedFoods(
+        drafts: List<ScannedSavedFoodDraft>
+    ): SavedFoodBatchSaveOutcome {
+        val selected = drafts.filter { it.selected }
+        if (selected.isEmpty()) {
+            return SavedFoodBatchSaveOutcome.Success(0)
+        }
+
+        val settings = settingsRepository.getCurrentSettings()
+        val sysLocale = AppLocaleHelper.systemLocale()
+        val effectiveLang = settings.languagePreference.resolveEffective(sysLocale)
+        val localizedCtx = settingsRepository.currentLocalizedContext()
+
+        val termsToTranslate = if (effectiveLang != AppLanguage.EN) {
+            buildList {
+                selected.forEach { d ->
+                    if (d.nameEdited) add(FoodTranslationRepository.canonicalKey(d.localizedName))
+                    if (d.unitEdited) add(FoodTranslationRepository.canonicalKey(d.localizedFriendlyUnit))
+                }
+            }.filter { it.isNotEmpty() }.distinct()
+        } else {
+            emptyList()
+        }
+
+        val translatedToEnglish: Map<String, String> = if (termsToTranslate.isNotEmpty()) {
+            val keyPair = settingsRepository.getActiveApiKeyWithProvider()
+            if (!settings.hasActiveAiCredential || keyPair == null) {
+                return SavedFoodBatchSaveOutcome.Error(
+                    message = str(R.string.saved_chart_ai_required_to_translate),
+                    needsAiSettings = true
+                )
+            }
+            try {
+                foodAiClient.translateFoodTerms(
+                    apiKey = keyPair.second,
+                    englishTerms = termsToTranslate,
+                    targetLanguage = AppLanguage.EN,
+                    provider = keyPair.first
+                )
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (e: GeminiApiException) {
+                syncKeyStatusAfterLanguageError(settings, e.kind, e.message)
+                return SavedFoodBatchSaveOutcome.Error(
+                    message = AiErrorLocalizer.localizeException(
+                        context = localizedCtx,
+                        error = e,
+                        isBuiltInMode = settings.aiAccessMode == AiAccessMode.BUILT_IN
+                    ),
+                    needsAiSettings = e.kind == GeminiErrorKind.UNAUTHORIZED
+                )
+            } catch (e: Exception) {
+                return SavedFoodBatchSaveOutcome.Error(
+                    message = AiErrorLocalizer.localizeNetworkOrServerMessage(
+                        context = localizedCtx,
+                        rawMessage = e.localizedMessage
+                    ) ?: str(R.string.saved_chart_translate_failed)
+                )
+            }
+        } else {
+            emptyMap()
+        }
+
+        val translationsToSave = linkedMapOf<String, String>()
+        var savedCount = 0
+        for (draft in selected) {
+            val cleanLocName = FoodTranslationRepository.canonicalKey(draft.localizedName)
+            val cleanLocUnit = FoodTranslationRepository.canonicalKey(draft.localizedFriendlyUnit)
+            if (cleanLocName.isEmpty() || cleanLocUnit.isEmpty()) continue
+
+            val finalEnName = when {
+                effectiveLang == AppLanguage.EN -> cleanLocName
+                draft.nameEdited -> translatedToEnglish[cleanLocName]
+                    ?.let { FoodTranslationRepository.canonicalKey(it) }
+                    ?.takeIf { it.isNotEmpty() }
+                    ?: return SavedFoodBatchSaveOutcome.Error(str(R.string.saved_chart_translate_failed))
+                else -> draft.englishName
+            }
+            val finalEnUnit = when {
+                effectiveLang == AppLanguage.EN -> cleanLocUnit
+                draft.unitEdited -> translatedToEnglish[cleanLocUnit]
+                    ?.let { FoodTranslationRepository.canonicalKey(it) }
+                    ?.takeIf { it.isNotEmpty() }
+                    ?: return SavedFoodBatchSaveOutcome.Error(str(R.string.saved_chart_translate_failed))
+                else -> draft.englishFriendlyUnit
+            }
+
+            val finalBaseline = UnitConverter.canonicalizeFoodBaseline(
+                draft.baseline.copy(friendlyUnit = finalEnUnit)
+            )
+            foodConversionRepository.saveFromAddLookup(finalEnName, finalBaseline)
+            if (effectiveLang != AppLanguage.EN) {
+                translationsToSave[finalEnName] = cleanLocName
+                translationsToSave[finalEnUnit] = cleanLocUnit
+            }
+            savedCount++
+        }
+
+        if (effectiveLang != AppLanguage.EN && translationsToSave.isNotEmpty()) {
+            foodTranslationRepository.saveTranslations(effectiveLang, translationsToSave)
+        }
+        return SavedFoodBatchSaveOutcome.Success(savedCount)
     }
 
     fun dismissLanguageDialog() {

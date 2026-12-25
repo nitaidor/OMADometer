@@ -30,6 +30,7 @@ data class FeedbackSubmission(
 
 sealed interface FeedbackResult {
     data object Success : FeedbackResult
+    data class RateLimited(val serverMessage: String? = null) : FeedbackResult
     data class Error(val message: String) : FeedbackResult
 }
 
@@ -84,6 +85,11 @@ class FeedbackClient(
             val bodyString = res.body.string()
             val errorObj = runCatching { json.decodeFromString<FeedbackErrorDto>(bodyString) }.getOrNull()
             val serverMessage = errorObj?.error ?: errorObj?.message
+            if (res.code == 429) {
+                return@withContext FeedbackResult.RateLimited(
+                    serverMessage = serverMessage?.takeIf { it.isNotBlank() }
+                )
+            }
             return@withContext FeedbackResult.Error(
                 serverMessage?.takeIf { it.isNotBlank() }
                     ?: "Could not send report (HTTP ${res.code})."

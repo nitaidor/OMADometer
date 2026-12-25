@@ -439,7 +439,7 @@
     <string name="saved_chart_cancel_selection">ביטול בחירה</string>
     <string name="saved_chart_delete_selected">מחיקת נבחרים</string>
     <string name="saved_chart_search_placeholder">חיפוש מזונות שמורים...</string>
-    <string name="saved_chart_empty">אין עדיין מזונות שמורים. מזונות שנסרקו והוספות ב-\"+ הוסף\" נשמרים כאן אוטומטית, מנורמלים ליחידה 1.</string>
+    <string name="saved_chart_empty">אין עדיין מזונות שמורים. מזונות שנסרקו, פריטים מ-\"+ הוסף\" או מזונות שתוסיף כאן נשמרים אוטומטית.</string>
     <string name="saved_chart_no_match">אין מזונות שמורים התואמים ל-\"%s\".</string>
     <string name="saved_chart_delete_single_title">למחוק את \"%s\"?</string>
     <plurals name="entries_selected_delete_title">
@@ -455,7 +455,7 @@
     <string name="saved_chart_add_action">הוספת מזון שמור</string>
     <string name="saved_chart_add_dialog_title">הוספת מזון שמור</string>
     <string name="saved_chart_food_name_label">שם המזון</string>
-    <string name="saved_chart_unit_name_label">שם היחידה (הכמות נשארת 1)</string>
+    <string name="saved_chart_unit_name_label">שם יחידה ידידותית</string>
     <string name="saved_chart_unit_name_placeholder">לדוגמה: פרוסה, כוס, תפוח אדמה</string>
     <string name="saved_chart_detailed_unit_label">יחידה מדויקת</string>
     <string name="saved_chart_name_required">אנא הזן שם מזון.</string>
@@ -467,9 +467,35 @@
     <string name="saved_chart_translate_note_builtin">שמירת מזון חדש או מזון ששמו שונה מתרגמת את שמו ואת היחידה לאנגלית באמצעות בקשה אחת מתוך מגבלת השימוש ההוגן היומית שלך.</string>
     <string name="saved_chart_translate_note_byok">שמירת מזון חדש או מזון ששמו שונה מתרגמת את שמו ואת היחידה לאנגלית באמצעות בקשה אחת עם מפתח ה-API הפעיל שלך.</string>
     <string name="saved_chart_translating_saving">מתרגם...</string>
-    <string name="saved_chart_ratio_per_unit">יחס ל-1 %s</string>
     <string name="saved_chart_default_unit">יחידה</string>
-    <string name="saved_chart_exact_qty_label">כמות מדויקת (%s)</string>
+    <string name="saved_chart_per_basis_row">ל-%1$s %2$s \u00B7 1 %3$s = %4$s %5$s</string>
+    <string name="saved_chart_amount_per_unit_label">כמות ל-1 %1$s (%2$s)</string>
+    <string name="saved_chart_nutrition_per_basis">ערכים תזונתיים ל-%1$s %2$s</string>
+    <string name="saved_chart_link_macros_label">קשר קלוריות ומאקרו</string>
+    <string name="saved_chart_link_macros_hint">מעדכן קלוריות לפי חלבון/פחמימות/שומן (4/4/9) ומתאים מאקרו יחסית בעת שינוי קלוריות.</string>
+    <string name="saved_chart_add_method_title">הוספה למזונות שמורים</string>
+    <string name="saved_chart_add_manual">הוספה ידנית</string>
+    <string name="saved_chart_add_manual_desc">הזן בעצמך את המרת היחידה ואת הערכים התזונתיים</string>
+    <string name="saved_chart_scan_photo">סריקת תמונת מזון (AI)</string>
+    <string name="saved_chart_scan_photo_desc">ניתוח מנה או תווית ערכים תזונתיים באמצעות AI</string>
+    <string name="saved_chart_take_photo">צילום תמונה (AI)</string>
+    <string name="saved_chart_choose_gallery">בחירה מהגלריה (AI)</string>
+    <string name="saved_chart_scan_mode_separate">פריטים נפרדים</string>
+    <string name="saved_chart_scan_mode_combined">מאכל משולב אחד</string>
+    <string name="saved_chart_scan_notes_label">הערות הקשר (אופציונלי)</string>
+    <string name="saved_chart_scan_notes_placeholder">לדוגמה: פסטה מחיטה מלאה, שם מותג או גודל מנה</string>
+    <string name="saved_chart_analyze_photo">ניתוח תמונה</string>
+    <string name="saved_chart_analyzing_photo">מנתח...</string>
+    <string name="saved_chart_review_title">סקירת מזונות שנסרקו</string>
+    <string name="saved_chart_already_saved_badge">כבר שמור (ידולג)</string>
+    <string name="saved_chart_will_update_existing">יעדכן את הרשומה הקיימת</string>
+    <string name="saved_chart_save_selected_btn">שמירת נבחרים (%d)</string>
+    <string name="saved_chart_camera_permission_needed">נדרשת הרשאת מצלמה לצילום תמונה.</string>
+    <string name="saved_chart_scan_empty_error">לא ניתן היה לזהות פריטי מזון בתמונה זו. נסה תמונה אחרת או הוסף הערות.</string>
+    <plurals name="saved_chart_saved_count_toast">
+        <item quantity="one">נשמר מזון %d</item>
+        <item quantity="other">נשמרו %d מזונות</item>
+    </plurals>
     <string name="saved_chart_calories_label">קלוריות (קק״ל)</string>
     <string name="saved_chart_protein_label">חלבון (גר׳)</string>
     <string name="saved_chart_carbs_label">פחמימות (גר׳)</string>
@@ -509,7 +535,7 @@
     <string name="settings_auto_targets_title">יעדים אוטומטיים (AI)</string>
     <string name="settings_auto_targets_missing">חסר לחישוב יעדים אוטומטיים: %s.</string>
     <string name="settings_calculating_ai_targets">מחשב יעדי AI...</string>
-    <string name="settings_recalculate_now">חשב מחדש כעת</string>
+    <string name="settings_recalculate_now">חשב מחדש</string>
     <string name="settings_baseline_burn_label">שריפה בסיסית (משוערת)</string>
     <string name="settings_baseline_burn_field">שריפה בסיסית משוערת (קק״ל)</string>
     <string name="settings_baseline_burn_hint">שריפה יומית משוערת ללא אימונים מתועדים (BMR + תנועה יומיומית).</string>
@@ -693,6 +719,7 @@
     <string name="feedback_include_tech_info">כלול מידע טכני</string>
     <string name="feedback_error_empty">אנא הזן גם תקציר וגם פרטים.</string>
     <string name="feedback_error_read_images">לא ניתן לקרוא את צילומי המסך שצורפו.</string>
+    <string name="feedback_error_rate_limited">הגעת למגבלה השעתית לדיווחים (5 בשעה). אנא נסה שוב מאוחר יותר.</string>
     <string name="feedback_sent_success">תודה! הדיווח שלך נשלח.</string>
 
     <!-- About & Updates Dialogs -->
@@ -736,8 +763,8 @@
     <string name="help_topic3_body">ברגע שארוחה נפתחת בעורך, כל פריט שומר על יחס ההמרה שלו:\n\n\u2022 יחידות ידידותיות מול יחידות מפורטות: העבר את המתג בחלק העליון של הארוחה כדי לעבור בין יחידות ביתיות יומיומיות (ביצים, פרוסות, כפות, כוסות) למשקל/נפח מדויקים (גר׳, מ״ג, מ״ל, או אונק׳, אונק׳ נוזל במצב אימפריאלי).\n\u2022 חישוב מיידי: שינוי כל מספר מחשב מחדש את היחידה המקבילה, הקלוריות והמאקרו של הפריט מקומית ללא עיכוב רשת או שימוש ב-API.\n\u2022 הוספת מזונות חסרים (+ הוסף): הקלד מזון בסרגל התחתון (לדוגמה: \"3 ביצים קשות\" או \"6 אונק׳ סטייק\"). אם המזון כבר תואם למזונות שמורים, הוא נטען מיידית ללא AI; אחרת שליפה מהירה אחת מביאה את יחס הבסיס שלו.\n\u2022 נסה שוב עם הקשר נוסף: לפני שמירת ארוחה שנותחה מתמונה, גלריה או הזנת טקסט, הקש על נסה שוב עם הקשר נוסף כדי להוסיף תיקונים או פרטים נוספים ל-AI. כל המזונות שהוספת ידנית או מתוך עיון בשמורים נשארים ללא שינוי.\n\u2022 צפייה מול עריכה: הקשה על כל ארוחה שמורה פותחת תחילה תצוגה לקריאה בלבד; הקש על עריכת ארוחה כשברצונך לשנות מנות, תאריך או שעה. עריכת ארוחה ישנה משמרת את יחסי המזון המקוריים שלה בעוד שהוספת פריטים חדשים משתמשת במזונות השמורים העדכניים ביותר שלך.</string>
 
     <string name="help_topic4_title">4. מזונות שמורים</string>
-    <string name="help_topic4_summary">בסיסי מזון ליחידה 1 המוגנים מפני דריסת AI.</string>
-    <string name="help_topic4_body">בכל פעם שה-AI מנתח מזון חדש, יחס הבסיס שלו נשמר במזונות שמורים כשהוא מנורמל ליחידה ידידותית 1 (לדוגמה, פרוסה 1 = 10 גר׳ = 70 קק״ל). המזונות השמורים ממוינים בסדר אלפביתי לפי שפת האפליקציה הפעילה.\n\n\u2022 מוגן מפני דריסה: סריקות תמונה ראשוניות, הזנות טקסט מרוכזות ובקשות + הוסף לעולם לא ידרסו מזונות שכבר קיימים במזונות שמורים. בכל פעם שה-AI מזהה מזון שכבר התאמת אישית, המספרים השמורים שלך נשארים שלמים.\n\u2022 הוספה, חיפוש, עריכה ומחיקה: פתח הגדרות \u2190 מזונות שמורים כדי לחפש, להקיש על + להוספת מזון חדש ידנית, לערוך את שם המזון, שם יחידה 1, היחידה המדויקת (גר׳/מ״ג/מ״ל או אונק׳/אונק׳ נוזל/מ״ג), כמות מדויקת, קלוריות או מאקרו, או למחוק פריטים (עם אישור). בשפות שאינן אנגלית, עריכת מספרים או יחידה מדויקת בלבד עובדת ללא חיבור לרשת, בעוד שהוספה או שינוי שם של מזון מתרגמים את שמו ואת היחידה לאנגלית באמצעות בקשת AI אחת. הקש על בחירה או לחץ לחיצה ארוכה על כל רשומה לבחירה מרובה ומחיקה קבוצתית.</string>
+    <string name="help_topic4_summary">ערכי בסיס למזון ל-100 גר׳/מ״ל, סריקת תמונות והגנה מפני דריסה.</string>
+    <string name="help_topic4_body">בכל פעם שה-AI מנתח מזון חדש, יחס הבסיס שלו נשמר במזונות שמורים וממוין בסדר אלפביתי לפי שפת האפליקציה הפעילה. בהגדרות \u2190 מזונות שמורים, הערכים התזונתיים מוצגים ונערכים ל-100 גר׳ / 100 מ״ל / 100 מ״ג במצב מטרי (או ל-1 אונק׳ / 1 אונק׳ נוזל / 100 מ״ג במצב אימפריאלי) לצד המשקל או הנפח המדויק של יחידה ידידותית 1, בעוד שעיון בשמורים מציג ערכים ליחידה 1 להזנה מהירה בארוחה.\n\n\u2022 מוגן מפני דריסה: סריקות תמונה ראשוניות, הזנות טקסט מרוכזות ובקשות + הוסף לעולם לא ידרסו מזונות שכבר קיימים במזונות שמורים. בכל פעם שה-AI מזהה מזון שכבר התאמת אישית, המספרים השמורים שלך נשארים שלמים.\n\u2022 הוספה ידנית וקישור מאקרו: הקש על + \u2190 הוספה ידנית כדי להזין שם מזון, יחידה ידידותית, כמות מדויקת ליחידה ידידותית 1 וערכים תזונתיים ל-100 גר׳/מ״ל/מ״ג (או ל-1 אונק׳/אונק׳ נוזל באימפריאלי). כאשר קשר קלוריות ומאקרו מסומן (מופעל כברירת מחדל), עריכת חלבון, פחמימות או שומן מעדכנת את הקלוריות אוטומטית (4/4/9 קק״ל/גר׳), ועריכת הקלוריות מתאימה את המאקרו באופן יחסי; בטל את הסימון כדי להזין סיכומי תווית מותאמים אישית בחופשיות.\n\u2022 הוספה באמצעות תמונה (AI): הקש על + \u2190 צילום תמונה (AI) או בחירה מהגלריה (AI) כדי לסרוק מנה או תווית ערכים תזונתיים של מוצר ארוז. בחר פריטים נפרדים (לדוגמה, ספגטי וכדורי בשר כ-2 רשומות) או מאכל משולב אחד (רשומה משולבת אחת), סקור או ערוך כל מזון שזוהה ואשר אילו פריטים לשמור. רשומות קיימות מסומנות ומדולגות כברירת מחדל, אלא אם תשנה את שמן או תבחר לעדכן אותן.\n\u2022 עריכה, תרגום ומחיקה: בשפות שאינן אנגלית, עריכת מספרים או היחידה המדויקת בלבד עובדת ללא חיבור לרשת, בעוד שהוספה או שינוי שם של מזון מתרגמים את שמו ואת היחידה לאנגלית באמצעות בקשת AI אחת. הקש על בחירה או לחץ לחיצה ארוכה על כל רשומה לבחירה מרובה ומחיקה קבוצתית.</string>
 
     <string name="help_topic5_title">5. מאזן אנרגיה דינמי ופעילויות</string>
     <string name="help_topic5_summary">הבן את סרגל הקלוריות הצבעוני, הבסיס, הפעילות והגירעון בפועל.</string>

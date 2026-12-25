@@ -42,6 +42,24 @@ class RoutingFoodAiClient(
         targetLanguage = targetLanguage
     )
 
+    override suspend fun scanSavedFoodsFromPhoto(
+        apiKey: String,
+        jpegBase64: String,
+        mimeType: String,
+        mode: SavedFoodScanMode,
+        userNote: String?,
+        provider: AiProvider,
+        targetLanguage: AppLanguage
+    ): SavedFoodScanDto = delegateFor(provider).scanSavedFoodsFromPhoto(
+        apiKey = apiKey,
+        jpegBase64 = jpegBase64,
+        mimeType = mimeType,
+        mode = mode,
+        userNote = userNote,
+        provider = provider,
+        targetLanguage = targetLanguage
+    )
+
     override suspend fun analyzeTextMealList(
         apiKey: String,
         rawFoodsText: String,

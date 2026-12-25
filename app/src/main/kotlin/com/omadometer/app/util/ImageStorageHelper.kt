@@ -50,6 +50,19 @@ class ImageStorageHelper(private val context: Context) {
         )
     }
 
+    suspend fun encodePhotoForAi(uri: Uri): String = withContext(Dispatchers.IO) {
+        val bitmap = decodeScaledBitmap(uri, maxDimension = 1280)
+        try {
+            val jpegBytes = ByteArrayOutputStream().use { out ->
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 85, out)
+                out.toByteArray()
+            }
+            Base64.getEncoder().encodeToString(jpegBytes)
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
     suspend fun encodeScreenshotForFeedback(uri: Uri): String = withContext(Dispatchers.IO) {
         val bitmap = decodeScaledBitmap(uri, maxDimension = 1280)
         try {

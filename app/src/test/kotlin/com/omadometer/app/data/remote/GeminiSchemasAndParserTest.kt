@@ -462,4 +462,60 @@ class GeminiSchemasAndParserTest {
         )
         assertEquals("Add leafy greens and berries tomorrow for more fiber.", dto.answer)
     }
+
+    @Test
+    fun savedFoodScan_schemaIsStrictAndCloudProxyRouteParsesLocalizedItems() = runTest {
+        val rawSchema = GeminiSchemas.savedFoodScanSchema(AppLanguage.HE)
+        val strictSchema = GeminiSchemas.stripConstraintsForOpenAi(rawSchema).jsonObject
+        val itemObj = strictSchema["properties"]!!.jsonObject["items"]!!.jsonObject["items"]!!.jsonObject
+        val itemProps = itemObj["properties"]!!.jsonObject.keys
+        val itemReq = itemObj["required"]!!.jsonArray.map { it.jsonPrimitive.content }.toSet()
+        assertEquals(itemProps, itemReq)
+        assertTrue(itemProps.contains("name_localized"))
+        assertTrue(itemProps.contains("friendly_unit_localized"))
+
+        val proxyClient = CloudProxyFoodAiClient(baseUrl = server.url("/").toString())
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                {
+                  "data": {
+                    "items": [
+                      {
+                        "name": "Spaghetti and Meatballs",
+                        "friendly_amount": 1,
+                        "friendly_unit": "plate",
+                        "detailed_amount": 350,
+                        "detailed_unit": "g",
+                        "calories": 520,
+                        "protein_g": 28,
+                        "carbs_g": 62,
+                        "fat_g": 17,
+                        "name_localized": "ספגטי וקציצות",
+                        "friendly_unit_localized": "צלחת"
+                      }
+                    ]
+                  },
+                  "quota": { "used": 2, "limit": 30 }
+                }
+                """.trimIndent()
+            )
+        )
+        val dto = proxyClient.scanSavedFoodsFromPhoto(
+            apiKey = "user:pass",
+            jpegBase64 = "ZmFrZQ==",
+            mode = SavedFoodScanMode.COMBINED,
+            userNote = "Homemade turkey meatballs",
+            provider = AiProvider.BUILT_IN,
+            targetLanguage = AppLanguage.HE
+        )
+        val req = server.takeRequest()
+        assertEquals("/ai/saved-food-scan", req.path)
+        val sentBody = req.body.readUtf8()
+        assertTrue(sentBody.contains("\"mode\":\"combined\""))
+        assertTrue(sentBody.contains("\"language\":\"he\""))
+        assertEquals(1, dto.items.size)
+        assertEquals("Spaghetti and Meatballs", dto.items[0].name)
+        assertEquals("ספגטי וקציצות", dto.items[0].nameLocalized)
+    }
 }

@@ -437,7 +437,7 @@
     <string name="saved_chart_cancel_selection">Cancelar seleção</string>
     <string name="saved_chart_delete_selected">Excluir selecionados</string>
     <string name="saved_chart_search_placeholder">Buscar alimentos salvos...</string>
-    <string name="saved_chart_empty">Nenhum alimento salvo ainda. Alimentos escaneados e entradas de + Adicionar são salvos aqui automaticamente, padronizados para 1 unidade.</string>
+    <string name="saved_chart_empty">Nenhum alimento salvo ainda. Alimentos escaneados, entradas de + Adicionar ou alimentos que você adicionar aqui são salvos automaticamente.</string>
     <string name="saved_chart_no_match">Nenhum alimento salvo corresponde a \"%s\".</string>
     <string name="saved_chart_delete_single_title">Excluir \"%s\"?</string>
     <plurals name="entries_selected_delete_title">
@@ -453,7 +453,7 @@
     <string name="saved_chart_add_action">Adicionar alimento salvo</string>
     <string name="saved_chart_add_dialog_title">Adicionar alimento salvo</string>
     <string name="saved_chart_food_name_label">Nome do alimento</string>
-    <string name="saved_chart_unit_name_label">Nome da unidade (qtd. fixa em 1)</string>
+    <string name="saved_chart_unit_name_label">Nome da unidade prática</string>
     <string name="saved_chart_unit_name_placeholder">ex.: fatia, xícara, batata</string>
     <string name="saved_chart_detailed_unit_label">Unidade exata</string>
     <string name="saved_chart_name_required">Digite um nome de alimento.</string>
@@ -465,9 +465,35 @@
     <string name="saved_chart_translate_note_builtin">Salvar um alimento novo ou renomeado traduz seu nome e unidade para inglês usando 1 solicitação do seu limite diário de uso justo.</string>
     <string name="saved_chart_translate_note_byok">Salvar um alimento novo ou renomeado traduz seu nome e unidade para inglês usando 1 solicitação com sua chave API ativa.</string>
     <string name="saved_chart_translating_saving">Traduzindo...</string>
-    <string name="saved_chart_ratio_per_unit">Proporção por 1 %s</string>
     <string name="saved_chart_default_unit">unidade</string>
-    <string name="saved_chart_exact_qty_label">Qtd. exata (%s)</string>
+    <string name="saved_chart_per_basis_row">Por %1$s %2$s \u00B7 1 %3$s = %4$s %5$s</string>
+    <string name="saved_chart_amount_per_unit_label">Quantidade por 1 %1$s (%2$s)</string>
+    <string name="saved_chart_nutrition_per_basis">Nutrição por %1$s %2$s</string>
+    <string name="saved_chart_link_macros_label">Vincular calorias e macros</string>
+    <string name="saved_chart_link_macros_hint">Atualiza as calorias a partir de P/C/G (4/4/9) e ajusta os macros quando as calorias mudam.</string>
+    <string name="saved_chart_add_method_title">Adicionar a Alimentos salvos</string>
+    <string name="saved_chart_add_manual">Adicionar manualmente</string>
+    <string name="saved_chart_add_manual_desc">Informe você mesmo a conversão de unidade e os valores nutricionais</string>
+    <string name="saved_chart_scan_photo">Escanear foto de alimento (IA)</string>
+    <string name="saved_chart_scan_photo_desc">Analise um prato ou rótulo nutricional com IA</string>
+    <string name="saved_chart_take_photo">Tirar foto (IA)</string>
+    <string name="saved_chart_choose_gallery">Escolher da galeria (IA)</string>
+    <string name="saved_chart_scan_mode_separate">Itens separados</string>
+    <string name="saved_chart_scan_mode_combined">Alimento único combinado</string>
+    <string name="saved_chart_scan_notes_label">Observações de contexto (opcional)</string>
+    <string name="saved_chart_scan_notes_placeholder">ex.: Macarrão integral, marca ou tamanho da porção</string>
+    <string name="saved_chart_analyze_photo">Analisar foto</string>
+    <string name="saved_chart_analyzing_photo">Analisando...</string>
+    <string name="saved_chart_review_title">Revisar alimentos escaneados</string>
+    <string name="saved_chart_already_saved_badge">Já salvo (ignorado)</string>
+    <string name="saved_chart_will_update_existing">Atualizará o registro existente</string>
+    <string name="saved_chart_save_selected_btn">Salvar selecionados (%d)</string>
+    <string name="saved_chart_camera_permission_needed">A permissão de câmera é necessária para tirar uma foto.</string>
+    <string name="saved_chart_scan_empty_error">Não foi possível detectar nenhum alimento nesta foto. Tente outra foto ou adicione observações.</string>
+    <plurals name="saved_chart_saved_count_toast">
+        <item quantity="one">%d alimento salvo</item>
+        <item quantity="other">%d alimentos salvos</item>
+    </plurals>
     <string name="saved_chart_calories_label">Calorias (kcal)</string>
     <string name="saved_chart_protein_label">Proteínas (g)</string>
     <string name="saved_chart_carbs_label">Carboidratos (g)</string>
@@ -507,7 +533,7 @@
     <string name="settings_auto_targets_title">Metas automáticas (IA)</string>
     <string name="settings_auto_targets_missing">Falta para metas automáticas: %s.</string>
     <string name="settings_calculating_ai_targets">Calculando metas com IA...</string>
-    <string name="settings_recalculate_now">Recalcular agora</string>
+    <string name="settings_recalculate_now">Recalcular</string>
     <string name="settings_baseline_burn_label">Gasto basal (Est.)</string>
     <string name="settings_baseline_burn_field">Gasto basal estimado (kcal)</string>
     <string name="settings_baseline_burn_hint">Gasto diário estimado excluindo treinos registrados (TMB + movimento do dia a dia).</string>
@@ -691,6 +717,7 @@
     <string name="feedback_include_tech_info">Incluir informações técnicas</string>
     <string name="feedback_error_empty">Preencha o resumo e os detalhes.</string>
     <string name="feedback_error_read_images">Não foi possível ler as capturas de tela anexadas.</string>
+    <string name="feedback_error_rate_limited">Você atingiu o limite por hora de relatos (5 por hora). Tente novamente mais tarde.</string>
     <string name="feedback_sent_success">Obrigado! Seu relato foi enviado.</string>
 
     <!-- About & Updates Dialogs -->
@@ -734,8 +761,8 @@
     <string name="help_topic3_body">Assim que uma refeição abre no editor, cada item mantém sua própria proporção de conversão:\n\n\u2022 Unidades práticas vs. Unidades detalhadas: Alterne a chave no topo da refeição para trocar entre unidades caseiras do dia a dia (ovos, fatias, colheres, xícaras) e peso/volume exatos (g, mg, ml, ou oz, fl oz no modo Imperial).\n\u2022 Cálculo instantâneo: Alterar qualquer número recalcula localmente a unidade equivalente, as calorias e os macros daquele item sem atraso de rede ou uso de API.\n\u2022 Adicionando alimentos faltantes (+ Adicionar): Digite um alimento na barra inferior (ex.: \"3 ovos cozidos\" ou \"6 oz de bife\"). Se o alimento já corresponder aos seus Alimentos salvos, ele carrega na hora sem IA; caso contrário, uma consulta rápida busca sua proporção base.\n\u2022 Tentar análise novamente com contexto adicional: Antes de salvar uma refeição recém-analisada por foto, galeria ou lote de texto, toque em Tentar análise novamente com contexto adicional para adicionar correções ou detalhes extras para a IA. Alimentos adicionados manualmente ou via Explorar salvos permanecem intactos.\n\u2022 Visualizar vs. Editar: Tocar em qualquer refeição salva abre primeiro uma visualização somente leitura; toque em Editar refeição quando quiser ajustar porções, data ou horário. Editar uma refeição antiga preserva suas proporções originais, enquanto adicionar novos itens usa seus Alimentos salvos mais recentes.</string>
 
     <string name="help_topic4_title">4. Alimentos salvos</string>
-    <string name="help_topic4_summary">Referências por 1 unidade protegidas contra sobrescritas da IA.</string>
-    <string name="help_topic4_body">Sempre que a IA analisa um novo alimento, sua proporção base é salva em Alimentos salvos padronizada para 1 unidade prática (por exemplo, 1 fatia = 10 g = 70 kcal). Os Alimentos salvos são ordenados alfabeticamente no idioma ativo do app.\n\n\u2022 Protegida contra sobrescritas: Escaneamentos iniciais de fotos, consultas de texto em lote e solicitações de + Adicionar nunca sobrescreverão alimentos já presentes em Alimentos salvos. Quando a IA detecta um alimento que você já personalizou, seus números salvos permanecem intactos.\n\u2022 Adicionar, buscar, editar e excluir: Abra Ajustes \u2192 Alimentos salvos para buscar, toque em + para adicionar um novo alimento manualmente, editar o nome do alimento, o nome de 1 unidade, a unidade exata (g/mg/ml ou oz/fl oz/mg), a quantidade exata, as calorias ou os macros, ou excluir itens (com confirmação). Em idiomas diferentes do inglês, editar apenas números ou a unidade exata funciona offline, enquanto adicionar ou renomear um alimento traduz seu nome e unidade para o inglês usando 1 solicitação de IA. Toque em Selecionar ou pressione e segure qualquer item para selecionar vários e excluir em lote.</string>
+    <string name="help_topic4_summary">Referências por 100 g/ml, escaneamento de fotos e proteção contra sobrescritas.</string>
+    <string name="help_topic4_body">Sempre que a IA analisa um novo alimento, sua proporção base é salva em Alimentos salvos e ordenada alfabeticamente no idioma ativo do app. Em Ajustes \u2192 Alimentos salvos, os valores nutricionais são exibidos e editados por 100 g / 100 ml / 100 mg no modo Métrico (ou por 1 oz / 1 fl oz / 100 mg no modo Imperial) junto com o peso ou volume exato de 1 unidade prática, enquanto Explorar salvos exibe valores por 1 unidade para registro rápido de refeições.\n\n\u2022 Protegida contra sobrescritas: Escaneamentos iniciais de fotos, consultas de texto em lote e solicitações de + Adicionar nunca sobrescreverão alimentos já presentes em Alimentos salvos. Quando a IA detecta um alimento que você já personalizou, seus números salvos permanecem intactos.\n\u2022 Adicionar manualmente e macros vinculados: Toque em + \u2192 Adicionar manualmente para informar o nome do alimento, a unidade prática, a quantidade exata por 1 unidade prática e a nutrição por 100 g/ml/mg (ou por 1 oz/fl oz no modo Imperial). Com Vincular calorias e macros marcado (ativado por padrão), editar Proteínas, Carboidratos ou Gorduras atualiza as Calorias automaticamente (4/4/9 kcal/g), e editar Calorias ajusta os macros proporcionalmente; desmarque para inserir totais personalizados de rótulos livremente.\n\u2022 Adicionar por foto (IA): Toque em + \u2192 Tirar foto (IA) ou Escolher da galeria (IA) para escanear um prato ou um rótulo nutricional embalado. Escolha Itens separados (ex.: Espaguete e Almôndegas como 2 entradas) ou Alimento único combinado (1 entrada combinada), revise ou edite cada alimento detectado e confirme quais salvar. Entradas existentes são sinalizadas e ignoradas por padrão, a menos que você as renomeie ou opte por atualizá-las.\n\u2022 Editar, traduzir e excluir: Em idiomas diferentes do inglês, editar apenas números ou a unidade exata funciona offline, enquanto adicionar ou renomear um alimento traduz seu nome e unidade para o inglês usando 1 solicitação de IA. Toque em Selecionar ou pressione e segure qualquer item para selecionar vários e excluir em lote.</string>
 
     <string name="help_topic5_title">5. Balanço energético dinâmico e atividades</string>
     <string name="help_topic5_summary">Entenda sua barra de calorias por cores, gasto basal, atividade e déficit real.</string>

@@ -161,6 +161,26 @@ class CloudProxyFoodAiClient(
         return executeTask("/ai/scan-photo", apiKey, payload)
     }
 
+    override suspend fun scanSavedFoodsFromPhoto(
+        apiKey: String,
+        jpegBase64: String,
+        mimeType: String,
+        mode: SavedFoodScanMode,
+        userNote: String?,
+        provider: AiProvider,
+        targetLanguage: AppLanguage
+    ): SavedFoodScanDto {
+        val effectiveLang = targetLanguage.resolveEffective()
+        val payload = buildJsonObject {
+            put("jpeg_base64", jpegBase64)
+            put("mime_type", mimeType)
+            put("mode", mode.wireValue)
+            if (!userNote.isNullOrBlank()) put("user_note", userNote.trim())
+            if (effectiveLang != AppLanguage.EN) put("language", effectiveLang.code)
+        }
+        return executeTask("/ai/saved-food-scan", apiKey, payload)
+    }
+
     override suspend fun analyzeTextMealList(
         apiKey: String,
         rawFoodsText: String,

@@ -144,6 +144,39 @@ class ClaudeFoodClient(
         return decodeJson(jsonText)
     }
 
+    override suspend fun scanSavedFoodsFromPhoto(
+        apiKey: String,
+        jpegBase64: String,
+        mimeType: String,
+        mode: SavedFoodScanMode,
+        userNote: String?,
+        provider: AiProvider,
+        targetLanguage: AppLanguage
+    ): SavedFoodScanDto {
+        val content = buildJsonArray {
+            add(buildJsonObject {
+                put("type", "image")
+                put("source", buildJsonObject {
+                    put("type", "base64")
+                    put("media_type", mimeType)
+                    put("data", jpegBase64)
+                })
+            })
+            add(buildJsonObject {
+                put("type", "text")
+                put("text", AiPrompts.savedFoodScanUser(mode, userNote))
+            })
+        }
+
+        val jsonText = executeStructuredToolCall(
+            apiKey = apiKey,
+            systemInstruction = AiPrompts.savedFoodScanSystem(mode, targetLanguage),
+            userContent = content,
+            schema = GeminiSchemas.savedFoodScanSchema(targetLanguage)
+        )
+        return decodeJson(jsonText)
+    }
+
     override suspend fun analyzeTextMealList(
         apiKey: String,
         rawFoodsText: String,

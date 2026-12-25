@@ -98,6 +98,7 @@ import com.omadometer.app.domain.model.ActivityLevel
 import com.omadometer.app.domain.model.BiologicalSex
 import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.OmadMode
+import com.omadometer.app.ui.components.AutoFitSingleLineText
 import com.omadometer.app.ui.components.OmadDatePickerDialog
 import com.omadometer.app.ui.components.OmadTimePickerDialog
 import com.omadometer.app.util.DateTimeFormatters
@@ -658,61 +659,76 @@ fun UserSettingsScreen(
 
                 SettingsSectionCard(title = stringResource(R.string.settings_targets_section)) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { viewModel.setAutomaticTargetsEnabled(!isAuto) },
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Checkbox(
-                            checked = isAuto,
-                            onCheckedChange = { viewModel.setAutomaticTargetsEnabled(it) }
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.settings_auto_targets_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-
-                    if (isAuto) {
-                        if (missingFields.isNotEmpty()) {
-                            Text(
-                                text = stringResource(
-                                    R.string.settings_auto_targets_missing,
-                                    missingFields.joinToString(", ")
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { viewModel.setAutomaticTargetsEnabled(!isAuto) },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(
+                                checked = isAuto,
+                                onCheckedChange = { viewModel.setAutomaticTargetsEnabled(it) }
                             )
-                        } else {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.End,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                if (state.isAutoTargetsCalculating) {
+                            Spacer(modifier = Modifier.width(4.dp))
+                            AutoFitSingleLineText(
+                                text = stringResource(R.string.settings_auto_targets_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                minScale = 0.72f,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        if (isAuto && missingFields.isEmpty()) {
+                            if (state.isAutoTargetsCalculating) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
                                     CircularProgressIndicator(
                                         modifier = Modifier.size(16.dp),
                                         strokeWidth = 2.dp
                                     )
-                                    Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = stringResource(R.string.settings_calculating_ai_targets),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.primary
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
                                     )
-                                } else {
-                                    OutlinedButton(
-                                        onClick = viewModel::recalculateAutomaticTargetsNow,
-                                        shape = RoundedCornerShape(12.dp)
-                                    ) {
-                                        Text(stringResource(R.string.settings_recalculate_now))
-                                    }
+                                }
+                            } else {
+                                OutlinedButton(
+                                    onClick = viewModel::recalculateAutomaticTargetsNow,
+                                    shape = RoundedCornerShape(12.dp),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                    modifier = Modifier.heightIn(min = 36.dp)
+                                ) {
+                                    AutoFitSingleLineText(
+                                        text = stringResource(R.string.settings_recalculate_now),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        minScale = 0.75f
+                                    )
                                 }
                             }
                         }
+                    }
+
+                    if (isAuto && missingFields.isNotEmpty()) {
+                        Text(
+                            text = stringResource(
+                                R.string.settings_auto_targets_missing,
+                                missingFields.joinToString(", ")
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
                     }
 
                     if (isAuto || !isEditingTargets) {

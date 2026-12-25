@@ -434,7 +434,7 @@
     <string name="saved_chart_cancel_selection">選択を解除</string>
     <string name="saved_chart_delete_selected">選択項目を削除</string>
     <string name="saved_chart_search_placeholder">保存済み食品を検索...</string>
-    <string name="saved_chart_empty">保存済みの食品はまだありません。スキャンした食品や「+ 追加」で入力した食品は 1単位基準でここに自動保存されます。</string>
+    <string name="saved_chart_empty">保存済みの食品はまだありません。スキャンした食品、「+ 追加」の項目、またはここで追加した食品が自動的に保存されます。</string>
     <string name="saved_chart_no_match">\"%s\" に一致する保存済み食品はありません。</string>
     <string name="saved_chart_delete_single_title">\"%s\" を削除しますか？</string>
     <plurals name="entries_selected_delete_title">
@@ -449,7 +449,7 @@
     <string name="saved_chart_add_action">保存済み食品を追加</string>
     <string name="saved_chart_add_dialog_title">保存済み食品を追加</string>
     <string name="saved_chart_food_name_label">食品名</string>
-    <string name="saved_chart_unit_name_label">単位名（数量は1のまま）</string>
+    <string name="saved_chart_unit_name_label">身近な単位名</string>
     <string name="saved_chart_unit_name_placeholder">例: 枚、カップ、じゃがいも</string>
     <string name="saved_chart_detailed_unit_label">正確な単位</string>
     <string name="saved_chart_name_required">食品名を入力してください。</string>
@@ -461,9 +461,34 @@
     <string name="saved_chart_translate_note_builtin">新規または名前変更した食品を保存すると、1日のフェアユース枠を1回分使用して名前と単位を英語に翻訳します。</string>
     <string name="saved_chart_translate_note_byok">新規または名前変更した食品を保存すると、有効な API キーのリクエストを1回使用して名前と単位を英語に翻訳します。</string>
     <string name="saved_chart_translating_saving">翻訳中...</string>
-    <string name="saved_chart_ratio_per_unit">1 %s あたりの換算比</string>
     <string name="saved_chart_default_unit">単位</string>
-    <string name="saved_chart_exact_qty_label">正確な分量（%s）</string>
+    <string name="saved_chart_per_basis_row">%1$s %2$s あたり \u00B7 1 %3$s = %4$s %5$s</string>
+    <string name="saved_chart_amount_per_unit_label">1 %1$s あたりの量（%2$s）</string>
+    <string name="saved_chart_nutrition_per_basis">%1$s %2$s あたりの栄養成分</string>
+    <string name="saved_chart_link_macros_label">カロリーとマクロ栄養素を連動</string>
+    <string name="saved_chart_link_macros_hint">P/C/F（4/4/9）からカロリーを自動更新し、カロリー変更時にマクロ栄養素を比例調整します。</string>
+    <string name="saved_chart_add_method_title">保存済み食品に追加</string>
+    <string name="saved_chart_add_manual">手動で追加</string>
+    <string name="saved_chart_add_manual_desc">単位換算と栄養成分の値を自分で入力</string>
+    <string name="saved_chart_scan_photo">食品写真をスキャン（AI）</string>
+    <string name="saved_chart_scan_photo_desc">料理や栄養成分表示ラベルを AI で解析</string>
+    <string name="saved_chart_take_photo">写真を撮る（AI）</string>
+    <string name="saved_chart_choose_gallery">ギャラリーから選択（AI）</string>
+    <string name="saved_chart_scan_mode_separate">個別の項目として分ける</string>
+    <string name="saved_chart_scan_mode_combined">1つのまとまった食品として登録</string>
+    <string name="saved_chart_scan_notes_label">補足メモ（任意）</string>
+    <string name="saved_chart_scan_notes_placeholder">例: 全粒粉パスタ、ブランド名、1食分の量など</string>
+    <string name="saved_chart_analyze_photo">写真を解析</string>
+    <string name="saved_chart_analyzing_photo">解析中...</string>
+    <string name="saved_chart_review_title">スキャンした食品を確認</string>
+    <string name="saved_chart_already_saved_badge">保存済み（スキップ）</string>
+    <string name="saved_chart_will_update_existing">既存の項目を更新します</string>
+    <string name="saved_chart_save_selected_btn">選択項目を保存（%d）</string>
+    <string name="saved_chart_camera_permission_needed">写真を撮影するにはカメラの権限が必要です。</string>
+    <string name="saved_chart_scan_empty_error">この写真から食品を検出できませんでした。別の写真を試すか、補足メモを追加してください。</string>
+    <plurals name="saved_chart_saved_count_toast">
+        <item quantity="other">食品を %d 件保存しました</item>
+    </plurals>
     <string name="saved_chart_calories_label">カロリー（kcal）</string>
     <string name="saved_chart_protein_label">タンパク質（g）</string>
     <string name="saved_chart_carbs_label">炭水化物（g）</string>
@@ -503,7 +528,7 @@
     <string name="settings_auto_targets_title">自動目標（AI）</string>
     <string name="settings_auto_targets_missing">自動目標に不足している項目: %s。</string>
     <string name="settings_calculating_ai_targets">AI 目標を計算中...</string>
-    <string name="settings_recalculate_now">今すぐ再計算</string>
+    <string name="settings_recalculate_now">再計算</string>
     <string name="settings_baseline_burn_label">基礎消費（推定）</string>
     <string name="settings_baseline_burn_field">推定基礎消費カロリー（kcal）</string>
     <string name="settings_baseline_burn_hint">記録した運動を除く1日の推定消費量（基礎代謝 + 日常動作）。</string>
@@ -684,6 +709,7 @@
     <string name="feedback_include_tech_info">技術情報を含める</string>
     <string name="feedback_error_empty">概要と詳細の両方を入力してください。</string>
     <string name="feedback_error_read_images">添付されたスクリーンショットを読み込めませんでした。</string>
+    <string name="feedback_error_rate_limited">レポート送信の1時間あたりの上限（5件/時間）に達しました。しばらくしてからもう一度お試しください。</string>
     <string name="feedback_sent_success">ありがとうございます！レポートが送信されました。</string>
 
     <!-- About & Updates Dialogs -->
@@ -727,8 +753,8 @@
     <string name="help_topic3_body">食事をエディタで開くと、各品目に固有の換算比が保持されます:\n\n\u2022 身近な単位 vs. 詳細単位: 食事画面上部のトグルを切り替えると、日常の単位（個、枚、スプーン、カップ）と正確な重量・体積（g, mg, ml またはヤード・ポンド法モードの oz, fl oz）を切り替えられます。\n\u2022 即時計算: 数値を変更すると、通信の遅延や API 消費なしで、対応する単位・カロリー・マクロ栄養素が端末内で即座に再計算されます。\n\u2022 不足食品の追加（+ 追加）: 下部のバーに食品を入力します（例: \"ゆで卵 3個\" や \"ステーキ 6 oz\"）。保存済み食品に一致する場合は AI なしで即時読み込みされ、未登録の場合は1回のクイック検索で基準比を取得します。\n\u2022 補足情報を加えて再解析: 写真・ギャラリー・テキストで新しく解析した食事を保存する前に「補足情報を加えて再解析」をタップすると、AI に修正や詳細を伝えられます。手動追加や「保存済みを一覧」から追加した食品はそのまま保持されます。\n\u2022 閲覧と編集: 保存済みの食事をタップするとまず閲覧専用画面が開きます。分量・日付・時刻を調整したい場合は「食事を編集」をタップしてください。過去の食事を編集する際は当時の食品換算比が保持され、新しく追加する品目には最新の保存済み食品が使われます。</string>
 
     <string name="help_topic4_title">4. 保存済み食品</string>
-    <string name="help_topic4_summary">AI による上書きから保護された 1単位基準の食品データ。</string>
-    <string name="help_topic4_body">AI が新しい食品を解析すると、その基準換算比は身近な単位 1つ分に標準化されて保存済み食品に登録されます（例: 1枚 = 10 g = 70 kcal）。保存済み食品は現在使用中のアプリ言語でアルファベット順（文字コード順）に並び替えられます。\n\n\u2022 上書き保護: 初回の写真スキャン、一括テキスト検索、+ 追加リクエストによって、すでに保存済み食品にある食品が上書きされることはありません。ユーザーがカスタマイズ済みの食品を AI が検出しても、保存した数値はそのまま守られます。\n\u2022 追加・検索・編集・削除: 設定 \u2192 保存済み食品を開くと、検索、+ をタップして新しい食品の手動追加、食品名・1単位名・正確な単位（g/mg/ml または oz/fl oz/mg）・正確な分量・カロリー・マクロ栄養素の編集、確認付きの削除が行えます。英語以外の言語では、数値または正確な単位のみの編集はオフラインで動作し、食品の追加や名前変更を行うと AI リクエストを1回使用して食品名と単位が英語に翻訳されます。「選択」をタップするか項目を長押しすると、複数選択して一括削除できます。</string>
+    <string name="help_topic4_summary">100g/mlあたりの食品基準データ、写真スキャン、上書き保護。</string>
+    <string name="help_topic4_body">AI が新しい食品を解析すると、その基準換算比が保存済み食品に保存され、現在使用中のアプリ言語でアルファベット順（文字コード順）に並び替えられます。設定 \u2192 保存済み食品では、メートル法モードでは 100 g / 100 ml / 100 mg あたり（ヤード・ポンド法モードでは 1 oz / 1 fl oz / 100 mg あたり）の栄養成分が身近な単位 1つ分の正確な重量・容量とともに表示・編集でき、保存済みを一覧では素早い食事記録のために 1単位あたりの値が表示されます。\n\n\u2022 上書き保護: 初回の写真スキャン、一括テキスト検索、+ 追加リクエストによって、すでに保存済み食品にある食品が上書きされることはありません。ユーザーがカスタマイズ済みの食品を AI が検出しても、保存した数値はそのまま守られます。\n\u2022 手動追加とマクロ連動: + \u2192 手動で追加をタップして、食品名、身近な単位、身近な単位 1つあたりの正確な量、および 100 g/ml/mg あたり（ヤード・ポンド法では 1 oz/fl oz あたり）の栄養成分を入力します。「カロリーとマクロ栄養素を連動」にチェックが入っている場合（既定でオン）、タンパク質・炭水化物・脂質を編集するとカロリーが自動更新され（4/4/9 kcal/g）、カロリーを編集するとマクロ栄養素が比例して調整されます。チェックを外すとラベル表記の合計値を自由に入力できます。\n\u2022 写真で追加（AI）: + \u2192 写真を撮る（AI）またはギャラリーから選択（AI）をタップして、料理やパッケージの栄養成分表示ラベルをスキャンします。「個別の項目として分ける」（例: スパゲッティとミートボールを2件として登録）または「1つのまとまった食品として登録」（1件に統合）を選び、検出された各食品を確認・編集して保存する項目を確定します。既存の項目にはマークが付き、名前を変更するか更新を選択しない限り既定でスキップされます。\n\u2022 編集・翻訳・削除: 英語以外の言語では、数値または正確な単位のみの編集はオフラインで動作し、食品の追加や名前変更を行うと AI リクエストを1回使用して食品名と単位が英語に翻訳されます。「選択」をタップするか項目を長押しすると、複数選択して一括削除できます。</string>
 
     <string name="help_topic5_title">5. 動的エネルギー収支 &amp; アクティビティ</string>
     <string name="help_topic5_summary">色分けされたカロリーバー、基礎消費、運動、実際の収支差の見方。</string>

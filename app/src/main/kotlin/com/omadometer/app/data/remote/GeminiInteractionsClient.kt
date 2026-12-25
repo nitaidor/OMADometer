@@ -82,6 +82,16 @@ interface FoodAiClient {
         targetLanguage: AppLanguage = AppLanguage.EN
     ): PhotoMealScanDto
 
+    suspend fun scanSavedFoodsFromPhoto(
+        apiKey: String,
+        jpegBase64: String,
+        mimeType: String = "image/jpeg",
+        mode: SavedFoodScanMode = SavedFoodScanMode.SEPARATE,
+        userNote: String? = null,
+        provider: AiProvider = AiProvider.GEMINI,
+        targetLanguage: AppLanguage = AppLanguage.EN
+    ): SavedFoodScanDto = SavedFoodScanDto(emptyList())
+
     suspend fun analyzeTextMealList(
         apiKey: String,
         rawFoodsText: String,
@@ -188,6 +198,47 @@ internal object AiPrompts {
             base
         } else {
             "$base\n\nAdditional context from the user (apply this to your food identification, portions, and nutrition estimates): $trimmed"
+        }
+    }
+
+    fun savedFoodScanSystem(
+        mode: SavedFoodScanMode,
+        targetLanguage: AppLanguage = AppLanguage.EN
+    ): String {
+        val modeInstruction = when (mode) {
+            SavedFoodScanMode.SEPARATE ->
+                "MODE: SEPARATE ITEMS. Identify each distinct food item visible in the photo as its own separate entry in 'items' (for example, spaghetti and meatballs -> two items: 'Spaghetti' and 'Meatballs')."
+            SavedFoodScanMode.COMBINED ->
+                "MODE: SINGLE COMBINED FOOD. Treat the entire dish, recipe, or packaged product shown in the photo as ONE single combined food item (for example, spaghetti and meatballs -> ONE item: 'Spaghetti and Meatballs'). CRITICAL: 'items' MUST contain EXACTLY 1 entry."
+        }
+        val langPrompt = localizedSingleFoodPrompt(targetLanguage)
+        return """
+            You are a nutrition database and food label assistant.
+            The user wants to save food baseline(s) to their personal Saved Foods library from this photo. The photo may show plated/raw food OR a packaged food / nutrition facts label.
+            $modeInstruction
+            For EVERY returned food item:
+            1. If a nutrition facts label is visible, read the printed product name, serving weight/volume, and nutrition values accurately. Otherwise, identify the food and estimate realistic standard nutrition values.
+            2. Return a clean 1-friendly-unit baseline: set friendly_amount = 1.0 with a natural singular household unit (e.g., 'slice', 'egg', 'cup', 'bowl', 'plate', 'piece', 'serving', 'tbsp') and its exact METRIC weight/volume equivalent in detailed_amount and detailed_unit ('g', 'mg', or 'ml' ONLY; NEVER 'oz', 'lb', 'fl oz', 'kg', or 'l').
+            3. Provide realistic calories, protein_g, carbs_g, and fat_g matching that exact detailed_amount so the app can scale cleanly to per-100g/ml/mg or per-1-oz.
+            4. Ensure friendly_amount > 0 and detailed_amount > 0. Do NOT use em dashes.$langPrompt
+        """.trimIndent()
+    }
+
+    fun savedFoodScanUser(
+        mode: SavedFoodScanMode,
+        userNote: String? = null
+    ): String {
+        val base = when (mode) {
+            SavedFoodScanMode.SEPARATE ->
+                "Extract each distinct food shown in this photo as a separate Saved Food baseline with 1 friendly unit, exact metric weight/volume ('g', 'mg', or 'ml'), calories, and macronutrients."
+            SavedFoodScanMode.COMBINED ->
+                "Extract the entire dish or product shown in this photo as ONE single combined Saved Food baseline (exactly 1 item) with 1 friendly unit, exact metric weight/volume ('g', 'mg', or 'ml'), calories, and macronutrients."
+        }
+        val trimmed = userNote?.trim().orEmpty()
+        return if (trimmed.isEmpty()) {
+            base
+        } else {
+            "$base\n\nAdditional context from the user (apply this to food naming, ingredients, serving size, and nutrition): $trimmed"
         }
     }
 
@@ -502,6 +553,36 @@ class GeminiInteractionsClient(
             systemInstruction = AiPrompts.photoScanSystem(savedFoodsContext, targetLanguage),
             input = input,
             schema = GeminiSchemas.photoScanSchema(targetLanguage)
+        )
+        return decodeJson(rawOutput)
+    }
+
+    override suspend fun scanSavedFoodsFromPhoto(
+        apiKey: String,
+        jpegBase64: String,
+        mimeType: String,
+        mode: SavedFoodScanMode,
+        userNote: String?,
+        provider: AiProvider,
+        targetLanguage: AppLanguage
+    ): SavedFoodScanDto {
+        val input = buildJsonArray {
+            add(buildJsonObject {
+                put("type", "image")
+                put("data", jpegBase64)
+                put("mime_type", mimeType)
+            })
+            add(buildJsonObject {
+                put("type", "text")
+                put("text", AiPrompts.savedFoodScanUser(mode, userNote))
+            })
+        }
+
+        val rawOutput = executeInteraction(
+            apiKey = apiKey,
+            systemInstruction = AiPrompts.savedFoodScanSystem(mode, targetLanguage),
+            input = input,
+            schema = GeminiSchemas.savedFoodScanSchema(targetLanguage)
         )
         return decodeJson(rawOutput)
     }

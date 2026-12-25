@@ -437,7 +437,7 @@
     <string name="saved_chart_cancel_selection">Auswahl abbrechen</string>
     <string name="saved_chart_delete_selected">Auswahl löschen</string>
     <string name="saved_chart_search_placeholder">Gespeicherte Lebensmittel suchen...</string>
-    <string name="saved_chart_empty">Noch keine gespeicherten Lebensmittel. Gescannte Lebensmittel und + Hinzufügen-Einträge werden hier automatisch auf 1 Einheit normiert gespeichert.</string>
+    <string name="saved_chart_empty">Noch keine gespeicherten Lebensmittel. Gescannte Lebensmittel, + Hinzufügen-Einträge oder hier hinzugefügte Lebensmittel werden automatisch gespeichert.</string>
     <string name="saved_chart_no_match">Keine gespeicherten Lebensmittel für \"%s\".</string>
     <string name="saved_chart_delete_single_title">\"%s\" löschen?</string>
     <plurals name="entries_selected_delete_title">
@@ -453,7 +453,7 @@
     <string name="saved_chart_add_action">Gespeichertes Lebensmittel hinzufügen</string>
     <string name="saved_chart_add_dialog_title">Gespeichertes Lebensmittel hinzufügen</string>
     <string name="saved_chart_food_name_label">Lebensmittelname</string>
-    <string name="saved_chart_unit_name_label">Einheitenname (Menge bleibt 1)</string>
+    <string name="saved_chart_unit_name_label">Name der Alltagseinheit</string>
     <string name="saved_chart_unit_name_placeholder">z. B. Scheibe, Tasse, Kartoffel</string>
     <string name="saved_chart_detailed_unit_label">Exakte Einheit</string>
     <string name="saved_chart_name_required">Bitte gib einen Lebensmittelnamen ein.</string>
@@ -465,9 +465,35 @@
     <string name="saved_chart_translate_note_builtin">Beim Speichern eines neuen oder umbenannten Lebensmittels werden Name und Einheit ins Englische übersetzt und verbrauchen 1 Anfrage aus deinem täglichen Fair-Use-Limit.</string>
     <string name="saved_chart_translate_note_byok">Beim Speichern eines neuen oder umbenannten Lebensmittels werden Name und Einheit ins Englische übersetzt und verbrauchen 1 Anfrage über deinen aktiven API-Schlüssel.</string>
     <string name="saved_chart_translating_saving">Übersetze...</string>
-    <string name="saved_chart_ratio_per_unit">Verhältnis pro 1 %s</string>
     <string name="saved_chart_default_unit">Einheit</string>
-    <string name="saved_chart_exact_qty_label">Exakte Menge (%s)</string>
+    <string name="saved_chart_per_basis_row">Pro %1$s %2$s \u00B7 1 %3$s = %4$s %5$s</string>
+    <string name="saved_chart_amount_per_unit_label">Menge pro 1 %1$s (%2$s)</string>
+    <string name="saved_chart_nutrition_per_basis">Nährwerte pro %1$s %2$s</string>
+    <string name="saved_chart_link_macros_label">Kalorien &amp; Makros verknüpfen</string>
+    <string name="saved_chart_link_macros_hint">Aktualisiert Kalorien aus P/KH/F (4/4/9) und skaliert Makros bei Änderung der Kalorien.</string>
+    <string name="saved_chart_add_method_title">Zu Gespeicherte Lebensmittel hinzufügen</string>
+    <string name="saved_chart_add_manual">Manuell hinzufügen</string>
+    <string name="saved_chart_add_manual_desc">Einheitenumrechnung und Nährwerte selbst eingeben</string>
+    <string name="saved_chart_scan_photo">Lebensmittelfoto scannen (KI)</string>
+    <string name="saved_chart_scan_photo_desc">Ein Gericht oder eine Nährwerttabelle mit KI analysieren</string>
+    <string name="saved_chart_take_photo">Foto aufnehmen (KI)</string>
+    <string name="saved_chart_choose_gallery">Aus Galerie wählen (KI)</string>
+    <string name="saved_chart_scan_mode_separate">Einzelne Einträge</string>
+    <string name="saved_chart_scan_mode_combined">Ein kombiniertes Lebensmittel</string>
+    <string name="saved_chart_scan_notes_label">Kontexthinweise (optional)</string>
+    <string name="saved_chart_scan_notes_placeholder">z. B. Vollkornpasta, Markenname oder Portionsgröße</string>
+    <string name="saved_chart_analyze_photo">Foto analysieren</string>
+    <string name="saved_chart_analyzing_photo">Analysiere...</string>
+    <string name="saved_chart_review_title">Gescannte Lebensmittel prüfen</string>
+    <string name="saved_chart_already_saved_badge">Bereits gespeichert (übersprungen)</string>
+    <string name="saved_chart_will_update_existing">Aktualisiert bestehenden Eintrag</string>
+    <string name="saved_chart_save_selected_btn">Auswahl speichern (%d)</string>
+    <string name="saved_chart_camera_permission_needed">Zum Aufnehmen eines Fotos ist die Kameraberechtigung erforderlich.</string>
+    <string name="saved_chart_scan_empty_error">Auf diesem Foto konnten keine Lebensmittel erkannt werden. Bitte versuche ein anderes Foto oder füge Hinweise hinzu.</string>
+    <plurals name="saved_chart_saved_count_toast">
+        <item quantity="one">%d Lebensmittel gespeichert</item>
+        <item quantity="other">%d Lebensmittel gespeichert</item>
+    </plurals>
     <string name="saved_chart_calories_label">Kalorien (kcal)</string>
     <string name="saved_chart_protein_label">Protein (g)</string>
     <string name="saved_chart_carbs_label">Kohlenhydrate (g)</string>
@@ -507,7 +533,7 @@
     <string name="settings_auto_targets_title">Automatische Ziele (KI)</string>
     <string name="settings_auto_targets_missing">Fehlt für automatische Ziele: %s.</string>
     <string name="settings_calculating_ai_targets">KI-Ziele werden berechnet...</string>
-    <string name="settings_recalculate_now">Jetzt neu berechnen</string>
+    <string name="settings_recalculate_now">Neu berechnen</string>
     <string name="settings_baseline_burn_label">Grundverbrauch (gesch.)</string>
     <string name="settings_baseline_burn_field">Geschätzter Grundverbrauch (kcal)</string>
     <string name="settings_baseline_burn_hint">Geschätzter täglicher Verbrauch ohne erfasste Workouts (BMR + Alltagsbewegung).</string>
@@ -691,6 +717,7 @@
     <string name="feedback_include_tech_info">Technische Informationen beifügen</string>
     <string name="feedback_error_empty">Bitte gib sowohl eine Zusammenfassung als auch Details ein.</string>
     <string name="feedback_error_read_images">Angehängte Screenshots konnten nicht gelesen werden.</string>
+    <string name="feedback_error_rate_limited">Du hast das stündliche Limit für Meldungen (5 pro Stunde) erreicht. Bitte versuche es später erneut.</string>
     <string name="feedback_sent_success">Vielen Dank! Dein Bericht wurde gesendet.</string>
 
     <!-- About & Updates Dialogs -->
@@ -734,8 +761,8 @@
     <string name="help_topic3_body">Sobald eine Mahlzeit im Editor geöffnet wird, behält jeder Eintrag sein eigenes Umrechnungsverhältnis:\n\n\u2022 Alltagseinheiten vs. Detaillierte Einheiten: Schalte oben in einer Mahlzeit zwischen gewohnten Haushaltseinheiten (Eier, Scheiben, Löffel, Tassen) und exakten Gewichts-/Volumenangaben (g, mg, ml bzw. oz, fl oz im Imperial-Modus) um.\n\u2022 Sofortige Berechnung: Jede Zahlenänderung berechnet die äquivalente Einheit, Kalorien und Makros lokal ohne Netzwerkverzögerung oder API-Nutzung neu.\n\u2022 Fehlende Lebensmittel hinzufügen (+ Hinzufügen): Gib unten ein Lebensmittel ein (z. B. \"3 gekochte Eier\" oder \"6 oz Steak\"). Wenn das Lebensmittel bereits in Gespeicherte Lebensmittel steht, wird es sofort ohne KI geladen; andernfalls ruft eine kurze Abfrage sein Basisverhältnis ab.\n\u2022 Analyse mit zusätzlichem Kontext wiederholen: Tippe vor dem Speichern einer neu analysierten Foto-, Galerie- oder Text-Mahlzeit auf Analyse mit zusätzlichem Kontext wiederholen, um Korrekturen oder weitere Details an die KI zu geben. Manuell oder aus Gespeicherte durchsuchen hinzugefügte Lebensmittel bleiben erhalten.\n\u2022 Ansehen vs. Bearbeiten: Beim Tippen auf eine gespeicherte Mahlzeit öffnet sich zuerst eine schreibgeschützte Ansicht; tippe auf Mahlzeit bearbeiten, wenn du Portionen, Datum oder Uhrzeit ändern möchtest. Beim Bearbeiten älterer Mahlzeiten bleiben deren ursprüngliche Verhältnisse erhalten, während neu hinzugefügte Einträge deine aktuellen Gespeicherten Lebensmittel nutzen.</string>
 
     <string name="help_topic4_title">4. Gespeicherte Lebensmittel</string>
-    <string name="help_topic4_summary">Auf 1 Einheit normierte Lebensmittel-Baselines, geschützt vor KI-Überschreibungen.</string>
-    <string name="help_topic4_body">Immer wenn die KI ein neues Lebensmittel analysiert, wird dessen Basisverhältnis auf 1 Alltagseinheit normiert in Gespeicherte Lebensmittel gespeichert (z. B. 1 Scheibe = 10 g = 70 kcal). Gespeicherte Lebensmittel werden alphabetisch in deiner aktiven App-Sprache sortiert.\n\n\u2022 Schutz vor Überschreiben: Erste Foto-Scans, Sammel-Textabfragen und + Hinzufügen-Anfragen überschreiben niemals Lebensmittel, die bereits in Gespeicherte Lebensmittel stehen. Erkennt die KI ein von dir angepasstes Lebensmittel, bleiben deine gespeicherten Werte erhalten.\n\u2022 Hinzufügen, Suchen, Bearbeiten &amp; Löschen: Öffne Einstellungen \u2192 Gespeicherte Lebensmittel, um zu suchen, tippe auf +, um ein neues Lebensmittel manuell hinzuzufügen, bearbeite Name, 1-Einheits-Name, exakte Einheit (g/mg/ml oder oz/fl oz/mg), exakte Menge, Kalorien oder Makros oder lösche Einträge nach Bestätigung. In nicht-englischen Sprachen funktioniert das Bearbeiten von nur Zahlen oder der exakten Einheit offline, während das Hinzufügen oder Umbenennen eines Lebensmittels dessen Namen und Einheit mit 1 KI-Anfrage ins Englische übersetzt. Tippe auf Auswählen oder halte einen Eintrag gedrückt, um mehrere Einträge auszuwählen und gemeinsam zu löschen.</string>
+    <string name="help_topic4_summary">Pro-100g/ml-Lebensmittel-Baselines, Foto-Scan und Schutz vor Überschreiben.</string>
+    <string name="help_topic4_body">Immer wenn die KI ein neues Lebensmittel analysiert, wird dessen Basisverhältnis in Gespeicherte Lebensmittel gespeichert und alphabetisch in deiner aktiven App-Sprache sortiert. Unter Einstellungen \u2192 Gespeicherte Lebensmittel werden Nährwerte im metrischen Modus pro 100 g / 100 ml / 100 mg (oder im imperialen Modus pro 1 oz / 1 fl oz / 100 mg) neben dem exakten Gewicht oder Volumen von 1 Alltagseinheit angezeigt und bearbeitet, während Gespeicherte durchsuchen Werte pro 1 Einheit für eine schnelle Mahlzeiteingabe anzeigt.\n\n\u2022 Schutz vor Überschreiben: Erste Foto-Scans, Sammel-Textabfragen und + Hinzufügen-Anfragen überschreiben niemals Lebensmittel, die bereits in Gespeicherte Lebensmittel stehen. Erkennt die KI ein von dir angepasstes Lebensmittel, bleiben deine gespeicherten Werte erhalten.\n\u2022 Manuell hinzufügen &amp; verknüpfte Makros: Tippe auf + \u2192 Manuell hinzufügen, um Name, Alltagseinheit, exakte Menge pro 1 Alltagseinheit und Nährwerte pro 100 g/ml/mg (oder pro 1 oz/fl oz im imperialen Modus) einzugeben. Wenn Kalorien &amp; Makros verknüpfen aktiviert ist (standardmäßig an), aktualisiert das Bearbeiten von Protein, Kohlenhydraten oder Fett die Kalorien automatisch (4/4/9 kcal/g), und das Bearbeiten der Kalorien skaliert die Makros proportional; deaktiviere es, um eigene Etikettenwerte frei einzugeben.\n\u2022 Per Foto hinzufügen (KI): Tippe auf + \u2192 Foto aufnehmen (KI) oder Aus Galerie wählen (KI), um ein Gericht oder eine verpackte Nährwerttabelle zu scannen. Wähle Einzelne Einträge (z. B. Spaghetti und Fleischbällchen als 2 Einträge) oder Ein kombiniertes Lebensmittel (1 kombinierter Eintrag), prüfe oder bearbeite jedes erkannte Lebensmittel und bestätige, welche gespeichert werden sollen. Bestehende Einträge werden markiert und standardmäßig übersprungen, sofern du sie nicht umbenennst oder zum Aktualisieren auswählst.\n\u2022 Bearbeiten, Übersetzen &amp; Löschen: In nicht-englischen Sprachen funktioniert das Bearbeiten von nur Zahlen oder der exakten Einheit offline, während das Hinzufügen oder Umbenennen eines Lebensmittels dessen Namen und Einheit mit 1 KI-Anfrage ins Englische übersetzt. Tippe auf Auswählen oder halte einen Eintrag gedrückt, um mehrere Einträge auszuwählen und gemeinsam zu löschen.</string>
 
     <string name="help_topic5_title">5. Dynamische Energiebilanz &amp; Aktivitäten</string>
     <string name="help_topic5_summary">Verstehe deinen farbcodierten Kalorienbalken, Grundverbrauch, Aktivität und dein tatsächliches Defizit.</string>

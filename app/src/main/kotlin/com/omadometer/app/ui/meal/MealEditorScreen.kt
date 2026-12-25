@@ -603,45 +603,35 @@ fun MealEditorScreen(
 
                     Column(modifier = Modifier.fillMaxSize()) {
                         if (useCompactHeader) {
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 6.dp)
-                            ) {
-                                Row(
+                            key(LocalLayoutDirection.current) {
+                                SingleChoiceSegmentedButtonRow(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                                        .padding(horizontal = 16.dp, vertical = 6.dp)
+                                        .testTag("portion_mode_toggle")
                                 ) {
-                                    Text(
-                                        text = stringResource(
-                                            R.string.meal_total_header,
-                                            PortionRatioEngine.formatCalories(state.totals.calories)
-                                        ),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f)
+                                    val options = listOf(
+                                        PortionViewMode.FRIENDLY to stringResource(R.string.meal_units_friendly),
+                                        PortionViewMode.DETAILED to detailedToggleLabel
                                     )
-                                    Text(
-                                        text = stringResource(
-                                            R.string.macro_summary_line,
-                                            PortionRatioEngine.formatMacro(state.totals.proteinGrams),
-                                            PortionRatioEngine.formatMacro(state.totals.carbsGrams),
-                                            PortionRatioEngine.formatMacro(state.totals.fatGrams)
-                                        ),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
+                                    options.forEachIndexed { index, (mode, label) ->
+                                        SegmentedButton(
+                                            selected = state.portionViewMode == mode,
+                                            onClick = { viewModel.onPortionViewModeChanged(mode) },
+                                            icon = {},
+                                            shape = SegmentedButtonDefaults.itemShape(
+                                                index = index,
+                                                count = options.size
+                                            )
+                                        ) {
+                                            Text(
+                                                text = label,
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         } else {

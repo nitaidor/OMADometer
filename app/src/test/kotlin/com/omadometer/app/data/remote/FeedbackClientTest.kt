@@ -54,15 +54,21 @@ class FeedbackClientTest {
         server.enqueue(MockResponse().setResponseCode(429).setBody("""{"error":"Too many reports"}"""))
 
         val client = FeedbackClient(baseUrl = server.url("/").toString())
-        val err = client.submitFeedback(
+        val rateLimited = client.submitFeedback(
             FeedbackSubmission(
                 type = FeedbackType.FEATURE,
                 title = "Dark theme tweak",
                 description = "Add accent selector"
             )
         )
-        assertTrue(err is FeedbackResult.Error)
-        assertEquals("Too many reports", (err as FeedbackResult.Error).message)
+        assertTrue(rateLimited is FeedbackResult.RateLimited)
+        assertEquals("Too many reports", (rateLimited as FeedbackResult.RateLimited).serverMessage)
+
+        server.enqueue(MockResponse().setResponseCode(429).setBody("Too Many Requests"))
+        val plain429 = client.submitFeedback(
+            FeedbackSubmission(FeedbackType.BUG, "Title", "Desc")
+        )
+        assertTrue(plain429 is FeedbackResult.RateLimited)
 
         val unconfigured = FeedbackClient(baseUrl = "").submitFeedback(
             FeedbackSubmission(FeedbackType.BUG, "Title", "Desc")

@@ -448,7 +448,7 @@
     <string name="saved_chart_cancel_selection">إلغاء التحديد</string>
     <string name="saved_chart_delete_selected">حذف المحدد</string>
     <string name="saved_chart_search_placeholder">البحث في الأطعمة المحفوظة...</string>
-    <string name="saved_chart_empty">لا توجد أطعمة محفوظة بعد. تُحفظ الأطعمة الممسوحة وإدخالات \"+ أضف\" هنا تلقائيًا، موحدة على وحدة واحدة.</string>
+    <string name="saved_chart_empty">لا توجد أطعمة محفوظة بعد. تُحفظ الأطعمة الممسوحة وإدخالات \"+ أضف\" أو الأطعمة التي تضيفها هنا تلقائيًا.</string>
     <string name="saved_chart_no_match">لا توجد أطعمة محفوظة تطابق \"%s\".</string>
     <string name="saved_chart_delete_single_title">حذف \"%s\"؟</string>
     <plurals name="entries_selected_delete_title">
@@ -467,7 +467,7 @@
     <string name="saved_chart_add_action">إضافة طعام محفوظ</string>
     <string name="saved_chart_add_dialog_title">إضافة طعام محفوظ</string>
     <string name="saved_chart_food_name_label">اسم الطعام</string>
-    <string name="saved_chart_unit_name_label">اسم الوحدة (تبقى الكمية 1)</string>
+    <string name="saved_chart_unit_name_label">اسم الوحدة المألوفة</string>
     <string name="saved_chart_unit_name_placeholder">مثال: شريحة، كوب، بطاطا</string>
     <string name="saved_chart_detailed_unit_label">الوحدة الدقيقة</string>
     <string name="saved_chart_name_required">يرجى إدخال اسم الطعام.</string>
@@ -479,9 +479,38 @@
     <string name="saved_chart_translate_note_builtin">حفظ طعام جديد أو معاد تسميته يترجم اسمه ووحدته إلى الإنجليزية باستخدام طلب واحد من حد الاستخدام العادل اليومي.</string>
     <string name="saved_chart_translate_note_byok">حفظ طعام جديد أو معاد تسميته يترجم اسمه ووحدته إلى الإنجليزية باستخدام طلب واحد عبر مفتاح API النشط.</string>
     <string name="saved_chart_translating_saving">جارٍ الترجمة...</string>
-    <string name="saved_chart_ratio_per_unit">النسبة لكل 1 %s</string>
     <string name="saved_chart_default_unit">وحدة</string>
-    <string name="saved_chart_exact_qty_label">الكمية الدقيقة (%s)</string>
+    <string name="saved_chart_per_basis_row">لكل %1$s %2$s \u00B7 1 %3$s = %4$s %5$s</string>
+    <string name="saved_chart_amount_per_unit_label">الكمية لكل 1 %1$s (%2$s)</string>
+    <string name="saved_chart_nutrition_per_basis">القيم الغذائية لكل %1$s %2$s</string>
+    <string name="saved_chart_link_macros_label">ربط السعرات والماكروز</string>
+    <string name="saved_chart_link_macros_hint">يحدّث السعرات من البروتين/الكربوهيدرات/الدهون (4/4/9) ويضبط الماكروز نسبيًا عند تغيير السعرات.</string>
+    <string name="saved_chart_add_method_title">إضافة إلى الأطعمة المحفوظة</string>
+    <string name="saved_chart_add_manual">إضافة يدوية</string>
+    <string name="saved_chart_add_manual_desc">أدخل تحويل الوحدة والقيم الغذائية بنفسك</string>
+    <string name="saved_chart_scan_photo">مسح صورة طعام (AI)</string>
+    <string name="saved_chart_scan_photo_desc">تحليل طبق أو ملصق القيم الغذائية بالذكاء الاصطناعي</string>
+    <string name="saved_chart_take_photo">التقاط صورة (AI)</string>
+    <string name="saved_chart_choose_gallery">الاختيار من المعرض (AI)</string>
+    <string name="saved_chart_scan_mode_separate">عناصر منفصلة</string>
+    <string name="saved_chart_scan_mode_combined">طعام واحد مدمج</string>
+    <string name="saved_chart_scan_notes_label">ملاحظات السياق (اختياري)</string>
+    <string name="saved_chart_scan_notes_placeholder">مثال: معكرونة قمح كامل، اسم العلامة التجارية، أو حجم الحصة</string>
+    <string name="saved_chart_analyze_photo">تحليل الصورة</string>
+    <string name="saved_chart_analyzing_photo">جاري التحليل...</string>
+    <string name="saved_chart_review_title">مراجعة الأطعمة الممسوحة</string>
+    <string name="saved_chart_already_saved_badge">محفوظ بالفعل (تم التخطي)</string>
+    <string name="saved_chart_will_update_existing">سيتم تحديث السجل الحالي</string>
+    <string name="saved_chart_save_selected_btn">حفظ المحدد (%d)</string>
+    <string name="saved_chart_camera_permission_needed">إذن الكاميرا مطلوب لالتقاط صورة.</string>
+    <string name="saved_chart_scan_empty_error">تعذر اكتشاف أي عناصر طعام في هذه الصورة. يرجى تجربة صورة أخرى أو إضافة ملاحظات.</string>
+    <plurals name="saved_chart_saved_count_toast">
+        <item quantity="one">تم حفظ طعام واحد (%d)</item>
+        <item quantity="two">تم حفظ طعامين (%d)</item>
+        <item quantity="few">تم حفظ %d أطعمة</item>
+        <item quantity="many">تم حفظ %d طعامًا</item>
+        <item quantity="other">تم حفظ %d طعام</item>
+    </plurals>
     <string name="saved_chart_calories_label">السعرات (سعرة)</string>
     <string name="saved_chart_protein_label">البروتين (غ)</string>
     <string name="saved_chart_carbs_label">الكربوهيدرات (غ)</string>
@@ -521,7 +550,7 @@
     <string name="settings_auto_targets_title">الأهداف التلقائية (AI)</string>
     <string name="settings_auto_targets_missing">ناقص للأهداف التلقائية: %s.</string>
     <string name="settings_calculating_ai_targets">جاري حساب أهداف الذكاء الاصطناعي...</string>
-    <string name="settings_recalculate_now">إعادة الحساب الآن</string>
+    <string name="settings_recalculate_now">إعادة الحساب</string>
     <string name="settings_baseline_burn_label">الحرق الأساسي (تقديري)</string>
     <string name="settings_baseline_burn_field">الحرق الأساسي التقديري (سعرة)</string>
     <string name="settings_baseline_burn_hint">الحرق اليومي التقديري باستثناء التمارين المسجلة (معدل الأيض الأساسي + الحركة اليومية).</string>
@@ -714,6 +743,7 @@
     <string name="feedback_include_tech_info">تضمين المعلومات التقنية</string>
     <string name="feedback_error_empty">يرجى إدخال الملخص والتفاصيل معًا.</string>
     <string name="feedback_error_read_images">تعذرت قراءة لقطات الشاشة المرفقة.</string>
+    <string name="feedback_error_rate_limited">لقد بلغت الحد الأقصى الساعي للبلاغات (5 في الساعة). يرجى المحاولة مرة أخرى لاحقًا.</string>
     <string name="feedback_sent_success">شكرًا لك! تم إرسال تقريرك.</string>
 
     <!-- About & Updates Dialogs -->
@@ -757,8 +787,8 @@
     <string name="help_topic3_body">بمجرد فتح الوجبة في المحرر، يحتفظ كل عنصر بنسبة التحويل الخاصة به:\n\n\u2022 الوحدات المألوفة مقابل التفصيلية: بدّل المفتاح أعلى الوجبة للتنقل بين الوحدات المنزلية اليومية (بيض، شرائح، ملاعق، أكواب) والوزن/الحجم الدقيق (غ، ملغ، مل، أو أونصة وأونصة سائلة في الوضع الإمبراطوري).\n\u2022 حساب فوري: تغيير أي رقم يعيد حساب الوحدة المكافئة والسعرات والماكروز لهذا العنصر محليًا دون تأخير شبكة أو استهلاك API.\n\u2022 إضافة أطعمة ناقصة (+ أضف): اكتب طعامًا في الشريط السفلي (مثال: \"3 بيضات مسلوقة\" أو \"6 أونصة ستيك\"). إذا كان الطعام يطابق الأطعمة المحفوظة بالفعل، يُحمَّل فورًا بدون ذكاء اصطناعي؛ وإلا يجلب بحث سريع واحد نسبته الأساسية.\n\u2022 إعادة التحليل مع سياق إضافي: قبل حفظ وجبة محللة حديثًا من صورة أو معرض أو إدخال نصي، اضغط على إعادة التحليل مع سياق إضافي لإضافة تصحيحات أو تفاصيل إضافية للذكاء الاصطناعي. تبقى أي أطعمة أضفتها يدويًا أو من تصفح المحفوظة كما هي.\n\u2022 العرض مقابل التعديل: الضغط على أي وجبة محفوظة يفتح عارضًا للقراءة فقط أولًا؛ اضغط على تعديل الوجبة عندما تريد ضبط الحصص أو التاريخ أو الوقت. يحافظ تعديل وجبة قديمة على نسب أطعمتها الأصلية بينما تستخدم إضافة عناصر جديدة أحدث الأطعمة المحفوظة لديك.</string>
 
     <string name="help_topic4_title">4. الأطعمة المحفوظة</string>
-    <string name="help_topic4_summary">قيم مرجعية لوحدة واحدة محمية من الكتابة فوقها بواسطة AI.</string>
-    <string name="help_topic4_body">كلما حلل الذكاء الاصطناعي طعامًا جديدًا، تُحفظ نسبته الأساسية في الأطعمة المحفوظة موحدة على وحدة مألوفة واحدة (مثال: شريحة 1 = 10 غ = 70 سعرة). تُرتب الأطعمة المحفوظة أبجديًا حسب لغة التطبيق النشطة.\n\n\u2022 محمي من الاستبدال: لن تقوم عمليات مسح الصور الأولية أو عمليات البحث النصي المجمعة أو طلبات + أضف باستبدال الأطعمة الموجودة بالفعل في الأطعمة المحفوظة. كلما اكتشف الذكاء الاصطناعي طعامًا خصصته بالفعل، تبقى أرقامك المحفوظة سليمة.\n\u2022 الإضافة والبحث والتعديل والحذف: افتح الإعدادات \u2190 الأطعمة المحفوظة للبحث، أو اضغط على + لإضافة طعام جديد يدويًا، أو عدّل اسم الطعام أو اسم الوحدة الواحدة أو الوحدة الدقيقة (غ/ملغ/مل أو أونصة/أونصة سائلة/ملغ) أو الكمية الدقيقة أو السعرات أو الماكروز، أو احذف عناصر (مع التأكيد). في اللغات غير الإنجليزية، يعمل تعديل الأرقام أو الوحدة الدقيقة فقط بدون اتصال بالإنترنت، بينما تؤدي إضافة طعام أو إعادة تسميته إلى ترجمة اسمه ووحدته إلى الإنجليزية باستخدام طلب ذكاء اصطناعي واحد. اضغط على تحديد أو اضغط مطولًا على أي سجل للتحديد المتعدد والحذف الجماعي.</string>
+    <string name="help_topic4_summary">قيم مرجعية للأطعمة لكل 100 غ/مل، مسح الصور، والحماية من الاستبدال.</string>
+    <string name="help_topic4_body">كلما حلل الذكاء الاصطناعي طعامًا جديدًا، تُحفظ نسبته الأساسية في الأطعمة المحفوظة وتُرتب أبجديًا حسب لغة التطبيق النشطة. في الإعدادات \u2190 الأطعمة المحفوظة، تُعرض القيم الغذائية وتُعدَّل لكل 100 غ / 100 مل / 100 ملغ في الوضع المتري (أو لكل 1 أونصة / 1 أونصة سائلة / 100 ملغ في الوضع الإمبراطوري) إلى جانب الوزن أو الحجم الدقيق لوحدة مألوفة واحدة، بينما يعرض تصفح المحفوظة القيم لكل وحدة واحدة لإدخال الوجبات بسرعة.\n\n\u2022 محمي من الاستبدال: لن تقوم عمليات مسح الصور الأولية أو عمليات البحث النصي المجمعة أو طلبات + أضف باستبدال الأطعمة الموجودة بالفعل في الأطعمة المحفوظة. كلما اكتشف الذكاء الاصطناعي طعامًا خصصته بالفعل، تبقى أرقامك المحفوظة سليمة.\n\u2022 الإضافة اليدوية وربط الماكروز: اضغط على + \u2190 إضافة يدوية لإدخال اسم الطعام والوحدة المألوفة والكمية الدقيقة لكل وحدة مألوفة واحدة والقيم الغذائية لكل 100 غ/مل/ملغ (أو لكل 1 أونصة/أونصة سائلة في الإمبراطوري). عند تفعيل ربط السعرات والماكروز (مفعّل افتراضيًا)، يؤدي تعديل البروتين أو الكربوهيدرات أو الدهون إلى تحديث السعرات تلقائيًا (4/4/9 سعرة/غ)، ويؤدي تعديل السعرات إلى ضبط الماكروز نسبيًا؛ أزل التحديد لإدخال إجماليات الملصق المخصصة بحرية.\n\u2022 الإضافة بالصورة (AI): اضغط على + \u2190 التقاط صورة (AI) أو الاختيار من المعرض (AI) لمسح طبق أو ملصق القيم الغذائية لمنتج معبأ. اختر عناصر منفصلة (مثال: سباغيتي وكرات اللحم كسجلين) أو طعام واحد مدمج (سجل واحد مدمج)، وراجع كل طعام مكتشف أو عدّله، ثم أكّد العناصر التي تريد حفظها. تُميَّز السجلات الموجودة ويتم تخطيها افتراضيًا ما لم تُعد تسميتها أو تختر تحديثها.\n\u2022 التعديل والترجمة والحذف: في اللغات غير الإنجليزية، يعمل تعديل الأرقام أو الوحدة الدقيقة فقط بدون اتصال بالإنترنت، بينما تؤدي إضافة طعام أو إعادة تسميته إلى ترجمة اسمه ووحدته إلى الإنجليزية باستخدام طلب ذكاء اصطناعي واحد. اضغط على تحديد أو اضغط مطولًا على أي سجل للتحديد المتعدد والحذف الجماعي.</string>
 
     <string name="help_topic5_title">5. توازن الطاقة الديناميكي والأنشطة</string>
     <string name="help_topic5_summary">افهم شريط السعرات الملون، والحرق الأساسي، والنشاط، والعجز الفعلي.</string>

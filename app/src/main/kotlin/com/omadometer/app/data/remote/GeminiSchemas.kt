@@ -50,6 +50,16 @@ data class PhotoMealScanDto(
     val items: List<AiFoodRatioDto>
 )
 
+enum class SavedFoodScanMode(val wireValue: String) {
+    SEPARATE("separate"),
+    COMBINED("combined")
+}
+
+@Serializable
+data class SavedFoodScanDto(
+    val items: List<AiFoodRatioDto> = emptyList()
+)
+
 @Serializable
 data class TextBatchFoodDto(
     val name: String,
@@ -235,6 +245,28 @@ object GeminiSchemas {
     }
 
     val photoScanSchema: JsonObject = photoScanSchema(AppLanguage.EN)
+
+    fun savedFoodScanSchema(targetLanguage: AppLanguage = AppLanguage.EN): JsonObject {
+        return buildJsonObject {
+            put("type", "object")
+            put("additionalProperties", false)
+            put("properties", buildJsonObject {
+                put("items", buildJsonObject {
+                    put("type", "array")
+                    put("minItems", 1)
+                    put("items", buildJsonObject {
+                        put("type", "object")
+                        put("additionalProperties", false)
+                        put("properties", JsonObject(baseFoodProperties(targetLanguage)))
+                        put("required", JsonArray(baseRequiredFields(targetLanguage).map { JsonPrimitive(it) }))
+                    })
+                })
+            })
+            put("required", JsonArray(listOf(JsonPrimitive("items"))))
+        }
+    }
+
+    val savedFoodScanSchema: JsonObject = savedFoodScanSchema(AppLanguage.EN)
 
     fun textBatchSchema(targetLanguage: AppLanguage = AppLanguage.EN): JsonObject {
         val titleDesc = if (targetLanguage == AppLanguage.EN) {

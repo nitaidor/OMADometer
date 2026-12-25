@@ -144,6 +144,38 @@ class OpenAiFoodClient(
         return decodeJson(rawOutput)
     }
 
+    override suspend fun scanSavedFoodsFromPhoto(
+        apiKey: String,
+        jpegBase64: String,
+        mimeType: String,
+        mode: SavedFoodScanMode,
+        userNote: String?,
+        provider: AiProvider,
+        targetLanguage: AppLanguage
+    ): SavedFoodScanDto {
+        val userContent = buildJsonArray {
+            add(buildJsonObject {
+                put("type", "image_url")
+                put("image_url", buildJsonObject {
+                    put("url", "data:$mimeType;base64,$jpegBase64")
+                })
+            })
+            add(buildJsonObject {
+                put("type", "text")
+                put("text", AiPrompts.savedFoodScanUser(mode, userNote))
+            })
+        }
+
+        val rawOutput = executeChatCompletion(
+            apiKey = apiKey,
+            systemInstruction = AiPrompts.savedFoodScanSystem(mode, targetLanguage),
+            userContent = userContent,
+            schemaName = "saved_food_scan",
+            schema = GeminiSchemas.savedFoodScanSchema(targetLanguage)
+        )
+        return decodeJson(rawOutput)
+    }
+
     override suspend fun analyzeTextMealList(
         apiKey: String,
         rawFoodsText: String,

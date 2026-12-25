@@ -319,12 +319,19 @@ fun FeedbackDialog(
                             )
                         }
                     }
+                }
 
-                    errorMessage?.let { msg ->
+                errorMessage?.let { msg ->
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
                         Text(
                             text = msg,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
                         )
                     }
                 }
@@ -376,6 +383,9 @@ fun FeedbackDialog(
                                 when (result) {
                                     FeedbackResult.Success -> {
                                         onSentSuccess(context.getString(R.string.feedback_sent_success))
+                                    }
+                                    is FeedbackResult.RateLimited -> {
+                                        errorMessage = context.getString(R.string.feedback_error_rate_limited)
                                     }
                                     is FeedbackResult.Error -> {
                                         errorMessage = result.message
