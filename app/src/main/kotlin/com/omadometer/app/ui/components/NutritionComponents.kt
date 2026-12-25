@@ -120,14 +120,14 @@ val LocalFirstDayOfWeek = compositionLocalOf { FirstDayOfWeekPreference.MATCH_SY
 
 /**
  * Forces left-to-right digit/decimal ordering (so inputs like ".25" never flip to "25." in RTL)
- * while keeping natural right-edge alignment in RTL layouts and left-edge alignment in LTR.
+ * and left-aligns the number inside the text slot so tapping the empty middle/right of the field
+ * places the cursor at the END of the number (after the last digit) instead of before it.
  */
 @Composable
 fun ltrNumericTextStyle(): TextStyle {
-    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     return LocalTextStyle.current.copy(
         textDirection = TextDirection.Ltr,
-        textAlign = if (isRtl) TextAlign.Right else TextAlign.Left
+        textAlign = TextAlign.Left
     )
 }
 
