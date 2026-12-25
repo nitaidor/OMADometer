@@ -754,7 +754,7 @@
     <string name="about_version_label">גרסה %s</string>
     <string name="about_description">מעקב תזונה מקורי ל-Android, טיימר צום ובן לוויה ל-OMAD המופעל על ידי AI (Gemini, Claude, ChatGPT), Jetpack Compose ומנוע יחסים לא מקוון.</string>
     <string name="about_view_github">הצגה ב-GitHub</string>
-    <string name="about_license_footer">מופץ תחת רישיון MIT \u00B7 \u00A9 2026 OMADometer</string>
+    <string name="about_license_footer">מופץ תחת רישיון MIT \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">בודק עדכונים...</string>
     <string name="update_checking_desc">מתחבר ל-GitHub לאימות הגרסה האחרונה.</string>
     <string name="update_up_to_date_title">הגרסה שלך מעודכנת!</string>

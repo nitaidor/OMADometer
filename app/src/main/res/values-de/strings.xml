@@ -752,7 +752,7 @@
     <string name="about_version_label">Version %s</string>
     <string name="about_description">Ein nativer Android-Ernährungstracker, Fasten-Timer und OMAD-Begleiter mit KI (Gemini, Claude, ChatGPT), Jetpack Compose und einer Offline-Umrechnungs-Engine.</string>
     <string name="about_view_github">Auf GitHub ansehen</string>
-    <string name="about_license_footer">Veröffentlicht unter der MIT-Lizenz \u00B7 \u00A9 2026 OMADometer</string>
+    <string name="about_license_footer">Veröffentlicht unter der MIT-Lizenz \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">Suche nach Updates...</string>
     <string name="update_checking_desc">Verbindung zu GitHub zum Prüfen der neuesten Version.</string>
     <string name="update_up_to_date_title">Du bist auf dem neuesten Stand!</string>

@@ -768,7 +768,7 @@
     <string name="about_version_label">Версия %s</string>
     <string name="about_description">Нативный Android-трекер питания, таймер голодания и помощник для OMAD на базе ИИ (Gemini, Claude, ChatGPT), Jetpack Compose и автономного движка пропорций.</string>
     <string name="about_view_github">Открыть на GitHub</string>
-    <string name="about_license_footer">Выпущено под лицензией MIT \u00B7 \u00A9 2026 OMADometer</string>
+    <string name="about_license_footer">Выпущено под лицензией MIT \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">Проверка обновлений...</string>
     <string name="update_checking_desc">Подключение к GitHub для проверки последней версии.</string>
     <string name="update_up_to_date_title">У вас актуальная версия!</string>

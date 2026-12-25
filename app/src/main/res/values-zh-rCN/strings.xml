@@ -744,7 +744,7 @@
     <string name="about_version_label">版本 %s</string>
     <string name="about_description">基于 AI（Gemini、Claude、ChatGPT）、Jetpack Compose 与离线换算引擎打造的原生 Android 饮食记录、断食计时与 OMAD 伴侣应用。</string>
     <string name="about_view_github">在 GitHub 上查看</string>
-    <string name="about_license_footer">基于 MIT 许可证发布 \u00B7 \u00A9 2026 OMADometer</string>
+    <string name="about_license_footer">基于 MIT 许可证发布 \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">正在检查更新...</string>
     <string name="update_checking_desc">正在连接 GitHub 验证最新版本。</string>
     <string name="update_up_to_date_title">已是最新版本！</string>

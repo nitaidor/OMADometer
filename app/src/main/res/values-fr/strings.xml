@@ -752,7 +752,7 @@
     <string name="about_version_label">Version %s</string>
     <string name="about_description">Un suivi alimentaire natif pour Android, minuteur de jeûne et compagnon OMAD propulsé par l\'IA (Gemini, Claude, ChatGPT), Jetpack Compose et un moteur de ratios hors ligne.</string>
     <string name="about_view_github">Voir sur GitHub</string>
-    <string name="about_license_footer">Publié sous licence MIT \u00B7 \u00A9 2026 OMADometer</string>
+    <string name="about_license_footer">Publié sous licence MIT \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">Recherche de mises à jour...</string>
     <string name="update_checking_desc">Connexion à GitHub pour vérifier la dernière version.</string>
     <string name="update_up_to_date_title">Vous êtes à jour !</string>

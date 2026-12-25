@@ -744,7 +744,7 @@
     <string name="about_version_label">バージョン %s</string>
     <string name="about_description">AI（Gemini、Claude、ChatGPT）、Jetpack Compose、およびオフライン換算エンジンを搭載したネイティブ Android 食事管理・断食タイマー・OMAD サポートアプリ。</string>
     <string name="about_view_github">GitHub で見る</string>
-    <string name="about_license_footer">MIT ライセンスの下で公開 \u00B7 \u00A9 2026 OMADometer</string>
+    <string name="about_license_footer">MIT ライセンスの下で公開 \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">アップデートを確認中...</string>
     <string name="update_checking_desc">最新リリースを確認するため GitHub に接続しています。</string>
     <string name="update_up_to_date_title">最新バージョンです！</string>

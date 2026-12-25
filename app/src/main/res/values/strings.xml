@@ -754,7 +754,7 @@
     <string name="about_version_label">Version %s</string>
     <string name="about_description">A native Android diet tracker, fasting timer, and OMAD companion powered by AI (Gemini, Claude, ChatGPT), Jetpack Compose, and an offline ratio engine.</string>
     <string name="about_view_github">View on GitHub</string>
-    <string name="about_license_footer">Released under the MIT License \u00B7 \u00A9 2026 OMADometer</string>
+    <string name="about_license_footer">Released under the MIT License \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">Checking for Updates...</string>
     <string name="update_checking_desc">Connecting to GitHub to verify the latest release.</string>
     <string name="update_up_to_date_title">You\'re Up to Date!</string>

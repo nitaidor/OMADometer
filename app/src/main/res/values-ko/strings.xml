@@ -744,7 +744,7 @@
     <string name="about_version_label">버전 %s</string>
     <string name="about_description">AI(Gemini, Claude, ChatGPT), Jetpack Compose 및 오프라인 비율 변환 엔진을 기반으로 한 네이티브 Android 식단 관리, 단식 타이머 및 OMAD 동반자 앱입니다.</string>
     <string name="about_view_github">GitHub에서 보기</string>
-    <string name="about_license_footer">MIT 라이선스로 배포됨 \u00B7 \u00A9 2026 OMADometer</string>
+    <string name="about_license_footer">MIT 라이선스로 배포됨 \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">업데이트 확인 중...</string>
     <string name="update_checking_desc">최신 릴리스를 확인하기 위해 GitHub에 연결 중입니다.</string>
     <string name="update_up_to_date_title">최신 버전입니다!</string>

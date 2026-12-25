@@ -752,7 +752,7 @@
     <string name="about_version_label">Versione %s</string>
     <string name="about_description">Un diario alimentare nativo per Android, timer per il digiuno e compagno OMAD basato su AI (Gemini, Claude, ChatGPT), Jetpack Compose e un motore di rapporti offline.</string>
     <string name="about_view_github">Vedi su GitHub</string>
-    <string name="about_license_footer">Rilasciato sotto licenza MIT \u00B7 \u00A9 2026 OMADometer</string>
+    <string name="about_license_footer">Rilasciato sotto licenza MIT \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">Controllo aggiornamenti...</string>
     <string name="update_checking_desc">Connessione a GitHub per verificare l\'ultima versione.</string>
     <string name="update_up_to_date_title">App aggiornata!</string>
