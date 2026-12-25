@@ -25,6 +25,14 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
+data class PriorDailySummaryContext(
+    val dateIso: String,
+    val headline: String,
+    val overview: String,
+    val actionableTips: List<String> = emptyList(),
+    val followUps: List<Pair<String, String>> = emptyList()
+)
+
 data class DailySummaryContextInput(
     val targetDate: LocalDate,
     val todayDate: LocalDate,
@@ -37,7 +45,8 @@ data class DailySummaryContextInput(
     val liveTargetsForToday: NutritionTargets,
     val userProfile: UserProfileConfig,
     val isImperial: Boolean,
-    val targetLanguage: AppLanguage
+    val targetLanguage: AppLanguage,
+    val priorSummariesInWindow: List<PriorDailySummaryContext> = emptyList()
 )
 
 object DailySummaryContextBuilder {
@@ -80,6 +89,13 @@ object DailySummaryContextBuilder {
                 .thenByDescending { it.timestampEpochMs })
             .take(MAX_WEIGH_INS)
             .reversed()
+
+        val priorSummariesChronological = input.priorSummariesInWindow
+            .filter { s ->
+                val d = parseDate(s.dateIso) ?: return@filter false
+                !d.isBefore(windowStart) && d.isBefore(targetDate)
+            }
+            .sortedBy { it.dateIso }
 
         val mealsByDate = mealsInWindow.groupBy { it.meal.dateIso }
         val activitiesByDate = activitiesInWindow.groupBy { it.dateIso }
@@ -197,6 +213,34 @@ object DailySummaryContextBuilder {
                         put("time", formatMinutes24(w.minutesOfDay))
                         put("weight_kg", round2(w.weightKg))
                         put("weight_display", UnitConverter.formatWeight(w.weightKg, input.isImperial, maxDecimals = 1))
+                    })
+                }
+            })
+
+            put("prior_daily_summaries", buildJsonArray {
+                for (s in priorSummariesChronological) {
+                    add(buildJsonObject {
+                        put("date", s.dateIso)
+                        put("headline", s.headline)
+                        put("overview", s.overview)
+                        put("actionable_tips", buildJsonArray {
+                            s.actionableTips.forEach { tip ->
+                                val clean = tip.trim()
+                                if (clean.isNotEmpty()) add(JsonPrimitive(clean))
+                            }
+                        })
+                        put("follow_ups", buildJsonArray {
+                            s.followUps.forEach { (q, a) ->
+                                val cq = q.trim()
+                                val ca = a.trim()
+                                if (cq.isNotEmpty() || ca.isNotEmpty()) {
+                                    add(buildJsonObject {
+                                        put("question", cq)
+                                        put("answer", ca)
+                                    })
+                                }
+                            }
+                        })
                     })
                 }
             })

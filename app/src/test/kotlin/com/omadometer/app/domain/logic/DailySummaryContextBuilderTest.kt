@@ -266,4 +266,69 @@ class DailySummaryContextBuilderTest {
         val subHour = adherenceFor(mealMinutes = 17 * 60 + 45, omadMinutes = 17 * 60)
         assertTrue(subHour.contains("45 minutes later than scheduled OMAD time (17:00)"))
     }
+
+    @Test
+    fun priorDailySummaries_includesOnlyPriorSixDaysAndExcludesTargetAndFuture() {
+        val targetDate = LocalDate.of(2026, 12, 10)
+        val jsonStr = DailySummaryContextBuilder.buildContextJson(
+            DailySummaryContextInput(
+                targetDate = targetDate,
+                todayDate = LocalDate.of(2026, 12, 12),
+                mealsInWindow = listOf(
+                    meal("m1", "2026-12-10", 18 * 60, "Dinner", 1500.0, 130.0, 120.0, 50.0)
+                ),
+                lastMealBeforeTargetDate = null,
+                activitiesInWindow = emptyList(),
+                recentWeighInsUpToTarget = emptyList(),
+                snapshotsInWindow = emptyMap(),
+                liveScheduleForToday = OmadScheduleConfig(mode = OmadMode.OFF),
+                liveTargetsForToday = NutritionTargets(),
+                userProfile = UserProfileConfig(autoTargetsNotes = "Low carb, high protein"),
+                isImperial = false,
+                targetLanguage = AppLanguage.EN,
+                priorSummariesInWindow = listOf(
+                    PriorDailySummaryContext(
+                        dateIso = "2026-12-03",
+                        headline = "TOO_OLD_SUMMARY",
+                        overview = "Outside 6-day prior window."
+                    ),
+                    PriorDailySummaryContext(
+                        dateIso = "2026-12-09",
+                        headline = "Great Deficit Day",
+                        overview = "Solid protein and deficit adherence.",
+                        actionableTips = listOf("Add leafy greens", "Keep water high"),
+                        followUps = listOf("Traveling for work this week" to "Focus on grilled protein options.")
+                    ),
+                    PriorDailySummaryContext(
+                        dateIso = "2026-12-10",
+                        headline = "TARGET_DAY_OLD_SUMMARY_MUST_NOT_LEAK",
+                        overview = "Old summary being regenerated."
+                    ),
+                    PriorDailySummaryContext(
+                        dateIso = "2026-12-11",
+                        headline = "FUTURE_SUMMARY_MUST_NOT_LEAK",
+                        overview = "Future summary."
+                    )
+                )
+            )
+        )
+
+        assertFalse(jsonStr.contains("TOO_OLD_SUMMARY"))
+        assertFalse(jsonStr.contains("TARGET_DAY_OLD_SUMMARY_MUST_NOT_LEAK"))
+        assertFalse(jsonStr.contains("FUTURE_SUMMARY_MUST_NOT_LEAK"))
+
+        val root = Json.parseToJsonElement(jsonStr).jsonObject
+        assertEquals("Low carb, high protein", root["profile"]!!.jsonObject["diet_notes"]!!.jsonPrimitive.content)
+        val priors = root["prior_daily_summaries"]!!.jsonArray
+        assertEquals(1, priors.size)
+        val prior = priors[0].jsonObject
+        assertEquals("2026-12-09", prior["date"]!!.jsonPrimitive.content)
+        assertEquals("Great Deficit Day", prior["headline"]!!.jsonPrimitive.content)
+        assertEquals("Solid protein and deficit adherence.", prior["overview"]!!.jsonPrimitive.content)
+        assertEquals(2, prior["actionable_tips"]!!.jsonArray.size)
+        assertEquals(
+            "Traveling for work this week",
+            prior["follow_ups"]!!.jsonArray[0].jsonObject["question"]!!.jsonPrimitive.content
+        )
+    }
 }

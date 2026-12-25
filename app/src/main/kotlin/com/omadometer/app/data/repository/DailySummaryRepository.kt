@@ -15,6 +15,7 @@ import com.omadometer.app.data.remote.GeminiApiException
 import com.omadometer.app.data.remote.GeminiErrorKind
 import com.omadometer.app.domain.logic.DailySummaryContextBuilder
 import com.omadometer.app.domain.logic.DailySummaryContextInput
+import com.omadometer.app.domain.logic.PriorDailySummaryContext
 import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
@@ -242,6 +243,16 @@ class DailySummaryRepository(
         )
         val snapshots = snapshotDao.getSnapshotsInRange(windowStartIso, targetIso)
             .associate { it.dateIso to it.toDomain() }
+        val priorSummaries = dailySummaryDao.getSummariesBeforeDateInRange(windowStartIso, targetIso)
+            .map { entity ->
+                PriorDailySummaryContext(
+                    dateIso = entity.dateIso,
+                    headline = entity.headline,
+                    overview = entity.overview,
+                    actionableTips = parseActionableTips(entity),
+                    followUps = parseFollowUps(entity).map { it.question to it.answer }
+                )
+            }
 
         return DailySummaryContextBuilder.buildContextJson(
             DailySummaryContextInput(
@@ -256,7 +267,8 @@ class DailySummaryRepository(
                 liveTargetsForToday = settings.targets,
                 userProfile = settings.userProfile,
                 isImperial = isImperial,
-                targetLanguage = effectiveLang
+                targetLanguage = effectiveLang,
+                priorSummariesInWindow = priorSummaries
             )
         )
     }

@@ -220,6 +220,9 @@ interface DailySummaryDao {
     @Query("SELECT * FROM daily_summaries WHERE dateIso = :dateIso LIMIT 1")
     suspend fun getSummary(dateIso: String): DailySummaryEntity?
 
+    @Query("SELECT * FROM daily_summaries WHERE dateIso >= :startDateIso AND dateIso < :targetDateIso ORDER BY dateIso ASC")
+    suspend fun getSummariesBeforeDateInRange(startDateIso: String, targetDateIso: String): List<DailySummaryEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertSummary(summary: DailySummaryEntity)
 
