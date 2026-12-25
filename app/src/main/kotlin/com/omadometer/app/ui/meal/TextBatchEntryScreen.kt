@@ -323,29 +323,24 @@ fun TextBatchEntryScreen(
             }
         }
     ) { innerPadding ->
-        BoxWithConstraints(
+        val scrollState = rememberScrollState()
+        val textFieldBringIntoView = remember { BringIntoViewRequester() }
+        var isTextFieldFocused by remember { mutableStateOf(false) }
+
+        LaunchedEffect(isTextFieldFocused) {
+            if (isTextFieldFocused) {
+                textFieldBringIntoView.bringIntoView()
+            }
+        }
+
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .verticalScroll(scrollState)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            val useScrollLayout = maxHeight < 380.dp || selectedSaved.isNotEmpty()
-            val scrollState = rememberScrollState()
-            val textFieldBringIntoView = remember { BringIntoViewRequester() }
-            var isTextFieldFocused by remember { mutableStateOf(false) }
-
-            LaunchedEffect(useScrollLayout, isTextFieldFocused) {
-                if (useScrollLayout && isTextFieldFocused) {
-                    textFieldBringIntoView.bringIntoView()
-                }
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .then(if (useScrollLayout) Modifier.verticalScroll(scrollState) else Modifier)
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
             Text(
                 text = stringResource(R.string.batch_target_date, targetDateLabel),
                 style = MaterialTheme.typography.labelLarge,
@@ -395,9 +390,7 @@ fun TextBatchEntryScreen(
 
             // SECTION 1: NEW FOODS TEXT BOX
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .then(if (useScrollLayout) Modifier else Modifier.weight(1f)),
+                modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
@@ -414,7 +407,7 @@ fun TextBatchEntryScreen(
                     lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 1),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .then(if (useScrollLayout) Modifier.height(130.dp) else Modifier.weight(1f))
+                        .height(130.dp)
                         .bringIntoViewRequester(textFieldBringIntoView)
                         .onFocusChanged { isTextFieldFocused = it.isFocused },
                     shape = RoundedCornerShape(16.dp)
@@ -482,7 +475,6 @@ fun TextBatchEntryScreen(
                     }
                 }
             }
-        }
         }
     }
 }

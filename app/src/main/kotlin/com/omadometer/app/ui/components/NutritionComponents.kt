@@ -55,7 +55,6 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -107,7 +106,6 @@ import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.NutritionTotals
 import com.omadometer.app.domain.model.TimeFormatPreference
 import com.omadometer.app.ui.theme.CarbsAccent
-import kotlinx.coroutines.delay
 import com.omadometer.app.ui.theme.EnergyBarBlue
 import com.omadometer.app.ui.theme.EnergyBarGrayDark
 import com.omadometer.app.ui.theme.EnergyBarGrayLight
@@ -154,7 +152,7 @@ fun NumericOutlinedTextField(
         mutableStateOf(TextFieldValue(text = value, selection = TextRange(value.length)))
     }
     var isFocused by remember { mutableStateOf(false) }
-    var editedSinceFocus by remember { mutableStateOf(false) }
+    var pendingEndSnapOnFocus by remember { mutableStateOf(false) }
 
     val effectiveValue = if (textFieldValue.text == value) {
         textFieldValue
@@ -168,25 +166,26 @@ fun NumericOutlinedTextField(
         }
     }
 
-    LaunchedEffect(isFocused) {
-        if (isFocused && isRtl) {
-            delay(40)
-            if (!editedSinceFocus) {
-                val end = textFieldValue.text.length
-                textFieldValue = textFieldValue.copy(selection = TextRange(end))
-            }
-        }
-    }
-
     OutlinedTextField(
         value = effectiveValue,
         onValueChange = { incoming ->
-            if (incoming.text != textFieldValue.text) {
-                editedSinceFocus = true
+            val resolved = if (
+                isRtl &&
+                pendingEndSnapOnFocus &&
+                incoming.text == textFieldValue.text &&
+                incoming.selection.collapsed
+            ) {
+                pendingEndSnapOnFocus = false
+                incoming.copy(selection = TextRange(incoming.text.length))
+            } else {
+                if (incoming.text != textFieldValue.text) {
+                    pendingEndSnapOnFocus = false
+                }
+                incoming
             }
-            textFieldValue = incoming
-            if (incoming.text != value) {
-                onValueChange(incoming.text)
+            textFieldValue = resolved
+            if (resolved.text != value) {
+                onValueChange(resolved.text)
             }
         },
         enabled = enabled,
@@ -202,8 +201,11 @@ fun NumericOutlinedTextField(
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         shape = shape,
         modifier = modifier.onFocusChanged { state ->
-            if (state.isFocused && !isFocused) {
-                editedSinceFocus = false
+            if (state.isFocused && !isFocused && isRtl) {
+                pendingEndSnapOnFocus = true
+                textFieldValue = textFieldValue.copy(selection = TextRange(textFieldValue.text.length))
+            } else if (!state.isFocused) {
+                pendingEndSnapOnFocus = false
             }
             isFocused = state.isFocused
             onFocusChanged?.invoke(state.isFocused)
