@@ -536,6 +536,33 @@
     <string name="settings_auto_targets_missing">Missing for automatic targets: %s.</string>
     <string name="settings_calculating_ai_targets">Calculating AI targets...</string>
     <string name="settings_recalculate_now">Recalculate</string>
+    <string name="settings_auto_notes_label">Additional context for AI (optional)</string>
+    <string name="settings_auto_notes_placeholder">e.g. Keto diet, low-carb, vegetarian, strength training</string>
+    <string name="settings_auto_notes_save">Save &amp; Recalculate</string>
+    <string name="settings_macro_grams_pct">%1$dg (%2$d%%)</string>
+    <string name="settings_activity_split_label">Activity Split</string>
+    <string name="settings_activity_split_value">P %1$d%% \u00B7 C %2$d%% \u00B7 F %3$d%%</string>
+    <string name="settings_macro_mode_grams">Grams (g)</string>
+    <string name="settings_macro_mode_percent">Percent (%)</string>
+    <string name="settings_protein_pct_label">Protein (%)</string>
+    <string name="settings_carbs_pct_label">Carbs (%)</string>
+    <string name="settings_fat_pct_label">Fat (%)</string>
+    <string name="settings_macro_preview_pct">%d%%</string>
+    <string name="settings_macro_preview_grams">= %dg</string>
+    <string name="settings_macro_pct_total_ok">Total: 100%</string>
+    <string name="settings_macro_pct_total_left">Total: %1$d%% (%2$d%% left)</string>
+    <string name="settings_macro_pct_total_over">Total: %1$d%% (%2$d%% over)</string>
+    <string name="settings_macro_kcal_total_ok">%1$d / %2$d kcal (%3$d%%)</string>
+    <string name="settings_macro_kcal_total_left">%1$d / %2$d kcal (%3$d%% \u00B7 %4$d kcal left)</string>
+    <string name="settings_macro_kcal_total_over">%1$d / %2$d kcal (%3$d%% \u00B7 %4$d kcal over)</string>
+    <string name="settings_macro_need_budget">Enter Baseline Burn first to match macros to your calorie budget.</string>
+    <string name="settings_advanced_activity_split">Advanced: Activity Macro Split</string>
+    <string name="settings_activity_split_default_summary">Default: P %1$d%% \u00B7 C %2$d%% \u00B7 F %3$d%% (protein stays fixed)</string>
+    <string name="settings_activity_split_customize">Customize activity calorie split</string>
+    <string name="settings_activity_split_hint">Sets how logged activity calories are distributed across your daily macro targets (must sum to 100%).</string>
+    <string name="settings_p_pct_short">P (%)</string>
+    <string name="settings_c_pct_short">C (%)</string>
+    <string name="settings_f_pct_short">F (%)</string>
     <string name="settings_baseline_burn_label">Baseline Burn (Est.)</string>
     <string name="settings_baseline_burn_field">Estimated Baseline Burn (kcal)</string>
     <string name="settings_baseline_burn_hint">Estimated daily burn excluding logged workouts (BMR + everyday movement).</string>
@@ -647,6 +674,7 @@
     <string name="vm_checking_key">Checking API key...</string>
     <string name="vm_error_decrypt_key">Could not decrypt stored key.</string>
     <string name="vm_profile_saved">Profile saved.</string>
+    <string name="vm_ai_notes_saved">AI notes saved.</string>
     <string name="vm_auto_targets_disabled">Automatic targets disabled. You can edit targets manually.</string>
     <string name="vm_add_missing_targets">Add %s to calculate automatic targets.</string>
     <string name="vm_ai_targets_updated">AI daily targets updated.</string>
@@ -776,7 +804,7 @@
 
     <string name="help_topic7_title">7. Daily Targets &amp; Automatic AI Targets</string>
     <string name="help_topic7_summary">Set Estimated Baseline Burn, Daily Deficit Target, and macros manually or with AI.</string>
-    <string name="help_topic7_body">In Settings \u2192 User Settings \u2192 Daily Nutrition Targets, configure your daily energy balance:\n\n\u2022 Estimated Baseline Burn: This is an estimate (not a target) combining your resting metabolic rate (BMR) and everyday non-exercise lifestyle movement (NEAT + TEF, such as walking and digesting food), strictly excluding intentional workouts you log separately.\n\u2022 Daily Deficit Target: Set your desired daily caloric deficit (enter 0 for weight maintenance). Logged workouts automatically add to your daily calorie budget on top of Baseline - Deficit.\n\u2022 Automatic Targets (AI): Check Automatic Targets to let your active AI provider estimate Baseline Burn, Daily Deficit Target (0 when at/below your desired weight or when no goal weight is set), and macro targets from your Weight, Height, Age, Sex, Daily Lifestyle Activity, and Desired Weight.\n\u2022 Historical Snapshots: Updating targets today never changes past days: every past logged date keeps the targets and fasting schedule that were active on that day.</string>
+    <string name="help_topic7_body" formatted="false">In Settings \u2192 User Settings \u2192 Daily Nutrition Targets, configure your daily energy balance and dynamic macros:\n\n\u2022 Estimated Baseline Burn: This is an estimate (not a target) combining your resting metabolic rate (BMR) and everyday non-exercise lifestyle movement (NEAT + TEF, such as walking and digesting food), strictly excluding intentional workouts you log separately.\n\u2022 Daily Deficit Target: Set your desired daily caloric deficit (enter 0 for weight maintenance). Logged workouts automatically add to your daily calorie budget on top of Baseline - Deficit.\n\u2022 Dynamic Macro Targets: Macro targets automatically scale with your logged activities so Protein, Carbs, and Fat always match your active daily calorie budget. By default, Protein stays fixed to body weight while extra workout calories split across Carbs and Fat (or follow your custom split / AI diet notes).\n\u2022 Automatic Targets (AI) &amp; Notes: Check Automatic Targets to let your active AI provider estimate Baseline Burn, Daily Deficit Target (0 when at/below your desired weight or when no goal weight is set), rest-day macro percentages, and your activity macro split from your Body Profile. You can also add optional Additional context for AI (such as keto, low-carb, vegetarian, or strength training) that is included in every automatic calculation.\n\u2022 Manual Targets (Grams or Percent): Uncheck Automatic Targets to edit targets manually. Switch between Grams (g) and Percent (%) while seeing live gram/percentage conversions, verify that your macros match your calorie budget (within 1% rounding tolerance in grams mode, or exact 100% in percent mode), and optionally expand Advanced: Activity Macro Split to customize how logged workout calories scale each macro.\n\u2022 Historical Snapshots: Updating targets today never changes past days: every past logged date keeps the targets and fasting schedule that were active on that day.</string>
 
     <string name="help_topic8_title">8. OMAD Timer, Fasting Windows &amp; Reminders</string>
     <string name="help_topic8_summary">Configure OMAD meal time, eating windows, and weigh-in alerts.</string>

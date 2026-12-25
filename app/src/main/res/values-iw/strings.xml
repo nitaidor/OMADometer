@@ -536,6 +536,33 @@
     <string name="settings_auto_targets_missing">חסר לחישוב יעדים אוטומטיים: %s.</string>
     <string name="settings_calculating_ai_targets">מחשב יעדי AI...</string>
     <string name="settings_recalculate_now">חשב מחדש</string>
+    <string name="settings_auto_notes_label">הקשר נוסף ל-AI (אופציונלי)</string>
+    <string name="settings_auto_notes_placeholder">לדוגמה: דיאטת קטו, דל פחמימות, צמחוני, אימוני כוח</string>
+    <string name="settings_auto_notes_save">שמור וחשב מחדש</string>
+    <string name="settings_macro_grams_pct">%1$d גר׳ (%2$d%%)</string>
+    <string name="settings_activity_split_label">חלוקת פעילות</string>
+    <string name="settings_activity_split_value">ח %1$d%% \u00B7 פ %2$d%% \u00B7 ש %3$d%%</string>
+    <string name="settings_macro_mode_grams">גרמים (גר׳)</string>
+    <string name="settings_macro_mode_percent">אחוזים (%)</string>
+    <string name="settings_protein_pct_label">חלבון (%)</string>
+    <string name="settings_carbs_pct_label">פחמימות (%)</string>
+    <string name="settings_fat_pct_label">שומן (%)</string>
+    <string name="settings_macro_preview_pct">%d%%</string>
+    <string name="settings_macro_preview_grams">= %d גר׳</string>
+    <string name="settings_macro_pct_total_ok">סה״כ: 100%</string>
+    <string name="settings_macro_pct_total_left">סה״כ: %1$d%% (נותרו %2$d%%)</string>
+    <string name="settings_macro_pct_total_over">סה״כ: %1$d%% (חריגה של %2$d%%)</string>
+    <string name="settings_macro_kcal_total_ok">\u2066%1$d / %2$d\u2069 קק״ל (%3$d%%)</string>
+    <string name="settings_macro_kcal_total_left">\u2066%1$d / %2$d\u2069 קק״ל (%3$d%% \u00B7 נותרו %4$d קק״ל)</string>
+    <string name="settings_macro_kcal_total_over">\u2066%1$d / %2$d\u2069 קק״ל (%3$d%% \u00B7 חריגה של %4$d קק״ל)</string>
+    <string name="settings_macro_need_budget">הזן שריפה בסיסית תחילה כדי להתאים את המאקרו לתקציב הקלוריות שלך.</string>
+    <string name="settings_advanced_activity_split">מתקדם: חלוקת מאקרו לפעילות</string>
+    <string name="settings_activity_split_default_summary">ברירת מחדל: ח %1$d%% \u00B7 פ %2$d%% \u00B7 ש %3$d%% (החלבון נשאר קבוע)</string>
+    <string name="settings_activity_split_customize">התאמה אישית של חלוקת קלוריות פעילות</string>
+    <string name="settings_activity_split_hint">קובע כיצד קלוריות מפעילויות מתועדות מתחלקות בין יעדי המאקרו היומיים שלך (חייב להסתכם ב-100%).</string>
+    <string name="settings_p_pct_short">ח (%)</string>
+    <string name="settings_c_pct_short">פ (%)</string>
+    <string name="settings_f_pct_short">ש (%)</string>
     <string name="settings_baseline_burn_label">שריפה בסיסית (משוערת)</string>
     <string name="settings_baseline_burn_field">שריפה בסיסית משוערת (קק״ל)</string>
     <string name="settings_baseline_burn_hint">שריפה יומית משוערת ללא אימונים מתועדים (BMR + תנועה יומיומית).</string>
@@ -647,6 +674,7 @@
     <string name="vm_checking_key">בודק מפתח API...</string>
     <string name="vm_error_decrypt_key">לא ניתן לפענח את המפתח השמור.</string>
     <string name="vm_profile_saved">הפרופיל נשמר.</string>
+    <string name="vm_ai_notes_saved">הערות ה-AI נשמרו.</string>
     <string name="vm_auto_targets_disabled">היעדים האוטומטיים הושבתו. ניתן לערוך יעדים ידנית.</string>
     <string name="vm_add_missing_targets">הוסף %s כדי לחשב יעדים אוטומטיים.</string>
     <string name="vm_ai_targets_updated">יעדי ה-AI היומיים עודכנו.</string>
@@ -776,7 +804,7 @@
 
     <string name="help_topic7_title">7. יעדים יומיים ויעדי AI אוטומטיים</string>
     <string name="help_topic7_summary">הגדר שריפה בסיסית משוערת, יעד גירעון יומי ומאקרו ידנית או באמצעות AI.</string>
-    <string name="help_topic7_body">בהגדרות \u2190 הגדרות משתמש \u2190 יעדי תזונה יומיים, הגדר את מאזן האנרגיה היומי שלך:\n\n\u2022 שריפה בסיסית משוערת: זוהי הערכה (לא יעד) המשלבת את קצב חילוף החומרים במנוחה (BMR) ותנועה יומיומית שאינה אימון (NEAT + TEF, כגון הליכה ועיכול מזון), ואינה כוללת כלל אימונים יזומים שאתה מתעד בנפרד.\n\u2022 יעד גירעון יומי: הגדר את הגירעון הקלורי היומי הרצוי (הזן 0 לשמירת משקל). אימונים מתועדים מתווספים אוטומטית לתקציב הקלוריות היומי מעל בסיס פחות גירעון.\n\u2022 יעדים אוטומטיים (AI): סמן יעדים אוטומטיים כדי לאפשר לספק ה-AI הפעיל שלך להעריך את השריפה הבסיסית, יעד הגירעון היומי (0 כשאתה במשקל היעד או מתחתיו, או כשלא הוגדר משקל יעד) ויעדי המאקרו מתוך המשקל, הגובה, הגיל, המין, הפעילות השגרתית היומיומית ומשקל היעד.\n\u2022 תיעוד היסטורי: עדכון יעדים היום לעולם אינו משנה ימים קודמים: כל תאריך עבר שומר על היעדים ולוח הזמנים לצום שהיו פעילים באותו יום.</string>
+    <string name="help_topic7_body" formatted="false">בהגדרות \u2190 הגדרות משתמש \u2190 יעדי תזונה יומיים, הגדר את מאזן האנרגיה היומי והמאקרו הדינמיים שלך:\n\n\u2022 שריפה בסיסית משוערת: זוהי הערכה (לא יעד) המשלבת את קצב חילוף החומרים במנוחה (BMR) ותנועה יומיומית שאינה אימון (NEAT + TEF, כגון הליכה ועיכול מזון), ואינה כוללת כלל אימונים יזומים שאתה מתעד בנפרד.\n\u2022 יעד גירעון יומי: הגדר את הגירעון הקלורי היומי הרצוי (הזן 0 לשמירת משקל). אימונים מתועדים מתווספים אוטומטית לתקציב הקלוריות היומי מעל בסיס פחות גירעון.\n\u2022 יעדי מאקרו דינמיים: יעדי המאקרו מתעדכנים אוטומטית בהתאם לפעילויות המתועדות שלך כך שחלבון, פחמימות ושומן יתאימו תמיד לתקציב הקלוריות היומי הפעיל. כברירת מחדל, החלבון נשאר קבוע לפי משקל הגוף בעוד שקלוריות אימון נוספות מתחלקות בין פחמימות לשומן (או לפי החלוקה המותאמת אישית / הערות התזונה ל-AI).\n\u2022 יעדים אוטומטיים (AI) והערות: סמן יעדים אוטומטיים כדי לאפשר לספק ה-AI הפעיל שלך להעריך את השריפה הבסיסית, יעד הגירעון היומי (0 כשאתה במשקל היעד או מתחתיו, או כשלא הוגדר משקל יעד), אחוזי מאקרו ליום מנוחה וחלוקת מאקרו לפעילות מתוך פרופיל הגוף שלך. ניתן גם להוסיף הקשר נוסף ל-AI (כגון קטו, דל פחמימות, צמחוני או אימוני כוח) שנכלל בכל חישוב אוטומטי.\n\u2022 יעדים ידניים (גרמים או אחוזים): בטל את הסימון של יעדים אוטומטיים כדי לערוך יעדים ידנית. עבור בין גרמים (גר׳) לאחוזים (%) תוך צפייה בהמרות חיות בין גרמים לאחוזים, ודא שהמאקרו תואמים לתקציב הקלוריות שלך (בטווח סטייה של 1% לעיגול במצב גרמים, או 100% מדויק במצב אחוזים), ובאפשרותך להרחיב את מתקדם: חלוקת מאקרו לפעילות כדי להתאים כיצד קלוריות מאימונים מתועדים מתווספות לכל מאקרו.\n\u2022 תיעוד היסטורי: עדכון יעדים היום לעולם אינו משנה ימים קודמים: כל תאריך עבר שומר על היעדים ולוח הזמנים לצום שהיו פעילים באותו יום.</string>
 
     <string name="help_topic8_title">8. טיימר OMAD, חלונות צום ותזכורות</string>
     <string name="help_topic8_summary">הגדר שעת ארוחת OMAD, חלונות אכילה והתראות שקילה.</string>

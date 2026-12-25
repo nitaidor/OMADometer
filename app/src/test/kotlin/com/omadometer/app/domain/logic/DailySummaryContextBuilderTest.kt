@@ -185,6 +185,15 @@ class DailySummaryContextBuilderTest {
         val targetSummary = root["target_day_summary"]!!.jsonObject
         assertEquals(23.0, targetSummary["fast_hours_before_first_meal"]!!.jsonPrimitive.double, 0.01)
         assertEquals("dynamic_energy_balance", targetSummary["targets"]!!.jsonObject["model"]!!.jsonPrimitive.content)
+        assertEquals(1950.0, targetSummary["targets"]!!.jsonObject["calorie_budget_kcal"]!!.jsonPrimitive.double, 0.01)
+        // With 350 kcal activity & default 0% protein split (rest-day C=150g->600 kcal, F=60g->540 kcal => 53% C / 47% F):
+        // Protein stays 150g, Carbs = round(150 + 350*0.53/4) = 196g, Fat = round(60 + 350*0.47/9) = 78g
+        assertEquals(150, targetSummary["targets"]!!.jsonObject["protein_g"]!!.jsonPrimitive.int)
+        assertEquals(196, targetSummary["targets"]!!.jsonObject["carbs_g"]!!.jsonPrimitive.int)
+        assertEquals(78, targetSummary["targets"]!!.jsonObject["fat_g"]!!.jsonPrimitive.int)
+        assertEquals(150, targetSummary["targets"]!!.jsonObject["rest_day_protein_g"]!!.jsonPrimitive.int)
+        assertEquals(150, targetSummary["targets"]!!.jsonObject["rest_day_carbs_g"]!!.jsonPrimitive.int)
+        assertEquals(60, targetSummary["targets"]!!.jsonObject["rest_day_fat_g"]!!.jsonPrimitive.int)
         assertEquals(1600.0, targetSummary["totals"]!!.jsonObject["calories_eaten"]!!.jsonPrimitive.double, 0.01)
         assertEquals(350.0, targetSummary["totals"]!!.jsonObject["activity_burned_kcal"]!!.jsonPrimitive.double, 0.01)
         assertEquals(2450.0, targetSummary["totals"]!!.jsonObject["total_daily_burn_kcal"]!!.jsonPrimitive.double, 0.01)
@@ -192,12 +201,18 @@ class DailySummaryContextBuilderTest {
         assertEquals(850.0, targetSummary["totals"]!!.jsonObject["actual_deficit_kcal"]!!.jsonPrimitive.double, 0.01)
         assertEquals(-350.0, targetSummary["target_deltas"]!!.jsonObject["calories_vs_budget_diff"]!!.jsonPrimitive.double, 0.01)
         assertEquals(350.0, targetSummary["target_deltas"]!!.jsonObject["deficit_vs_target_diff"]!!.jsonPrimitive.double, 0.01)
+        assertEquals(-10.0, targetSummary["target_deltas"]!!.jsonObject["protein_g_diff"]!!.jsonPrimitive.double, 0.01)
+        assertEquals(-96.0, targetSummary["target_deltas"]!!.jsonObject["carbs_g_diff"]!!.jsonPrimitive.double, 0.01)
+        assertEquals(-18.0, targetSummary["target_deltas"]!!.jsonObject["fat_g_diff"]!!.jsonPrimitive.double, 0.01)
         assertTrue(targetSummary["eating_window_adherence"]!!.jsonPrimitive.content.contains("inside eating window"))
 
-        // Mixed 7-day window: older day preserves legacy_static without fabricating deficit
+        // Mixed 7-day window: older day preserves legacy_static without fabricating deficit or scaling macros
         val days = root["seven_day_context"]!!.jsonObject["days"]!!.jsonArray
         val legacyDay = days.first { it.jsonObject["date"]!!.jsonPrimitive.content == "2026-12-09" }.jsonObject
         assertEquals("legacy_static", legacyDay["targets"]!!.jsonObject["model"]!!.jsonPrimitive.content)
+        assertEquals(140, legacyDay["targets"]!!.jsonObject["protein_g"]!!.jsonPrimitive.int)
+        assertEquals(160, legacyDay["targets"]!!.jsonObject["carbs_g"]!!.jsonPrimitive.int)
+        assertEquals(55, legacyDay["targets"]!!.jsonObject["fat_g"]!!.jsonPrimitive.int)
         assertFalse(legacyDay["totals"]!!.jsonObject.containsKey("actual_deficit_kcal"))
 
         val weighInHistory = root["weigh_in_history_up_to_target"]!!.jsonArray

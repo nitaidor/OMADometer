@@ -106,6 +106,7 @@ private class FakeFoodAiClient : FoodAiClient {
         currentWeightKg: Double,
         desiredWeightKg: Double?,
         activityLevel: com.omadometer.app.domain.model.ActivityLevel,
+        userNotes: String?,
         provider: AiProvider
     ) = AutoTargetsDto(
         restingCalories = 2350,

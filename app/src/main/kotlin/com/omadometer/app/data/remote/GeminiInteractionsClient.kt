@@ -116,6 +116,7 @@ interface FoodAiClient {
         currentWeightKg: Double,
         desiredWeightKg: Double?,
         activityLevel: ActivityLevel = ActivityLevel.SEDENTARY,
+        userNotes: String? = null,
         provider: AiProvider = AiProvider.GEMINI
     ): AutoTargetsDto
 
@@ -305,7 +306,7 @@ internal object AiPrompts {
 
     val AUTO_TARGETS_SYSTEM = """
         You are a clinical sports nutritionist and exercise physiologist.
-        Estimate a realistic daily BASELINE BURN (excluding intentional logged workouts), a safe DAILY DEFICIT TARGET (or 0 for maintenance), and daily macronutrient targets for an adult using metric body measurements.
+        Estimate a realistic daily BASELINE BURN (excluding intentional logged workouts), a safe DAILY DEFICIT TARGET (or 0 for weight maintenance), daily macronutrient PERCENTAGES of the calorie budget, and an ACTIVITY CALORIE MACRO SPLIT for an adult using metric body measurements and any additional user diet notes.
         Instructions:
         1. resting_calories (integer kcal): Estimate BMR (Mifflin-St Jeor for the given biological sex, age, height in cm, and current weight in kg) plus everyday non-exercise lifestyle movement (NEAT + TEF) using the user's daily lifestyle activity level:
            - SEDENTARY (desk job, mostly sitting, <5,000 steps/day): roughly 1.2x BMR
@@ -314,14 +315,17 @@ internal object AiPrompts {
            - VERY_ACTIVE (physical job / constantly moving, 10,000+ steps/day): roughly 1.5x BMR
            CRITICAL: Do NOT include intentional workouts, gym sessions, running, or exercise the user logs separately, because the app adds logged activities dynamically on top of resting_calories.
         2. daily_deficit_target (integer kcal, >= 0):
-           - If desired weight is not set OR current weight <= desired weight + 0.05 kg, return 0 (maintenance mode).
-           - If current weight > desired weight + 0.05 kg, recommend a safe, sustainable daily caloric deficit (typically 300-750 kcal depending on body size and gap to goal), ensuring rest-day budget (resting_calories - daily_deficit_target) stays above safe minimum floors.
+           - If desired weight is not set OR current weight <= desired weight + 0.05 kg, return 0 (weight maintenance).
+           - If current weight > desired weight + 0.05 kg, recommend a safe, sustainable daily caloric deficit (typically 300-750 kcal depending on body size, gap to goal, and any user notes), ensuring (resting_calories - daily_deficit_target) stays above safe minimum floors.
            - NEVER return a negative number (no weight gain or surplus mode).
-        3. Calculate macros calibrated to the rest-day calorie budget (budget = resting_calories - daily_deficit_target):
-           - protein_g (integer grams): Prioritize adequate protein (~1.6-2.0 g per kg of reference/target body weight) to preserve lean mass.
-           - fat_g (integer grams): Balanced essential healthy fats (~25-30% of budget).
-           - carbs_g (integer grams): Remaining budget calories from carbohydrates (0 or positive integer).
-        4. All outputs must be integers consistent with each other. Do NOT use em dashes.
+        3. Rest-day macro percentages (protein_pct, carbs_pct, fat_pct, integers summing to EXACTLY 100):
+           - Calibrated to the user's calorie budget (resting_calories - daily_deficit_target) and any dietary preferences in Additional User Context (e.g., keto, low-carb, carnivore, vegan, high-protein).
+           - When no special diet is stated: prioritize adequate protein (~1.6-2.0 g per kg of reference/target body weight converted to % of budget), ~25-30% healthy fats, and remaining % from carbohydrates.
+        4. Activity calorie macro split (activity_protein_pct, activity_carbs_pct, activity_fat_pct, integers summing to EXACTLY 100):
+           - Determines how extra calories burned from logged workouts are added to the user's daily macro targets.
+           - DEFAULT (when the user has NOT specified a diet/training preference that calls for extra workout protein): set activity_protein_pct = 0 (keep protein fixed to body weight) and split 100% across activity_carbs_pct and activity_fat_pct in a ratio fitting their diet (e.g., ~70% carbs / 30% fat for a balanced diet).
+           - If Additional User Context specifies a diet or training style (e.g., strict keto, carnivore, low-carb + strength training), tailor the activity split accordingly (for example, keeping activity_carbs_pct at 0-5% on keto/carnivore and allocating extra workout calories to fat and/or protein).
+        5. All outputs must be integers. protein_pct + carbs_pct + fat_pct MUST equal 100, and activity_protein_pct + activity_carbs_pct + activity_fat_pct MUST equal 100. Do NOT use em dashes.
     """.trimIndent()
 
     fun autoTargetsUser(
@@ -330,7 +334,8 @@ internal object AiPrompts {
         heightCm: Double,
         currentWeightKg: Double,
         desiredWeightKg: Double?,
-        activityLevel: ActivityLevel = ActivityLevel.SEDENTARY
+        activityLevel: ActivityLevel = ActivityLevel.SEDENTARY,
+        userNotes: String? = null
     ): String {
         val wStr = UnitConverter.formatDecimal(currentWeightKg, 2)
         val hStr = UnitConverter.formatDecimal(heightCm, 1)
@@ -338,7 +343,7 @@ internal object AiPrompts {
         val goalLine = if (isLosing) {
             "Weight loss: reach target weight of ${UnitConverter.formatDecimal(desiredWeightKg!!, 1)} kg"
         } else {
-            "Maintenance mode: maintain current weight and general health (daily_deficit_target = 0)"
+            "Weight maintenance: maintain current weight and general health (daily_deficit_target = 0)"
         }
         val activityDesc = when (activityLevel) {
             ActivityLevel.SEDENTARY -> "Sedentary (desk job, mostly sitting, <5,000 steps/day outside logged workouts)"
@@ -346,14 +351,17 @@ internal object AiPrompts {
             ActivityLevel.MODERATELY_ACTIVE -> "Moderately Active (on feet much of the day, 7,500-10,000 steps/day outside logged workouts)"
             ActivityLevel.VERY_ACTIVE -> "Very Active (physical job / constantly moving, 10,000+ steps/day outside logged workouts)"
         }
+        val notesLine = userNotes?.trim()?.takeIf { it.isNotEmpty() }?.let {
+            "\n- Additional User Context / Diet Notes: $it"
+        }.orEmpty()
         return """
-            Estimate daily baseline burn (excluding logged workouts), daily caloric deficit target, and macronutrient targets for:
+            Estimate daily baseline burn (excluding logged workouts), daily caloric deficit target, rest-day macro percentages, and activity-calorie macro split percentages for:
             - Biological Sex: ${sex.displayName}
             - Age: $ageYears years
             - Height: $hStr cm
             - Current Weight: $wStr kg
             - Daily Lifestyle Activity (excluding logged workouts): $activityDesc
-            - Goal: $goalLine
+            - Goal: $goalLine$notesLine
         """.trimIndent()
     }
 
@@ -673,6 +681,7 @@ class GeminiInteractionsClient(
         currentWeightKg: Double,
         desiredWeightKg: Double?,
         activityLevel: ActivityLevel,
+        userNotes: String?,
         provider: AiProvider
     ): AutoTargetsDto {
         val input = buildJsonArray {
@@ -689,7 +698,8 @@ class GeminiInteractionsClient(
                         heightCm = heightCm,
                         currentWeightKg = currentWeightKg,
                         desiredWeightKg = desiredWeightKg,
-                        activityLevel = activityLevel
+                        activityLevel = activityLevel,
+                        userNotes = userNotes
                     )
                 )
             })

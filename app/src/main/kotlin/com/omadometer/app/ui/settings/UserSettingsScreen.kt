@@ -38,6 +38,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Warning
@@ -93,6 +95,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omadometer.app.OmadApplication
 import com.omadometer.app.R
 import com.omadometer.app.data.repository.AutomaticTargetsManager
+import com.omadometer.app.domain.logic.EnergyBalanceCalculator
 import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.ActivityLevel
 import com.omadometer.app.domain.model.BiologicalSex
@@ -103,8 +106,15 @@ import com.omadometer.app.ui.components.OmadDatePickerDialog
 import com.omadometer.app.ui.components.OmadTimePickerDialog
 import com.omadometer.app.util.DateTimeFormatters
 import java.time.LocalDate
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 private val LEAD_MINUTE_OPTIONS = listOf(5, 10, 15, 30, 60)
+
+private enum class MacroInputMode {
+    GRAMS,
+    PERCENT
+}
 
 private enum class ActiveTimePickerTarget {
     OMAD_MEAL,
@@ -318,6 +328,20 @@ fun UserSettingsScreen(
     var proteinText by remember { mutableStateOf("") }
     var carbsText by remember { mutableStateOf("") }
     var fatText by remember { mutableStateOf("") }
+    var macroInputMode by remember { mutableStateOf(MacroInputMode.GRAMS) }
+    var proteinPctText by remember { mutableStateOf("") }
+    var carbsPctText by remember { mutableStateOf("") }
+    var fatPctText by remember { mutableStateOf("") }
+    var showAdvancedSplit by remember { mutableStateOf(false) }
+    var useCustomActivitySplit by remember { mutableStateOf(false) }
+    var actProteinPctText by remember { mutableStateOf("") }
+    var actCarbsPctText by remember { mutableStateOf("") }
+    var actFatPctText by remember { mutableStateOf("") }
+    var autoNotesDraft by remember { mutableStateOf("") }
+
+    LaunchedEffect(profile.autoTargetsNotes) {
+        autoNotesDraft = profile.autoTargetsNotes.orEmpty()
+    }
 
     val hasAnyTargetData = settings.targets.restingCalories != null ||
         settings.targets.dailyDeficitTarget != null ||
@@ -341,6 +365,38 @@ fun UserSettingsScreen(
         proteinText = settings.targets.proteinGrams?.toString().orEmpty()
         carbsText = settings.targets.carbsGrams?.toString().orEmpty()
         fatText = settings.targets.fatGrams?.toString().orEmpty()
+        val pcts = EnergyBalanceCalculator.restDayMacroPercentages(
+            settings.targets.proteinGrams,
+            settings.targets.carbsGrams,
+            settings.targets.fatGrams
+        )
+        if (pcts != null) {
+            proteinPctText = pcts.first.toString()
+            carbsPctText = pcts.second.toString()
+            fatPctText = pcts.third.toString()
+        } else {
+            proteinPctText = ""
+            carbsPctText = ""
+            fatPctText = ""
+        }
+        val hasCustomSplit = settings.targets.activityProteinPct != null &&
+            settings.targets.activityCarbsPct != null &&
+            settings.targets.activityFatPct != null
+        useCustomActivitySplit = hasCustomSplit
+        if (hasCustomSplit) {
+            actProteinPctText = settings.targets.activityProteinPct.toString()
+            actCarbsPctText = settings.targets.activityCarbsPct.toString()
+            actFatPctText = settings.targets.activityFatPct.toString()
+        } else {
+            val defSplit = EnergyBalanceCalculator.defaultActivityMacroSplit(
+                settings.targets.proteinGrams,
+                settings.targets.carbsGrams,
+                settings.targets.fatGrams
+            )
+            actProteinPctText = defSplit.first.toString()
+            actCarbsPctText = defSplit.second.toString()
+            actFatPctText = defSplit.third.toString()
+        }
     }
 
     LaunchedEffect(settings.targets) {
@@ -731,7 +787,55 @@ fun UserSettingsScreen(
                         )
                     }
 
+                    if (isAuto) {
+                        val savedNotesNorm = profile.autoTargetsNotes?.trim().orEmpty()
+                        val notesChanged = autoNotesDraft.trim() != savedNotesNorm
+                        OutlinedTextField(
+                            value = autoNotesDraft,
+                            onValueChange = { if (it.length <= 400) autoNotesDraft = it },
+                            label = { Text(stringResource(R.string.settings_auto_notes_label)) },
+                            placeholder = { Text(stringResource(R.string.settings_auto_notes_placeholder)) },
+                            minLines = 2,
+                            maxLines = 4,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .bringIntoViewAboveIme()
+                        )
+                        if (notesChanged) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                TextButton(
+                                    onClick = { autoNotesDraft = savedNotesNorm },
+                                    enabled = !state.isAutoTargetsCalculating
+                                ) {
+                                    Text(stringResource(R.string.action_cancel))
+                                }
+                                Button(
+                                    onClick = { viewModel.updateAutoTargetsNotes(autoNotesDraft) },
+                                    enabled = !state.isAutoTargetsCalculating,
+                                    shape = RoundedCornerShape(12.dp),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                                    modifier = Modifier.heightIn(min = 38.dp)
+                                ) {
+                                    Text(stringResource(R.string.settings_auto_notes_save))
+                                }
+                            }
+                        }
+                    }
+
                     if (isAuto || !isEditingTargets) {
+                        val restPcts = EnergyBalanceCalculator.restDayMacroPercentages(
+                            settings.targets.proteinGrams,
+                            settings.targets.carbsGrams,
+                            settings.targets.fatGrams
+                        )
+                        val hasAnyMacro = settings.targets.proteinGrams != null ||
+                            settings.targets.carbsGrams != null ||
+                            settings.targets.fatGrams != null
                         Surface(
                             shape = RoundedCornerShape(14.dp),
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
@@ -757,22 +861,41 @@ fun UserSettingsScreen(
                                 )
                                 ProfileReadOnlyRow(
                                     label = stringResource(R.string.metric_protein),
-                                    value = settings.targets.proteinGrams?.let {
-                                        stringResource(R.string.metric_grams_value, it.toString())
+                                    value = settings.targets.proteinGrams?.let { g ->
+                                        if (restPcts != null) {
+                                            stringResource(R.string.settings_macro_grams_pct, g, restPcts.first)
+                                        } else {
+                                            stringResource(R.string.metric_grams_value, g.toString())
+                                        }
                                     } ?: notSetLabel
                                 )
                                 ProfileReadOnlyRow(
                                     label = stringResource(R.string.metric_carbs),
-                                    value = settings.targets.carbsGrams?.let {
-                                        stringResource(R.string.metric_grams_value, it.toString())
+                                    value = settings.targets.carbsGrams?.let { g ->
+                                        if (restPcts != null) {
+                                            stringResource(R.string.settings_macro_grams_pct, g, restPcts.second)
+                                        } else {
+                                            stringResource(R.string.metric_grams_value, g.toString())
+                                        }
                                     } ?: notSetLabel
                                 )
                                 ProfileReadOnlyRow(
                                     label = stringResource(R.string.metric_fat),
-                                    value = settings.targets.fatGrams?.let {
-                                        stringResource(R.string.metric_grams_value, it.toString())
+                                    value = settings.targets.fatGrams?.let { g ->
+                                        if (restPcts != null) {
+                                            stringResource(R.string.settings_macro_grams_pct, g, restPcts.third)
+                                        } else {
+                                            stringResource(R.string.metric_grams_value, g.toString())
+                                        }
                                     } ?: notSetLabel
                                 )
+                                if (settings.targets.hasDynamicEnergyModel && hasAnyMacro) {
+                                    val (actP, actC, actF) = EnergyBalanceCalculator.resolveEffectiveActivitySplit(settings.targets)
+                                    ProfileReadOnlyRow(
+                                        label = stringResource(R.string.settings_activity_split_label),
+                                        value = stringResource(R.string.settings_activity_split_value, actP, actC, actF)
+                                    )
+                                }
 
                                 if (!isAuto) {
                                     Spacer(modifier = Modifier.height(4.dp))
@@ -798,6 +921,10 @@ fun UserSettingsScreen(
                             }
                         }
                     } else {
+                        val parsedResting = restingText.toIntOrNull()?.takeIf { it > 0 }
+                        val parsedDeficit = deficitText.toIntOrNull()?.coerceAtLeast(0)
+                        val restDayBudget = parsedResting?.let { (it - (parsedDeficit ?: 0)).coerceAtLeast(1) }
+
                         Text(
                             text = stringResource(R.string.settings_targets_hint),
                             style = MaterialTheme.typography.bodySmall,
@@ -827,28 +954,403 @@ fun UserSettingsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            TargetNumberField(
-                                value = proteinText,
-                                onValueChange = { proteinText = it.filter(Char::isDigit) },
-                                label = stringResource(R.string.saved_chart_protein_label),
-                                modifier = Modifier.weight(1f)
+                        val modeOptions = listOf(MacroInputMode.GRAMS, MacroInputMode.PERCENT)
+                        DirectionalSingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                            modeOptions.forEachIndexed { idx, mode ->
+                                SegmentedButton(
+                                    selected = macroInputMode == mode,
+                                    onClick = {
+                                        if (macroInputMode != mode) {
+                                            if (mode == MacroInputMode.PERCENT) {
+                                                val anyG = proteinText.isNotBlank() || carbsText.isNotBlank() || fatText.isNotBlank()
+                                                if (anyG) {
+                                                    val pG = proteinText.toIntOrNull() ?: 0
+                                                    val cG = carbsText.toIntOrNull() ?: 0
+                                                    val fG = fatText.toIntOrNull() ?: 0
+                                                    val pcts = EnergyBalanceCalculator.restDayMacroPercentages(pG, cG, fG)
+                                                    if (pcts != null) {
+                                                        proteinPctText = pcts.first.toString()
+                                                        carbsPctText = pcts.second.toString()
+                                                        fatPctText = pcts.third.toString()
+                                                    }
+                                                } else {
+                                                    proteinPctText = ""
+                                                    carbsPctText = ""
+                                                    fatPctText = ""
+                                                }
+                                            } else {
+                                                val anyP = proteinPctText.isNotBlank() || carbsPctText.isNotBlank() || fatPctText.isNotBlank()
+                                                if (anyP && restDayBudget != null) {
+                                                    val pP = proteinPctText.toIntOrNull() ?: 0
+                                                    val cP = carbsPctText.toIntOrNull() ?: 0
+                                                    val fP = fatPctText.toIntOrNull() ?: 0
+                                                    proteinText = ((restDayBudget * pP / 100.0) / 4.0).roundToInt().toString()
+                                                    carbsText = ((restDayBudget * cP / 100.0) / 4.0).roundToInt().toString()
+                                                    fatText = ((restDayBudget * fP / 100.0) / 9.0).roundToInt().toString()
+                                                } else if (!anyP) {
+                                                    proteinText = ""
+                                                    carbsText = ""
+                                                    fatText = ""
+                                                }
+                                            }
+                                            macroInputMode = mode
+                                        }
+                                    },
+                                    icon = {},
+                                    shape = SegmentedButtonDefaults.itemShape(idx, modeOptions.size)
+                                ) {
+                                    AutoFitSegmentedLabel(
+                                        text = stringResource(
+                                            when (mode) {
+                                                MacroInputMode.GRAMS -> R.string.settings_macro_mode_grams
+                                                MacroInputMode.PERCENT -> R.string.settings_macro_mode_percent
+                                            }
+                                        )
+                                    )
+                                }
+                            }
+                        }
+
+                        val hasAnyMacroInput = if (macroInputMode == MacroInputMode.GRAMS) {
+                            proteinText.isNotBlank() || carbsText.isNotBlank() || fatText.isNotBlank()
+                        } else {
+                            proteinPctText.isNotBlank() || carbsPctText.isNotBlank() || fatPctText.isNotBlank()
+                        }
+
+                        if (macroInputMode == MacroInputMode.GRAMS) {
+                            val pG = proteinText.toIntOrNull() ?: 0
+                            val cG = carbsText.toIntOrNull() ?: 0
+                            val fG = fatText.toIntOrNull() ?: 0
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    TargetNumberField(
+                                        value = proteinText,
+                                        onValueChange = { proteinText = it.filter(Char::isDigit) },
+                                        label = stringResource(R.string.saved_chart_protein_label),
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    if (restDayBudget != null && hasAnyMacroInput) {
+                                        val pct = ((pG * 4.0 / restDayBudget) * 100.0).roundToInt()
+                                        Text(
+                                            text = stringResource(R.string.settings_macro_preview_pct, pct),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(start = 4.dp)
+                                        )
+                                    }
+                                }
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    TargetNumberField(
+                                        value = carbsText,
+                                        onValueChange = { carbsText = it.filter(Char::isDigit) },
+                                        label = stringResource(R.string.saved_chart_carbs_label),
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    if (restDayBudget != null && hasAnyMacroInput) {
+                                        val pct = ((cG * 4.0 / restDayBudget) * 100.0).roundToInt()
+                                        Text(
+                                            text = stringResource(R.string.settings_macro_preview_pct, pct),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(start = 4.dp)
+                                        )
+                                    }
+                                }
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    TargetNumberField(
+                                        value = fatText,
+                                        onValueChange = { fatText = it.filter(Char::isDigit) },
+                                        label = stringResource(R.string.saved_chart_fat_label),
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    if (restDayBudget != null && hasAnyMacroInput) {
+                                        val pct = ((fG * 9.0 / restDayBudget) * 100.0).roundToInt()
+                                        Text(
+                                            text = stringResource(R.string.settings_macro_preview_pct, pct),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(start = 4.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        } else {
+                            val pP = proteinPctText.toIntOrNull() ?: 0
+                            val cP = carbsPctText.toIntOrNull() ?: 0
+                            val fP = fatPctText.toIntOrNull() ?: 0
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    TargetNumberField(
+                                        value = proteinPctText,
+                                        onValueChange = { proteinPctText = it.filter(Char::isDigit).take(3) },
+                                        label = stringResource(R.string.settings_protein_pct_label),
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    if (restDayBudget != null && hasAnyMacroInput) {
+                                        val g = ((restDayBudget * pP / 100.0) / 4.0).roundToInt()
+                                        Text(
+                                            text = stringResource(R.string.settings_macro_preview_grams, g),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(start = 4.dp)
+                                        )
+                                    }
+                                }
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    TargetNumberField(
+                                        value = carbsPctText,
+                                        onValueChange = { carbsPctText = it.filter(Char::isDigit).take(3) },
+                                        label = stringResource(R.string.settings_carbs_pct_label),
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    if (restDayBudget != null && hasAnyMacroInput) {
+                                        val g = ((restDayBudget * cP / 100.0) / 4.0).roundToInt()
+                                        Text(
+                                            text = stringResource(R.string.settings_macro_preview_grams, g),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(start = 4.dp)
+                                        )
+                                    }
+                                }
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    TargetNumberField(
+                                        value = fatPctText,
+                                        onValueChange = { fatPctText = it.filter(Char::isDigit).take(3) },
+                                        label = stringResource(R.string.settings_fat_pct_label),
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    if (restDayBudget != null && hasAnyMacroInput) {
+                                        val g = ((restDayBudget * fP / 100.0) / 9.0).roundToInt()
+                                        Text(
+                                            text = stringResource(R.string.settings_macro_preview_grams, g),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(start = 4.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        val macrosValid: Boolean = if (!hasAnyMacroInput) {
+                            true
+                        } else if (restDayBudget == null) {
+                            Text(
+                                text = stringResource(R.string.settings_macro_need_budget),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
                             )
-                            TargetNumberField(
-                                value = carbsText,
-                                onValueChange = { carbsText = it.filter(Char::isDigit) },
-                                label = stringResource(R.string.saved_chart_carbs_label),
-                                modifier = Modifier.weight(1f)
+                            false
+                        } else if (macroInputMode == MacroInputMode.PERCENT) {
+                            val sumPct = (proteinPctText.toIntOrNull() ?: 0) +
+                                (carbsPctText.toIntOrNull() ?: 0) +
+                                (fatPctText.toIntOrNull() ?: 0)
+                            val ok = sumPct == 100
+                            val statusText = when {
+                                ok -> stringResource(R.string.settings_macro_pct_total_ok)
+                                sumPct < 100 -> stringResource(R.string.settings_macro_pct_total_left, sumPct, 100 - sumPct)
+                                else -> stringResource(R.string.settings_macro_pct_total_over, sumPct, sumPct - 100)
+                            }
+                            Text(
+                                text = statusText,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Medium,
+                                color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
                             )
-                            TargetNumberField(
-                                value = fatText,
-                                onValueChange = { fatText = it.filter(Char::isDigit) },
-                                label = stringResource(R.string.saved_chart_fat_label),
-                                modifier = Modifier.weight(1f)
+                            ok
+                        } else {
+                            val validation = EnergyBalanceCalculator.validateManualMacroGrams(
+                                restDayBudgetKcal = restDayBudget,
+                                proteinGrams = proteinText.toIntOrNull() ?: 0,
+                                carbsGrams = carbsText.toIntOrNull() ?: 0,
+                                fatGrams = fatText.toIntOrNull() ?: 0
                             )
+                            val statusText = when {
+                                validation.isValid -> stringResource(
+                                    R.string.settings_macro_kcal_total_ok,
+                                    validation.macroCalories,
+                                    validation.budgetCalories,
+                                    validation.percentOfBudget
+                                )
+                                validation.diffCalories < 0 -> stringResource(
+                                    R.string.settings_macro_kcal_total_left,
+                                    validation.macroCalories,
+                                    validation.budgetCalories,
+                                    validation.percentOfBudget,
+                                    abs(validation.diffCalories)
+                                )
+                                else -> stringResource(
+                                    R.string.settings_macro_kcal_total_over,
+                                    validation.macroCalories,
+                                    validation.budgetCalories,
+                                    validation.percentOfBudget,
+                                    validation.diffCalories
+                                )
+                            }
+                            Text(
+                                text = statusText,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Medium,
+                                color = if (validation.isValid) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                            )
+                            validation.isValid
+                        }
+
+                        // Resolve draft macro grams for smart activity split preview
+                        val previewP: Int? = if (!hasAnyMacroInput) {
+                            null
+                        } else if (macroInputMode == MacroInputMode.GRAMS) {
+                            proteinText.toIntOrNull() ?: 0
+                        } else {
+                            restDayBudget?.let { ((it * (proteinPctText.toIntOrNull() ?: 0) / 100.0) / 4.0).roundToInt() }
+                        }
+                        val previewC: Int? = if (!hasAnyMacroInput) {
+                            null
+                        } else if (macroInputMode == MacroInputMode.GRAMS) {
+                            carbsText.toIntOrNull() ?: 0
+                        } else {
+                            restDayBudget?.let { ((it * (carbsPctText.toIntOrNull() ?: 0) / 100.0) / 4.0).roundToInt() }
+                        }
+                        val previewF: Int? = if (!hasAnyMacroInput) {
+                            null
+                        } else if (macroInputMode == MacroInputMode.GRAMS) {
+                            fatText.toIntOrNull() ?: 0
+                        } else {
+                            restDayBudget?.let { ((it * (fatPctText.toIntOrNull() ?: 0) / 100.0) / 9.0).roundToInt() }
+                        }
+                        val smartDefaultSplit = EnergyBalanceCalculator.defaultActivityMacroSplit(previewP, previewC, previewF)
+
+                        val actSplitSum = (actProteinPctText.toIntOrNull() ?: 0) +
+                            (actCarbsPctText.toIntOrNull() ?: 0) +
+                            (actFatPctText.toIntOrNull() ?: 0)
+                        val splitValid = !useCustomActivitySplit || !hasAnyMacroInput || actSplitSum == 100
+
+                        if (hasAnyMacroInput) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable { showAdvancedSplit = !showAdvancedSplit },
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.settings_advanced_activity_split),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Icon(
+                                            imageVector = if (showAdvancedSplit) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+
+                                    if (showAdvancedSplit) {
+                                        Text(
+                                            text = stringResource(R.string.settings_activity_split_hint),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Text(
+                                            text = stringResource(
+                                                R.string.settings_activity_split_default_summary,
+                                                smartDefaultSplit.first,
+                                                smartDefaultSplit.second,
+                                                smartDefaultSplit.third
+                                            ),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clickable {
+                                                    val next = !useCustomActivitySplit
+                                                    useCustomActivitySplit = next
+                                                    if (next && actProteinPctText.isBlank() && actCarbsPctText.isBlank() && actFatPctText.isBlank()) {
+                                                        actProteinPctText = smartDefaultSplit.first.toString()
+                                                        actCarbsPctText = smartDefaultSplit.second.toString()
+                                                        actFatPctText = smartDefaultSplit.third.toString()
+                                                    }
+                                                },
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Checkbox(
+                                                checked = useCustomActivitySplit,
+                                                onCheckedChange = { checked ->
+                                                    useCustomActivitySplit = checked
+                                                    if (checked && actProteinPctText.isBlank() && actCarbsPctText.isBlank() && actFatPctText.isBlank()) {
+                                                        actProteinPctText = smartDefaultSplit.first.toString()
+                                                        actCarbsPctText = smartDefaultSplit.second.toString()
+                                                        actFatPctText = smartDefaultSplit.third.toString()
+                                                    }
+                                                }
+                                            )
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text(
+                                                text = stringResource(R.string.settings_activity_split_customize),
+                                                style = MaterialTheme.typography.bodyMedium
+                                            )
+                                        }
+
+                                        if (useCustomActivitySplit) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                TargetNumberField(
+                                                    value = actProteinPctText,
+                                                    onValueChange = { actProteinPctText = it.filter(Char::isDigit).take(3) },
+                                                    label = stringResource(R.string.settings_p_pct_short),
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                TargetNumberField(
+                                                    value = actCarbsPctText,
+                                                    onValueChange = { actCarbsPctText = it.filter(Char::isDigit).take(3) },
+                                                    label = stringResource(R.string.settings_c_pct_short),
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                TargetNumberField(
+                                                    value = actFatPctText,
+                                                    onValueChange = { actFatPctText = it.filter(Char::isDigit).take(3) },
+                                                    label = stringResource(R.string.settings_f_pct_short),
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                            }
+                                            val splitStatus = when {
+                                                actSplitSum == 100 -> stringResource(R.string.settings_macro_pct_total_ok)
+                                                actSplitSum < 100 -> stringResource(R.string.settings_macro_pct_total_left, actSplitSum, 100 - actSplitSum)
+                                                else -> stringResource(R.string.settings_macro_pct_total_over, actSplitSum, actSplitSum - 100)
+                                            }
+                                            Text(
+                                                text = splitStatus,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                fontWeight = FontWeight.Medium,
+                                                color = if (actSplitSum == 100) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         }
 
                         Row(
@@ -869,18 +1371,40 @@ fun UserSettingsScreen(
                                 }
                             }
                             Button(
+                                enabled = macrosValid && splitValid,
                                 onClick = {
-                                    val resting = restingText.toIntOrNull()?.takeIf { it > 0 }
-                                    val deficit = deficitText.toIntOrNull()?.coerceAtLeast(0)
-                                    val baseBudget = resting?.let { (it - (deficit ?: 0)).coerceAtLeast(1) }
+                                    val resting = parsedResting
+                                    val deficit = parsedDeficit
+                                    val baseBudget = restDayBudget
+                                    val finalMacros: Triple<Int?, Int?, Int?> = if (!hasAnyMacroInput) {
+                                        Triple(null, null, null)
+                                    } else if (macroInputMode == MacroInputMode.GRAMS) {
+                                        Triple(
+                                            proteinText.toIntOrNull() ?: 0,
+                                            carbsText.toIntOrNull() ?: 0,
+                                            fatText.toIntOrNull() ?: 0
+                                        )
+                                    } else {
+                                        val (pG, cG, fG) = EnergyBalanceCalculator.gramsFromPercentages(
+                                            budgetKcal = (baseBudget ?: 0).toDouble(),
+                                            proteinPct = proteinPctText.toIntOrNull() ?: 0,
+                                            carbsPct = carbsPctText.toIntOrNull() ?: 0,
+                                            fatPct = fatPctText.toIntOrNull() ?: 0
+                                        )
+                                        Triple(pG, cG, fG)
+                                    }
+                                    val saveCustomSplit = hasAnyMacroInput && useCustomActivitySplit && actSplitSum == 100
                                     val newTargets = NutritionTargets(
                                         calories = baseBudget,
-                                        proteinGrams = proteinText.toIntOrNull(),
-                                        carbsGrams = carbsText.toIntOrNull(),
-                                        fatGrams = fatText.toIntOrNull(),
+                                        proteinGrams = finalMacros.first,
+                                        carbsGrams = finalMacros.second,
+                                        fatGrams = finalMacros.third,
                                         caloriesBurned = null,
                                         restingCalories = resting,
-                                        dailyDeficitTarget = deficit
+                                        dailyDeficitTarget = deficit,
+                                        activityProteinPct = if (saveCustomSplit) (actProteinPctText.toIntOrNull() ?: 0) else null,
+                                        activityCarbsPct = if (saveCustomSplit) (actCarbsPctText.toIntOrNull() ?: 0) else null,
+                                        activityFatPct = if (saveCustomSplit) (actFatPctText.toIntOrNull() ?: 0) else null
                                     )
                                     viewModel.updateTargets(newTargets)
                                     val hasAnyNewTarget = newTargets.restingCalories != null ||
@@ -905,6 +1429,13 @@ fun UserSettingsScreen(
                                     proteinText = ""
                                     carbsText = ""
                                     fatText = ""
+                                    proteinPctText = ""
+                                    carbsPctText = ""
+                                    fatPctText = ""
+                                    useCustomActivitySplit = false
+                                    actProteinPctText = ""
+                                    actCarbsPctText = ""
+                                    actFatPctText = ""
                                     viewModel.updateTargets(NutritionTargets())
                                     isEditingTargets = true
                                 },

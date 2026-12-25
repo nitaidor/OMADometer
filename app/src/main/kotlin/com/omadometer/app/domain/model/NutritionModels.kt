@@ -213,7 +213,10 @@ data class NutritionTargets(
     val fatGrams: Int? = null,
     val caloriesBurned: Int? = null,
     val restingCalories: Int? = null,
-    val dailyDeficitTarget: Int? = null
+    val dailyDeficitTarget: Int? = null,
+    val activityProteinPct: Int? = null,
+    val activityCarbsPct: Int? = null,
+    val activityFatPct: Int? = null
 ) {
     val hasDynamicEnergyModel: Boolean
         get() = restingCalories != null && restingCalories > 0
@@ -243,7 +246,8 @@ data class UserProfileConfig(
     val sex: BiologicalSex? = null,
     val desiredWeightKg: Double? = null,
     val activityLevel: ActivityLevel? = null,
-    val automaticTargetsEnabled: Boolean = false
+    val automaticTargetsEnabled: Boolean = false,
+    val autoTargetsNotes: String? = null
 )
 
 data class OmadScheduleConfig(

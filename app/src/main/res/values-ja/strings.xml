@@ -529,6 +529,33 @@
     <string name="settings_auto_targets_missing">自動目標に不足している項目: %s。</string>
     <string name="settings_calculating_ai_targets">AI 目標を計算中...</string>
     <string name="settings_recalculate_now">再計算</string>
+    <string name="settings_auto_notes_label">AI への補足情報（任意）</string>
+    <string name="settings_auto_notes_placeholder">例: ケトジェニック、低糖質、ベジタリアン、筋トレ</string>
+    <string name="settings_auto_notes_save">保存して再計算</string>
+    <string name="settings_macro_grams_pct">%1$dg（%2$d%%）</string>
+    <string name="settings_activity_split_label">運動分の配分</string>
+    <string name="settings_activity_split_value">P %1$d%% \u00B7 C %2$d%% \u00B7 F %3$d%%</string>
+    <string name="settings_macro_mode_grams">グラム（g）</string>
+    <string name="settings_macro_mode_percent">パーセント（%）</string>
+    <string name="settings_protein_pct_label">タンパク質（%）</string>
+    <string name="settings_carbs_pct_label">炭水化物（%）</string>
+    <string name="settings_fat_pct_label">脂質（%）</string>
+    <string name="settings_macro_preview_pct">%d%%</string>
+    <string name="settings_macro_preview_grams">= %dg</string>
+    <string name="settings_macro_pct_total_ok">合計: 100%</string>
+    <string name="settings_macro_pct_total_left">合計: %1$d%%（残り %2$d%%）</string>
+    <string name="settings_macro_pct_total_over">合計: %1$d%%（%2$d%% 超過）</string>
+    <string name="settings_macro_kcal_total_ok">%1$d / %2$d kcal（%3$d%%）</string>
+    <string name="settings_macro_kcal_total_left">%1$d / %2$d kcal（%3$d%% \u00B7 残り %4$d kcal）</string>
+    <string name="settings_macro_kcal_total_over">%1$d / %2$d kcal（%3$d%% \u00B7 %4$d kcal 超過）</string>
+    <string name="settings_macro_need_budget">マクロをカロリー予算に合わせるには、先に基礎消費カロリーを入力してください。</string>
+    <string name="settings_advanced_activity_split">詳細設定: 運動分のマクロ配分</string>
+    <string name="settings_activity_split_default_summary">既定: P %1$d%% \u00B7 C %2$d%% \u00B7 F %3$d%%（タンパク質固定）</string>
+    <string name="settings_activity_split_customize">運動カロリーの配分をカスタマイズ</string>
+    <string name="settings_activity_split_hint">記録した運動の消費カロリーを1日のマクロ目標にどのように配分するかを設定します（合計100%）。</string>
+    <string name="settings_p_pct_short">P（%）</string>
+    <string name="settings_c_pct_short">C（%）</string>
+    <string name="settings_f_pct_short">F（%）</string>
     <string name="settings_baseline_burn_label">基礎消費（推定）</string>
     <string name="settings_baseline_burn_field">推定基礎消費カロリー（kcal）</string>
     <string name="settings_baseline_burn_hint">記録した運動を除く1日の推定消費量（基礎代謝 + 日常動作）。</string>
@@ -637,6 +664,7 @@
     <string name="vm_checking_key">API キーを確認中...</string>
     <string name="vm_error_decrypt_key">保存されたキーを復号できませんでした。</string>
     <string name="vm_profile_saved">プロフィールを保存しました。</string>
+    <string name="vm_ai_notes_saved">AI への補足情報を保存しました。</string>
     <string name="vm_auto_targets_disabled">自動目標を無効にしました。手動で目標を編集できます。</string>
     <string name="vm_add_missing_targets">自動目標を計算するには %s を追加してください。</string>
     <string name="vm_ai_targets_updated">AI の1日の目標を更新しました。</string>
@@ -766,7 +794,7 @@
 
     <string name="help_topic7_title">7. 1日の目標 &amp; 自動 AI 目標</string>
     <string name="help_topic7_summary">推定基礎消費、1日の減量幅目標、マクロ栄養素を手動または AI で設定。</string>
-    <string name="help_topic7_body">設定 \u2192 ユーザー設定 \u2192 1日の栄養目標 で1日のエネルギー収支を設定します:\n\n\u2022 推定基礎消費カロリー: 基礎代謝（BMR）と運動以外の日常活動（NEAT + TEF、歩行や消化など）を合わせた推定値（目標ではありません）で、別途記録する運動は含みません。\n\u2022 1日の減量幅目標: 希望する1日のカロリー不足量を設定します（体重維持は 0）。記録した運動は「基礎消費 - 目標」に自動で加算されます。\n\u2022 自動目標（AI）: 「自動目標」を有効にすると、体重、身長、年齢、性別、日常の活動レベル、目標体重をもとに、現在の AI プロバイダーが基礎消費、減量幅目標（目標達成時・未設定時は 0）、マクロ目標を推定します。\n\u2022 履歴スナップショット: 今日目標を更新しても過去の記録は変わりません。過去の日付にはそれぞれ当時有効だった目標と断食スケジュールが保持されます。</string>
+    <string name="help_topic7_body" formatted="false">設定 \u2192 ユーザー設定 \u2192 1日の栄養目標 で1日のエネルギー収支と動的マクロ目標を設定します:\n\n\u2022 推定基礎消費カロリー: 基礎代謝（BMR）と運動以外の日常活動（NEAT + TEF、歩行や消化など）を合わせた推定値（目標ではありません）で、別途記録する運動は含みません。\n\u2022 1日の減量幅目標: 希望する1日のカロリー不足量を設定します（体重維持は 0）。記録した運動は「基礎消費 - 目標」に自動で加算されます。\n\u2022 動的マクロ目標: マクロ目標は記録した運動に応じて自動的に調整され、タンパク質・炭水化物・脂質が常にその日の有効なカロリー予算と一致します。既定ではタンパク質を体重ベースで固定し、運動による追加カロリーを炭水化物と脂質に配分します（またはカスタム配分・AI 食事メモに従います）。\n\u2022 自動目標（AI）と補足情報: 「自動目標」を有効にすると、身体プロフィールをもとに現在の AI プロバイダーが基礎消費、減量幅目標（目標達成時・未設定時は 0）、休息日のマクロ比率、運動分のマクロ配分を推定します。任意の「AI への補足情報」（ケトジェニック、低糖質、ベジタリアン、筋トレなど）を追加すると、毎回自動計算に反映されます。\n\u2022 手動目標（グラムまたはパーセント）: 「自動目標」のチェックを外すと手動で編集できます。グラム（g）とパーセント（%）を切り替えながらリアルタイムの換算を確認し、マクロがカロリー予算と一致することを確認します（グラムモードでは1%の丸め誤差内、パーセントモードでは正確に100%）。必要に応じて「詳細設定: 運動分のマクロ配分」を開き、記録した運動カロリーを各マクロへどう配分するかカスタマイズできます。\n\u2022 履歴スナップショット: 今日目標を更新しても過去の記録は変わりません。過去の日付にはそれぞれ当時有効だった目標と断食スケジュールが保持されます。</string>
 
     <string name="help_topic8_title">8. OMAD タイマー、食事時間枠 &amp; リマインダー</string>
     <string name="help_topic8_summary">OMAD の食事時刻、食事時間枠、体重測定アラートを設定。</string>

@@ -551,6 +551,33 @@
     <string name="settings_auto_targets_missing">ناقص للأهداف التلقائية: %s.</string>
     <string name="settings_calculating_ai_targets">جاري حساب أهداف الذكاء الاصطناعي...</string>
     <string name="settings_recalculate_now">إعادة الحساب</string>
+    <string name="settings_auto_notes_label">سياق إضافي للذكاء الاصطناعي (اختياري)</string>
+    <string name="settings_auto_notes_placeholder">مثال: نظام كيتو، منخفض الكربوهيدرات، نباتي، تمارين مقاومة</string>
+    <string name="settings_auto_notes_save">حفظ وإعادة الحساب</string>
+    <string name="settings_macro_grams_pct">%1$d غ (%2$d%%)</string>
+    <string name="settings_activity_split_label">توزيع النشاط</string>
+    <string name="settings_activity_split_value">ب %1$d%% \u00B7 ك %2$d%% \u00B7 د %3$d%%</string>
+    <string name="settings_macro_mode_grams">غرامات (غ)</string>
+    <string name="settings_macro_mode_percent">نسبة مئوية (%)</string>
+    <string name="settings_protein_pct_label">البروتين (%)</string>
+    <string name="settings_carbs_pct_label">الكربوهيدرات (%)</string>
+    <string name="settings_fat_pct_label">الدهون (%)</string>
+    <string name="settings_macro_preview_pct">%d%%</string>
+    <string name="settings_macro_preview_grams">= %d غ</string>
+    <string name="settings_macro_pct_total_ok">الإجمالي: 100%</string>
+    <string name="settings_macro_pct_total_left">الإجمالي: %1$d%% (متبقي %2$d%%)</string>
+    <string name="settings_macro_pct_total_over">الإجمالي: %1$d%% (تجاوز بـ %2$d%%)</string>
+    <string name="settings_macro_kcal_total_ok">\u2066%1$d / %2$d\u2069 سعرة (%3$d%%)</string>
+    <string name="settings_macro_kcal_total_left">\u2066%1$d / %2$d\u2069 سعرة (%3$d%% \u00B7 متبقي %4$d سعرة)</string>
+    <string name="settings_macro_kcal_total_over">\u2066%1$d / %2$d\u2069 سعرة (%3$d%% \u00B7 تجاوز بـ %4$d سعرة)</string>
+    <string name="settings_macro_need_budget">أدخل الحرق الأساسي أولًا لمطابقة الماكروز مع ميزانية سعراتك.</string>
+    <string name="settings_advanced_activity_split">متقدم: توزيع الماكروز للنشاط</string>
+    <string name="settings_activity_split_default_summary">الافتراضي: ب %1$d%% \u00B7 ك %2$d%% \u00B7 د %3$d%% (يبقى البروتين ثابتًا)</string>
+    <string name="settings_activity_split_customize">تخصيص توزيع سعرات النشاط</string>
+    <string name="settings_activity_split_hint">يحدد كيفية توزيع سعرات الأنشطة المسجلة على أهداف الماكروز اليومية (يجب أن يكون المجموع 100%).</string>
+    <string name="settings_p_pct_short">ب (%)</string>
+    <string name="settings_c_pct_short">ك (%)</string>
+    <string name="settings_f_pct_short">د (%)</string>
     <string name="settings_baseline_burn_label">الحرق الأساسي (تقديري)</string>
     <string name="settings_baseline_burn_field">الحرق الأساسي التقديري (سعرة)</string>
     <string name="settings_baseline_burn_hint">الحرق اليومي التقديري باستثناء التمارين المسجلة (معدل الأيض الأساسي + الحركة اليومية).</string>
@@ -671,6 +698,7 @@
     <string name="vm_checking_key">جاري فحص مفتاح API...</string>
     <string name="vm_error_decrypt_key">تعذر فك تشفير المفتاح المخزن.</string>
     <string name="vm_profile_saved">تم حفظ الملف الشخصي.</string>
+    <string name="vm_ai_notes_saved">تم حفظ ملاحظات الذكاء الاصطناعي.</string>
     <string name="vm_auto_targets_disabled">تم تعطيل الأهداف التلقائية. يمكنك تعديل الأهداف يدويًا.</string>
     <string name="vm_add_missing_targets">أضف %s لحساب الأهداف التلقائية.</string>
     <string name="vm_ai_targets_updated">تم تحديث أهداف الذكاء الاصطناعي اليومية.</string>
@@ -800,7 +828,7 @@
 
     <string name="help_topic7_title">7. الأهداف اليومية وأهداف الذكاء الاصطناعي التلقائية</string>
     <string name="help_topic7_summary">اضبط الحرق الأساسي التقديري وهدف العجز اليومي والماكروز يدويًا أو بالذكاء الاصطناعي.</string>
-    <string name="help_topic7_body">في الإعدادات \u2190 إعدادات المستخدم \u2190 أهداف التغذية اليومية، اضبط توازن الطاقة اليومي:\n\n\u2022 الحرق الأساسي التقديري: هذا تقدير (وليس هدفًا) يجمع بين معدل الأيض الأساسي (BMR) والحركة اليومية غير الرياضية (NEAT + TEF، مثل المشي وهضم الطعام)، ويستثني تمامًا التمارين المقصودة التي تسجلها بشكل منفصل.\n\u2022 هدف العجز اليومي: حدد العجز اليومي المرغوب في السعرات (أدخل 0 لتثبيت الوزن). تُضاف التمارين المسجلة تلقائيًا إلى ميزانية السعرات اليومية فوق الأساسي مطروحًا منه العجز.\n\u2022 الأهداف التلقائية (AI): فعّل الأهداف التلقائية للسماح لمزود الذكاء الاصطناعي النشط بتقدير الحرق الأساسي وهدف العجز اليومي (0 عند بلوغ الوزن المستهدف أو النزول دونه أو عند عدم تعيين وزن مستهدف) وأهداف الماكروز من وزنك وطولك وعمرك وجنسك ونشاطك اليومي المعتاد ووزنك المستهدف.\n\u2022 السجل التاريخي: تحديث الأهداف اليوم لا يغير الأيام السابقة أبدًا: يحتفظ كل تاريخ ماضٍ بالأهداف وجدول الصيام التي كانت نشطة في ذلك اليوم.</string>
+    <string name="help_topic7_body" formatted="false">في الإعدادات \u2190 إعدادات المستخدم \u2190 أهداف التغذية اليومية، اضبط توازن الطاقة اليومي والماكروز الديناميكية:\n\n\u2022 الحرق الأساسي التقديري: هذا تقدير (وليس هدفًا) يجمع بين معدل الأيض الأساسي (BMR) والحركة اليومية غير الرياضية (NEAT + TEF، مثل المشي وهضم الطعام)، ويستثني تمامًا التمارين المقصودة التي تسجلها بشكل منفصل.\n\u2022 هدف العجز اليومي: حدد العجز اليومي المرغوب في السعرات (أدخل 0 لتثبيت الوزن). تُضاف التمارين المسجلة تلقائيًا إلى ميزانية السعرات اليومية فوق الأساسي مطروحًا منه العجز.\n\u2022 أهداف الماكروز الديناميكية: تتكيف أهداف الماكروز تلقائيًا مع أنشطتك المسجلة بحيث تتطابق البروتينات والكربوهيدرات والدهون دائمًا مع ميزانية السعرات اليومية النشطة. افتراضيًا، يبقى البروتين ثابتًا وفقًا لوزن الجسم بينما تتوزع سعرات التمارين الإضافية بين الكربوهيدرات والدهون (أو تتبع التوزيع المخصص / ملاحظات النظام الغذائي للذكاء الاصطناعي).\n\u2022 الأهداف التلقائية (AI) والملاحظات: فعّل الأهداف التلقائية للسماح لمزود الذكاء الاصطناعي النشط بتقدير الحرق الأساسي وهدف العجز اليومي (0 عند بلوغ الوزن المستهدف أو النزول دونه أو عند عدم تعيين وزن مستهدف) ونسب الماكروز لأيام الراحة وتوزيع الماكروز للنشاط من ملف الجسم الخاص بك. يمكنك أيضًا إضافة سياق إضافي للذكاء الاصطناعي اختياريًا (مثل كيتو أو منخفض الكربوهيدرات أو نباتي أو تمارين مقاومة) ليُضمَّن في كل حساب تلقائي.\n\u2022 الأهداف اليدوية (غرامات أو نسبة مئوية): أزل تحديد الأهداف التلقائية لتعديل الأهداف يدويًا. بدّل بين غرامات (غ) ونسبة مئوية (%) مع رؤية التحويلات المباشرة بين الغرامات والنسب، وتأكد من تطابق الماكروز مع ميزانية سعراتك (ضمن هامش تقريب 1% في وضع الغرامات، أو 100% بالضبط في وضع النسبة المئوية)، ويمكنك اختياريًا توسيع متقدم: توزيع الماكروز للنشاط لتخصيص كيفية زيادة كل عنصر ماكرو بسعرات التمارين المسجلة.\n\u2022 السجل التاريخي: تحديث الأهداف اليوم لا يغير الأيام السابقة أبدًا: يحتفظ كل تاريخ ماضٍ بالأهداف وجدول الصيام التي كانت نشطة في ذلك اليوم.</string>
 
     <string name="help_topic8_title">8. مؤقت OMAD ونوافذ الصيام والتذكيرات</string>
     <string name="help_topic8_summary">اضبط وقت وجبة OMAD ونوافذ الأكل وتنبيهات الوزن.</string>

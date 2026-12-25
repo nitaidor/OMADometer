@@ -272,7 +272,8 @@ fun DailyNutritionSummaryCard(
             MacroRowSection(
                 consumed = consumed,
                 targets = targets,
-                visibility = visibility
+                visibility = visibility,
+                activityCalories = caloriesBurned
             )
         }
     }
@@ -282,8 +283,13 @@ fun DailyNutritionSummaryCard(
 private fun MacroRowSection(
     consumed: NutritionTotals,
     targets: NutritionTargets,
-    visibility: DashboardVisibilityConfig
+    visibility: DashboardVisibilityConfig,
+    activityCalories: Double = 0.0
 ) {
+    val effectiveMacros = EnergyBalanceCalculator.computeDynamicMacroTargets(
+        targets = targets,
+        activityCalories = activityCalories
+    )
     data class MacroDisplaySpec(
         val tagSuffix: String,
         val label: String,
@@ -293,13 +299,13 @@ private fun MacroRowSection(
     )
     val visibleMacros = buildList {
         if (visibility.showProtein) {
-            add(MacroDisplaySpec("protein", stringResource(R.string.metric_protein), consumed.proteinGrams, targets.proteinGrams, ProteinAccent))
+            add(MacroDisplaySpec("protein", stringResource(R.string.metric_protein), consumed.proteinGrams, effectiveMacros.proteinGrams, ProteinAccent))
         }
         if (visibility.showCarbs) {
-            add(MacroDisplaySpec("carbs", stringResource(R.string.metric_carbs), consumed.carbsGrams, targets.carbsGrams, CarbsAccent))
+            add(MacroDisplaySpec("carbs", stringResource(R.string.metric_carbs), consumed.carbsGrams, effectiveMacros.carbsGrams, CarbsAccent))
         }
         if (visibility.showFat) {
-            add(MacroDisplaySpec("fat", stringResource(R.string.metric_fat), consumed.fatGrams, targets.fatGrams, FatAccent))
+            add(MacroDisplaySpec("fat", stringResource(R.string.metric_fat), consumed.fatGrams, effectiveMacros.fatGrams, FatAccent))
         }
     }
 

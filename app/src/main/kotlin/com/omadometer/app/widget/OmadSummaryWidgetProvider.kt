@@ -368,6 +368,8 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                     if (visibility.showFat) View.VISIBLE else View.GONE
                 )
 
+                val dynamicMacros = EnergyBalanceCalculator.computeDynamicMacroTargets(targets, burned)
+
                 updateMacroColumn(
                     localizedCtx = localizedCtx,
                     views = views,
@@ -375,7 +377,7 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                     targetId = R.id.widget_protein_target,
                     progressId = R.id.widget_protein_progress,
                     consumedGrams = consumed.proteinGrams,
-                    targetGrams = targets.proteinGrams,
+                    targetGrams = dynamicMacros.proteinGrams,
                     accentColor = proteinColor,
                     trackColor = trackColor
                 )
@@ -386,7 +388,7 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                     targetId = R.id.widget_carbs_target,
                     progressId = R.id.widget_carbs_progress,
                     consumedGrams = consumed.carbsGrams,
-                    targetGrams = targets.carbsGrams,
+                    targetGrams = dynamicMacros.carbsGrams,
                     accentColor = carbsColor,
                     trackColor = trackColor
                 )
@@ -397,7 +399,7 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                     targetId = R.id.widget_fat_target,
                     progressId = R.id.widget_fat_progress,
                     consumedGrams = consumed.fatGrams,
-                    targetGrams = targets.fatGrams,
+                    targetGrams = dynamicMacros.fatGrams,
                     accentColor = fatColor,
                     trackColor = trackColor
                 )

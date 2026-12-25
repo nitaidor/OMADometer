@@ -265,6 +265,7 @@ class OpenAiFoodClient(
         currentWeightKg: Double,
         desiredWeightKg: Double?,
         activityLevel: ActivityLevel,
+        userNotes: String?,
         provider: AiProvider
     ): AutoTargetsDto {
         val userContent = buildJsonArray {
@@ -278,7 +279,8 @@ class OpenAiFoodClient(
                         heightCm = heightCm,
                         currentWeightKg = currentWeightKg,
                         desiredWeightKg = desiredWeightKg,
-                        activityLevel = activityLevel
+                        activityLevel = activityLevel,
+                        userNotes = userNotes
                     )
                 )
             })

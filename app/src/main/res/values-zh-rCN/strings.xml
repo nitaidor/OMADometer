@@ -529,6 +529,33 @@
     <string name="settings_auto_targets_missing">自动目标缺少以下信息：%s。</string>
     <string name="settings_calculating_ai_targets">正在计算 AI 目标...</string>
     <string name="settings_recalculate_now">重新计算</string>
+    <string name="settings_auto_notes_label">给 AI 的补充说明（可选）</string>
+    <string name="settings_auto_notes_placeholder">例如：生酮饮食、低碳水、素食、力量训练</string>
+    <string name="settings_auto_notes_save">保存并重新计算</string>
+    <string name="settings_macro_grams_pct">%1$d克（%2$d%%）</string>
+    <string name="settings_activity_split_label">活动热量分配</string>
+    <string name="settings_activity_split_value">蛋白 %1$d%% \u00B7 碳水 %2$d%% \u00B7 脂肪 %3$d%%</string>
+    <string name="settings_macro_mode_grams">克（g）</string>
+    <string name="settings_macro_mode_percent">百分比（%）</string>
+    <string name="settings_protein_pct_label">蛋白质（%）</string>
+    <string name="settings_carbs_pct_label">碳水化合物（%）</string>
+    <string name="settings_fat_pct_label">脂肪（%）</string>
+    <string name="settings_macro_preview_pct">%d%%</string>
+    <string name="settings_macro_preview_grams">= %d克</string>
+    <string name="settings_macro_pct_total_ok">合计：100%</string>
+    <string name="settings_macro_pct_total_left">合计：%1$d%%（剩余 %2$d%%）</string>
+    <string name="settings_macro_pct_total_over">合计：%1$d%%（超出 %2$d%%）</string>
+    <string name="settings_macro_kcal_total_ok">%1$d / %2$d 千卡（%3$d%%）</string>
+    <string name="settings_macro_kcal_total_left">%1$d / %2$d 千卡（%3$d%% \u00B7 剩余 %4$d 千卡）</string>
+    <string name="settings_macro_kcal_total_over">%1$d / %2$d 千卡（%3$d%% \u00B7 超出 %4$d 千卡）</string>
+    <string name="settings_macro_need_budget">请先输入基础消耗，以便将营养素匹配到您的热量预算。</string>
+    <string name="settings_advanced_activity_split">高级：活动营养素分配</string>
+    <string name="settings_activity_split_default_summary">默认：蛋白 %1$d%% \u00B7 碳水 %2$d%% \u00B7 脂肪 %3$d%%（蛋白质保持固定）</string>
+    <string name="settings_activity_split_customize">自定义活动热量分配</string>
+    <string name="settings_activity_split_hint">设置已记录的活动热量如何分配到每日营养素目标中（总和必须为 100%）。</string>
+    <string name="settings_p_pct_short">蛋白（%）</string>
+    <string name="settings_c_pct_short">碳水（%）</string>
+    <string name="settings_f_pct_short">脂肪（%）</string>
     <string name="settings_baseline_burn_label">基础消耗（估算）</string>
     <string name="settings_baseline_burn_field">估算基础消耗（千卡）</string>
     <string name="settings_baseline_burn_hint">不含已记录运动的每日估算消耗（基础代谢 + 日常活动）。</string>
@@ -637,6 +664,7 @@
     <string name="vm_checking_key">正在检查 API 密钥...</string>
     <string name="vm_error_decrypt_key">无法解密已存储的密钥。</string>
     <string name="vm_profile_saved">个人档案已保存。</string>
+    <string name="vm_ai_notes_saved">AI 说明已保存。</string>
     <string name="vm_auto_targets_disabled">已关闭自动目标。您可以手动编辑目标。</string>
     <string name="vm_add_missing_targets">请补充 %s 以计算自动目标。</string>
     <string name="vm_ai_targets_updated">AI 每日目标已更新。</string>
@@ -766,7 +794,7 @@
 
     <string name="help_topic7_title">7. 每日目标与自动 AI 目标</string>
     <string name="help_topic7_summary">手动或通过 AI 设置估算基础消耗、每日缺口目标及三大营养素。</string>
-    <string name="help_topic7_body">在 设置 \u2192 用户设置 \u2192 每日营养目标 中配置您的每日能量平衡：\n\n\u2022 估算基础消耗：这是估算值（非目标），包含基础代谢率（BMR）和日常非运动活动（NEAT + TEF，如步行和消化），不包含您单独记录的运动。\n\u2022 每日缺口目标：设定理想的每日热量缺口（输入 0 用于体重维持）。已记录的运动会自动叠加在基础消耗减去缺口目标之上。\n\u2022 自动目标（AI）：勾选自动目标，即可让当前 AI 服务商根据您的体重、身高、年龄、性别、日常活动水平与目标体重，估算基础消耗、每日缺口目标（达到/低于目标体重或未设目标时为 0）和营养素目标。\n\u2022 历史快照：今天更新目标绝不会影响过去日期，每个过往日期都会保留当天生效的目标与断食计划。</string>
+    <string name="help_topic7_body" formatted="false">在 设置 \u2192 用户设置 \u2192 每日营养目标 中配置您的每日能量平衡与动态营养素：\n\n\u2022 估算基础消耗：这是估算值（非目标），包含基础代谢率（BMR）和日常非运动活动（NEAT + TEF，如步行和消化），不包含您单独记录的运动。\n\u2022 每日缺口目标：设定理想的每日热量缺口（输入 0 用于体重维持）。已记录的运动会自动叠加在基础消耗减去缺口目标之上。\n\u2022 动态营养素目标：营养素目标会随已记录的活动自动缩放，确保蛋白质、碳水化合物和脂肪始终匹配您当日的有效热量预算。默认情况下，蛋白质按体重保持固定，额外的运动热量分配给碳水化合物和脂肪（或遵循您的自定义分配 / AI 饮食说明）。\n\u2022 自动目标（AI）与补充说明：勾选自动目标，即可让当前 AI 服务商根据您的身体档案，估算基础消耗、每日缺口目标（达到/低于目标体重或未设目标时为 0）、休息日营养素比例以及活动营养素分配。您还可以添加可选的给 AI 的补充说明（如生酮、低碳水、素食或力量训练），每次自动计算都会纳入参考。\n\u2022 手动目标（克或百分比）：取消勾选自动目标即可手动编辑目标。可在克（g）与百分比（%）之间切换并实时查看克数/百分比换算，确认营养素与热量预算一致（克模式下允许 1% 四舍五入误差，百分比模式下须精确为 100%），并可按需展开高级：活动营养素分配，自定义已记录运动热量如何缩放各项营养素。\n\u2022 历史快照：今天更新目标绝不会影响过去日期，每个过往日期都会保留当天生效的目标与断食计划。</string>
 
     <string name="help_topic8_title">8. OMAD 计时器、进食窗口与提醒</string>
     <string name="help_topic8_summary">配置 OMAD 用餐时间、进食窗口与称重提醒。</string>

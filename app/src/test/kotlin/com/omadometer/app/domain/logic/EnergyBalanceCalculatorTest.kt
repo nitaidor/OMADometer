@@ -1,5 +1,6 @@
 package com.omadometer.app.domain.logic
 
+import com.omadometer.app.domain.model.NutritionTargets
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -86,5 +87,83 @@ class EnergyBalanceCalculatorTest {
         assertEquals(0f, result.barSegments.blueFraction, 0.001f)
         assertEquals(0f, result.barSegments.grayFraction, 0.001f)
         assertEquals(1f, result.barSegments.greenFraction, 0.001f)
+    }
+
+    @Test
+    fun computeDynamicMacroTargets_defaultSplitKeepsProteinFixedAndScalesCarbsFat() {
+        val targets = NutritionTargets(
+            restingCalories = 2300,
+            dailyDeficitTarget = 500,
+            proteinGrams = 150,
+            carbsGrams = 180,
+            fatGrams = 53
+        )
+        // Rest day (0 activity) -> unchanged
+        val rest = EnergyBalanceCalculator.computeDynamicMacroTargets(targets, 0.0)
+        assertEquals(150, rest.proteinGrams)
+        assertEquals(180, rest.carbsGrams)
+        assertEquals(53, rest.fatGrams)
+
+        // Default split: C=180*4=720 kcal, F=53*9=477 kcal -> 60% C / 40% F, 0% P
+        val split = EnergyBalanceCalculator.defaultActivityMacroSplit(150, 180, 53)
+        assertEquals(Triple(0, 60, 40), split)
+
+        // With 400 kcal activity -> Protein stays 150g, Carbs +240/4=+60g (240g), Fat +160/9=+18g (71g)
+        val active = EnergyBalanceCalculator.computeDynamicMacroTargets(targets, 400.0)
+        assertEquals(150, active.proteinGrams)
+        assertEquals(240, active.carbsGrams)
+        assertEquals(71, active.fatGrams)
+    }
+
+    @Test
+    fun computeDynamicMacroTargets_customKetoSplitAndLegacyStaticDay() {
+        val keto = NutritionTargets(
+            restingCalories = 2200,
+            dailyDeficitTarget = 400,
+            proteinGrams = 140,
+            carbsGrams = 25,
+            fatGrams = 127,
+            activityProteinPct = 20,
+            activityCarbsPct = 0,
+            activityFatPct = 80
+        )
+        // 500 kcal workout: +100 kcal P (+25g -> 165), +0 C (25), +400 kcal F (+44g -> 171)
+        val ketoActive = EnergyBalanceCalculator.computeDynamicMacroTargets(keto, 500.0)
+        assertEquals(165, ketoActive.proteinGrams)
+        assertEquals(25, ketoActive.carbsGrams)
+        assertEquals(171, ketoActive.fatGrams)
+
+        // Legacy static day (no restingCalories) must NEVER scale macros
+        val legacy = NutritionTargets(
+            calories = 1800,
+            proteinGrams = 140,
+            carbsGrams = 160,
+            fatGrams = 55,
+            caloriesBurned = 300
+        )
+        val legacyActive = EnergyBalanceCalculator.computeDynamicMacroTargets(legacy, 500.0)
+        assertEquals(140, legacyActive.proteinGrams)
+        assertEquals(160, legacyActive.carbsGrams)
+        assertEquals(55, legacyActive.fatGrams)
+    }
+
+    @Test
+    fun gramsFromPercentages_andValidateManualMacroGrams_behaveWithinOnePercentTolerance() {
+        val (p, c, f) = EnergyBalanceCalculator.gramsFromPercentages(1850.0, 30, 40, 30)
+        assertEquals(139, p)
+        assertEquals(185, c)
+        assertEquals(62, f)
+
+        // 139*4 + 185*4 + 62*9 = 556 + 740 + 558 = 1854 vs 1850 (diff +4 kcal -> within ±1% = ±18.5 kcal)
+        val ok = EnergyBalanceCalculator.validateManualMacroGrams(1850, p, c, f)
+        assertTrue(ok.isValid)
+        assertEquals(1854, ok.macroCalories)
+        assertEquals(100, ok.percentOfBudget)
+
+        // Way under budget -> invalid
+        val under = EnergyBalanceCalculator.validateManualMacroGrams(1850, 100, 150, 50)
+        assertFalse(under.isValid)
+        assertEquals(1450, under.macroCalories)
+        assertEquals(-400, under.diffCalories)
     }
 }

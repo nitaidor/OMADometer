@@ -246,6 +246,7 @@ class CloudProxyFoodAiClient(
         currentWeightKg: Double,
         desiredWeightKg: Double?,
         activityLevel: ActivityLevel,
+        userNotes: String?,
         provider: AiProvider
     ): AutoTargetsDto {
         val payload = buildJsonObject {
@@ -255,6 +256,8 @@ class CloudProxyFoodAiClient(
             put("current_weight_kg", currentWeightKg)
             put("activity_level", activityLevel.wireName)
             if (desiredWeightKg != null) put("desired_weight_kg", desiredWeightKg)
+            val cleanedNotes = userNotes?.trim()?.takeIf { it.isNotEmpty() }
+            if (cleanedNotes != null) put("user_notes", cleanedNotes)
         }
         return executeTask("/ai/auto-targets", apiKey, payload)
     }

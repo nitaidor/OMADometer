@@ -96,7 +96,10 @@ data class DailyDaySnapshotEntity(
     val targetFatGrams: Int?,
     val targetCaloriesBurned: Int? = null,
     val restingCalories: Int? = null,
-    val dailyDeficitTarget: Int? = null
+    val dailyDeficitTarget: Int? = null,
+    val activityProteinPct: Int? = null,
+    val activityCarbsPct: Int? = null,
+    val activityFatPct: Int? = null
 )
 
 @Entity(tableName = "saved_food_conversions")

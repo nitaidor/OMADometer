@@ -183,6 +183,9 @@ class SettingsRepository(
         val TARGET_CALORIES_BURNED = intPreferencesKey("target_calories_burned")
         val TARGET_RESTING_CALORIES = intPreferencesKey("target_resting_calories")
         val TARGET_DAILY_DEFICIT = intPreferencesKey("target_daily_deficit")
+        val TARGET_ACTIVITY_PROTEIN_PCT = intPreferencesKey("target_activity_protein_pct")
+        val TARGET_ACTIVITY_CARBS_PCT = intPreferencesKey("target_activity_carbs_pct")
+        val TARGET_ACTIVITY_FAT_PCT = intPreferencesKey("target_activity_fat_pct")
         val SHOW_CALORIES = booleanPreferencesKey("show_calories")
         val SHOW_BASELINE = booleanPreferencesKey("show_baseline")
         val SHOW_ACTIVITY = booleanPreferencesKey("show_activity")
@@ -206,6 +209,7 @@ class SettingsRepository(
         val USER_DESIRED_WEIGHT_KG = doublePreferencesKey("user_desired_weight_kg")
         val USER_ACTIVITY_LEVEL = stringPreferencesKey("user_activity_level")
         val AUTOMATIC_TARGETS_ENABLED = booleanPreferencesKey("automatic_targets_enabled")
+        val AUTO_TARGETS_NOTES = stringPreferencesKey("auto_targets_notes")
         val OMAD_SCHEDULE_JSON = stringPreferencesKey("omad_schedule_json")
         val PORTION_VIEW_MODE = stringPreferencesKey("portion_view_mode")
         val LANGUAGE_PREFERENCE = stringPreferencesKey("language_preference")
@@ -435,6 +439,9 @@ class SettingsRepository(
             setOrRemoveInt(prefs, Keys.TARGET_CALORIES_BURNED, targets.caloriesBurned)
             setOrRemoveInt(prefs, Keys.TARGET_RESTING_CALORIES, targets.restingCalories)
             setOrRemoveInt(prefs, Keys.TARGET_DAILY_DEFICIT, targets.dailyDeficitTarget)
+            setOrRemoveInt(prefs, Keys.TARGET_ACTIVITY_PROTEIN_PCT, targets.activityProteinPct)
+            setOrRemoveInt(prefs, Keys.TARGET_ACTIVITY_CARBS_PCT, targets.activityCarbsPct)
+            setOrRemoveInt(prefs, Keys.TARGET_ACTIVITY_FAT_PCT, targets.activityFatPct)
         }
     }
 
@@ -496,6 +503,12 @@ class SettingsRepository(
             }
             setOrRemoveDouble(prefs, Keys.USER_DESIRED_WEIGHT_KG, profile.desiredWeightKg)
             prefs[Keys.AUTOMATIC_TARGETS_ENABLED] = profile.automaticTargetsEnabled
+            val notes = profile.autoTargetsNotes?.trim()?.takeIf { it.isNotEmpty() }
+            if (notes != null) {
+                prefs[Keys.AUTO_TARGETS_NOTES] = notes
+            } else {
+                prefs.remove(Keys.AUTO_TARGETS_NOTES)
+            }
         }
     }
 
@@ -571,7 +584,10 @@ class SettingsRepository(
             fatGrams = prefs[Keys.TARGET_FAT],
             caloriesBurned = prefs[Keys.TARGET_CALORIES_BURNED],
             restingCalories = prefs[Keys.TARGET_RESTING_CALORIES],
-            dailyDeficitTarget = prefs[Keys.TARGET_DAILY_DEFICIT]
+            dailyDeficitTarget = prefs[Keys.TARGET_DAILY_DEFICIT],
+            activityProteinPct = prefs[Keys.TARGET_ACTIVITY_PROTEIN_PCT],
+            activityCarbsPct = prefs[Keys.TARGET_ACTIVITY_CARBS_PCT],
+            activityFatPct = prefs[Keys.TARGET_ACTIVITY_FAT_PCT]
         )
 
         val visibility = DashboardVisibilityConfig(
@@ -620,7 +636,8 @@ class SettingsRepository(
             sex = userSex,
             desiredWeightKg = prefs[Keys.USER_DESIRED_WEIGHT_KG],
             activityLevel = userActivityLevel,
-            automaticTargetsEnabled = prefs[Keys.AUTOMATIC_TARGETS_ENABLED] ?: false
+            automaticTargetsEnabled = prefs[Keys.AUTOMATIC_TARGETS_ENABLED] ?: false,
+            autoTargetsNotes = prefs[Keys.AUTO_TARGETS_NOTES]?.trim()?.takeIf { it.isNotEmpty() }
         )
 
         val schedule = prefs[Keys.OMAD_SCHEDULE_JSON]

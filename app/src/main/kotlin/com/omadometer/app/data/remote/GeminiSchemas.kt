@@ -101,9 +101,15 @@ data class TextBatchMealDto(
 data class AutoTargetsDto(
     @SerialName("resting_calories") val restingCalories: Int? = null,
     @SerialName("daily_deficit_target") val dailyDeficitTarget: Int? = null,
-    @SerialName("protein_g") val proteinG: Int,
-    @SerialName("carbs_g") val carbsG: Int,
-    @SerialName("fat_g") val fatG: Int,
+    @SerialName("protein_g") val proteinG: Int = 0,
+    @SerialName("carbs_g") val carbsG: Int = 0,
+    @SerialName("fat_g") val fatG: Int = 0,
+    @SerialName("protein_pct") val proteinPct: Int? = null,
+    @SerialName("carbs_pct") val carbsPct: Int? = null,
+    @SerialName("fat_pct") val fatPct: Int? = null,
+    @SerialName("activity_protein_pct") val activityProteinPct: Int? = null,
+    @SerialName("activity_carbs_pct") val activityCarbsPct: Int? = null,
+    @SerialName("activity_fat_pct") val activityFatPct: Int? = null,
     val calories: Int? = null,
     @SerialName("calories_burned") val caloriesBurned: Int? = null
 ) {
@@ -111,14 +117,50 @@ data class AutoTargetsDto(
         val resting = (restingCalories ?: calories)?.coerceAtLeast(1)
         val deficit = (dailyDeficitTarget ?: 0).coerceAtLeast(0)
         val baseBudget = resting?.let { (it - deficit).coerceAtLeast(1) } ?: calories?.coerceAtLeast(1)
+
+        val (resolvedP, resolvedC, resolvedF) = if (
+            baseBudget != null &&
+            proteinPct != null &&
+            carbsPct != null &&
+            fatPct != null &&
+            (proteinPct + carbsPct + fatPct) > 0
+        ) {
+            com.omadometer.app.domain.logic.EnergyBalanceCalculator.gramsFromPercentages(
+                budgetKcal = baseBudget.toDouble(),
+                proteinPct = proteinPct,
+                carbsPct = carbsPct,
+                fatPct = fatPct
+            )
+        } else {
+            Triple(proteinG.coerceAtLeast(0), carbsG.coerceAtLeast(0), fatG.coerceAtLeast(0))
+        }
+
+        val normalizedAct = if (
+            activityProteinPct != null &&
+            activityCarbsPct != null &&
+            activityFatPct != null &&
+            (activityProteinPct + activityCarbsPct + activityFatPct) > 0
+        ) {
+            com.omadometer.app.domain.logic.EnergyBalanceCalculator.normalizeThreePercentages(
+                activityProteinPct,
+                activityCarbsPct,
+                activityFatPct
+            )
+        } else {
+            null
+        }
+
         return NutritionTargets(
             calories = baseBudget,
-            proteinGrams = proteinG.coerceAtLeast(1),
-            carbsGrams = carbsG.coerceAtLeast(0),
-            fatGrams = fatG.coerceAtLeast(1),
+            proteinGrams = resolvedP,
+            carbsGrams = resolvedC,
+            fatGrams = resolvedF,
             caloriesBurned = null,
             restingCalories = resting,
-            dailyDeficitTarget = deficit
+            dailyDeficitTarget = deficit,
+            activityProteinPct = normalizedAct?.first,
+            activityCarbsPct = normalizedAct?.second,
+            activityFatPct = normalizedAct?.third
         )
     }
 }
@@ -353,21 +395,58 @@ object GeminiSchemas {
             put("daily_deficit_target", buildJsonObject {
                 put("type", "integer")
                 put("minimum", 0)
-                put("description", "Daily caloric deficit target in kcal (0 for maintenance mode when at/below desired weight or when no desired weight is set; never negative).")
+                put("description", "Daily caloric deficit target in kcal (0 for weight maintenance when at/below desired weight or when no desired weight is set; never negative).")
             })
-            put("protein_g", positiveIntProp("Recommended daily protein intake in grams."))
-            put("carbs_g", buildJsonObject {
+            put("protein_pct", buildJsonObject {
                 put("type", "integer")
                 put("minimum", 0)
-                put("description", "Recommended daily carbohydrate intake in grams.")
+                put("maximum", 100)
+                put("description", "Rest-day protein percentage of daily calorie budget (protein_pct + carbs_pct + fat_pct MUST equal 100).")
             })
-            put("fat_g", positiveIntProp("Recommended daily fat intake in grams."))
+            put("carbs_pct", buildJsonObject {
+                put("type", "integer")
+                put("minimum", 0)
+                put("maximum", 100)
+                put("description", "Rest-day carbohydrate percentage of daily calorie budget (protein_pct + carbs_pct + fat_pct MUST equal 100).")
+            })
+            put("fat_pct", buildJsonObject {
+                put("type", "integer")
+                put("minimum", 0)
+                put("maximum", 100)
+                put("description", "Rest-day fat percentage of daily calorie budget (protein_pct + carbs_pct + fat_pct MUST equal 100).")
+            })
+            put("activity_protein_pct", buildJsonObject {
+                put("type", "integer")
+                put("minimum", 0)
+                put("maximum", 100)
+                put("description", "Percentage of logged activity calories allocated to protein (activity_protein_pct + activity_carbs_pct + activity_fat_pct MUST equal 100; default 0 unless user notes indicate otherwise).")
+            })
+            put("activity_carbs_pct", buildJsonObject {
+                put("type", "integer")
+                put("minimum", 0)
+                put("maximum", 100)
+                put("description", "Percentage of logged activity calories allocated to carbs (activity_protein_pct + activity_carbs_pct + activity_fat_pct MUST equal 100).")
+            })
+            put("activity_fat_pct", buildJsonObject {
+                put("type", "integer")
+                put("minimum", 0)
+                put("maximum", 100)
+                put("description", "Percentage of logged activity calories allocated to fat (activity_protein_pct + activity_carbs_pct + activity_fat_pct MUST equal 100).")
+            })
         })
         put(
             "required",
             JsonArray(
-                listOf("resting_calories", "daily_deficit_target", "protein_g", "carbs_g", "fat_g")
-                    .map { JsonPrimitive(it) }
+                listOf(
+                    "resting_calories",
+                    "daily_deficit_target",
+                    "protein_pct",
+                    "carbs_pct",
+                    "fat_pct",
+                    "activity_protein_pct",
+                    "activity_carbs_pct",
+                    "activity_fat_pct"
+                ).map { JsonPrimitive(it) }
             )
         )
     }

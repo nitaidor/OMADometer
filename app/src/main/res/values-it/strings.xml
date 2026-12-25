@@ -534,6 +534,33 @@
     <string name="settings_auto_targets_missing">Mancante per gli obiettivi automatici: %s.</string>
     <string name="settings_calculating_ai_targets">Calcolo obiettivi AI in corso...</string>
     <string name="settings_recalculate_now">Ricalcola</string>
+    <string name="settings_auto_notes_label">Contesto aggiuntivo per l\'AI (facoltativo)</string>
+    <string name="settings_auto_notes_placeholder">es. Dieta chetogenica, low-carb, vegetariana, allenamento di forza</string>
+    <string name="settings_auto_notes_save">Salva e ricalcola</string>
+    <string name="settings_macro_grams_pct">%1$dg (%2$d%%)</string>
+    <string name="settings_activity_split_label">Ripartizione attività</string>
+    <string name="settings_activity_split_value">P %1$d%% \u00B7 C %2$d%% \u00B7 G %3$d%%</string>
+    <string name="settings_macro_mode_grams">Grammi (g)</string>
+    <string name="settings_macro_mode_percent">Percentuale (%)</string>
+    <string name="settings_protein_pct_label">Proteine (%)</string>
+    <string name="settings_carbs_pct_label">Carboidrati (%)</string>
+    <string name="settings_fat_pct_label">Grassi (%)</string>
+    <string name="settings_macro_preview_pct">%d%%</string>
+    <string name="settings_macro_preview_grams">= %dg</string>
+    <string name="settings_macro_pct_total_ok">Totale: 100%</string>
+    <string name="settings_macro_pct_total_left">Totale: %1$d%% (%2$d%% rimanenti)</string>
+    <string name="settings_macro_pct_total_over">Totale: %1$d%% (%2$d%% in più)</string>
+    <string name="settings_macro_kcal_total_ok">%1$d / %2$d kcal (%3$d%%)</string>
+    <string name="settings_macro_kcal_total_left">%1$d / %2$d kcal (%3$d%% \u00B7 %4$d kcal rimaste)</string>
+    <string name="settings_macro_kcal_total_over">%1$d / %2$d kcal (%3$d%% \u00B7 %4$d kcal in più)</string>
+    <string name="settings_macro_need_budget">Inserisci prima il Consumo basale per allineare i macro al tuo budget calorico.</string>
+    <string name="settings_advanced_activity_split">Avanzate: Ripartizione macro attività</string>
+    <string name="settings_activity_split_default_summary">Predefinita: P %1$d%% \u00B7 C %2$d%% \u00B7 G %3$d%% (le proteine restano fisse)</string>
+    <string name="settings_activity_split_customize">Personalizza ripartizione calorie attività</string>
+    <string name="settings_activity_split_hint">Imposta come le calorie delle attività registrate vengono distribuite tra i tuoi obiettivi giornalieri di macro (deve sommare a 100%).</string>
+    <string name="settings_p_pct_short">P (%)</string>
+    <string name="settings_c_pct_short">C (%)</string>
+    <string name="settings_f_pct_short">G (%)</string>
     <string name="settings_baseline_burn_label">Consumo basale (Stima)</string>
     <string name="settings_baseline_burn_field">Consumo basale stimato (kcal)</string>
     <string name="settings_baseline_burn_hint">Consumo giornaliero stimato esclusi gli allenamenti registrati (BMR + movimento quotidiano).</string>
@@ -645,6 +672,7 @@
     <string name="vm_checking_key">Verifica chiave API...</string>
     <string name="vm_error_decrypt_key">Impossibile decrittografare la chiave salvata.</string>
     <string name="vm_profile_saved">Profilo salvato.</string>
+    <string name="vm_ai_notes_saved">Note AI salvate.</string>
     <string name="vm_auto_targets_disabled">Obiettivi automatici disattivati. Puoi modificarli manualmente.</string>
     <string name="vm_add_missing_targets">Aggiungi %s per calcolare gli obiettivi automatici.</string>
     <string name="vm_ai_targets_updated">Obiettivi giornalieri AI aggiornati.</string>
@@ -774,7 +802,7 @@
 
     <string name="help_topic7_title">7. Obiettivi giornalieri e obiettivi automatici AI</string>
     <string name="help_topic7_summary">Imposta consumo basale stimato, obiettivo di deficit giornaliero e macro manualmente o con AI.</string>
-    <string name="help_topic7_body">In Impostazioni \u2192 Impostazioni utente \u2192 Obiettivi nutrizionali giornalieri, configura il tuo bilancio energetico giornaliero:\n\n\u2022 Consumo basale stimato: È una stima (non un obiettivo) che combina il metabolismo basale (BMR) e il movimento quotidiano non sportivo (NEAT + TEF, come camminare e digerire), escludendo rigorosamente gli allenamenti intenzionali che registri separatamente.\n\u2022 Obiettivo deficit giornaliero: Imposta il deficit calorico giornaliero desiderato (inserisci 0 per il mantenimento del peso). Gli allenamenti registrati si sommano automaticamente al tuo budget calorico giornaliero oltre a Basale - Deficit.\n\u2022 Obiettivi automatici (AI): Spunta Obiettivi automatici per consentire al tuo provider AI attivo di stimare Consumo basale, Obiettivo deficit giornaliero (0 quando sei pari o sotto il peso desiderato o senza un peso obiettivo impostato) e obiettivi macro in base a Peso, Altezza, Età, Sesso, Attività quotidiana e Peso desiderato.\n\u2022 Storico preservato: Aggiornare gli obiettivi oggi non modifica mai i giorni passati: ogni data passata conserva gli obiettivi e il programma di digiuno attivi quel giorno.</string>
+    <string name="help_topic7_body" formatted="false">In Impostazioni \u2192 Impostazioni utente \u2192 Obiettivi nutrizionali giornalieri, configura il tuo bilancio energetico giornaliero e i macro dinamici:\n\n\u2022 Consumo basale stimato: È una stima (non un obiettivo) che combina il metabolismo basale (BMR) e il movimento quotidiano non sportivo (NEAT + TEF, come camminare e digerire), escludendo rigorosamente gli allenamenti intenzionali che registri separatamente.\n\u2022 Obiettivo deficit giornaliero: Imposta il deficit calorico giornaliero desiderato (inserisci 0 per il mantenimento del peso). Gli allenamenti registrati si sommano automaticamente al tuo budget calorico giornaliero oltre a Basale - Deficit.\n\u2022 Obiettivi macro dinamici: Gli obiettivi macro si adattano automaticamente alle attività registrate così Proteine, Carboidrati e Grassi corrispondono sempre al tuo budget calorico giornaliero attivo. Per impostazione predefinita le Proteine restano fisse in base al peso corporeo, mentre le calorie extra degli allenamenti si dividono tra Carboidrati e Grassi (oppure seguono la tua ripartizione personalizzata / note dietetiche AI).\n\u2022 Obiettivi automatici (AI) e note: Spunta Obiettivi automatici per consentire al tuo provider AI attivo di stimare Consumo basale, Obiettivo deficit giornaliero (0 quando sei pari o sotto il peso desiderato o senza un peso obiettivo impostato), le percentuali macro dei giorni di riposo e la ripartizione macro delle attività dal tuo Profilo corporeo. Puoi anche aggiungere un Contesto aggiuntivo per l\'AI facoltativo (come dieta chetogenica, low-carb, vegetariana o allenamento di forza) incluso in ogni calcolo automatico.\n\u2022 Obiettivi manuali (Grammi o Percentuale): Deseleziona Obiettivi automatici per modificare gli obiettivi manualmente. Passa tra Grammi (g) e Percentuale (%) vedendo le conversioni in tempo reale tra grammi e percentuali, verifica che i macro corrispondano al tuo budget calorico (entro l\'1% di tolleranza di arrotondamento in modalità grammi o 100% esatto in modalità percentuale) e, facoltativamente, espandi Avanzate: Ripartizione macro attività per personalizzare come le calorie degli allenamenti registrati scalano ciascun macro.\n\u2022 Storico preservato: Aggiornare gli obiettivi oggi non modifica mai i giorni passati: ogni data passata conserva gli obiettivi e il programma di digiuno attivi quel giorno.</string>
 
     <string name="help_topic8_title">8. Timer OMAD, finestre di digiuno e promemoria</string>
     <string name="help_topic8_summary">Configura orario del pasto OMAD, finestre alimentari e avvisi di pesata.</string>

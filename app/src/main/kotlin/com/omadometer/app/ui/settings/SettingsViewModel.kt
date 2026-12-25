@@ -408,6 +408,20 @@ class SettingsViewModel(
         }
     }
 
+    fun updateAutoTargetsNotes(notes: String?) {
+        viewModelScope.launch {
+            val cleaned = notes?.trim()?.takeIf { it.isNotEmpty() }
+            val current = settingsRepository.getCurrentSettings()
+            val updated = current.userProfile.copy(autoTargetsNotes = cleaned)
+            settingsRepository.updateUserProfile(updated)
+            if (updated.automaticTargetsEnabled) {
+                runAutoTargetsRecalculation(savedPrefix = str(R.string.vm_ai_notes_saved))
+            } else {
+                statusMessageFlow.value = str(R.string.vm_ai_notes_saved)
+            }
+        }
+    }
+
     private suspend fun runAutoTargetsRecalculation(savedPrefix: String?) {
         when (val result = automaticTargetsManager.recalculateIfEnabled()) {
             AutoTargetsResult.Disabled -> {

@@ -370,4 +370,55 @@ class CloudProxyFoodAiClientTest {
         assertEquals("Adding 25g of protein at your meal will bring you to target.", dto.answer)
         assertEquals(10 to 30, recordedQuota)
     }
+
+    @Test
+    fun autoTargetsEndpoint_sendsUserNotesAndParsesPercentageSplit() = runTest {
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                {
+                  "data": {
+                    "resting_calories": 2400,
+                    "daily_deficit_target": 500,
+                    "protein_pct": 30,
+                    "carbs_pct": 10,
+                    "fat_pct": 60,
+                    "activity_protein_pct": 15,
+                    "activity_carbs_pct": 5,
+                    "activity_fat_pct": 80,
+                    "protein_g": 143,
+                    "carbs_g": 48,
+                    "fat_g": 127,
+                    "calories": 1900,
+                    "calories_burned": 300
+                  },
+                  "quota": {"used": 11, "limit": 30}
+                }
+                """.trimIndent()
+            )
+        )
+        val client = CloudProxyFoodAiClient(baseUrl = server.url("/").toString())
+        val dto = client.calculateNutritionTargets(
+            apiKey = "cred",
+            sex = BiologicalSex.MALE,
+            ageYears = 32,
+            heightCm = 180.0,
+            currentWeightKg = 88.0,
+            desiredWeightKg = 78.0,
+            activityLevel = ActivityLevel.LIGHTLY_ACTIVE,
+            userNotes = "Low-carb keto with strength training",
+            provider = AiProvider.BUILT_IN
+        )
+        val req = server.takeRequest()
+        assertEquals("/ai/auto-targets", req.path)
+        val body = req.body.readUtf8()
+        assertTrue(body.contains("\"user_notes\":\"Low-carb keto with strength training\""))
+        val targets = dto.toNutritionTargets()
+        assertEquals(15, targets.activityProteinPct)
+        assertEquals(5, targets.activityCarbsPct)
+        assertEquals(80, targets.activityFatPct)
+        assertEquals(143, targets.proteinGrams)
+        assertEquals(48, targets.carbsGrams)
+        assertEquals(127, targets.fatGrams)
+    }
 }

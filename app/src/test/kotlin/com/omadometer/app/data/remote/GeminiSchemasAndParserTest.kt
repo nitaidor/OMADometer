@@ -518,4 +518,43 @@ class GeminiSchemasAndParserTest {
         assertEquals("Spaghetti and Meatballs", dto.items[0].name)
         assertEquals("ספגטי וקציצות", dto.items[0].nameLocalized)
     }
+
+    @Test
+    fun autoTargets_percentageSchemaIsStrictAndParsesDynamicActivitySplit() {
+        val strictSchema = GeminiSchemas.stripConstraintsForOpenAi(GeminiSchemas.autoTargetsSchema).jsonObject
+        val props = strictSchema["properties"]!!.jsonObject.keys
+        val required = strictSchema["required"]!!.jsonArray.map { it.jsonPrimitive.content }.toSet()
+        assertEquals(props, required)
+        assertTrue(props.contains("protein_pct"))
+        assertTrue(props.contains("activity_protein_pct"))
+
+        val dto = AutoTargetsDto(
+            restingCalories = 2300,
+            dailyDeficitTarget = 500,
+            proteinPct = 30,
+            carbsPct = 40,
+            fatPct = 30,
+            activityProteinPct = 0,
+            activityCarbsPct = 65,
+            activityFatPct = 35
+        )
+        val targets = dto.toNutritionTargets()
+        assertEquals(1800, targets.calories)
+        assertEquals(135, targets.proteinGrams)
+        assertEquals(180, targets.carbsGrams)
+        assertEquals(60, targets.fatGrams)
+        assertEquals(0, targets.activityProteinPct)
+        assertEquals(65, targets.activityCarbsPct)
+        assertEquals(35, targets.activityFatPct)
+
+        val userPrompt = AiPrompts.autoTargetsUser(
+            sex = BiologicalSex.MALE,
+            ageYears = 30,
+            heightCm = 180.0,
+            currentWeightKg = 85.0,
+            desiredWeightKg = 75.0,
+            userNotes = "Strict keto diet"
+        )
+        assertTrue(userPrompt.contains("Strict keto diet"))
+    }
 }

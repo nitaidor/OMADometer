@@ -534,6 +534,33 @@
     <string name="settings_auto_targets_missing">Manquant pour les objectifs automatiques : %s.</string>
     <string name="settings_calculating_ai_targets">Calcul des objectifs IA...</string>
     <string name="settings_recalculate_now">Recalculer</string>
+    <string name="settings_auto_notes_label">Contexte supplémentaire pour l\'IA (facultatif)</string>
+    <string name="settings_auto_notes_placeholder">ex. Régime céto, pauvre en glucides, végétarien, musculation</string>
+    <string name="settings_auto_notes_save">Enregistrer et recalculer</string>
+    <string name="settings_macro_grams_pct">%1$dg (%2$d%%)</string>
+    <string name="settings_activity_split_label">Répartition d\'activité</string>
+    <string name="settings_activity_split_value">P %1$d%% \u00B7 G %2$d%% \u00B7 L %3$d%%</string>
+    <string name="settings_macro_mode_grams">Grammes (g)</string>
+    <string name="settings_macro_mode_percent">Pourcentage (%)</string>
+    <string name="settings_protein_pct_label">Protéines (%)</string>
+    <string name="settings_carbs_pct_label">Glucides (%)</string>
+    <string name="settings_fat_pct_label">Lipides (%)</string>
+    <string name="settings_macro_preview_pct">%d%%</string>
+    <string name="settings_macro_preview_grams">= %dg</string>
+    <string name="settings_macro_pct_total_ok">Total : 100%</string>
+    <string name="settings_macro_pct_total_left">Total : %1$d%% (%2$d%% restants)</string>
+    <string name="settings_macro_pct_total_over">Total : %1$d%% (%2$d%% en trop)</string>
+    <string name="settings_macro_kcal_total_ok">%1$d / %2$d kcal (%3$d%%)</string>
+    <string name="settings_macro_kcal_total_left">%1$d / %2$d kcal (%3$d%% \u00B7 %4$d kcal restantes)</string>
+    <string name="settings_macro_kcal_total_over">%1$d / %2$d kcal (%3$d%% \u00B7 %4$d kcal en trop)</string>
+    <string name="settings_macro_need_budget">Saisissez d\'abord la Dépense de base pour aligner les macros sur votre budget calorique.</string>
+    <string name="settings_advanced_activity_split">Avancé : Répartition des macros d\'activité</string>
+    <string name="settings_activity_split_default_summary">Par défaut : P %1$d%% \u00B7 G %2$d%% \u00B7 L %3$d%% (les protéines restent fixes)</string>
+    <string name="settings_activity_split_customize">Personnaliser la répartition des calories d\'activité</string>
+    <string name="settings_activity_split_hint">Définit comment les calories des activités enregistrées sont réparties entre vos objectifs quotidiens de macros (doit totaliser 100%).</string>
+    <string name="settings_p_pct_short">P (%)</string>
+    <string name="settings_c_pct_short">G (%)</string>
+    <string name="settings_f_pct_short">L (%)</string>
     <string name="settings_baseline_burn_label">Dépense de base (Est.)</string>
     <string name="settings_baseline_burn_field">Dépense de base estimée (kcal)</string>
     <string name="settings_baseline_burn_hint">Dépense quotidienne estimée hors entraînements enregistrés (MB + mouvements du quotidien).</string>
@@ -645,6 +672,7 @@
     <string name="vm_checking_key">Vérification de la clé API...</string>
     <string name="vm_error_decrypt_key">Impossible de déchiffrer la clé enregistrée.</string>
     <string name="vm_profile_saved">Profil enregistré.</string>
+    <string name="vm_ai_notes_saved">Notes IA enregistrées.</string>
     <string name="vm_auto_targets_disabled">Objectifs automatiques désactivés. Vous pouvez les modifier manuellement.</string>
     <string name="vm_add_missing_targets">Ajoutez %s pour calculer des objectifs automatiques.</string>
     <string name="vm_ai_targets_updated">Objectifs quotidiens IA mis à jour.</string>
@@ -774,7 +802,7 @@
 
     <string name="help_topic7_title">7. Objectifs quotidiens et objectifs automatiques IA</string>
     <string name="help_topic7_summary">Définissez la dépense de base estimée, l\'objectif de déficit quotidien et les macros manuellement ou avec l\'IA.</string>
-    <string name="help_topic7_body">Dans Paramètres \u2192 Paramètres utilisateur \u2192 Objectifs nutritionnels quotidiens, configurez votre balance énergétique quotidienne :\n\n\u2022 Dépense de base estimée : C\'est une estimation (et non un objectif) combinant votre métabolisme de base (MB) et vos mouvements quotidiens hors sport (NEAT + TEF, comme marcher et digérer), en excluant strictement les entraînements intentionnels enregistrés séparément.\n\u2022 Objectif de déficit quotidien : Définissez le déficit calorique quotidien souhaité (saisissez 0 pour le maintien du poids). Les entraînements enregistrés s\'ajoutent automatiquement à votre budget calorique quotidien au-dessus de Base - Déficit.\n\u2022 Objectifs automatiques (IA) : Cochez Objectifs automatiques pour laisser votre fournisseur d\'IA actif estimer la Dépense de base, l\'Objectif de déficit quotidien (0 lorsque vous êtes au poids souhaité ou en dessous, ou sans poids cible défini) et les objectifs de macros à partir de votre Poids, Taille, Âge, Sexe, Activité quotidienne et Poids souhaité.\n\u2022 Historique préservé : Mettre à jour les objectifs aujourd\'hui ne modifie jamais les jours passés : chaque date passée conserve les objectifs et le programme de jeûne qui étaient actifs ce jour-là.</string>
+    <string name="help_topic7_body" formatted="false">Dans Paramètres \u2192 Paramètres utilisateur \u2192 Objectifs nutritionnels quotidiens, configurez votre balance énergétique quotidienne et vos macros dynamiques :\n\n\u2022 Dépense de base estimée : C\'est une estimation (et non un objectif) combinant votre métabolisme de base (MB) et vos mouvements quotidiens hors sport (NEAT + TEF, comme marcher et digérer), en excluant strictement les entraînements intentionnels enregistrés séparément.\n\u2022 Objectif de déficit quotidien : Définissez le déficit calorique quotidien souhaité (saisissez 0 pour le maintien du poids). Les entraînements enregistrés s\'ajoutent automatiquement à votre budget calorique quotidien au-dessus de Base - Déficit.\n\u2022 Objectifs de macros dynamiques : Les objectifs de macros s\'ajustent automatiquement selon vos activités enregistrées afin que les Protéines, les Glucides et les Lipides correspondent toujours à votre budget calorique quotidien actif. Par défaut, les Protéines restent fixes selon le poids corporel tandis que les calories supplémentaires d\'entraînement se répartissent entre Glucides et Lipides (ou suivent votre répartition personnalisée / vos notes alimentaires pour l\'IA).\n\u2022 Objectifs automatiques (IA) et notes : Cochez Objectifs automatiques pour laisser votre fournisseur d\'IA actif estimer la Dépense de base, l\'Objectif de déficit quotidien (0 lorsque vous êtes au poids souhaité ou en dessous, ou sans poids cible défini), les pourcentages de macros des jours de repos et votre répartition des macros d\'activité à partir de votre Profil corporel. Vous pouvez aussi ajouter un Contexte supplémentaire pour l\'IA facultatif (comme régime céto, pauvre en glucides, végétarien ou musculation) inclus dans chaque calcul automatique.\n\u2022 Objectifs manuels (Grammes ou Pourcentage) : Décochez Objectifs automatiques pour modifier les objectifs manuellement. Basculez entre Grammes (g) et Pourcentage (%) tout en voyant les conversions en direct entre grammes et pourcentages, vérifiez que vos macros correspondent à votre budget calorique (dans une tolérance d\'arrondi de 1% en mode grammes, ou exactement 100% en mode pourcentage) et développez éventuellement Avancé : Répartition des macros d\'activité pour personnaliser la façon dont les calories d\'entraînement enregistrées ajustent chaque macro.\n\u2022 Historique préservé : Mettre à jour les objectifs aujourd\'hui ne modifie jamais les jours passés : chaque date passée conserve les objectifs et le programme de jeûne qui étaient actifs ce jour-là.</string>
 
     <string name="help_topic8_title">8. Minuteur OMAD, fenêtres de jeûne et rappels</string>
     <string name="help_topic8_summary">Configurez l\'heure du repas OMAD, les fenêtres alimentaires et les alertes de pesée.</string>

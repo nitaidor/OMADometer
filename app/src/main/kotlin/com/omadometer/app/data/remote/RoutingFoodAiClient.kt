@@ -96,6 +96,7 @@ class RoutingFoodAiClient(
         currentWeightKg: Double,
         desiredWeightKg: Double?,
         activityLevel: ActivityLevel,
+        userNotes: String?,
         provider: AiProvider
     ): AutoTargetsDto = delegateFor(provider).calculateNutritionTargets(
         apiKey = apiKey,
@@ -105,6 +106,7 @@ class RoutingFoodAiClient(
         currentWeightKg = currentWeightKg,
         desiredWeightKg = desiredWeightKg,
         activityLevel = activityLevel,
+        userNotes = userNotes,
         provider = provider
     )
 

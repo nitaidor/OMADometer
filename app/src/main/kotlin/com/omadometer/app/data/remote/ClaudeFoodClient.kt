@@ -263,6 +263,7 @@ class ClaudeFoodClient(
         currentWeightKg: Double,
         desiredWeightKg: Double?,
         activityLevel: ActivityLevel,
+        userNotes: String?,
         provider: AiProvider
     ): AutoTargetsDto {
         val content = buildJsonArray {
@@ -276,7 +277,8 @@ class ClaudeFoodClient(
                         heightCm = heightCm,
                         currentWeightKg = currentWeightKg,
                         desiredWeightKg = desiredWeightKg,
-                        activityLevel = activityLevel
+                        activityLevel = activityLevel,
+                        userNotes = userNotes
                     )
                 )
             })

@@ -89,6 +89,7 @@ class FoodTranslationRepositoryTest {
             currentWeightKg: Double,
             desiredWeightKg: Double?,
             activityLevel: ActivityLevel,
+            userNotes: String?,
             provider: AiProvider
         ): AutoTargetsDto = error("Unused in test")
 

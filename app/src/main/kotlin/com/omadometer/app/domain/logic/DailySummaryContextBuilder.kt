@@ -131,7 +131,7 @@ object DailySummaryContextBuilder {
                 put("has_activities", targetDayActivities.isNotEmpty())
                 put("has_weigh_in", hasTargetWeighIn)
                 put("schedule", buildScheduleJson(targetScheduleAndTargets))
-                put("targets", buildTargetsJson(targetScheduleAndTargets?.targets))
+                put("targets", buildTargetsJson(targetScheduleAndTargets?.targets, targetTotals.burned))
                 put("totals", buildDayTotalsJson(targetTotals, targetScheduleAndTargets?.targets))
                 put("target_deltas", buildTargetDeltasJson(targetTotals, targetScheduleAndTargets?.targets))
                 putNullableDouble("fast_hours_before_first_meal", fastHours?.let { round1(it) })
@@ -179,7 +179,7 @@ object DailySummaryContextBuilder {
                                 put("date", dateIso)
                                 put("is_target_day", cursor == targetDate)
                                 put("schedule", buildScheduleJson(daySched))
-                                put("targets", buildTargetsJson(daySched?.targets))
+                                put("targets", buildTargetsJson(daySched?.targets, dayTotals.burned))
                                 put("totals", buildDayTotalsJson(dayTotals, daySched?.targets))
                                 put("meals", buildMealsArray(dayMeals, input.isImperial))
                                 put("activities", buildActivitiesArray(dayActivities))
@@ -215,6 +215,7 @@ object DailySummaryContextBuilder {
         val ageYears = UnitConverter.computeAgeYears(profile.birthDateIso, today = targetDate)
         putNullableString("biological_sex", profile.sex?.displayName)
         putNullableString("activity_level", profile.activityLevel?.wireName)
+        putNullableString("diet_notes", profile.autoTargetsNotes?.trim()?.takeIf { it.isNotEmpty() })
         putNullableInt("age_years", ageYears)
         putNullableDouble("height_cm", profile.heightCm?.let { round1(it) })
         putNullableString("height_display", profile.heightCm?.let { UnitConverter.formatHeight(it, isImperial) })
@@ -282,15 +283,35 @@ object DailySummaryContextBuilder {
         }
     }
 
-    private fun buildTargetsJson(targets: NutritionTargets?): JsonObject = buildJsonObject {
+    private fun buildTargetsJson(
+        targets: NutritionTargets?,
+        activityCalories: Double = 0.0
+    ): JsonObject = buildJsonObject {
         when {
             targets?.hasDynamicEnergyModel == true -> {
+                val energy = EnergyBalanceCalculator.compute(targets, 0.0, activityCalories)
+                val dynMacros = EnergyBalanceCalculator.computeDynamicMacroTargets(targets, activityCalories)
+                val hasAnyMacro = targets.proteinGrams != null || targets.carbsGrams != null || targets.fatGrams != null
                 put("model", "dynamic_energy_balance")
                 putNullableInt("baseline_burn_kcal", targets.restingCalories)
                 putNullableInt("daily_deficit_target_kcal", targets.dailyDeficitTarget)
-                putNullableInt("protein_g", targets.proteinGrams)
-                putNullableInt("carbs_g", targets.carbsGrams)
-                putNullableInt("fat_g", targets.fatGrams)
+                putNullableDouble("calorie_budget_kcal", energy?.let { round1(it.calorieBudget) })
+                putNullableInt("protein_g", dynMacros.proteinGrams)
+                putNullableInt("carbs_g", dynMacros.carbsGrams)
+                putNullableInt("fat_g", dynMacros.fatGrams)
+                if (activityCalories > 0.0 && hasAnyMacro) {
+                    putNullableInt("rest_day_protein_g", targets.proteinGrams)
+                    putNullableInt("rest_day_carbs_g", targets.carbsGrams)
+                    putNullableInt("rest_day_fat_g", targets.fatGrams)
+                }
+                if (hasAnyMacro) {
+                    val (actP, actC, actF) = EnergyBalanceCalculator.resolveEffectiveActivitySplit(targets)
+                    put("activity_macro_split_pct", buildJsonObject {
+                        put("protein", actP)
+                        put("carbs", actC)
+                        put("fat", actF)
+                    })
+                }
             }
             targets?.isLegacyOnly == true -> {
                 put("model", "legacy_static")
@@ -357,6 +378,7 @@ object DailySummaryContextBuilder {
     }
 
     private fun buildTargetDeltasJson(totals: DayTotals, targets: NutritionTargets?): JsonObject = buildJsonObject {
+        val dynMacros = targets?.let { EnergyBalanceCalculator.computeDynamicMacroTargets(it, totals.burned) }
         if (targets?.hasDynamicEnergyModel == true) {
             val energy = EnergyBalanceCalculator.compute(targets, totals.calories, totals.burned)
             putNullableDouble("calories_vs_budget_diff", energy?.let { round1(totals.calories - it.calorieBudget) })
@@ -371,9 +393,9 @@ object DailySummaryContextBuilder {
         } else if (targets?.isLegacyOnly == true) {
             putNullableDouble("calories_diff", targets.calories?.let { round1(totals.calories - it) })
         }
-        putNullableDouble("protein_g_diff", targets?.proteinGrams?.let { round1(totals.protein - it) })
-        putNullableDouble("carbs_g_diff", targets?.carbsGrams?.let { round1(totals.carbs - it) })
-        putNullableDouble("fat_g_diff", targets?.fatGrams?.let { round1(totals.fat - it) })
+        putNullableDouble("protein_g_diff", dynMacros?.proteinGrams?.let { round1(totals.protein - it) })
+        putNullableDouble("carbs_g_diff", dynMacros?.carbsGrams?.let { round1(totals.carbs - it) })
+        putNullableDouble("fat_g_diff", dynMacros?.fatGrams?.let { round1(totals.fat - it) })
     }
 
     private fun buildMealsArray(meals: List<MealWithItems>, isImperial: Boolean): JsonArray = buildJsonArray {

@@ -534,6 +534,33 @@
     <string name="settings_auto_targets_missing">Falta para metas automáticas: %s.</string>
     <string name="settings_calculating_ai_targets">Calculando metas com IA...</string>
     <string name="settings_recalculate_now">Recalcular</string>
+    <string name="settings_auto_notes_label">Contexto adicional para a IA (opcional)</string>
+    <string name="settings_auto_notes_placeholder">ex.: Dieta cetogênica, low-carb, vegetariana, musculação</string>
+    <string name="settings_auto_notes_save">Salvar e recalcular</string>
+    <string name="settings_macro_grams_pct">%1$dg (%2$d%%)</string>
+    <string name="settings_activity_split_label">Divisão de atividade</string>
+    <string name="settings_activity_split_value">P %1$d%% \u00B7 C %2$d%% \u00B7 G %3$d%%</string>
+    <string name="settings_macro_mode_grams">Gramas (g)</string>
+    <string name="settings_macro_mode_percent">Porcentagem (%)</string>
+    <string name="settings_protein_pct_label">Proteínas (%)</string>
+    <string name="settings_carbs_pct_label">Carboidratos (%)</string>
+    <string name="settings_fat_pct_label">Gorduras (%)</string>
+    <string name="settings_macro_preview_pct">%d%%</string>
+    <string name="settings_macro_preview_grams">= %dg</string>
+    <string name="settings_macro_pct_total_ok">Total: 100%</string>
+    <string name="settings_macro_pct_total_left">Total: %1$d%% (faltam %2$d%%)</string>
+    <string name="settings_macro_pct_total_over">Total: %1$d%% (%2$d%% acima)</string>
+    <string name="settings_macro_kcal_total_ok">%1$d / %2$d kcal (%3$d%%)</string>
+    <string name="settings_macro_kcal_total_left">%1$d / %2$d kcal (%3$d%% \u00B7 faltam %4$d kcal)</string>
+    <string name="settings_macro_kcal_total_over">%1$d / %2$d kcal (%3$d%% \u00B7 %4$d kcal acima)</string>
+    <string name="settings_macro_need_budget">Informe o Gasto basal primeiro para ajustar os macros ao seu orçamento calórico.</string>
+    <string name="settings_advanced_activity_split">Avançado: Divisão de macros por atividade</string>
+    <string name="settings_activity_split_default_summary">Padrão: P %1$d%% \u00B7 C %2$d%% \u00B7 G %3$d%% (proteína permanece fixa)</string>
+    <string name="settings_activity_split_customize">Personalizar divisão de calorias de atividade</string>
+    <string name="settings_activity_split_hint">Define como as calorias de atividades registradas são distribuídas entre suas metas diárias de macros (deve somar 100%).</string>
+    <string name="settings_p_pct_short">P (%)</string>
+    <string name="settings_c_pct_short">C (%)</string>
+    <string name="settings_f_pct_short">G (%)</string>
     <string name="settings_baseline_burn_label">Gasto basal (Est.)</string>
     <string name="settings_baseline_burn_field">Gasto basal estimado (kcal)</string>
     <string name="settings_baseline_burn_hint">Gasto diário estimado excluindo treinos registrados (TMB + movimento do dia a dia).</string>
@@ -645,6 +672,7 @@
     <string name="vm_checking_key">Verificando chave API...</string>
     <string name="vm_error_decrypt_key">Não foi possível descriptografar a chave armazenada.</string>
     <string name="vm_profile_saved">Perfil salvo.</string>
+    <string name="vm_ai_notes_saved">Observações de IA salvas.</string>
     <string name="vm_auto_targets_disabled">Metas automáticas desativadas. Você pode editar as metas manualmente.</string>
     <string name="vm_add_missing_targets">Adicione %s para calcular metas automáticas.</string>
     <string name="vm_ai_targets_updated">Metas diárias de IA atualizadas.</string>
@@ -774,7 +802,7 @@
 
     <string name="help_topic7_title">7. Metas diárias e metas automáticas com IA</string>
     <string name="help_topic7_summary">Defina o gasto basal estimado, meta diária de déficit e macros manualmente ou com IA.</string>
-    <string name="help_topic7_body">Em Ajustes \u2192 Configurações do usuário \u2192 Metas nutricionais diárias, configure seu balanço energético diário:\n\n\u2022 Gasto basal estimado: É uma estimativa (não uma meta) que combina sua taxa metabólica basal (TMB) e o movimento cotidiano fora de exercícios (NEAT + TEF, como caminhar e digerir alimentos), excluindo estritamente os treinos intencionais que você registra separadamente.\n\u2022 Meta diária de déficit: Defina seu déficit calórico diário desejado (digite 0 para manutenção de peso). Os treinos registrados são adicionados automaticamente ao seu orçamento calórico diário acima de Gasto basal - Déficit.\n\u2022 Metas automáticas (IA): Marque Metas automáticas para permitir que seu provedor de IA ativo estime o Gasto basal, a Meta diária de déficit (0 quando estiver no ou abaixo do seu peso desejado ou quando nenhuma meta de peso estiver definida) e as metas de macros com base em Peso, Altura, Idade, Sexo, Atividade física diária e Peso desejado.\n\u2022 Histórico preservado: Atualizar metas hoje nunca altera dias passados: cada data anterior mantém as metas e o cronograma de jejum que estavam ativos naquele dia.</string>
+    <string name="help_topic7_body" formatted="false">Em Ajustes \u2192 Configurações do usuário \u2192 Metas nutricionais diárias, configure seu balanço energético diário e seus macros dinâmicos:\n\n\u2022 Gasto basal estimado: É uma estimativa (não uma meta) que combina sua taxa metabólica basal (TMB) e o movimento cotidiano fora de exercícios (NEAT + TEF, como caminhar e digerir alimentos), excluindo estritamente os treinos intencionais que você registra separadamente.\n\u2022 Meta diária de déficit: Defina seu déficit calórico diário desejado (digite 0 para manutenção de peso). Os treinos registrados são adicionados automaticamente ao seu orçamento calórico diário acima de Gasto basal - Déficit.\n\u2022 Metas dinâmicas de macros: As metas de macros escalam automaticamente conforme suas atividades registradas para que Proteínas, Carboidratos e Gorduras correspondam sempre ao seu orçamento calórico diário ativo. Por padrão, as Proteínas permanecem fixas ao peso corporal enquanto as calorias extras dos treinos são divididas entre Carboidratos e Gorduras (ou seguem sua divisão personalizada / observações de dieta da IA).\n\u2022 Metas automáticas (IA) e observações: Marque Metas automáticas para permitir que seu provedor de IA ativo estime o Gasto basal, a Meta diária de déficit (0 quando estiver no ou abaixo do seu peso desejado ou quando nenhuma meta de peso estiver definida), as porcentagens de macros em dias de descanso e sua divisão de macros por atividade a partir do seu Perfil corporal. Você também pode adicionar um Contexto adicional para a IA opcional (como dieta cetogênica, low-carb, vegetariana ou musculação) incluído em todo cálculo automático.\n\u2022 Metas manuais (Gramas ou Porcentagem): Desmarque Metas automáticas para editar as metas manualmente. Alterne entre Gramas (g) e Porcentagem (%) vendo conversões ao vivo entre gramas e porcentagens, verifique se os macros correspondem ao seu orçamento calórico (com tolerância de 1% de arredondamento no modo gramas ou 100% exato no modo porcentagem) e, opcionalmente, expanda Avançado: Divisão de macros por atividade para personalizar como as calorias de treinos registrados escalam cada macro.\n\u2022 Histórico preservado: Atualizar metas hoje nunca altera dias passados: cada data anterior mantém as metas e o cronograma de jejum que estavam ativos naquele dia.</string>
 
     <string name="help_topic8_title">8. Timer OMAD, janelas de jejum e lembretes</string>
     <string name="help_topic8_summary">Configure o horário da refeição OMAD, janelas alimentares e alertas de pesagem.</string>

@@ -74,6 +74,7 @@ class AutomaticTargetsManager(
                 currentWeightKg = currentWeightKg,
                 desiredWeightKg = profile.desiredWeightKg,
                 activityLevel = activityLevel,
+                userNotes = profile.autoTargetsNotes,
                 provider = provider
             )
             syncActiveKeyStatus(null, null)
