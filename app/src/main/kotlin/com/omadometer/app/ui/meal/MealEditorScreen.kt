@@ -100,9 +100,9 @@ import com.omadometer.app.domain.model.EditableFoodItem
 import com.omadometer.app.domain.model.ItemLoadState
 import com.omadometer.app.domain.model.PortionViewMode
 import com.omadometer.app.util.AppLocaleHelper
+import com.omadometer.app.ui.components.NumericOutlinedTextField
 import com.omadometer.app.ui.components.OmadDatePickerDialog
 import com.omadometer.app.ui.components.OmadTimePickerDialog
-import com.omadometer.app.ui.components.ltrNumericTextStyle
 import com.omadometer.app.ui.theme.CarbsAccent
 import com.omadometer.app.ui.theme.FatAccent
 import com.omadometer.app.ui.theme.ProteinAccent
@@ -1073,25 +1073,23 @@ private fun EditableFoodItemRow(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        OutlinedTextField(
+                        NumericOutlinedTextField(
                             value = item.rawInputText,
                             onValueChange = onQuantityChange,
                             placeholder = { Text("0") },
                             suffix = { Text(activeUnit) },
-                            textStyle = ltrNumericTextStyle(),
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier
-                                .weight(1f)
-                                .onFocusChanged { focusState ->
-                                    onQuantityFocusChanged(focusState.isFocused)
-                                    if (focusState.isFocused) {
-                                        scope.launch {
-                                            delay(120)
-                                            bringIntoViewRequester.bringIntoView()
-                                        }
+                            keyboardType = KeyboardType.Decimal,
+                            onFocusChanged = { focused ->
+                                onQuantityFocusChanged(focused)
+                                if (focused) {
+                                    scope.launch {
+                                        delay(120)
+                                        bringIntoViewRequester.bringIntoView()
                                     }
                                 }
+                            },
+                            modifier = Modifier
+                                .weight(1f)
                                 .testTag("qty_input_${item.name}"),
                             shape = RoundedCornerShape(12.dp)
                         )

@@ -232,7 +232,7 @@ fun WeighInDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 val weightUnit = UnitConverter.weightUnitLabel(context, isImperial)
-                OutlinedTextField(
+                NumericOutlinedTextField(
                     value = weightText,
                     onValueChange = {
                         weightText = it
@@ -248,9 +248,7 @@ fun WeighInDialog(
                         )
                     },
                     suffix = { Text(weightUnit) },
-                    textStyle = ltrNumericTextStyle(),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    keyboardType = KeyboardType.Decimal,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
                 )
@@ -363,15 +361,13 @@ fun WeighInDialog(
                     )
 
                     if (!isImperial) {
-                        OutlinedTextField(
+                        NumericOutlinedTextField(
                             value = heightCmText,
                             onValueChange = { heightCmText = it },
                             label = { Text(stringResource(R.string.profile_height_cm_label)) },
                             placeholder = { Text(stringResource(R.string.profile_height_cm_placeholder)) },
                             suffix = { Text(stringResource(R.string.unit_cm)) },
-                            textStyle = ltrNumericTextStyle(),
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            keyboardType = KeyboardType.Decimal,
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp)
                         )
@@ -380,27 +376,23 @@ fun WeighInDialog(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            OutlinedTextField(
+                            NumericOutlinedTextField(
                                 value = heightFeetText,
                                 onValueChange = { heightFeetText = it.filter(Char::isDigit) },
                                 label = { Text(stringResource(R.string.profile_height_ft_label)) },
                                 placeholder = { Text("5") },
                                 suffix = { Text(stringResource(R.string.unit_ft)) },
-                                textStyle = ltrNumericTextStyle(),
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                keyboardType = KeyboardType.Number,
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(12.dp)
                             )
-                            OutlinedTextField(
+                            NumericOutlinedTextField(
                                 value = heightInchesText,
                                 onValueChange = { heightInchesText = it.filter(Char::isDigit) },
                                 label = { Text(stringResource(R.string.profile_height_inches_label)) },
                                 placeholder = { Text("9") },
                                 suffix = { Text(stringResource(R.string.unit_in)) },
-                                textStyle = ltrNumericTextStyle(),
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                keyboardType = KeyboardType.Number,
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(12.dp)
                             )

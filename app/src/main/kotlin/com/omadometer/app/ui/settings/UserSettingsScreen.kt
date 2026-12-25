@@ -107,9 +107,9 @@ import com.omadometer.app.domain.model.BiologicalSex
 import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.OmadMode
 import com.omadometer.app.ui.components.AutoFitSingleLineText
+import com.omadometer.app.ui.components.NumericOutlinedTextField
 import com.omadometer.app.ui.components.OmadDatePickerDialog
 import com.omadometer.app.ui.components.OmadTimePickerDialog
-import com.omadometer.app.ui.components.ltrNumericTextStyle
 import com.omadometer.app.util.DateTimeFormatters
 import java.time.LocalDate
 import kotlin.math.abs
@@ -1658,15 +1658,13 @@ fun UserSettingsScreen(
                         }
                     } else {
                         if (!isImperial) {
-                            OutlinedTextField(
+                            NumericOutlinedTextField(
                                 value = heightCmText,
                                 onValueChange = { heightCmText = it },
                                 label = { Text(stringResource(R.string.profile_height_cm_label)) },
                                 placeholder = { Text(stringResource(R.string.profile_height_cm_placeholder)) },
                                 suffix = { Text(stringResource(R.string.unit_cm)) },
-                                textStyle = ltrNumericTextStyle(),
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                keyboardType = KeyboardType.Decimal,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .bringIntoViewAboveIme(),
@@ -1677,29 +1675,25 @@ fun UserSettingsScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                OutlinedTextField(
+                                NumericOutlinedTextField(
                                     value = heightFeetText,
                                     onValueChange = { heightFeetText = it.filter(Char::isDigit) },
                                     label = { Text(stringResource(R.string.profile_height_ft_label)) },
                                     placeholder = { Text("5") },
                                     suffix = { Text(stringResource(R.string.unit_ft)) },
-                                    textStyle = ltrNumericTextStyle(),
-                                    singleLine = true,
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    keyboardType = KeyboardType.Number,
                                     modifier = Modifier
                                         .weight(1f)
                                         .bringIntoViewAboveIme(),
                                     shape = RoundedCornerShape(12.dp)
                                 )
-                                OutlinedTextField(
+                                NumericOutlinedTextField(
                                     value = heightInchesText,
                                     onValueChange = { heightInchesText = it.filter(Char::isDigit) },
                                     label = { Text(stringResource(R.string.profile_height_inches_label)) },
                                     placeholder = { Text("9") },
                                     suffix = { Text(stringResource(R.string.unit_in)) },
-                                    textStyle = ltrNumericTextStyle(),
-                                    singleLine = true,
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    keyboardType = KeyboardType.Number,
                                     modifier = Modifier
                                         .weight(1f)
                                         .bringIntoViewAboveIme(),
@@ -1834,15 +1828,13 @@ fun UserSettingsScreen(
                         }
 
                         val weightUnitStr = UnitConverter.weightUnitLabel(context, isImperial)
-                        OutlinedTextField(
+                        NumericOutlinedTextField(
                             value = desiredWeightText,
                             onValueChange = { desiredWeightText = it },
                             label = { Text(stringResource(R.string.settings_desired_weight_field, weightUnitStr)) },
                             placeholder = { Text(stringResource(R.string.settings_desired_weight_hint)) },
                             suffix = { Text(weightUnitStr) },
-                            textStyle = ltrNumericTextStyle(),
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            keyboardType = KeyboardType.Decimal,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .bringIntoViewAboveIme(),
@@ -2036,15 +2028,13 @@ private fun TargetNumberField(
     modifier: Modifier = Modifier,
     enabled: Boolean = true
 ) {
-    OutlinedTextField(
+    NumericOutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         placeholder = { Text(stringResource(R.string.settings_unset)) },
-        textStyle = ltrNumericTextStyle(),
         enabled = enabled,
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        keyboardType = KeyboardType.Number,
         modifier = modifier.bringIntoViewAboveIme(),
         shape = RoundedCornerShape(12.dp)
     )

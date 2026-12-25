@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.DirectionsRun
@@ -43,6 +44,8 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -52,6 +55,8 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -63,9 +68,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -74,8 +81,11 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
@@ -97,6 +107,7 @@ import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.NutritionTotals
 import com.omadometer.app.domain.model.TimeFormatPreference
 import com.omadometer.app.ui.theme.CarbsAccent
+import kotlinx.coroutines.delay
 import com.omadometer.app.ui.theme.EnergyBarBlue
 import com.omadometer.app.ui.theme.EnergyBarGrayDark
 import com.omadometer.app.ui.theme.EnergyBarGrayLight
@@ -119,15 +130,84 @@ val BurnAccent = Color(0xFFFF7043)
 val LocalFirstDayOfWeek = compositionLocalOf { FirstDayOfWeekPreference.MATCH_SYSTEM }
 
 /**
- * Forces left-to-right digit/decimal ordering (so inputs like ".25" never flip to "25." in RTL)
- * and left-aligns the number inside the text slot so tapping the empty middle/right of the field
- * places the cursor at the END of the number (after the last digit) instead of before it.
+ * Numeric OutlinedTextField that keeps left-to-right digit/decimal ordering (so ".25" never flips
+ * to "25." in RTL), preserves natural right-edge alignment in RTL (left-edge in LTR), and places
+ * the cursor at the end of the number when entering the field in RTL even if the user taps the
+ * empty area to the left of the right-aligned digits.
  */
 @Composable
-fun ltrNumericTextStyle(): TextStyle {
-    return LocalTextStyle.current.copy(
-        textDirection = TextDirection.Ltr,
-        textAlign = TextAlign.Left
+fun NumericOutlinedTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    label: (@Composable () -> Unit)? = null,
+    placeholder: (@Composable () -> Unit)? = null,
+    leadingIcon: (@Composable () -> Unit)? = null,
+    suffix: (@Composable () -> Unit)? = null,
+    keyboardType: KeyboardType = KeyboardType.Decimal,
+    shape: Shape = OutlinedTextFieldDefaults.shape,
+    onFocusChanged: ((Boolean) -> Unit)? = null
+) {
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    var textFieldValue by remember {
+        mutableStateOf(TextFieldValue(text = value, selection = TextRange(value.length)))
+    }
+    var isFocused by remember { mutableStateOf(false) }
+    var editedSinceFocus by remember { mutableStateOf(false) }
+
+    val effectiveValue = if (textFieldValue.text == value) {
+        textFieldValue
+    } else {
+        TextFieldValue(text = value, selection = TextRange(value.length))
+    }
+
+    SideEffect {
+        if (textFieldValue.text != value) {
+            textFieldValue = effectiveValue
+        }
+    }
+
+    LaunchedEffect(isFocused) {
+        if (isFocused && isRtl) {
+            delay(40)
+            if (!editedSinceFocus) {
+                val end = textFieldValue.text.length
+                textFieldValue = textFieldValue.copy(selection = TextRange(end))
+            }
+        }
+    }
+
+    OutlinedTextField(
+        value = effectiveValue,
+        onValueChange = { incoming ->
+            if (incoming.text != textFieldValue.text) {
+                editedSinceFocus = true
+            }
+            textFieldValue = incoming
+            if (incoming.text != value) {
+                onValueChange(incoming.text)
+            }
+        },
+        enabled = enabled,
+        label = label,
+        placeholder = placeholder,
+        leadingIcon = leadingIcon,
+        suffix = suffix,
+        textStyle = LocalTextStyle.current.copy(
+            textDirection = TextDirection.Ltr,
+            textAlign = if (isRtl) TextAlign.Right else TextAlign.Left
+        ),
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        shape = shape,
+        modifier = modifier.onFocusChanged { state ->
+            if (state.isFocused && !isFocused) {
+                editedSinceFocus = false
+            }
+            isFocused = state.isFocused
+            onFocusChanged?.invoke(state.isFocused)
+        }
     )
 }
 
