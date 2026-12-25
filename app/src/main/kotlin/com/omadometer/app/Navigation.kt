@@ -20,6 +20,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -335,10 +337,15 @@ fun MainNavigation() {
                     val latestWeighIn by container.weighInRepository
                         .observeLatestWeighInOverall()
                         .collectAsStateWithLifecycle(initialValue = null)
+                    var bmiStatusMessage by remember { mutableStateOf<String?>(null) }
+                    var bmiStatusMessageId by remember { mutableLongStateOf(0L) }
                     BmiOverviewScreen(
                         weightKg = latestWeighIn?.weightKg,
                         heightCm = appSettings.userProfile.heightCm,
                         settings = appSettings,
+                        statusMessage = bmiStatusMessage,
+                        statusMessageId = bmiStatusMessageId,
+                        onDismissStatusMessage = { bmiStatusMessage = null },
                         onBack = { backStack.removeLastOrNull() },
                         onSaveWeighIn = { weightKg, date, minutesOfDay, updatedProfile ->
                             scope.launch {
@@ -351,7 +358,22 @@ fun MainNavigation() {
                                 )
                                 container.weighInRepository.saveWeighIn(entity)
                                 container.settingsRepository.updateUserProfile(updatedProfile)
-                                container.automaticTargetsManager.recalculateIfEnabled()
+                                val ctx = container.settingsRepository.currentLocalizedContext()
+                                val msg = when (val res = container.automaticTargetsManager.recalculateIfEnabled()) {
+                                    com.omadometer.app.data.repository.AutoTargetsResult.Disabled ->
+                                        ctx.getString(R.string.weighin_saved)
+                                    is com.omadometer.app.data.repository.AutoTargetsResult.MissingProfile ->
+                                        ctx.getString(
+                                            R.string.weighin_saved_missing_profile,
+                                            res.missingFields.joinToString(", ")
+                                        )
+                                    is com.omadometer.app.data.repository.AutoTargetsResult.Updated ->
+                                        ctx.getString(R.string.weighin_saved_targets_updated)
+                                    is com.omadometer.app.data.repository.AutoTargetsResult.Failed ->
+                                        ctx.getString(R.string.weighin_saved_with_note, res.message)
+                                }
+                                bmiStatusMessageId += 1L
+                                bmiStatusMessage = msg
                             }
                         }
                     )

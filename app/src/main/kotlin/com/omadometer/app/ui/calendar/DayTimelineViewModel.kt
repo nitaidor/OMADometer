@@ -168,8 +168,12 @@ class DayTimelineViewModel(
     fun deleteWeighIn(weighInId: String) {
         viewModelScope.launch {
             weighInRepository.deleteWeighIn(weighInId)
-            automaticTargetsManager.recalculateIfEnabled()
-            statusMessageFlow.value = settingsRepository.currentLocalizedContext().getString(R.string.weighin_removed)
+            val ctx = settingsRepository.currentLocalizedContext()
+            val removed = ctx.getString(R.string.weighin_removed)
+            statusMessageFlow.value = when (val res = automaticTargetsManager.recalculateIfEnabled()) {
+                is AutoTargetsResult.Failed -> "$removed ${res.message}"
+                else -> removed
+            }
         }
     }
 

@@ -109,6 +109,7 @@ sealed interface LanguageSwitchState {
 private data class SettingsMetaUi(
     val isCalculating: Boolean,
     val statusMessage: String?,
+    val statusMessageId: Long,
     val isBuiltInSigningIn: Boolean,
     val builtInSignInError: String?,
     val languageSwitchState: LanguageSwitchState
@@ -121,6 +122,7 @@ data class SettingsUiState(
     val latestWeighIn: WeighInEntity? = null,
     val isAutoTargetsCalculating: Boolean = false,
     val statusMessage: String? = null,
+    val statusMessageId: Long = 0L,
     val isBuiltInSigningIn: Boolean = false,
     val builtInSignInError: String? = null,
     val languageSwitchState: LanguageSwitchState = LanguageSwitchState.Idle
@@ -137,11 +139,17 @@ class SettingsViewModel(
     private val reminderScheduler: OmadReminderScheduler
 ) : ViewModel() {
 
-    private val statusMessageFlow = MutableStateFlow<String?>(null)
+    private var statusMessageSeq = 0L
+    private val statusMessageFlow = MutableStateFlow<Pair<Long, String>?>(null)
     private val builtInSigningInFlow = MutableStateFlow(false)
     private val builtInSignInErrorFlow = MutableStateFlow<String?>(null)
     private val languageSwitchStateFlow = MutableStateFlow<LanguageSwitchState>(LanguageSwitchState.Idle)
     private var languageTranslationJob: Job? = null
+
+    private fun emitStatus(message: String) {
+        statusMessageSeq += 1L
+        statusMessageFlow.value = statusMessageSeq to message
+    }
 
     private val builtInAuthUiFlow = combine(
         builtInSigningInFlow,
@@ -152,10 +160,11 @@ class SettingsViewModel(
         statusMessageFlow,
         builtInAuthUiFlow,
         languageSwitchStateFlow
-    ) { isCalculating, message, authUi, langState ->
+    ) { isCalculating, messageEvent, authUi, langState ->
         SettingsMetaUi(
             isCalculating = isCalculating,
-            statusMessage = message,
+            statusMessage = messageEvent?.second,
+            statusMessageId = messageEvent?.first ?: 0L,
             isBuiltInSigningIn = authUi.first,
             builtInSignInError = authUi.second,
             languageSwitchState = langState
@@ -176,6 +185,7 @@ class SettingsViewModel(
             latestWeighIn = latestWeighIn,
             isAutoTargetsCalculating = meta.isCalculating,
             statusMessage = meta.statusMessage,
+            statusMessageId = meta.statusMessageId,
             isBuiltInSigningIn = meta.isBuiltInSigningIn,
             builtInSignInError = meta.builtInSignInError,
             languageSwitchState = meta.languageSwitchState
@@ -192,7 +202,7 @@ class SettingsViewModel(
     }
 
     fun showStatusMessage(message: String) {
-        statusMessageFlow.value = message
+        emitStatus(message)
     }
 
     fun updateAiAccessMode(mode: AiAccessMode) {
@@ -233,7 +243,7 @@ class SettingsViewModel(
                 }.onSuccess {
                     builtInSigningInFlow.value = false
                     builtInSignInErrorFlow.value = null
-                    statusMessageFlow.value = str(R.string.vm_signed_in_as, cleanUser)
+                    emitStatus(str(R.string.vm_signed_in_as, cleanUser))
                     onSuccess()
                 }.onFailure { err ->
                     builtInSigningInFlow.value = false
@@ -270,7 +280,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             settingsRepository.clearBuiltInCredentials()
             builtInSignInErrorFlow.value = null
-            statusMessageFlow.value = str(R.string.vm_signed_out)
+            emitStatus(str(R.string.vm_signed_out))
         }
     }
 
@@ -286,7 +296,7 @@ class SettingsViewModel(
                 status = ApiKeyValidationStatus.INVALID,
                 message = msg
             )
-            if (emitStatusSnackbar) statusMessageFlow.value = msg
+            if (emitStatusSnackbar) emitStatus(msg)
             return
         }
         val result = foodAiClient.validateApiKey(encoded, AiProvider.BUILT_IN)
@@ -297,11 +307,13 @@ class SettingsViewModel(
         if (emitStatusSnackbar &&
             result.status != ApiKeyValidationStatus.VALID
         ) {
-            statusMessageFlow.value = AiErrorLocalizer.localizeStatus(
-                context = settingsRepository.currentLocalizedContext(),
-                status = result.status,
-                rawMessage = result.message,
-                isAccount = true
+            emitStatus(
+                AiErrorLocalizer.localizeStatus(
+                    context = settingsRepository.currentLocalizedContext(),
+                    status = result.status,
+                    rawMessage = result.message,
+                    isAccount = true
+                )
             )
         }
     }
@@ -309,17 +321,17 @@ class SettingsViewModel(
     fun addApiKey(plainKey: String, friendlyName: String?, provider: AiProvider = AiProvider.GEMINI) {
         val trimmed = plainKey.trim()
         if (trimmed.isEmpty()) {
-            statusMessageFlow.value = str(R.string.vm_empty_api_key)
+            emitStatus(str(R.string.vm_empty_api_key))
             return
         }
         viewModelScope.launch {
             runCatching {
                 settingsRepository.addApiKey(trimmed, friendlyName, provider)
             }.onSuccess { created ->
-                statusMessageFlow.value = str(R.string.vm_saved_checking_key, created.friendlyName)
+                emitStatus(str(R.string.vm_saved_checking_key, created.friendlyName))
                 verifyKeyById(created.id)
             }.onFailure { err ->
-                statusMessageFlow.value = err.localizedMessage ?: str(R.string.vm_error_encrypt_key)
+                emitStatus(err.localizedMessage ?: str(R.string.vm_error_encrypt_key))
             }
         }
     }
@@ -384,7 +396,7 @@ class SettingsViewModel(
             if (updatedProfile.automaticTargetsEnabled) {
                 runAutoTargetsRecalculation(savedPrefix = str(R.string.vm_profile_saved))
             } else {
-                statusMessageFlow.value = str(R.string.vm_profile_saved)
+                emitStatus(str(R.string.vm_profile_saved))
             }
         }
     }
@@ -397,7 +409,7 @@ class SettingsViewModel(
             if (enabled) {
                 runAutoTargetsRecalculation(savedPrefix = null)
             } else {
-                statusMessageFlow.value = str(R.string.vm_auto_targets_disabled)
+                emitStatus(str(R.string.vm_auto_targets_disabled))
             }
         }
     }
@@ -417,7 +429,7 @@ class SettingsViewModel(
             if (updated.automaticTargetsEnabled) {
                 runAutoTargetsRecalculation(savedPrefix = str(R.string.vm_ai_notes_saved))
             } else {
-                statusMessageFlow.value = str(R.string.vm_ai_notes_saved)
+                emitStatus(str(R.string.vm_ai_notes_saved))
             }
         }
     }
@@ -425,26 +437,32 @@ class SettingsViewModel(
     private suspend fun runAutoTargetsRecalculation(savedPrefix: String?) {
         when (val result = automaticTargetsManager.recalculateIfEnabled()) {
             AutoTargetsResult.Disabled -> {
-                if (savedPrefix != null) statusMessageFlow.value = savedPrefix
+                if (savedPrefix != null) emitStatus(savedPrefix)
             }
             is AutoTargetsResult.MissingProfile -> {
                 val missingList = result.missingFields.joinToString(", ")
-                statusMessageFlow.value = listOfNotNull(
-                    savedPrefix,
-                    str(R.string.vm_add_missing_targets, missingList)
-                ).joinToString(" ")
+                emitStatus(
+                    listOfNotNull(
+                        savedPrefix,
+                        str(R.string.vm_add_missing_targets, missingList)
+                    ).joinToString(" ")
+                )
             }
             is AutoTargetsResult.Updated -> {
-                statusMessageFlow.value = listOfNotNull(
-                    savedPrefix,
-                    str(R.string.vm_ai_targets_updated)
-                ).joinToString(" ")
+                emitStatus(
+                    listOfNotNull(
+                        savedPrefix,
+                        str(R.string.vm_ai_targets_updated)
+                    ).joinToString(" ")
+                )
             }
             is AutoTargetsResult.Failed -> {
-                statusMessageFlow.value = listOfNotNull(
-                    savedPrefix,
-                    result.message
-                ).joinToString(" ")
+                emitStatus(
+                    listOfNotNull(
+                        savedPrefix,
+                        result.message
+                    ).joinToString(" ")
+                )
             }
         }
     }
@@ -461,7 +479,7 @@ class SettingsViewModel(
                     newTargets = newTargets
                 )
                 settingsRepository.updateTargets(newTargets)
-                statusMessageFlow.value = str(R.string.vm_daily_targets_saved)
+                emitStatus(str(R.string.vm_daily_targets_saved))
             }
         }
     }
@@ -545,7 +563,7 @@ class SettingsViewModel(
     fun clearSavedChart() {
         viewModelScope.launch {
             foodConversionRepository.clearAll()
-            statusMessageFlow.value = str(R.string.vm_saved_chart_cleared)
+            emitStatus(str(R.string.vm_saved_chart_cleared))
         }
     }
 

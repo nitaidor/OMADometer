@@ -229,7 +229,7 @@ fun SettingsScreen(
                     "YYYY/MM/DD" -> stringResource(R.string.settings_date_summary_year_month_day)
                     else -> stringResource(R.string.settings_date_summary_day_month)
                 }
-                val effectiveFirstDay = settings.firstDayOfWeek.resolve(AppLocaleHelper.systemLocale())
+                val effectiveFirstDay = AppLocaleHelper.resolveFirstDayOfWeek(settings.firstDayOfWeek)
                 val firstDayLabel = when (effectiveFirstDay) {
                     DayOfWeek.SUNDAY -> stringResource(R.string.weekday_sunday)
                     DayOfWeek.MONDAY -> stringResource(R.string.weekday_monday)

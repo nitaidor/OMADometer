@@ -311,25 +311,72 @@ enum class FirstDayOfWeekPreference {
     SATURDAY;
 
     fun resolve(locale: Locale = Locale.getDefault()): java.time.DayOfWeek = when (this) {
-        MATCH_SYSTEM -> java.time.temporal.WeekFields.of(locale).firstDayOfWeek
+        MATCH_SYSTEM -> resolveFromLocale(locale)
         SUNDAY -> java.time.DayOfWeek.SUNDAY
         MONDAY -> java.time.DayOfWeek.MONDAY
         SATURDAY -> java.time.DayOfWeek.SATURDAY
     }
 
     fun applyToLocale(baseLocale: Locale): Locale {
-        val fw = when (this) {
-            MATCH_SYSTEM -> return baseLocale
-            SUNDAY -> "sun"
-            MONDAY -> "mon"
-            SATURDAY -> "sat"
+        if (this == MATCH_SYSTEM) return baseLocale
+        return applyResolvedFirstDay(baseLocale, resolve(baseLocale))
+    }
+
+    companion object {
+        fun parseUnicodeFirstDay(raw: String?): java.time.DayOfWeek? = when (raw?.trim()?.lowercase(Locale.US)) {
+            "sun" -> java.time.DayOfWeek.SUNDAY
+            "mon" -> java.time.DayOfWeek.MONDAY
+            "tue" -> java.time.DayOfWeek.TUESDAY
+            "wed" -> java.time.DayOfWeek.WEDNESDAY
+            "thu" -> java.time.DayOfWeek.THURSDAY
+            "fri" -> java.time.DayOfWeek.FRIDAY
+            "sat" -> java.time.DayOfWeek.SATURDAY
+            else -> null
         }
-        return runCatching {
-            Locale.Builder()
-                .setLocale(baseLocale)
-                .setUnicodeLocaleKeyword("fw", fw)
-                .build()
-        }.getOrDefault(baseLocale)
+
+        fun fromCalendarDay(calendarDay: Int): java.time.DayOfWeek? = when (calendarDay) {
+            java.util.Calendar.SUNDAY -> java.time.DayOfWeek.SUNDAY
+            java.util.Calendar.MONDAY -> java.time.DayOfWeek.MONDAY
+            java.util.Calendar.TUESDAY -> java.time.DayOfWeek.TUESDAY
+            java.util.Calendar.WEDNESDAY -> java.time.DayOfWeek.WEDNESDAY
+            java.util.Calendar.THURSDAY -> java.time.DayOfWeek.THURSDAY
+            java.util.Calendar.FRIDAY -> java.time.DayOfWeek.FRIDAY
+            java.util.Calendar.SATURDAY -> java.time.DayOfWeek.SATURDAY
+            else -> null
+        }
+
+        fun resolveFromLocale(locale: Locale): java.time.DayOfWeek {
+            parseUnicodeFirstDay(locale.getUnicodeLocaleType("fw"))?.let { return it }
+            val country = locale.country.uppercase(Locale.US)
+            val lang = locale.language.lowercase(Locale.US)
+            if (country.isBlank() && (lang == "he" || lang == "iw")) {
+                return java.time.DayOfWeek.SUNDAY
+            }
+            if (country == "IL") {
+                return java.time.DayOfWeek.SUNDAY
+            }
+            return runCatching {
+                fromCalendarDay(java.util.Calendar.getInstance(locale).firstDayOfWeek)
+            }.getOrNull() ?: java.time.temporal.WeekFields.of(locale).firstDayOfWeek
+        }
+
+        fun applyResolvedFirstDay(baseLocale: Locale, dayOfWeek: java.time.DayOfWeek): Locale {
+            val fw = when (dayOfWeek) {
+                java.time.DayOfWeek.SUNDAY -> "sun"
+                java.time.DayOfWeek.MONDAY -> "mon"
+                java.time.DayOfWeek.TUESDAY -> "tue"
+                java.time.DayOfWeek.WEDNESDAY -> "wed"
+                java.time.DayOfWeek.THURSDAY -> "thu"
+                java.time.DayOfWeek.FRIDAY -> "fri"
+                java.time.DayOfWeek.SATURDAY -> "sat"
+            }
+            return runCatching {
+                Locale.Builder()
+                    .setLocale(baseLocale)
+                    .setUnicodeLocaleKeyword("fw", fw)
+                    .build()
+            }.getOrDefault(baseLocale)
+        }
     }
 }
 

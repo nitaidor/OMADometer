@@ -137,7 +137,7 @@ class WeightLossViewModel(
         .map { it.weightPeriodMode }
         .distinctUntilChanged()
     private val firstDayOfWeekFlow = settingsRepository.settingsFlow
-        .map { it.firstDayOfWeek.resolve(AppLocaleHelper.systemLocale()) }
+        .map { AppLocaleHelper.resolveFirstDayOfWeek(it.firstDayOfWeek) }
         .distinctUntilChanged()
     private val anchorDateFlow = MutableStateFlow(LocalDate.now())
     private val statusMessageFlow = MutableStateFlow<String?>(null)
@@ -328,8 +328,12 @@ class WeightLossViewModel(
     fun deleteWeighIn(weighInId: String) {
         viewModelScope.launch {
             weighInRepository.deleteWeighIn(weighInId)
-            automaticTargetsManager.recalculateIfEnabled()
-            statusMessageFlow.value = settingsRepository.currentLocalizedContext().getString(R.string.weighin_removed)
+            val ctx = settingsRepository.currentLocalizedContext()
+            val removed = ctx.getString(R.string.weighin_removed)
+            statusMessageFlow.value = when (val res = automaticTargetsManager.recalculateIfEnabled()) {
+                is AutoTargetsResult.Failed -> "$removed ${res.message}"
+                else -> removed
+            }
         }
     }
 

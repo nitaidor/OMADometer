@@ -69,4 +69,34 @@ class AppLanguageTest {
         assertEquals("CN", AppLanguage.ZH_CN.toJavaLocale().country)
         assertTrue(AppLanguage.selectableLanguages.size == 13)
     }
+
+    @Test
+    fun firstDayOfWeek_honorsUnicodeFwExtensionIsraelLocalesAndCountrylessHebrew() {
+        assertEquals(
+            java.time.DayOfWeek.SUNDAY,
+            FirstDayOfWeekPreference.MATCH_SYSTEM.resolve(Locale.forLanguageTag("en-IL"))
+        )
+        assertEquals(
+            java.time.DayOfWeek.SUNDAY,
+            FirstDayOfWeekPreference.MATCH_SYSTEM.resolve(Locale.forLanguageTag("he-IL"))
+        )
+        assertEquals(
+            java.time.DayOfWeek.SUNDAY,
+            FirstDayOfWeekPreference.MATCH_SYSTEM.resolve(Locale.forLanguageTag("iw"))
+        )
+        assertEquals(
+            java.time.DayOfWeek.SUNDAY,
+            FirstDayOfWeekPreference.MATCH_SYSTEM.resolve(Locale.forLanguageTag("en-GB-u-fw-sun"))
+        )
+        assertEquals(
+            java.time.DayOfWeek.MONDAY,
+            FirstDayOfWeekPreference.MATCH_SYSTEM.resolve(Locale.forLanguageTag("en-GB"))
+        )
+        assertEquals(
+            java.time.DayOfWeek.SATURDAY,
+            FirstDayOfWeekPreference.MATCH_SYSTEM.resolve(Locale.forLanguageTag("en-US-u-fw-sat"))
+        )
+        val applied = FirstDayOfWeekPreference.applyResolvedFirstDay(Locale.forLanguageTag("he"), java.time.DayOfWeek.SUNDAY)
+        assertEquals("sun", applied.getUnicodeLocaleType("fw"))
+    }
 }

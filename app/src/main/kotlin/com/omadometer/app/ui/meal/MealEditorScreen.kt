@@ -102,6 +102,7 @@ import com.omadometer.app.domain.model.PortionViewMode
 import com.omadometer.app.util.AppLocaleHelper
 import com.omadometer.app.ui.components.OmadDatePickerDialog
 import com.omadometer.app.ui.components.OmadTimePickerDialog
+import com.omadometer.app.ui.components.ltrNumericTextStyle
 import com.omadometer.app.ui.theme.CarbsAccent
 import com.omadometer.app.ui.theme.FatAccent
 import com.omadometer.app.ui.theme.ProteinAccent
@@ -1077,6 +1078,7 @@ private fun EditableFoodItemRow(
                             onValueChange = onQuantityChange,
                             placeholder = { Text("0") },
                             suffix = { Text(activeUnit) },
+                            textStyle = ltrNumericTextStyle(),
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier

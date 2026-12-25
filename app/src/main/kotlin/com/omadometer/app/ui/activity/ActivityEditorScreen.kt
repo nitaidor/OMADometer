@@ -73,6 +73,7 @@ import com.omadometer.app.domain.model.TimeFormatPreference
 import com.omadometer.app.ui.components.BurnAccent
 import com.omadometer.app.ui.components.OmadDatePickerDialog
 import com.omadometer.app.ui.components.OmadTimePickerDialog
+import com.omadometer.app.ui.components.ltrNumericTextStyle
 import com.omadometer.app.util.DateTimeFormatters
 import java.time.LocalDate
 import java.time.LocalTime
@@ -542,6 +543,7 @@ fun ActivityEditorScreen(
                         )
                     },
                     suffix = { Text(stringResource(R.string.unit_kcal)) },
+                    textStyle = ltrNumericTextStyle(),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),

@@ -87,7 +87,7 @@ class CalendarViewModel(
         .map { it.calendarPeriodMode }
         .distinctUntilChanged()
     private val firstDayOfWeekFlow = settingsRepository.settingsFlow
-        .map { it.firstDayOfWeek.resolve(AppLocaleHelper.systemLocale()) }
+        .map { AppLocaleHelper.resolveFirstDayOfWeek(it.firstDayOfWeek) }
         .distinctUntilChanged()
     private val anchorDateFlow = MutableStateFlow(LocalDate.now())
     private val openedYearMonthFlow = MutableStateFlow<YearMonth?>(null)

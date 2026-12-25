@@ -101,6 +101,7 @@ import com.omadometer.app.domain.logic.SavedFoodMath
 import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.AppLanguage
+import com.omadometer.app.ui.components.ltrNumericTextStyle
 import com.omadometer.app.util.AppLocaleHelper
 import java.io.File
 import java.util.UUID
@@ -1433,6 +1434,7 @@ fun SavedFoodEditorDialog(
                         )
                     },
                     suffix = { Text(localizedDetailedUnit) },
+                    textStyle = ltrNumericTextStyle(),
                     enabled = !isSaving,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
@@ -1488,6 +1490,7 @@ fun SavedFoodEditorDialog(
                                 overflow = TextOverflow.Ellipsis
                             )
                         },
+                        textStyle = ltrNumericTextStyle(),
                         enabled = !isSaving,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
@@ -1507,6 +1510,7 @@ fun SavedFoodEditorDialog(
                                 overflow = TextOverflow.Ellipsis
                             )
                         },
+                        textStyle = ltrNumericTextStyle(),
                         enabled = !isSaving,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
@@ -1529,6 +1533,7 @@ fun SavedFoodEditorDialog(
                                 overflow = TextOverflow.Ellipsis
                             )
                         },
+                        textStyle = ltrNumericTextStyle(),
                         enabled = !isSaving,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
@@ -1548,6 +1553,7 @@ fun SavedFoodEditorDialog(
                                 overflow = TextOverflow.Ellipsis
                             )
                         },
+                        textStyle = ltrNumericTextStyle(),
                         enabled = !isSaving,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,

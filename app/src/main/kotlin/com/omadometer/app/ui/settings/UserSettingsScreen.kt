@@ -51,12 +51,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -65,6 +67,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -80,11 +83,13 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -104,6 +109,7 @@ import com.omadometer.app.domain.model.OmadMode
 import com.omadometer.app.ui.components.AutoFitSingleLineText
 import com.omadometer.app.ui.components.OmadDatePickerDialog
 import com.omadometer.app.ui.components.OmadTimePickerDialog
+import com.omadometer.app.ui.components.ltrNumericTextStyle
 import com.omadometer.app.util.DateTimeFormatters
 import java.time.LocalDate
 import kotlin.math.abs
@@ -142,6 +148,7 @@ fun UserSettingsScreen(
     val isSystem24Hour = DateFormat.is24HourFormat(context)
     val is24HourDisplay = DateTimeFormatters.is24Hour(settings.timeFormat, isSystem24Hour)
     val isImperial = UnitConverter.isImperial(settings.measurementUnit)
+    val focusManager = LocalFocusManager.current
     val snackbarHostState = remember { SnackbarHostState() }
 
     var showBirthDatePicker by remember { mutableStateOf(false) }
@@ -208,10 +215,14 @@ fun UserSettingsScreen(
         }
     }
 
-    LaunchedEffect(state.statusMessage) {
+    LaunchedEffect(state.statusMessageId, state.statusMessage) {
         val msg = state.statusMessage
         if (!msg.isNullOrBlank()) {
-            snackbarHostState.showSnackbar(msg)
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(
+                message = msg,
+                duration = SnackbarDuration.Long
+            )
             viewModel.dismissStatusMessage()
         }
     }
@@ -406,7 +417,12 @@ fun UserSettingsScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.imePadding()
+            )
+        },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.settings_user_section)) },
@@ -723,20 +739,23 @@ fun UserSettingsScreen(
                         Row(
                             modifier = Modifier
                                 .weight(1f)
+                                .heightIn(min = 38.dp)
                                 .clickable { viewModel.setAutomaticTargetsEnabled(!isAuto) },
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Checkbox(
-                                checked = isAuto,
-                                onCheckedChange = { viewModel.setAutomaticTargetsEnabled(it) }
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
+                            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                                Checkbox(
+                                    checked = isAuto,
+                                    onCheckedChange = { viewModel.setAutomaticTargetsEnabled(it) }
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
                             AutoFitSingleLineText(
                                 text = stringResource(R.string.settings_auto_targets_title),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
-                                minScale = 0.72f,
+                                minScale = 0.58f,
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -760,18 +779,20 @@ fun UserSettingsScreen(
                                     )
                                 }
                             } else {
-                                OutlinedButton(
-                                    onClick = viewModel::recalculateAutomaticTargetsNow,
-                                    shape = RoundedCornerShape(12.dp),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                    modifier = Modifier.heightIn(min = 36.dp)
-                                ) {
-                                    AutoFitSingleLineText(
-                                        text = stringResource(R.string.settings_recalculate_now),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        minScale = 0.75f
-                                    )
+                                CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                                    OutlinedButton(
+                                        onClick = viewModel::recalculateAutomaticTargetsNow,
+                                        shape = RoundedCornerShape(12.dp),
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                        modifier = Modifier.heightIn(min = 36.dp)
+                                    ) {
+                                        AutoFitSingleLineText(
+                                            text = stringResource(R.string.settings_recalculate_now),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            minScale = 0.72f
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -798,12 +819,12 @@ fun UserSettingsScreen(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(
-                                    modifier = Modifier.padding(14.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
@@ -812,26 +833,28 @@ fun UserSettingsScreen(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.weight(1f)
                                         )
-                                        OutlinedButton(
-                                            onClick = {
-                                                autoNotesDraft = savedNotesNorm
-                                                isEditingAutoNotes = true
-                                            },
-                                            enabled = !state.isAutoTargetsCalculating,
-                                            shape = RoundedCornerShape(10.dp),
-                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                            modifier = Modifier.heightIn(min = 32.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.Edit,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(14.dp)
-                                            )
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                            Text(
-                                                text = stringResource(R.string.action_edit),
-                                                style = MaterialTheme.typography.labelMedium
-                                            )
+                                        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                                            OutlinedButton(
+                                                onClick = {
+                                                    autoNotesDraft = savedNotesNorm
+                                                    isEditingAutoNotes = true
+                                                },
+                                                enabled = !state.isAutoTargetsCalculating,
+                                                shape = RoundedCornerShape(10.dp),
+                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                                modifier = Modifier.heightIn(min = 30.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Edit,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(14.dp)
+                                                )
+                                                Spacer(modifier = Modifier.width(6.dp))
+                                                Text(
+                                                    text = stringResource(R.string.action_edit),
+                                                    style = MaterialTheme.typography.labelMedium
+                                                )
+                                            }
                                         }
                                     }
                                     Text(
@@ -862,6 +885,7 @@ fun UserSettingsScreen(
                                 ) {
                                     TextButton(
                                         onClick = {
+                                            focusManager.clearFocus()
                                             autoNotesDraft = savedNotesNorm
                                             isEditingAutoNotes = false
                                         },
@@ -871,6 +895,7 @@ fun UserSettingsScreen(
                                     }
                                     Button(
                                         onClick = {
+                                            focusManager.clearFocus()
                                             viewModel.updateAutoTargetsNotes(autoNotesDraft)
                                             isEditingAutoNotes = false
                                         },
@@ -1432,6 +1457,7 @@ fun UserSettingsScreen(
                             Button(
                                 enabled = macrosValid && splitValid,
                                 onClick = {
+                                    focusManager.clearFocus()
                                     val resting = parsedResting
                                     val deficit = parsedDeficit
                                     val baseBudget = restDayBudget
@@ -1638,6 +1664,7 @@ fun UserSettingsScreen(
                                 label = { Text(stringResource(R.string.profile_height_cm_label)) },
                                 placeholder = { Text(stringResource(R.string.profile_height_cm_placeholder)) },
                                 suffix = { Text(stringResource(R.string.unit_cm)) },
+                                textStyle = ltrNumericTextStyle(),
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier
@@ -1656,6 +1683,7 @@ fun UserSettingsScreen(
                                     label = { Text(stringResource(R.string.profile_height_ft_label)) },
                                     placeholder = { Text("5") },
                                     suffix = { Text(stringResource(R.string.unit_ft)) },
+                                    textStyle = ltrNumericTextStyle(),
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     modifier = Modifier
@@ -1669,6 +1697,7 @@ fun UserSettingsScreen(
                                     label = { Text(stringResource(R.string.profile_height_inches_label)) },
                                     placeholder = { Text("9") },
                                     suffix = { Text(stringResource(R.string.unit_in)) },
+                                    textStyle = ltrNumericTextStyle(),
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     modifier = Modifier
@@ -1811,6 +1840,7 @@ fun UserSettingsScreen(
                             label = { Text(stringResource(R.string.settings_desired_weight_field, weightUnitStr)) },
                             placeholder = { Text(stringResource(R.string.settings_desired_weight_hint)) },
                             suffix = { Text(weightUnitStr) },
+                            textStyle = ltrNumericTextStyle(),
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier
@@ -1838,6 +1868,7 @@ fun UserSettingsScreen(
                             }
                             Button(
                                 onClick = {
+                                    focusManager.clearFocus()
                                     val resolvedHeightCm = if (!isImperial) {
                                         val parsed = heightCmText.replace(',', '.').trim().toDoubleOrNull()
                                         if (heightCmText.isBlank()) null else parsed?.takeIf { it > 0.0 }
@@ -2010,6 +2041,7 @@ private fun TargetNumberField(
         onValueChange = onValueChange,
         label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         placeholder = { Text(stringResource(R.string.settings_unset)) },
+        textStyle = ltrNumericTextStyle(),
         enabled = enabled,
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

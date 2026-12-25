@@ -30,10 +30,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,12 +72,24 @@ fun BmiOverviewScreen(
     settings: AppSettings,
     onBack: () -> Unit,
     onSaveWeighIn: (weightKg: Double, date: LocalDate, minutesOfDay: Int, updatedProfile: UserProfileConfig) -> Unit,
+    statusMessage: String? = null,
+    statusMessageId: Long = 0L,
+    onDismissStatusMessage: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val isSystem24Hour = DateFormat.is24HourFormat(context)
     val isImperial = UnitConverter.isImperial(settings.measurementUnit)
     var showWeighInDialog by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(statusMessageId, statusMessage) {
+        if (!statusMessage.isNullOrBlank()) {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(statusMessage, duration = SnackbarDuration.Long)
+            onDismissStatusMessage()
+        }
+    }
 
     val bmiValue = remember(weightKg, heightCm) {
         if (weightKg != null) UnitConverter.computeBmi(weightKg, heightCm) else null
@@ -99,6 +115,7 @@ fun BmiOverviewScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.bmi_screen_title)) },

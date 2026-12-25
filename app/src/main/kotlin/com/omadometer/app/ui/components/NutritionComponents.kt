@@ -39,6 +39,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -73,7 +74,10 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -113,6 +117,19 @@ import kotlin.math.roundToInt
 val BurnAccent = Color(0xFFFF7043)
 
 val LocalFirstDayOfWeek = compositionLocalOf { FirstDayOfWeekPreference.MATCH_SYSTEM }
+
+/**
+ * Forces left-to-right digit/decimal ordering (so inputs like ".25" never flip to "25." in RTL)
+ * while keeping natural right-edge alignment in RTL layouts and left-edge alignment in LTR.
+ */
+@Composable
+fun ltrNumericTextStyle(): TextStyle {
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    return LocalTextStyle.current.copy(
+        textDirection = TextDirection.Ltr,
+        textAlign = if (isRtl) TextAlign.Right else TextAlign.Left
+    )
+}
 
 fun deficitStatusColor(status: DeficitStatus): Color = when (status) {
     DeficitStatus.ON_TARGET_GREEN -> EnergyBarGreen
@@ -1207,7 +1224,8 @@ fun OmadDatePickerDialog(
     }
     val firstDayOfWeekPref = LocalFirstDayOfWeek.current
     val pickerLocale = remember(activeLocale, firstDayOfWeekPref) {
-        firstDayOfWeekPref.applyToLocale(activeLocale)
+        val resolvedFirstDay = AppLocaleHelper.resolveFirstDayOfWeek(firstDayOfWeekPref)
+        FirstDayOfWeekPreference.applyResolvedFirstDay(activeLocale, resolvedFirstDay)
     }
     val pickerConfig = remember(activeConfig, pickerLocale) {
         Configuration(activeConfig).apply { setLocale(pickerLocale) }

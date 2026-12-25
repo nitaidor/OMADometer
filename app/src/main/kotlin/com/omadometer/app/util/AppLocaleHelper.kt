@@ -6,10 +6,15 @@ import android.content.ContextWrapper
 import android.content.res.AssetManager
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.icu.util.Calendar as IcuCalendar
+import android.icu.util.ULocale
 import android.os.Build
 import android.os.LocaleList
+import androidx.core.text.util.LocalePreferences
 import com.omadometer.app.R
 import com.omadometer.app.domain.model.AppLanguage
+import com.omadometer.app.domain.model.FirstDayOfWeekPreference
+import java.time.DayOfWeek
 import java.util.Locale
 
 object AppLocaleHelper {
@@ -21,6 +26,41 @@ object AppLocaleHelper {
             val sysLocales = Resources.getSystem().configuration.locales
             if (!sysLocales.isEmpty) sysLocales[0] else Locale.getDefault()
         }.getOrElse { Locale.getDefault() }
+    }
+
+    fun resolveFirstDayOfWeek(preference: FirstDayOfWeekPreference): DayOfWeek {
+        if (preference != FirstDayOfWeekPreference.MATCH_SYSTEM) {
+            return preference.resolve()
+        }
+        // 1. Android 14+ Regional Preferences ("First day of week") via AndroidX LocalePreferences
+        runCatching {
+            FirstDayOfWeekPreference.parseUnicodeFirstDay(
+                LocalePreferences.getFirstDayOfWeek(false)
+            )
+        }.getOrNull()?.let { return it }
+
+        // 2. Explicit Unicode "-u-fw-*" extension on format or system locale
+        val formatLocale = runCatching { Locale.getDefault(Locale.Category.FORMAT) }.getOrDefault(Locale.getDefault())
+        val sysLocale = systemLocale()
+        FirstDayOfWeekPreference.parseUnicodeFirstDay(formatLocale.getUnicodeLocaleType("fw"))?.let { return it }
+        FirstDayOfWeekPreference.parseUnicodeFirstDay(sysLocale.getUnicodeLocaleType("fw"))?.let { return it }
+
+        // 3. Pick the system locale with a country/region when available, then query Android's ICU CLDR calendar data
+        val bestLocale = when {
+            sysLocale.country.isNotBlank() -> sysLocale
+            formatLocale.country.isNotBlank() -> formatLocale
+            else -> sysLocale
+        }
+        val lang = bestLocale.language.lowercase(Locale.US)
+        if (bestLocale.country.isBlank() && (lang == "he" || lang == "iw")) {
+            return DayOfWeek.SUNDAY
+        }
+        runCatching {
+            val icuFirst = IcuCalendar.getInstance(ULocale.forLocale(bestLocale)).firstDayOfWeek
+            FirstDayOfWeekPreference.fromCalendarDay(icuFirst)
+        }.getOrNull()?.let { return it }
+
+        return preference.resolve(bestLocale)
     }
 
     fun readSavedLanguage(context: Context): AppLanguage {
