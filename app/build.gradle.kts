@@ -15,8 +15,8 @@ android {
     applicationId = "com.omadometer.app"
     minSdk = 26
     targetSdk = 36
-    versionCode = 14
-    versionName = "1.13.0"
+    versionCode = 15
+    versionName = "1.14.0"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
     val localPropsText = providers.fileContents(
@@ -120,8 +120,10 @@ dependencies {
   implementation(libs.androidx.room.ktx)
   ksp(libs.androidx.room.compiler)
 
-  // DataStore & Serialization & Networking
+  // DataStore & Serialization & Networking & Background Backup
   implementation(libs.androidx.datastore.preferences)
+  implementation(libs.androidx.documentfile)
+  implementation(libs.androidx.work.runtime.ktx)
   implementation(libs.kotlinx.serialization.json)
   implementation(libs.okhttp)
 

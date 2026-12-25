@@ -863,4 +863,46 @@
     <string name="help_topic11_title">11. Daily Summary</string>
     <string name="help_topic11_summary">Generate and save AI Daily Summaries for today or any past day.</string>
     <string name="help_topic11_body">Daily Summary reviews a chosen day together with your recent history to give practical feedback:\n\n\u2022 How to Generate: Open the Daily Summary card on Home (below Weight) or the Daily Summary banner on any Calendar day (including today in Calendar, below the schedule banner). You need at least one meal, activity, or weigh-in logged on that day.\n\u2022 Strictly Up to That Date: Generating or regenerating a Daily Summary only sends your profile (computed age only, never your date of birth, plus any optional AI target notes), data from that day and the 6 days before it (meals, activities without notes, schedules/targets), up to your last 30 weigh-ins up to that date with dates and times, and compact prior Daily Summaries (headline, overview, Tomorrow\'s Focus tips, and follow-up Q&amp;As) strictly from the previous 6 days for coaching continuity (never the target day\'s own old summary when regenerating).\n\u2022 Follow-Up Questions: Ask your own questions at the bottom of any saved Daily Summary. Each question is sent with the same data, the summary itself, and any prior Q&amp;As on that day, and saved as a separate card below the summary. Each question uses 1 AI request (from your daily fair-use limit with OMADometer AI or your active API key).\n\u2022 Saved Locally &amp; Regenerate: Generated summaries are saved on your device along with the date and time they were created. If you log more entries afterward, a hint reminds you that you can regenerate it. Confirming Generate or Regenerate uses 1 AI request (regenerating clears saved follow-up Q&amp;As on that summary).\n\u2022 Optional Reminder Notification: Under Settings \u2192 User Settings \u2192 Daily Summary Reminder, set a daily notification time. Turning the notification off never hides Daily Summary inside the app.</string>
+
+    <!-- Backup & Restore -->
+    <string name="backup_screen_title">Backup &amp; Restore</string>
+    <string name="backup_folder_section">Backup Destination Folder</string>
+    <string name="backup_folder_desc">Choose any folder on your device (such as Documents or a synced folder) where automatic and manual backup .zip files will be saved.</string>
+    <string name="backup_folder_not_selected">No folder selected</string>
+    <string name="backup_folder_selected_fallback">Selected folder</string>
+    <string name="backup_choose_folder">Choose Folder</string>
+    <string name="backup_folder_saved">Backup folder set to \"%s\".</string>
+    <string name="backup_auto_section">Automatic Backup</string>
+    <string name="backup_freq_daily">Daily</string>
+    <string name="backup_freq_weekly">Weekly</string>
+    <string name="backup_need_folder_warning">Choose a destination folder above so automatic backups can run.</string>
+    <string name="backup_day_of_week_label">Day of Week</string>
+    <string name="backup_time_label">Backup Time</string>
+    <string name="backup_time_picker_title">Select Backup Time</string>
+    <string name="backup_auto_hint">Keeps the 7 newest automatic backups and rotates out the oldest. If your phone was off at the scheduled time, the missed backup runs automatically on power-on.</string>
+    <string name="backup_last_auto_label">Last Automatic Backup</string>
+    <string name="backup_next_auto_label">Next Scheduled Backup</string>
+    <string name="backup_never">Never</string>
+    <string name="backup_manual_section">Manual Backup &amp; Restore</string>
+    <string name="backup_manual_desc">Backups include all meals, photos, activities, weigh-ins, Saved Foods, Daily Summaries, past day snapshots, and settings (including backup schedule), excluding encrypted API keys, your OMADometer AI login, and the local folder path.</string>
+    <string name="backup_now_btn">Back Up Now</string>
+    <string name="backup_save_copy_btn">Save Copy to File / Drive</string>
+    <string name="backup_restore_btn">Restore from Backup</string>
+    <string name="backup_manual_success">Backup saved: %s</string>
+    <string name="backup_last_manual_label">Last manual backup: %s</string>
+    <string name="backup_restore_confirm_title">Restore from Backup?</string>
+    <string name="backup_restore_confirm_body">Restoring will replace your current meals, photos, activities, weigh-ins, Saved Foods, Daily Summaries, and settings with the selected backup (your API keys and OMADometer AI login will be kept). The app will restart automatically afterward.</string>
+    <string name="backup_restore_action">Restore</string>
+    <string name="backup_restore_success">Backup restored.</string>
+    <string name="backup_error_no_folder">Select a backup destination folder first.</string>
+    <string name="backup_error_folder_access">Cannot write to the selected backup folder. Please choose it again.</string>
+    <string name="backup_error_create_file">Could not create backup file in the selected folder.</string>
+    <string name="backup_error_write_failed">Failed to write backup archive.</string>
+    <string name="backup_error_invalid_file">Selected file is not a valid OMADometer backup.</string>
+    <string name="backup_error_newer_version">This backup was created with a newer version of OMADometer (%s). Please update the app first.</string>
+    <string name="backup_error_corrupt_db">The backup database failed integrity checks and was not restored.</string>
+
+    <string name="help_topic12_title">12. Backup &amp; Restore</string>
+    <string name="help_topic12_summary">Automatic daily/weekly .zip backups, 7-file rotation, and full restore.</string>
+    <string name="help_topic12_body">Protect all of your local OMADometer data under Settings \u2192 Backup &amp; Restore:\n\n\u2022 What Is Backed Up: Every backup creates a timestamped .zip archive containing your meals, meal photos, activities, weigh-ins, Saved Foods, Daily Summaries (with follow-up Q&amp;As), past day snapshots, and preferences (including your backup schedule). Encrypted BYOK API keys, your OMADometer AI username/password, and the device-local folder path are intentionally excluded for security and portability.\n\u2022 Automatic Backup (Daily / Weekly): Pick any destination folder on your device (survives app uninstall), choose Daily or Weekly, and pick a time. OMADometer keeps the 7 newest automatic backups (rotating out the oldest) and automatically runs a missed backup on power-on if your phone was off at the scheduled time.\n\u2022 Manual Backup: Tap Back Up Now to create a separate manual backup (never deleted by the 7-file automatic rotation), or Save Copy to File / Drive to save directly to Google Drive or another provider.\n\u2022 Restoring: Tap Restore from Backup, pick any .zip backup file, and confirm. OMADometer validates the archive first, restores your data and reschedules your reminders, and restarts automatically.</string>
 </resources>

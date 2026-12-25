@@ -21,6 +21,10 @@ class BootRescheduleReceiver : BroadcastReceiver() {
                         config = settings.omadSchedule,
                         timeFormat = settings.timeFormat
                     )
+                    BackupScheduler(context).applyScheduleAndCheckMissed(
+                        settingsRepository = app.container.settingsRepository,
+                        runCatchUpIfMissed = true
+                    )
                 }
             } finally {
                 pendingResult.finish()

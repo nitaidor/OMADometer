@@ -49,6 +49,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".notifications.BackupAlarmReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".notifications.BootRescheduleReceiver"
             android:exported="true">
             <intent-filter>

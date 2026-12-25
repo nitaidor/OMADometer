@@ -88,6 +88,9 @@ data object AppearanceSettingsRoute : NavKey
 data object SavedChartRoute : NavKey
 
 @Serializable
+data object BackupSettingsRoute : NavKey
+
+@Serializable
 data object HelpRoute : NavKey
 
 @Serializable

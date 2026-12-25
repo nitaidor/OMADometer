@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Info
@@ -59,6 +60,7 @@ import com.omadometer.app.OmadApplication
 import com.omadometer.app.R
 import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.AiAccessMode
+import com.omadometer.app.domain.model.BackupFrequency
 import com.omadometer.app.domain.model.ThemePreference
 import com.omadometer.app.util.AppLocaleHelper
 import com.omadometer.app.util.DateTimeFormatters
@@ -73,6 +75,7 @@ fun SettingsScreen(
     onOpenUserSettings: () -> Unit,
     onOpenAppearanceSettings: () -> Unit,
     onOpenSavedChart: () -> Unit,
+    onOpenBackupSettings: () -> Unit = {},
     onOpenHelp: () -> Unit,
     onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier
@@ -258,6 +261,40 @@ fun SettingsScreen(
                         state.savedChartItems.size
                     ),
                     onClick = onOpenSavedChart
+                )
+            }
+
+            // 5. Backup & Restore
+            item {
+                val backupCfg = settings.backupConfig
+                val backupSubtitle = when (backupCfg.frequency) {
+                    BackupFrequency.OFF -> stringResource(R.string.settings_omad_off)
+                    BackupFrequency.DAILY -> {
+                        val t = DateTimeFormatters.formatTime(
+                            backupCfg.minutesOfDay,
+                            settings.timeFormat,
+                            android.text.format.DateFormat.is24HourFormat(context),
+                            context
+                        )
+                        "${stringResource(R.string.backup_freq_daily)} \u00B7 $t"
+                    }
+                    BackupFrequency.WEEKLY -> {
+                        val locale = AppLocaleHelper.localeOf(context)
+                        val dayName = backupCfg.dayOfWeek.getDisplayName(JavaTextStyle.SHORT, locale)
+                        val t = DateTimeFormatters.formatTime(
+                            backupCfg.minutesOfDay,
+                            settings.timeFormat,
+                            android.text.format.DateFormat.is24HourFormat(context),
+                            context
+                        )
+                        "${stringResource(R.string.backup_freq_weekly)} \u00B7 $dayName $t"
+                    }
+                }
+                SettingsNavigationRowCard(
+                    icon = Icons.Default.Backup,
+                    title = stringResource(R.string.backup_screen_title),
+                    subtitle = backupSubtitle,
+                    onClick = onOpenBackupSettings
                 )
             }
 

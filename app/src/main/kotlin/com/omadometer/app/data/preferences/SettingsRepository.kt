@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.omadometer.app.data.remote.CloudProxyFoodAiClient
@@ -19,6 +20,8 @@ import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.AppLanguage
+import com.omadometer.app.domain.model.BackupConfig
+import com.omadometer.app.domain.model.BackupFrequency
 import com.omadometer.app.domain.model.BiologicalSex
 import com.omadometer.app.domain.model.BuiltInAiConfig
 import com.omadometer.app.domain.model.DashboardVisibilityConfig
@@ -136,7 +139,8 @@ data class AppSettings(
     val weightPanMonth: Float = 0f,
     val weightPanYear: Float = 0f,
     val weightPeriodMode: TimePeriodMode = TimePeriodMode.WEEK,
-    val calendarPeriodMode: TimePeriodMode = TimePeriodMode.MONTH
+    val calendarPeriodMode: TimePeriodMode = TimePeriodMode.MONTH,
+    val backupConfig: BackupConfig = BackupConfig()
 ) {
     val hasActiveAiCredential: Boolean
         get() = when (aiAccessMode) {
@@ -221,6 +225,15 @@ class SettingsRepository(
         val WEIGHT_PAN_YEAR = floatPreferencesKey("weight_pan_year")
         val WEIGHT_PERIOD_MODE = stringPreferencesKey("weight_period_mode")
         val CALENDAR_PERIOD_MODE = stringPreferencesKey("calendar_period_mode")
+        val BACKUP_FREQUENCY = stringPreferencesKey("backup_frequency")
+        val BACKUP_MINUTES_OF_DAY = intPreferencesKey("backup_minutes_of_day")
+        val BACKUP_DAY_OF_WEEK = stringPreferencesKey("backup_day_of_week")
+        val BACKUP_FOLDER_URI = stringPreferencesKey("backup_folder_uri")
+        val BACKUP_FOLDER_NAME = stringPreferencesKey("backup_folder_name")
+        val BACKUP_LAST_AUTO_MS = longPreferencesKey("backup_last_auto_ms")
+        val BACKUP_LAST_MANUAL_MS = longPreferencesKey("backup_last_manual_ms")
+        val BACKUP_LAST_ERROR = stringPreferencesKey("backup_last_error")
+        val BACKUP_NEXT_TRIGGER_MS = longPreferencesKey("backup_next_trigger_ms")
     }
 
     val settingsFlow: Flow<AppSettings> = dataStore.data.map { prefs ->
@@ -569,6 +582,247 @@ class SettingsRepository(
         dataStore.edit { prefs -> prefs[Keys.CALENDAR_PERIOD_MODE] = mode.name }
     }
 
+    suspend fun updateBackupSchedule(
+        frequency: BackupFrequency,
+        minutesOfDay: Int,
+        dayOfWeek: java.time.DayOfWeek
+    ) {
+        dataStore.edit { prefs ->
+            prefs[Keys.BACKUP_FREQUENCY] = frequency.name
+            prefs[Keys.BACKUP_MINUTES_OF_DAY] = minutesOfDay.coerceIn(0, 1439)
+            prefs[Keys.BACKUP_DAY_OF_WEEK] = dayOfWeek.name
+        }
+    }
+
+    suspend fun updateBackupFolder(uri: String?, displayName: String?) {
+        dataStore.edit { prefs ->
+            if (uri.isNullOrBlank()) {
+                prefs.remove(Keys.BACKUP_FOLDER_URI)
+                prefs.remove(Keys.BACKUP_FOLDER_NAME)
+            } else {
+                prefs[Keys.BACKUP_FOLDER_URI] = uri
+                if (!displayName.isNullOrBlank()) {
+                    prefs[Keys.BACKUP_FOLDER_NAME] = displayName
+                } else {
+                    prefs.remove(Keys.BACKUP_FOLDER_NAME)
+                }
+            }
+            prefs.remove(Keys.BACKUP_LAST_ERROR)
+        }
+    }
+
+    suspend fun updateNextBackupTriggerEpochMs(epochMs: Long?) {
+        dataStore.edit { prefs ->
+            if (epochMs != null) {
+                prefs[Keys.BACKUP_NEXT_TRIGGER_MS] = epochMs
+            } else {
+                prefs.remove(Keys.BACKUP_NEXT_TRIGGER_MS)
+            }
+        }
+    }
+
+    suspend fun recordAutoBackupSuccess(timestampMs: Long) {
+        dataStore.edit { prefs ->
+            prefs[Keys.BACKUP_LAST_AUTO_MS] = timestampMs
+            prefs.remove(Keys.BACKUP_LAST_ERROR)
+        }
+    }
+
+    suspend fun recordManualBackupSuccess(timestampMs: Long) {
+        dataStore.edit { prefs ->
+            prefs[Keys.BACKUP_LAST_MANUAL_MS] = timestampMs
+        }
+    }
+
+    suspend fun recordBackupError(error: String?) {
+        dataStore.edit { prefs ->
+            if (error.isNullOrBlank()) {
+                prefs.remove(Keys.BACKUP_LAST_ERROR)
+            } else {
+                prefs[Keys.BACKUP_LAST_ERROR] = error
+            }
+        }
+    }
+
+    @Serializable
+    private data class PortableSettingsPayload(
+        val aiAccessMode: AiAccessMode = AiAccessMode.BYOK,
+        val targetCalories: Int? = null,
+        val targetProteinGrams: Int? = null,
+        val targetCarbsGrams: Int? = null,
+        val targetFatGrams: Int? = null,
+        val targetCaloriesBurned: Int? = null,
+        val targetRestingCalories: Int? = null,
+        val targetDailyDeficit: Int? = null,
+        val targetActivityProteinPct: Int? = null,
+        val targetActivityCarbsPct: Int? = null,
+        val targetActivityFatPct: Int? = null,
+        val showCalories: Boolean = true,
+        val showBaseline: Boolean = true,
+        val showActivity: Boolean = true,
+        val showDailyDeficit: Boolean = true,
+        val showProtein: Boolean = true,
+        val showCarbs: Boolean = true,
+        val showFat: Boolean = true,
+        val showWeightGoal: Boolean = true,
+        val showFastingSchedule: Boolean = true,
+        val showDailySummary: Boolean = true,
+        val showTodayTab: Boolean = true,
+        val showWeightTab: Boolean = true,
+        val timeFormat: TimeFormatPreference = TimeFormatPreference.MATCH_SYSTEM,
+        val dateFormat: DateFormatPreference = DateFormatPreference.MATCH_SYSTEM,
+        val firstDayOfWeek: FirstDayOfWeekPreference = FirstDayOfWeekPreference.MATCH_SYSTEM,
+        val themePreference: ThemePreference = ThemePreference.MATCH_SYSTEM,
+        val measurementUnit: MeasurementUnitPreference = MeasurementUnitPreference.MATCH_SYSTEM,
+        val userHeightCm: Double? = null,
+        val userBirthDateIso: String? = null,
+        val userSex: BiologicalSex? = null,
+        val userDesiredWeightKg: Double? = null,
+        val userActivityLevel: ActivityLevel? = null,
+        val automaticTargetsEnabled: Boolean = false,
+        val autoTargetsNotes: String? = null,
+        val omadSchedule: OmadSchedulePayload = OmadSchedulePayload(),
+        val portionViewMode: PortionViewMode = PortionViewMode.FRIENDLY,
+        val languageCode: String = AppLanguage.SYSTEM.code,
+        val weightZoomWeek: Float = 1f,
+        val weightZoomMonth: Float = 1f,
+        val weightZoomYear: Float = 1f,
+        val weightPanWeek: Float = 0f,
+        val weightPanMonth: Float = 0f,
+        val weightPanYear: Float = 0f,
+        val weightPeriodMode: TimePeriodMode = TimePeriodMode.WEEK,
+        val calendarPeriodMode: TimePeriodMode = TimePeriodMode.MONTH,
+        val backupFrequency: BackupFrequency = BackupFrequency.OFF,
+        val backupMinutesOfDay: Int = 3 * 60,
+        val backupDayOfWeek: String = java.time.DayOfWeek.SUNDAY.name
+    )
+
+    /**
+     * Exports all user preferences and profile/target/schedule/backup-schedule settings as JSON,
+     * intentionally excluding encrypted BYOK API keys, OMADometer AI credentials, and device-bound folder URIs.
+     */
+    suspend fun exportPortableSettingsJson(): String {
+        val current = getCurrentSettings()
+        val payload = PortableSettingsPayload(
+            aiAccessMode = current.aiAccessMode,
+            targetCalories = current.targets.calories,
+            targetProteinGrams = current.targets.proteinGrams,
+            targetCarbsGrams = current.targets.carbsGrams,
+            targetFatGrams = current.targets.fatGrams,
+            targetCaloriesBurned = current.targets.caloriesBurned,
+            targetRestingCalories = current.targets.restingCalories,
+            targetDailyDeficit = current.targets.dailyDeficitTarget,
+            targetActivityProteinPct = current.targets.activityProteinPct,
+            targetActivityCarbsPct = current.targets.activityCarbsPct,
+            targetActivityFatPct = current.targets.activityFatPct,
+            showCalories = current.dashboardVisibility.showCalories,
+            showBaseline = current.dashboardVisibility.showBaseline,
+            showActivity = current.dashboardVisibility.showActivity,
+            showDailyDeficit = current.dashboardVisibility.showDailyDeficit,
+            showProtein = current.dashboardVisibility.showProtein,
+            showCarbs = current.dashboardVisibility.showCarbs,
+            showFat = current.dashboardVisibility.showFat,
+            showWeightGoal = current.dashboardVisibility.showWeightGoal,
+            showFastingSchedule = current.dashboardVisibility.showFastingSchedule,
+            showDailySummary = current.dashboardVisibility.showDailySummary,
+            showTodayTab = current.dashboardVisibility.showTodayTab,
+            showWeightTab = current.dashboardVisibility.showWeightTab,
+            timeFormat = current.timeFormat,
+            dateFormat = current.dateFormat,
+            firstDayOfWeek = current.firstDayOfWeek,
+            themePreference = current.themePreference,
+            measurementUnit = current.measurementUnit,
+            userHeightCm = current.userProfile.heightCm,
+            userBirthDateIso = current.userProfile.birthDateIso,
+            userSex = current.userProfile.sex,
+            userDesiredWeightKg = current.userProfile.desiredWeightKg,
+            userActivityLevel = current.userProfile.activityLevel,
+            automaticTargetsEnabled = current.userProfile.automaticTargetsEnabled,
+            autoTargetsNotes = current.userProfile.autoTargetsNotes,
+            omadSchedule = OmadSchedulePayload.fromDomain(current.omadSchedule),
+            portionViewMode = current.portionViewMode,
+            languageCode = current.languagePreference.code,
+            weightZoomWeek = current.weightZoomWeek,
+            weightZoomMonth = current.weightZoomMonth,
+            weightZoomYear = current.weightZoomYear,
+            weightPanWeek = current.weightPanWeek,
+            weightPanMonth = current.weightPanMonth,
+            weightPanYear = current.weightPanYear,
+            weightPeriodMode = current.weightPeriodMode,
+            calendarPeriodMode = current.calendarPeriodMode,
+            backupFrequency = current.backupConfig.frequency,
+            backupMinutesOfDay = current.backupConfig.minutesOfDay,
+            backupDayOfWeek = current.backupConfig.dayOfWeek.name
+        )
+        return json.encodeToString(payload)
+    }
+
+    /**
+     * Imports portable settings JSON from a backup while preserving local encrypted API keys,
+     * OMADometer AI credentials, and any device-local backup folder URI.
+     */
+    suspend fun importPortableSettingsJson(rawJson: String) {
+        val p = json.decodeFromString<PortableSettingsPayload>(rawJson)
+        val lang = AppLanguage.fromCode(p.languageCode)
+        val backupDow = runCatching { java.time.DayOfWeek.valueOf(p.backupDayOfWeek) }
+            .getOrDefault(java.time.DayOfWeek.SUNDAY)
+
+        dataStore.edit { prefs ->
+            prefs[Keys.AI_ACCESS_MODE] = p.aiAccessMode.name
+            setOrRemoveInt(prefs, Keys.TARGET_CALORIES, p.targetCalories)
+            setOrRemoveInt(prefs, Keys.TARGET_PROTEIN, p.targetProteinGrams)
+            setOrRemoveInt(prefs, Keys.TARGET_CARBS, p.targetCarbsGrams)
+            setOrRemoveInt(prefs, Keys.TARGET_FAT, p.targetFatGrams)
+            setOrRemoveInt(prefs, Keys.TARGET_CALORIES_BURNED, p.targetCaloriesBurned)
+            setOrRemoveInt(prefs, Keys.TARGET_RESTING_CALORIES, p.targetRestingCalories)
+            setOrRemoveInt(prefs, Keys.TARGET_DAILY_DEFICIT, p.targetDailyDeficit)
+            setOrRemoveInt(prefs, Keys.TARGET_ACTIVITY_PROTEIN_PCT, p.targetActivityProteinPct)
+            setOrRemoveInt(prefs, Keys.TARGET_ACTIVITY_CARBS_PCT, p.targetActivityCarbsPct)
+            setOrRemoveInt(prefs, Keys.TARGET_ACTIVITY_FAT_PCT, p.targetActivityFatPct)
+            prefs[Keys.SHOW_CALORIES] = p.showCalories
+            prefs[Keys.SHOW_BASELINE] = p.showBaseline
+            prefs[Keys.SHOW_ACTIVITY] = p.showActivity
+            prefs[Keys.SHOW_DAILY_DEFICIT] = p.showDailyDeficit
+            prefs[Keys.SHOW_PROTEIN] = p.showProtein
+            prefs[Keys.SHOW_CARBS] = p.showCarbs
+            prefs[Keys.SHOW_FAT] = p.showFat
+            prefs[Keys.SHOW_WEIGHT_GOAL] = p.showWeightGoal
+            prefs[Keys.SHOW_FASTING_SCHEDULE] = p.showFastingSchedule
+            prefs[Keys.SHOW_DAILY_SUMMARY] = p.showDailySummary
+            prefs[Keys.SHOW_TODAY_TAB] = p.showTodayTab
+            prefs[Keys.SHOW_WEIGHT_TAB] = p.showWeightTab
+            prefs[Keys.TIME_FORMAT] = p.timeFormat.name
+            prefs[Keys.DATE_FORMAT] = p.dateFormat.name
+            prefs[Keys.FIRST_DAY_OF_WEEK] = p.firstDayOfWeek.name
+            prefs[Keys.THEME_PREFERENCE] = p.themePreference.name
+            prefs[Keys.MEASUREMENT_UNIT] = p.measurementUnit.name
+            setOrRemoveDouble(prefs, Keys.USER_HEIGHT_CM, p.userHeightCm)
+            if (p.userBirthDateIso.isNullOrBlank()) prefs.remove(Keys.USER_BIRTH_DATE_ISO) else prefs[Keys.USER_BIRTH_DATE_ISO] = p.userBirthDateIso
+            if (p.userSex == null) prefs.remove(Keys.USER_SEX) else prefs[Keys.USER_SEX] = p.userSex.name
+            setOrRemoveDouble(prefs, Keys.USER_DESIRED_WEIGHT_KG, p.userDesiredWeightKg)
+            if (p.userActivityLevel == null) prefs.remove(Keys.USER_ACTIVITY_LEVEL) else prefs[Keys.USER_ACTIVITY_LEVEL] = p.userActivityLevel.wireName
+            prefs[Keys.AUTOMATIC_TARGETS_ENABLED] = p.automaticTargetsEnabled
+            if (p.autoTargetsNotes.isNullOrBlank()) prefs.remove(Keys.AUTO_TARGETS_NOTES) else prefs[Keys.AUTO_TARGETS_NOTES] = p.autoTargetsNotes.trim()
+            prefs[Keys.OMAD_SCHEDULE_JSON] = json.encodeToString(p.omadSchedule)
+            prefs[Keys.PORTION_VIEW_MODE] = p.portionViewMode.name
+            prefs[Keys.LANGUAGE_PREFERENCE] = lang.code
+            prefs[Keys.WEIGHT_ZOOM_WEEK] = p.weightZoomWeek.coerceIn(1f, 4f)
+            prefs[Keys.WEIGHT_ZOOM_MONTH] = p.weightZoomMonth.coerceIn(1f, 4f)
+            prefs[Keys.WEIGHT_ZOOM_YEAR] = p.weightZoomYear.coerceIn(1f, 4f)
+            prefs[Keys.WEIGHT_PAN_WEEK] = p.weightPanWeek.coerceIn(0f, 1f)
+            prefs[Keys.WEIGHT_PAN_MONTH] = p.weightPanMonth.coerceIn(0f, 1f)
+            prefs[Keys.WEIGHT_PAN_YEAR] = p.weightPanYear.coerceIn(0f, 1f)
+            prefs[Keys.WEIGHT_PERIOD_MODE] = p.weightPeriodMode.name
+            prefs[Keys.CALENDAR_PERIOD_MODE] = p.calendarPeriodMode.name
+            prefs[Keys.BACKUP_FREQUENCY] = p.backupFrequency.name
+            prefs[Keys.BACKUP_MINUTES_OF_DAY] = p.backupMinutesOfDay.coerceIn(0, 1439)
+            prefs[Keys.BACKUP_DAY_OF_WEEK] = backupDow.name
+        }
+        AppLocaleHelper.saveLanguage(appContext, lang)
+        AppLocaleHelper.syncSystemPerAppLocale(appContext, lang)
+        OmadWidgetRefresher.refreshAll(appContext)
+    }
+
     fun currentLocalizedContext(): Context =
         AppLocaleHelper.localizedContext(appContext, AppLocaleHelper.readSavedLanguage(appContext))
 
@@ -682,6 +936,25 @@ class SettingsRepository(
             ?.let { raw -> runCatching { TimePeriodMode.valueOf(raw) }.getOrNull() }
             ?: TimePeriodMode.MONTH
 
+        val backupFreq = prefs[Keys.BACKUP_FREQUENCY]
+            ?.let { raw -> runCatching { BackupFrequency.valueOf(raw) }.getOrNull() }
+            ?: BackupFrequency.OFF
+        val backupMinutes = (prefs[Keys.BACKUP_MINUTES_OF_DAY] ?: (3 * 60)).coerceIn(0, 1439)
+        val backupDow = prefs[Keys.BACKUP_DAY_OF_WEEK]
+            ?.let { raw -> runCatching { java.time.DayOfWeek.valueOf(raw) }.getOrNull() }
+            ?: java.time.DayOfWeek.SUNDAY
+        val backupConfig = BackupConfig(
+            frequency = backupFreq,
+            minutesOfDay = backupMinutes,
+            dayOfWeek = backupDow,
+            folderUri = prefs[Keys.BACKUP_FOLDER_URI],
+            folderDisplayName = prefs[Keys.BACKUP_FOLDER_NAME],
+            lastAutoBackupEpochMs = prefs[Keys.BACKUP_LAST_AUTO_MS],
+            lastManualBackupEpochMs = prefs[Keys.BACKUP_LAST_MANUAL_MS],
+            lastBackupError = prefs[Keys.BACKUP_LAST_ERROR],
+            nextBackupTriggerEpochMs = prefs[Keys.BACKUP_NEXT_TRIGGER_MS]
+        )
+
         return AppSettings(
             aiAccessMode = aiAccessMode,
             builtInAi = builtInConfig,
@@ -705,7 +978,8 @@ class SettingsRepository(
             weightPanMonth = weightPanMonth,
             weightPanYear = weightPanYear,
             weightPeriodMode = weightPeriodMode,
-            calendarPeriodMode = calendarPeriodMode
+            calendarPeriodMode = calendarPeriodMode,
+            backupConfig = backupConfig
         )
     }
 

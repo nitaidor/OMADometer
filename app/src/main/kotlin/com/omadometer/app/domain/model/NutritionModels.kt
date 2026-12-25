@@ -445,3 +445,21 @@ data class SavedApiKeyUi(
     val validationStatus: ApiKeyValidationStatus = ApiKeyValidationStatus.UNCHECKED,
     val validationMessage: String? = null
 )
+
+enum class BackupFrequency {
+    OFF,
+    DAILY,
+    WEEKLY
+}
+
+data class BackupConfig(
+    val frequency: BackupFrequency = BackupFrequency.OFF,
+    val minutesOfDay: Int = 3 * 60,
+    val dayOfWeek: java.time.DayOfWeek = java.time.DayOfWeek.SUNDAY,
+    val folderUri: String? = null,
+    val folderDisplayName: String? = null,
+    val lastAutoBackupEpochMs: Long? = null,
+    val lastManualBackupEpochMs: Long? = null,
+    val lastBackupError: String? = null,
+    val nextBackupTriggerEpochMs: Long? = null
+)

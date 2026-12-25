@@ -853,4 +853,45 @@
     <string name="help_topic11_title">11. 每日总结</string>
     <string name="help_topic11_summary">为今天或任意过去日期生成并保存 AI 每日总结。</string>
     <string name="help_topic11_body">每日总结会结合所选日期和您近期的历史记录，提供实用的改进建议：\n\n\u2022 如何生成：打开首页上的每日总结卡片（位于体重下方），或打开日历中任意日期的每日总结横幅（包括日历中的今天，位于计划横幅下方）。当天需要至少有一条餐食、活动或称重记录。\n\u2022 严格截止至该日期：生成或重新生成每日总结时，仅会发送您的个人资料（仅包含计算得出的年龄，绝不会发送出生日期，外加可选的 AI 目标补充说明）、当天及前 6 天的数据（餐食、不含备注的活动、计划/目标）、截至该日期的最近最多 30 条带日期和时间的称重记录，以及严格来自前 6 天的精简过往每日总结（标题、概览、明日重点建议以及追问问答）以保持指导连贯性（重新生成时绝不会包含目标日期自身的旧总结）。\n\u2022 追问：在任意已保存的每日总结底部提出您自己的问题。每个问题都会连同相同的数据、总结本身以及当天先前的问答一并发送，并作为单独卡片保存在总结下方。每个问题消耗 1 次 AI 请求（来自 OMADometer AI 的每日公平使用额度或您当前的 API 密钥）。\n\u2022 本地保存 &amp; 重新生成：生成的总结会连同创建日期和时间一起保存在您的设备本地。如果您之后添加了更多记录，系统会提示您可以重新生成。确认生成或重新生成将消耗 1 次 AI 请求（重新生成会清除此总结下已保存的追问问答）。\n\u2022 可选提醒通知：在 设置 \u2192 用户设置 \u2192 每日总结提醒 中设置每日通知时间。关闭通知不会在应用内隐藏每日总结功能。</string>
+    <!-- Backup & Restore -->
+    <string name="backup_screen_title">备份与恢复</string>
+    <string name="backup_folder_section">备份目标文件夹</string>
+    <string name="backup_folder_desc">选择设备上的任意文件夹（例如“文档”或同步文件夹），用于保存自动和手动备份 .zip 文件。</string>
+    <string name="backup_folder_not_selected">未选择文件夹</string>
+    <string name="backup_folder_selected_fallback">已选择的文件夹</string>
+    <string name="backup_choose_folder">选择文件夹</string>
+    <string name="backup_folder_saved">备份文件夹已设为“%s”。</string>
+    <string name="backup_auto_section">自动备份</string>
+    <string name="backup_freq_daily">每天</string>
+    <string name="backup_freq_weekly">每周</string>
+    <string name="backup_need_folder_warning">请先在上方选择目标文件夹，以便运行自动备份。</string>
+    <string name="backup_day_of_week_label">星期</string>
+    <string name="backup_time_label">备份时间</string>
+    <string name="backup_time_picker_title">选择备份时间</string>
+    <string name="backup_auto_hint">保留最新的 7 份自动备份并轮替删除最旧的备份。如果计划备份时间手机处于关机状态，开机后将自动补执行错过的备份。</string>
+    <string name="backup_last_auto_label">上次自动备份</string>
+    <string name="backup_next_auto_label">下次计划备份</string>
+    <string name="backup_never">从未</string>
+    <string name="backup_manual_section">手动备份与恢复</string>
+    <string name="backup_manual_desc">备份包含所有餐食、照片、活动、称重记录、已保存食物、每日总结、过往日期快照和设置（含备份计划），但不包含加密的 API 密钥、OMADometer AI 登录信息及本地文件夹路径。</string>
+    <string name="backup_now_btn">立即备份</string>
+    <string name="backup_save_copy_btn">保存副本到文件 / Drive</string>
+    <string name="backup_restore_btn">从备份恢复</string>
+    <string name="backup_manual_success">备份已保存：%s</string>
+    <string name="backup_last_manual_label">上次手动备份：%s</string>
+    <string name="backup_restore_confirm_title">确定从备份恢复？</string>
+    <string name="backup_restore_confirm_body">恢复操作将使用所选备份替换您当前的餐食、照片、活动、称重记录、已保存食物、每日总结和设置（您的 API 密钥和 OMADometer AI 登录状态将保留）。完成后应用将自动重启。</string>
+    <string name="backup_restore_action">恢复</string>
+    <string name="backup_restore_success">备份已恢复。</string>
+    <string name="backup_error_no_folder">请先选择备份目标文件夹。</string>
+    <string name="backup_error_folder_access">无法写入所选备份文件夹，请重新选择。</string>
+    <string name="backup_error_create_file">无法在所选文件夹中创建备份文件。</string>
+    <string name="backup_error_write_failed">写入备份压缩包失败。</string>
+    <string name="backup_error_invalid_file">所选文件不是有效的 OMADometer 备份。</string>
+    <string name="backup_error_newer_version">此备份由更新版本的 OMADometer（%s）创建，请先更新应用。</string>
+    <string name="backup_error_corrupt_db">备份数据库未通过完整性检查，未执行恢复。</string>
+
+    <string name="help_topic12_title">12. 备份与恢复</string>
+    <string name="help_topic12_summary">每日/每周自动 .zip 备份、7 文件轮替保留与完整恢复。</string>
+    <string name="help_topic12_body">在 设置 \u2192 备份与恢复 中保护您所有的本地 OMADometer 数据：\n\n\u2022 备份内容：每次备份都会创建一个带时间戳的 .zip 压缩包，内含餐食、餐食照片、活动、称重记录、已保存食物、每日总结（含追问问答）、过往日期快照和偏好设置（含备份计划）。出于安全性和可移植性考虑，加密的 BYOK API 密钥、OMADometer AI 用户名/密码以及设备本地文件夹路径会被刻意排除。\n\u2022 自动备份（每天 / 每周）：在设备上选择任意目标文件夹（卸载应用后仍会保留），选择每天或每周并设定时间。OMADometer 会保留最新的 7 份自动备份（自动轮替删除最旧的备份），若计划时间手机处于关机状态，开机后会自动补执行错过的备份。\n\u2022 手动备份：点击立即备份可创建独立的手动备份（不会被 7 文件自动轮替删除），或点击保存副本到文件 / Drive 直接保存到 Google Drive 或其他存储服务。\n\u2022 恢复：点击从备份恢复，选择任意 .zip 备份文件并确认。OMADometer 会先校验压缩包，恢复您的数据并重新安排提醒，然后自动重启应用。</string>
 </resources>

@@ -861,4 +861,46 @@
     <string name="help_topic11_title">11. Résumé quotidien</string>
     <string name="help_topic11_summary">Générez et enregistrez des Résumés quotidiens IA pour aujourd\'hui ou tout jour passé.</string>
     <string name="help_topic11_body">Le Résumé quotidien analyse une journée choisie ainsi que votre historique récent pour vous donner des conseils pratiques :\n\n\u2022 Comment générer : Ouvrez la carte Résumé quotidien sur Accueil (sous Poids) ou la bannière Résumé quotidien dans n\'importe quel jour du Calendrier (y compris aujourd\'hui dans le Calendrier, sous la bannière du programme). Vous devez avoir au moins un repas, une activité ou une pesée enregistrés ce jour-là.\n\u2022 Strictement jusqu\'à cette date : Générer ou régénérer un Résumé quotidien envoie uniquement votre profil (âge calculé uniquement, jamais votre date de naissance, ainsi que vos éventuelles notes facultatives pour les objectifs IA), les données de cette journée et des 6 jours précédents (repas, activités sans notes, programmes/objectifs), jusqu\'à vos 30 dernières pesées jusqu\'à cette date avec dates et heures, ainsi que des Résumés quotidiens précédents compacts (titre, aperçu, conseils d\'Objectif de demain et questions-réponses de suivi) strictement issus des 6 jours précédents pour la continuité du suivi (jamais l\'ancien résumé du jour ciblé lors d\'une régénération).\n\u2022 Questions de suivi : Posez vos propres questions en bas de tout Résumé quotidien enregistré. Chaque question est envoyée avec les mêmes données, le résumé lui-même et les éventuelles questions-réponses précédentes de ce jour, puis enregistrée dans une carte distincte sous le résumé. Chaque question utilise 1 requête IA (depuis votre limite quotidienne d\'usage équitable avec OMADometer AI ou votre clé API active).\n\u2022 Enregistré localement &amp; régénération : Les résumés générés sont enregistrés sur votre appareil avec la date et l\'heure de création. Si vous ajoutez d\'autres entrées ensuite, un message vous rappelle que vous pouvez le régénérer. Confirmer Générer ou Régénérer utilise 1 requête IA (régénérer efface les questions-réponses de suivi enregistrées sur ce résumé).\n\u2022 Notification de rappel facultative : Sous Paramètres \u2192 Paramètres utilisateur \u2192 Rappel de résumé quotidien, définissez une heure de notification quotidienne. Désactiver la notification ne masque jamais le Résumé quotidien dans l\'application.</string>
+
+    <!-- Backup & Restore -->
+    <string name="backup_screen_title">Sauvegarde et restauration</string>
+    <string name="backup_folder_section">Dossier de destination</string>
+    <string name="backup_folder_desc">Choisissez un dossier sur votre appareil (comme Documents ou un dossier synchronisé) où seront enregistrés les fichiers .zip de sauvegarde automatique et manuelle.</string>
+    <string name="backup_folder_not_selected">Aucun dossier sélectionné</string>
+    <string name="backup_folder_selected_fallback">Dossier sélectionné</string>
+    <string name="backup_choose_folder">Choisir un dossier</string>
+    <string name="backup_folder_saved">Dossier de sauvegarde défini sur \"%s\".</string>
+    <string name="backup_auto_section">Sauvegarde automatique</string>
+    <string name="backup_freq_daily">Quotidienne</string>
+    <string name="backup_freq_weekly">Hebdomadaire</string>
+    <string name="backup_need_folder_warning">Choisissez un dossier de destination ci-dessus pour permettre l\'exécution des sauvegardes automatiques.</string>
+    <string name="backup_day_of_week_label">Jour de la semaine</string>
+    <string name="backup_time_label">Heure de sauvegarde</string>
+    <string name="backup_time_picker_title">Choisir l\'heure de sauvegarde</string>
+    <string name="backup_auto_hint">Conserve les 7 sauvegardes automatiques les plus récentes et supprime la plus ancienne. Si votre téléphone était éteint à l\'heure prévue, la sauvegarde manquée s\'exécute automatiquement au démarrage.</string>
+    <string name="backup_last_auto_label">Dernière sauvegarde automatique</string>
+    <string name="backup_next_auto_label">Prochaine sauvegarde prévue</string>
+    <string name="backup_never">Jamais</string>
+    <string name="backup_manual_section">Sauvegarde manuelle et restauration</string>
+    <string name="backup_manual_desc">Les sauvegardes incluent tous les repas, photos, activités, pesées, Aliments enregistrés, Résumés quotidiens, instantanés des jours passés et paramètres (y compris la planification des sauvegardes), à l\'exclusion des clés API chiffrées, de votre identifiant OMADometer AI et du chemin du dossier local.</string>
+    <string name="backup_now_btn">Sauvegarder maintenant</string>
+    <string name="backup_save_copy_btn">Enregistrer une copie dans Fichier / Drive</string>
+    <string name="backup_restore_btn">Restaurer depuis une sauvegarde</string>
+    <string name="backup_manual_success">Sauvegarde enregistrée : %s</string>
+    <string name="backup_last_manual_label">Dernière sauvegarde manuelle : %s</string>
+    <string name="backup_restore_confirm_title">Restaurer depuis une sauvegarde ?</string>
+    <string name="backup_restore_confirm_body">La restauration remplacera vos repas, photos, activités, pesées, Aliments enregistrés, Résumés quotidiens et paramètres actuels par la sauvegarde sélectionnée (vos clés API et votre connexion OMADometer AI seront conservées). L\'application redémarrera automatiquement ensuite.</string>
+    <string name="backup_restore_action">Restaurer</string>
+    <string name="backup_restore_success">Sauvegarde restaurée.</string>
+    <string name="backup_error_no_folder">Sélectionnez d\'abord un dossier de destination pour la sauvegarde.</string>
+    <string name="backup_error_folder_access">Impossible d\'écrire dans le dossier de sauvegarde sélectionné. Veuillez le choisir à nouveau.</string>
+    <string name="backup_error_create_file">Impossible de créer le fichier de sauvegarde dans le dossier sélectionné.</string>
+    <string name="backup_error_write_failed">Échec de l\'écriture de l\'archive de sauvegarde.</string>
+    <string name="backup_error_invalid_file">Le fichier sélectionné n\'est pas une sauvegarde OMADometer valide.</string>
+    <string name="backup_error_newer_version">Cette sauvegarde a été créée avec une version plus récente d\'OMADometer (%s). Veuillez d\'abord mettre l\'application à jour.</string>
+    <string name="backup_error_corrupt_db">La base de données de la sauvegarde a échoué aux vérifications d\'intégrité et n\'a pas été restaurée.</string>
+
+    <string name="help_topic12_title">12. Sauvegarde et restauration</string>
+    <string name="help_topic12_summary">Sauvegardes automatiques quotidiennes/hebdomadaires en .zip, rotation sur 7 fichiers et restauration complète.</string>
+    <string name="help_topic12_body">Protégez toutes vos données locales OMADometer dans Paramètres \u2192 Sauvegarde et restauration :\n\n\u2022 Ce qui est sauvegardé : Chaque sauvegarde crée une archive .zip horodatée contenant vos repas, photos de repas, activités, pesées, Aliments enregistrés, Résumés quotidiens (avec questions-réponses de suivi), instantanés des jours passés et préférences (y compris votre planification de sauvegarde). Les clés API BYOK chiffrées, votre identifiant/mot de passe OMADometer AI et le chemin du dossier local sur l\'appareil sont volontairement exclus pour des raisons de sécurité et de portabilité.\n\u2022 Sauvegarde automatique (Quotidienne / Hebdomadaire) : Choisissez n\'importe quel dossier de destination sur votre appareil (conservé après désinstallation de l\'application), sélectionnez Quotidienne ou Hebdomadaire et choisissez une heure. OMADometer conserve les 7 sauvegardes automatiques les plus récentes (en supprimant la plus ancienne) et exécute automatiquement une sauvegarde manquée au démarrage si votre téléphone était éteint à l\'heure prévue.\n\u2022 Sauvegarde manuelle : Appuyez sur Sauvegarder maintenant pour créer une sauvegarde manuelle distincte (jamais supprimée par la rotation automatique sur 7 fichiers), ou sur Enregistrer une copie dans Fichier / Drive pour enregistrer directement sur Google Drive ou un autre service.\n\u2022 Restauration : Appuyez sur Restaurer depuis une sauvegarde, choisissez un fichier de sauvegarde .zip et confirmez. OMADometer valide d\'abord l\'archive, restaure vos données, replanifie vos rappels et redémarre automatiquement.</string>
 </resources>

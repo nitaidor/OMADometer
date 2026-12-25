@@ -861,4 +861,46 @@
     <string name="help_topic11_title">11. Riepilogo giornaliero</string>
     <string name="help_topic11_summary">Genera e salva Riepiloghi giornalieri AI per oggi o qualsiasi giorno passato.</string>
     <string name="help_topic11_body">Il Riepilogo giornaliero esamina il giorno scelto insieme alla cronologia recente per offrirti suggerimenti pratici:\n\n\u2022 Come generarlo: Apri la scheda Riepilogo giornaliero su Home (sotto Peso) oppure il banner Riepilogo giornaliero in qualsiasi giorno del Calendario (incluso oggi nel Calendario, sotto il banner del programma). Devi avere almeno un pasto, un\'attività o una pesata registrati in quel giorno.\n\u2022 Rigorosamente fino a quella data: Generare o rigenerare un Riepilogo giornaliero invia solo il tuo profilo (solo la tua età calcolata, mai la tua data di nascita, più eventuali note facoltative per gli obiettivi AI), i dati di quel giorno e dei 6 giorni precedenti (pasti, attività senza note, programmi/obiettivi), fino alle tue ultime 30 pesate fino a quella data con date e orari, e i Riepiloghi giornalieri precedenti in forma compatta (titolo, panoramica, consigli di Focus di domani e domande e risposte di approfondimento) rigorosamente dai 6 giorni precedenti per continuità di coaching (mai il vecchio riepilogo del giorno stesso quando rigeneri).\n\u2022 Domande di approfondimento: Fai le tue domande in fondo a qualsiasi Riepilogo giornaliero salvato. Ogni domanda viene inviata con gli stessi dati, il riepilogo stesso ed eventuali domande e risposte precedenti di quel giorno, e viene salvata come scheda separata sotto il riepilogo. Ogni domanda utilizza 1 richiesta AI (dal tuo limite giornaliero di uso equo con OMADometer AI o dalla tua chiave API attiva).\n\u2022 Salvataggio locale &amp; rigenerazione: I riepiloghi generati vengono salvati sul dispositivo insieme alla data e all\'ora di creazione. Se registri altre voci in seguito, un avviso ti ricorda che puoi rigenerarlo. Confermando Genera o Rigenera viene utilizzata 1 richiesta AI (rigenerare cancella le domande e risposte di approfondimento salvate su quel riepilogo).\n\u2022 Notifica promemoria facoltativa: In Impostazioni \u2192 Impostazioni utente \u2192 Promemoria riepilogo giornaliero, imposta un orario di notifica quotidiano. Disattivare la notifica non nasconde mai il Riepilogo giornaliero nell\'app.</string>
+
+    <!-- Backup & Restore -->
+    <string name="backup_screen_title">Backup e ripristino</string>
+    <string name="backup_folder_section">Cartella di destinazione backup</string>
+    <string name="backup_folder_desc">Scegli una cartella sul tuo dispositivo (come Documenti o una cartella sincronizzata) in cui verranno salvati i file .zip dei backup automatici e manuali.</string>
+    <string name="backup_folder_not_selected">Nessuna cartella selezionata</string>
+    <string name="backup_folder_selected_fallback">Cartella selezionata</string>
+    <string name="backup_choose_folder">Scegli cartella</string>
+    <string name="backup_folder_saved">Cartella di backup impostata su \"%s\".</string>
+    <string name="backup_auto_section">Backup automatico</string>
+    <string name="backup_freq_daily">Giornaliero</string>
+    <string name="backup_freq_weekly">Settimanale</string>
+    <string name="backup_need_folder_warning">Scegli una cartella di destinazione qui sopra per consentire l\'esecuzione dei backup automatici.</string>
+    <string name="backup_day_of_week_label">Giorno della settimana</string>
+    <string name="backup_time_label">Ora del backup</string>
+    <string name="backup_time_picker_title">Seleziona ora del backup</string>
+    <string name="backup_auto_hint">Conserva i 7 backup automatici più recenti ed elimina il più vecchio. Se il telefono era spento all\'orario pianificato, il backup mancato viene eseguito automaticamente all\'accensione.</string>
+    <string name="backup_last_auto_label">Ultimo backup automatico</string>
+    <string name="backup_next_auto_label">Prossimo backup pianificato</string>
+    <string name="backup_never">Mai</string>
+    <string name="backup_manual_section">Backup manuale e ripristino</string>
+    <string name="backup_manual_desc">I backup includono tutti i pasti, le foto, le attività, le pesate, gli Alimenti salvati, i Riepiloghi giornalieri, le istantanee dei giorni passati e le impostazioni (inclusa la pianificazione del backup), escludendo le chiavi API crittografate, l\'accesso a OMADometer AI e il percorso della cartella locale.</string>
+    <string name="backup_now_btn">Esegui backup ora</string>
+    <string name="backup_save_copy_btn">Salva copia su file / Drive</string>
+    <string name="backup_restore_btn">Ripristina da backup</string>
+    <string name="backup_manual_success">Backup salvato: %s</string>
+    <string name="backup_last_manual_label">Ultimo backup manuale: %s</string>
+    <string name="backup_restore_confirm_title">Ripristinare da backup?</string>
+    <string name="backup_restore_confirm_body">Il ripristino sostituirà i pasti, le foto, le attività, le pesate, gli Alimenti salvati, i Riepiloghi giornalieri e le impostazioni attuali con il backup selezionato (le tue chiavi API e l\'accesso a OMADometer AI verranno mantenuti). L\'app si riavvierà automaticamente al termine.</string>
+    <string name="backup_restore_action">Ripristina</string>
+    <string name="backup_restore_success">Backup ripristinato.</string>
+    <string name="backup_error_no_folder">Seleziona prima una cartella di destinazione per il backup.</string>
+    <string name="backup_error_folder_access">Impossibile scrivere nella cartella di backup selezionata. Sceglila di nuovo.</string>
+    <string name="backup_error_create_file">Impossibile creare il file di backup nella cartella selezionata.</string>
+    <string name="backup_error_write_failed">Impossibile scrivere l\'archivio di backup.</string>
+    <string name="backup_error_invalid_file">Il file selezionato non è un backup valido di OMADometer.</string>
+    <string name="backup_error_newer_version">Questo backup è stato creato con una versione più recente di OMADometer (%s). Aggiorna prima l\'app.</string>
+    <string name="backup_error_corrupt_db">Il database del backup non ha superato i controlli di integrità e non è stato ripristinato.</string>
+
+    <string name="help_topic12_title">12. Backup e ripristino</string>
+    <string name="help_topic12_summary">Backup automatici giornalieri/settimanali in .zip, rotazione di 7 file e ripristino completo.</string>
+    <string name="help_topic12_body">Proteggi tutti i tuoi dati locali di OMADometer in Impostazioni \u2192 Backup e ripristino:\n\n\u2022 Cosa viene salvato: Ogni backup crea un archivio .zip con data e ora contenente i tuoi pasti, le foto dei pasti, le attività, le pesate, gli Alimenti salvati, i Riepiloghi giornalieri (con domande e risposte di approfondimento), le istantanee dei giorni passati e le preferenze (inclusa la pianificazione del backup). Le chiavi API BYOK crittografate, nome utente/password di OMADometer AI e il percorso della cartella locale del dispositivo sono intenzionalmente esclusi per sicurezza e portabilità.\n\u2022 Backup automatico (Giornaliero / Settimanale): Scegli qualsiasi cartella di destinazione sul dispositivo (sopravvive alla disinstallazione dell\'app), scegli Giornaliero o Settimanale e imposta un orario. OMADometer conserva i 7 backup automatici più recenti (ruotando fuori il più vecchio) ed esegue automaticamente un backup mancato all\'accensione se il telefono era spento all\'orario pianificato.\n\u2022 Backup manuale: Tocca Esegui backup ora per creare un backup manuale separato (mai eliminato dalla rotazione automatica di 7 file), oppure Salva copia su file / Drive per salvare direttamente su Google Drive o un altro provider.\n\u2022 Ripristino: Tocca Ripristina da backup, scegli un qualsiasi file di backup .zip e conferma. OMADometer convalida prima l\'archivio, ripristina i dati, riprogramma i promemoria e si riavvia automaticamente.</string>
 </resources>

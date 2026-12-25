@@ -861,4 +861,46 @@
     <string name="help_topic11_title">11. Resumen diario</string>
     <string name="help_topic11_summary">Genera y guarda Resúmenes diarios con IA para hoy o cualquier día pasado.</string>
     <string name="help_topic11_body">Resumen diario analiza un día elegido junto con tu historial reciente para ofrecer recomendaciones prácticas:\n\n\u2022 Cómo generar: Abre la tarjeta Resumen diario en Inicio (debajo de Peso) o el banner Resumen diario en cualquier día del Calendario (incluido hoy en Calendario, debajo del banner del horario). Necesitas al menos una comida, actividad o pesaje registrado en ese día.\n\u2022 Estrictamente hasta esa fecha: Generar o regenerar un Resumen diario solo envía tu perfil (solo tu edad calculada, nunca tu fecha de nacimiento, además de cualquier nota opcional de metas con IA), datos de ese día y de los 6 días anteriores (comidas, actividades sin notas, horarios/metas), hasta tus últimos 30 pesajes hasta esa fecha con fechas y horas, y Resúmenes diarios anteriores en formato compacto (titular, resumen, consejos de Enfoque para mañana y preguntas y respuestas de seguimiento) estrictamente de los 6 días anteriores para mantener la continuidad del acompañamiento (nunca el resumen antiguo del propio día elegido al regenerar).\n\u2022 Preguntas de seguimiento: Haz tus propias preguntas en la parte inferior de cualquier Resumen diario guardado. Cada pregunta se envía con los mismos datos, el propio resumen y cualquier pregunta y respuesta anterior de ese día, y se guarda como una tarjeta separada debajo del resumen. Cada pregunta usa 1 solicitud de IA (de tu límite diario de uso justo con OMADometer AI o de tu clave API activa).\n\u2022 Guardado local &amp; regeneración: Los resúmenes generados se guardan en tu dispositivo junto con la fecha y hora de creación. Si registras más entradas después, un aviso te recordará que puedes regenerarlo. Confirmar Generar o Regenerar usa 1 solicitud de IA (regenerar borra las preguntas y respuestas de seguimiento guardadas en ese resumen).\n\u2022 Notificación de recordatorio opcional: En Ajustes \u2192 Ajustes de usuario \u2192 Recordatorio de resumen diario, define una hora diaria para la notificación. Desactivar la notificación nunca oculta Resumen diario dentro de la app.</string>
+
+    <!-- Backup & Restore -->
+    <string name="backup_screen_title">Copia de seguridad y restauración</string>
+    <string name="backup_folder_section">Carpeta de destino</string>
+    <string name="backup_folder_desc">Elige cualquier carpeta en tu dispositivo (como Documentos o una carpeta sincronizada) donde se guardarán los archivos .zip de copias automáticas y manuales.</string>
+    <string name="backup_folder_not_selected">Ninguna carpeta seleccionada</string>
+    <string name="backup_folder_selected_fallback">Carpeta seleccionada</string>
+    <string name="backup_choose_folder">Elegir carpeta</string>
+    <string name="backup_folder_saved">Carpeta de copias establecida en \"%s\".</string>
+    <string name="backup_auto_section">Copia de seguridad automática</string>
+    <string name="backup_freq_daily">Diaria</string>
+    <string name="backup_freq_weekly">Semanal</string>
+    <string name="backup_need_folder_warning">Elige una carpeta de destino arriba para que puedan ejecutarse las copias automáticas.</string>
+    <string name="backup_day_of_week_label">Día de la semana</string>
+    <string name="backup_time_label">Hora de la copia</string>
+    <string name="backup_time_picker_title">Seleccionar hora de la copia</string>
+    <string name="backup_auto_hint">Conserva las 7 copias automáticas más recientes y rota la más antigua. Si tu teléfono estaba apagado a la hora programada, la copia omitida se ejecuta automáticamente al encenderlo.</string>
+    <string name="backup_last_auto_label">Última copia automática</string>
+    <string name="backup_next_auto_label">Próxima copia programada</string>
+    <string name="backup_never">Nunca</string>
+    <string name="backup_manual_section">Copia manual y restauración</string>
+    <string name="backup_manual_desc">Las copias incluyen todas las comidas, fotos, actividades, pesajes, Alimentos guardados, Resúmenes diarios, instantáneas de días pasados y ajustes (incluido el horario de copias), excluyendo las claves API cifradas, tu inicio de sesión de OMADometer AI y la ruta de la carpeta local.</string>
+    <string name="backup_now_btn">Hacer copia ahora</string>
+    <string name="backup_save_copy_btn">Guardar copia en archivo / Drive</string>
+    <string name="backup_restore_btn">Restaurar desde copia</string>
+    <string name="backup_manual_success">Copia guardada: %s</string>
+    <string name="backup_last_manual_label">Última copia manual: %s</string>
+    <string name="backup_restore_confirm_title">¿Restaurar desde copia?</string>
+    <string name="backup_restore_confirm_body">Restaurar reemplazará tus comidas, fotos, actividades, pesajes, Alimentos guardados, Resúmenes diarios y ajustes actuales con la copia seleccionada (se conservarán tus claves API y tu inicio de sesión de OMADometer AI). La app se reiniciará automáticamente después.</string>
+    <string name="backup_restore_action">Restaurar</string>
+    <string name="backup_restore_success">Copia restaurada.</string>
+    <string name="backup_error_no_folder">Selecciona primero una carpeta de destino para la copia.</string>
+    <string name="backup_error_folder_access">No se puede escribir en la carpeta de copias seleccionada. Vuelve a elegirla.</string>
+    <string name="backup_error_create_file">No se pudo crear el archivo de copia en la carpeta seleccionada.</string>
+    <string name="backup_error_write_failed">Error al escribir el archivo de copia.</string>
+    <string name="backup_error_invalid_file">El archivo seleccionado no es una copia válida de OMADometer.</string>
+    <string name="backup_error_newer_version">Esta copia se creó con una versión más reciente de OMADometer (%s). Actualiza la app primero.</string>
+    <string name="backup_error_corrupt_db">La base de datos de la copia no superó las comprobaciones de integridad y no se restauró.</string>
+
+    <string name="help_topic12_title">12. Copia de seguridad y restauración</string>
+    <string name="help_topic12_summary">Copias automáticas diarias/semanales en .zip, rotación de 7 archivos y restauración completa.</string>
+    <string name="help_topic12_body">Protege todos tus datos locales de OMADometer en Ajustes \u2192 Copia de seguridad y restauración:\n\n\u2022 Qué se respalda: Cada copia crea un archivo .zip con marca de tiempo que contiene tus comidas, fotos de comidas, actividades, pesajes, Alimentos guardados, Resúmenes diarios (con preguntas y respuestas de seguimiento), instantáneas de días pasados y preferencias (incluido tu horario de copias). Las claves API BYOK cifradas, tu usuario/contraseña de OMADometer AI y la ruta de la carpeta local del dispositivo se excluyen intencionadamente por seguridad y portabilidad.\n\u2022 Copia automática (Diaria / Semanal): Elige cualquier carpeta de destino en tu dispositivo (sobrevive a la desinstalación de la app), selecciona Diaria o Semanal y elige una hora. OMADometer conserva las 7 copias automáticas más recientes (rotando la más antigua) y ejecuta automáticamente una copia omitida al encender el teléfono si estaba apagado a la hora programada.\n\u2022 Copia manual: Toca Hacer copia ahora para crear una copia manual independiente (nunca se elimina con la rotación automática de 7 archivos) o Guardar copia en archivo / Drive para guardarla directamente en Google Drive u otro proveedor.\n\u2022 Restaurar: Toca Restaurar desde copia, elige cualquier archivo de copia .zip y confirma. OMADometer valida primero el archivo, restaura tus datos y reprograma tus recordatorios, y se reinicia automáticamente.</string>
 </resources>

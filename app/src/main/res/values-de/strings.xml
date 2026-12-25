@@ -861,4 +861,45 @@
     <string name="help_topic11_title">11. Tageszusammenfassung</string>
     <string name="help_topic11_summary">Erstelle und speichere KI-Tageszusammenfassungen für heute oder vergangene Tage.</string>
     <string name="help_topic11_body">Die Tageszusammenfassung bewertet einen ausgewählten Tag gemeinsam mit deinem jüngsten Verlauf für praxisnahes Feedback:\n\n\u2022 So erstellst du sie: Öffne die Karte Tageszusammenfassung auf Start (unter Gewicht) oder das Banner Tageszusammenfassung an jedem Kalendertag (einschließlich heute im Kalender, unter dem Zeitplan-Banner). An diesem Tag muss mindestens eine Mahlzeit, Aktivität oder ein Wiegeeintrag vorhanden sein.\n\u2022 Strikt bis zu diesem Datum: Beim Erstellen oder Neu erstellen einer Tageszusammenfassung werden nur dein Profil (nur das berechnete Alter, niemals dein Geburtsdatum, sowie optionale KI-Zielhinweise), Daten von diesem Tag und den 6 Tagen davor (Mahlzeiten, Aktivitäten ohne Notizen, Zeitpläne/Ziele), bis zu 30 deiner letzten Wiegeeinträge bis zu diesem Datum mit Datum und Uhrzeit sowie kompakte frühere Tageszusammenfassungen (Überschrift, Überblick, Tipps aus Fokus für morgen sowie Rückfragen &amp; Antworten) strikt aus den vorherigen 6 Tagen für eine kontinuierliche Beratung gesendet (beim Neu erstellen niemals die alte Zusammenfassung des Zieltages selbst).\n\u2022 Rückfragen: Stelle am unteren Rand jeder gespeicherten Tageszusammenfassung eigene Fragen. Jede Frage wird zusammen mit denselben Daten, der Zusammenfassung selbst und eventuellen bisherigen Fragen &amp; Antworten dieses Tages gesendet und als eigene Karte unter der Zusammenfassung gespeichert. Jede Frage verbraucht 1 KI-Anfrage (aus deinem täglichen Fair-Use-Limit mit OMADometer AI oder über deinen aktiven API-Schlüssel).\n\u2022 Lokal gespeichert &amp; Neu erstellen: Erstellte Zusammenfassungen werden zusammen mit Datum und Uhrzeit der Erstellung auf deinem Gerät gespeichert. Wenn du danach weitere Einträge erfasst, weist dich ein Hinweis auf die Möglichkeit zur Neuerstellung hin. Das Bestätigen von Erstellen oder Neu erstellen verbraucht 1 KI-Anfrage (beim Neu erstellen werden gespeicherte Rückfragen &amp; Antworten zu dieser Zusammenfassung gelöscht).\n\u2022 Optionale Erinnerung: Lege unter Einstellungen \u2192 Benutzereinstellungen \u2192 Erinnerung für Tageszusammenfassung eine tägliche Benachrichtigungszeit fest. Das Deaktivieren der Benachrichtigung blendet die Tageszusammenfassung in der App niemals aus.</string>
+    <!-- Backup & Restore -->
+    <string name="backup_screen_title">Sicherung &amp; Wiederherstellung</string>
+    <string name="backup_folder_section">Zielordner für Sicherungen</string>
+    <string name="backup_folder_desc">Wähle einen beliebigen Ordner auf deinem Gerät (z. B. Dokumente oder einen synchronisierten Ordner), in dem automatische und manuelle .zip-Sicherungsdateien gespeichert werden.</string>
+    <string name="backup_folder_not_selected">Kein Ordner ausgewählt</string>
+    <string name="backup_folder_selected_fallback">Ausgewählter Ordner</string>
+    <string name="backup_choose_folder">Ordner wählen</string>
+    <string name="backup_folder_saved">Sicherungsordner auf \"%s\" festgelegt.</string>
+    <string name="backup_auto_section">Automatische Sicherung</string>
+    <string name="backup_freq_daily">Täglich</string>
+    <string name="backup_freq_weekly">Wöchentlich</string>
+    <string name="backup_need_folder_warning">Wähle oben einen Zielordner aus, damit automatische Sicherungen ausgeführt werden können.</string>
+    <string name="backup_day_of_week_label">Wochentag</string>
+    <string name="backup_time_label">Sicherungszeit</string>
+    <string name="backup_time_picker_title">Sicherungszeit wählen</string>
+    <string name="backup_auto_hint">Behält die 7 neuesten automatischen Sicherungen und löscht die älteste. Wenn dein Smartphone zur geplanten Zeit ausgeschaltet war, wird die verpasste Sicherung beim Einschalten automatisch nachgeholt.</string>
+    <string name="backup_last_auto_label">Letzte automatische Sicherung</string>
+    <string name="backup_next_auto_label">Nächste geplante Sicherung</string>
+    <string name="backup_never">Nie</string>
+    <string name="backup_manual_section">Manuelle Sicherung &amp; Wiederherstellung</string>
+    <string name="backup_manual_desc">Sicherungen enthalten alle Mahlzeiten, Fotos, Aktivitäten, Wiegeeinträge, Gespeicherte Lebensmittel, Tageszusammenfassungen, vergangene Tages-Snapshots und Einstellungen (einschließlich Sicherungszeitplan), jedoch keine verschlüsselten API-Schlüssel, deinen OMADometer AI-Login oder den lokalen Ordnerpfad.</string>
+    <string name="backup_now_btn">Jetzt sichern</string>
+    <string name="backup_save_copy_btn">Kopie in Datei / Drive speichern</string>
+    <string name="backup_restore_btn">Aus Sicherung wiederherstellen</string>
+    <string name="backup_manual_success">Sicherung gespeichert: %s</string>
+    <string name="backup_last_manual_label">Letzte manuelle Sicherung: %s</string>
+    <string name="backup_restore_confirm_title">Aus Sicherung wiederherstellen?</string>
+    <string name="backup_restore_confirm_body">Durch die Wiederherstellung werden deine aktuellen Mahlzeiten, Fotos, Aktivitäten, Wiegeeinträge, Gespeicherte Lebensmittel, Tageszusammenfassungen und Einstellungen durch die ausgewählte Sicherung ersetzt (deine API-Schlüssel und dein OMADometer AI-Login bleiben erhalten). Die App wird danach automatisch neu gestartet.</string>
+    <string name="backup_restore_action">Wiederherstellen</string>
+    <string name="backup_restore_success">Sicherung wiederhergestellt.</string>
+    <string name="backup_error_no_folder">Wähle zuerst einen Zielordner für Sicherungen aus.</string>
+    <string name="backup_error_folder_access">In den ausgewählten Sicherungsordner kann nicht geschrieben werden. Bitte wähle ihn erneut aus.</string>
+    <string name="backup_error_create_file">Sicherungsdatei konnte im ausgewählten Ordner nicht erstellt werden.</string>
+    <string name="backup_error_write_failed">Sicherungsarchiv konnte nicht geschrieben werden.</string>
+    <string name="backup_error_invalid_file">Die ausgewählte Datei ist keine gültige OMADometer-Sicherung.</string>
+    <string name="backup_error_newer_version">Diese Sicherung wurde mit einer neueren Version von OMADometer (%s) erstellt. Bitte aktualisiere zuerst die App.</string>
+    <string name="backup_error_corrupt_db">Die Sicherungsdatenbank hat die Integritätsprüfung nicht bestanden und wurde nicht wiederhergestellt.</string>
+
+    <string name="help_topic12_title">12. Sicherung &amp; Wiederherstellung</string>
+    <string name="help_topic12_summary">Automatische tägliche/wöchentliche .zip-Sicherungen, 7-Dateien-Rotation und vollständige Wiederherstellung.</string>
+    <string name="help_topic12_body">Schütze alle deine lokalen OMADometer-Daten unter Einstellungen \u2192 Sicherung &amp; Wiederherstellung:\n\n\u2022 Was gesichert wird: Jede Sicherung erstellt ein .zip-Archiv mit Zeitstempel, das deine Mahlzeiten, Mahlzeitenfotos, Aktivitäten, Wiegeeinträge, Gespeicherte Lebensmittel, Tageszusammenfassungen (mit Rückfragen &amp; Antworten), vergangene Tages-Snapshots und Einstellungen (einschließlich Sicherungszeitplan) enthält. Verschlüsselte BYOK-API-Schlüssel, dein OMADometer AI-Benutzername/Passwort und der gerätelokale Ordnerpfad werden aus Sicherheits- und Portabilitätsgründen bewusst ausgeschlossen.\n\u2022 Automatische Sicherung (Täglich / Wöchentlich): Wähle einen beliebigen Zielordner auf deinem Gerät (bleibt bei Deinstallation der App erhalten), wähle Täglich oder Wöchentlich und lege eine Uhrzeit fest. OMADometer behält die 7 neuesten automatischen Sicherungen (und rotiert die älteste heraus) und holt eine verpasste Sicherung automatisch beim Einschalten nach, falls dein Smartphone zur geplanten Zeit aus war.\n\u2022 Manuelle Sicherung: Tippe auf Jetzt sichern, um eine separate manuelle Sicherung zu erstellen (wird von der 7-Dateien-Rotation niemals gelöscht), oder auf Kopie in Datei / Drive speichern, um direkt in Google Drive oder bei einem anderen Anbieter zu speichern.\n\u2022 Wiederherstellen: Tippe auf Aus Sicherung wiederherstellen, wähle eine beliebige .zip-Sicherungsdatei aus und bestätige. OMADometer prüft zuerst das Archiv, stellt deine Daten wieder her, plant deine Erinnerungen neu und startet automatisch neu.</string>
 </resources>

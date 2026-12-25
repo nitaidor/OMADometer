@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
+import com.omadometer.app.data.backup.BackupManager
 import com.omadometer.app.data.local.OmadDatabase
 import com.omadometer.app.data.preferences.SettingsRepository
 import com.omadometer.app.data.remote.CloudProxyFoodAiClient
@@ -21,6 +22,7 @@ import com.omadometer.app.data.repository.FoodConversionStore
 import com.omadometer.app.data.repository.FoodTranslationRepository
 import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.data.repository.WeighInRepository
+import com.omadometer.app.notifications.BackupScheduler
 import com.omadometer.app.notifications.OmadReminderScheduler
 import com.omadometer.app.util.ImageStorageHelper
 import java.time.LocalDate
@@ -63,6 +65,8 @@ class AppContainer(application: Application) {
     )
     val imageStorageHelper: ImageStorageHelper = ImageStorageHelper(application)
     val reminderScheduler: OmadReminderScheduler = OmadReminderScheduler(application)
+    val backupManager: BackupManager = BackupManager(application, database, settingsRepository)
+    val backupScheduler: BackupScheduler = BackupScheduler(application)
     val updateManager: GitHubUpdateManager = GitHubUpdateManager(application)
 }
 
@@ -90,6 +94,10 @@ class OmadApplication : Application() {
                 today = LocalDate.now(),
                 schedule = settings.omadSchedule,
                 targets = settings.targets
+            )
+            container.backupScheduler.applyScheduleAndCheckMissed(
+                settingsRepository = container.settingsRepository,
+                runCatchUpIfMissed = true
             )
             com.omadometer.app.widget.OmadWidgetRefresher.refreshAll(this@OmadApplication)
         }

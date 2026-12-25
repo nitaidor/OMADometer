@@ -57,6 +57,7 @@ import com.omadometer.app.ui.meal.PhotoReviewScreen
 import com.omadometer.app.ui.meal.TextBatchEntryScreen
 import com.omadometer.app.ui.settings.AiSettingsScreen
 import com.omadometer.app.ui.settings.AppearanceSettingsScreen
+import com.omadometer.app.ui.settings.BackupSettingsScreen
 import com.omadometer.app.ui.settings.HelpScreen
 import com.omadometer.app.ui.settings.SavedChartScreen
 import com.omadometer.app.ui.settings.SettingsScreen
@@ -680,6 +681,7 @@ fun MainNavigation() {
                         onOpenUserSettings = { backStack.add(UserSettingsRoute) },
                         onOpenAppearanceSettings = { backStack.add(AppearanceSettingsRoute) },
                         onOpenSavedChart = { backStack.add(SavedChartRoute) },
+                        onOpenBackupSettings = { backStack.add(BackupSettingsRoute) },
                         onOpenHelp = { backStack.add(HelpRoute) },
                         onBack = if (startedInSubFlow) {
                             {
@@ -792,6 +794,14 @@ fun MainNavigation() {
             entry<HelpRoute> {
                 SubRouteScaffold {
                     HelpScreen(
+                        onBack = { backStack.removeLastOrNull() }
+                    )
+                }
+            }
+
+            entry<BackupSettingsRoute> {
+                SubRouteScaffold {
+                    BackupSettingsScreen(
                         onBack = { backStack.removeLastOrNull() }
                     )
                 }

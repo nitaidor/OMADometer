@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -125,6 +126,12 @@ private fun rememberHelpTopics(): List<HelpTopic> = listOf(
         summary = stringResource(R.string.help_topic11_summary),
         icon = Icons.Default.AutoAwesome,
         body = stringResource(R.string.help_topic11_body)
+    ),
+    HelpTopic(
+        title = stringResource(R.string.help_topic12_title),
+        summary = stringResource(R.string.help_topic12_summary),
+        icon = Icons.Default.Backup,
+        body = stringResource(R.string.help_topic12_body)
     )
 )
 

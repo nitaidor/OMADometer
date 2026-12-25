@@ -863,4 +863,46 @@
     <string name="help_topic11_title">11. סיכום יומי</string>
     <string name="help_topic11_summary">צור ושמור סיכומים יומיים מבוססי AI להיום או לכל יום קודם.</string>
     <string name="help_topic11_body">הסיכום היומי סוקר יום נבחר יחד עם ההיסטוריה האחרונה שלך כדי לתת משוב מעשי:\n\n\u2022 איך יוצרים: פתח את כרטיס הסיכום היומי בבית (מתחת למשקל) או את באנר הסיכום היומי בכל יום בלוח שנה (כולל היום בלוח שנה, מתחת לבאנר לוח הזמנים). יש לתעד לפחות ארוחה, פעילות או שקילה אחת באותו יום.\n\u2022 רק עד לאותו תאריך: יצירה או יצירה מחדש של סיכום יומי שולחת רק את הפרופיל שלך (הגיל המחושב בלבד, לעולם לא תאריך הלידה שלך, וכן הערות יעד אופציונליות ל-AI), נתונים מאותו יום ומ-6 הימים שלפניו (ארוחות, פעילויות ללא הערות, לוחות זמנים/יעדים), עד 30 השקילות האחרונות שלך עד לאותו תאריך כולל תאריכים ושעות, וסיכומים יומיים קודמים מקוצרים (כותרת, סקירה מהירה, טיפים ממיקוד למחר ושאלות ותשובות המשך) אך ורק מ-6 הימים הקודמים לשמירה על רצף ליווי (לעולם לא הסיכום הישן של יום היעד עצמו בעת יצירה מחדש).\n\u2022 שאלות המשך: שאל שאלות משלך בתחתית כל סיכום יומי שמור. כל שאלה נשלחת עם אותם נתונים, עם הסיכום עצמו ועם שאלות ותשובות קודמות מאותו יום, ונשמרת ככרטיס נפרד מתחת לסיכום. כל שאלה משתמשת בבקשת AI אחת (מתוך מגבלת השימוש ההוגן היומית שלך עם OMADometer AI או עם מפתח ה-API הפעיל שלך).\n\u2022 נשמר מקומית &amp; יצירה מחדש: סיכומים שנוצרו נשמרים במכשירך יחד עם התאריך והשעה שבהם נוצרו. אם תתעד רשומות נוספות לאחר מכן, רמז יזכיר לך שניתן ליצור את הסיכום מחדש. אישור יצירה או יצירה מחדש משתמש בבקשת AI אחת (יצירה מחדש מנקה את שאלות ותשובות ההמשך השמורות בסיכום זה).\n\u2022 התראת תזכורת אופציונלית: תחת הגדרות \u2190 הגדרות משתמש \u2190 תזכורת סיכום יומי, הגדר שעת התראה יומית. כיבוי ההתראה לעולם אינו מסתיר את הסיכום היומי בתוך האפליקציה.</string>
+
+    <!-- Backup & Restore -->
+    <string name="backup_screen_title">גיבוי ושחזור</string>
+    <string name="backup_folder_section">תיקיית יעד לגיבוי</string>
+    <string name="backup_folder_desc">בחר כל תיקייה במכשירך (כגון מסמכים או תיקייה מסונכרנת) שבה יישמרו קובצי הגיבוי .zip האוטומטיים והידניים.</string>
+    <string name="backup_folder_not_selected">לא נבחרה תיקייה</string>
+    <string name="backup_folder_selected_fallback">תיקייה נבחרת</string>
+    <string name="backup_choose_folder">בחר תיקייה</string>
+    <string name="backup_folder_saved">תיקיית הגיבוי הוגדרה ל-\"%s\".</string>
+    <string name="backup_auto_section">גיבוי אוטומטי</string>
+    <string name="backup_freq_daily">יומי</string>
+    <string name="backup_freq_weekly">שבועי</string>
+    <string name="backup_need_folder_warning">בחר תיקיית יעד למעלה כדי שהגיבויים האוטומטיים יוכלו לפעול.</string>
+    <string name="backup_day_of_week_label">יום בשבוע</string>
+    <string name="backup_time_label">שעת גיבוי</string>
+    <string name="backup_time_picker_title">בחר שעת גיבוי</string>
+    <string name="backup_auto_hint">שומר את 7 הגיבויים האוטומטיים החדשים ביותר ומסיר את הישנים ביותר. אם הטלפון היה כבוי בשעה המתוכננת, הגיבוי שהוחמץ יופעל אוטומטית בהדלקה.</string>
+    <string name="backup_last_auto_label">גיבוי אוטומטי אחרון</string>
+    <string name="backup_next_auto_label">הגיבוי המתוכנן הבא</string>
+    <string name="backup_never">אף פעם</string>
+    <string name="backup_manual_section">גיבוי ושחזור ידניים</string>
+    <string name="backup_manual_desc">הגיבויים כוללים את כל הארוחות, התמונות, הפעילויות, השקילות, מזונות שמורים, סיכומים יומיים, תמונות מצב של ימים קודמים והגדרות (כולל לוח זמני הגיבוי), ללא מפתחות API מוצפנים, פרטי ההתחברות ל-OMADometer AI ונתיב התיקייה המקומית.</string>
+    <string name="backup_now_btn">גבה עכשיו</string>
+    <string name="backup_save_copy_btn">שמור עותק לקובץ / Drive</string>
+    <string name="backup_restore_btn">שחזר מגיבוי</string>
+    <string name="backup_manual_success">הגיבוי נשמר: %s</string>
+    <string name="backup_last_manual_label">גיבוי ידני אחרון: %s</string>
+    <string name="backup_restore_confirm_title">לשחזר מגיבוי?</string>
+    <string name="backup_restore_confirm_body">השחזור יחליף את הארוחות, התמונות, הפעילויות, השקילות, מזונות שמורים, הסיכומים היומיים וההגדרות הנוכחיים שלך בגיבוי שנבחר (מפתחות ה-API ופרטי ההתחברות ל-OMADometer AI יישמרו). האפליקציה תופעל מחדש אוטומטית לאחר מכן.</string>
+    <string name="backup_restore_action">שחזר</string>
+    <string name="backup_restore_success">הגיבוי שוחזר.</string>
+    <string name="backup_error_no_folder">בחר תחילה תיקיית יעד לגיבוי.</string>
+    <string name="backup_error_folder_access">לא ניתן לכתוב לתיקיית הגיבוי שנבחרה. אנא בחר אותה שוב.</string>
+    <string name="backup_error_create_file">לא ניתן ליצור קובץ גיבוי בתיקייה שנבחרה.</string>
+    <string name="backup_error_write_failed">כתיבת ארכיון הגיבוי נכשלה.</string>
+    <string name="backup_error_invalid_file">הקובץ שנבחר אינו גיבוי OMADometer תקין.</string>
+    <string name="backup_error_newer_version">גיבוי זה נוצר בגרסה חדשה יותר של OMADometer (%s). אנא עדכן את האפליקציה תחילה.</string>
+    <string name="backup_error_corrupt_db">מסד הנתונים של הגיבוי נכשל בבדיקות תקינות ולא שוחזר.</string>
+
+    <string name="help_topic12_title">12. גיבוי ושחזור</string>
+    <string name="help_topic12_summary">גיבויי .zip אוטומטיים יומיים/שבועיים, סבב של 7 קבצים ושחזור מלא.</string>
+    <string name="help_topic12_body">הגן על כל נתוני OMADometer המקומיים שלך תחת הגדרות \u2190 גיבוי ושחזור:\n\n\u2022 מה מגובה: כל גיבוי יוצר ארכיון .zip עם חותמת זמן המכיל את הארוחות, תמונות הארוחות, הפעילויות, השקילות, מזונות שמורים, סיכומים יומיים (כולל שאלות ותשובות המשך), תמונות מצב של ימים קודמים והעדפות (כולל לוח זמני הגיבוי שלך). מפתחות BYOK API מוצפנים, שם המשתמש/הסיסמה שלך ל-OMADometer AI ונתיב התיקייה המקומית במכשיר מוחרגים בכוונה למען אבטחה וניידות.\n\u2022 גיבוי אוטומטי (יומי / שבועי): בחר כל תיקיית יעד במכשירך (נשמרת גם לאחר הסרת האפליקציה), בחר יומי או שבועי ובחר שעה. OMADometer שומר את 7 הגיבויים האוטומטיים החדשים ביותר (ומסיר את הישנים ביותר) ומפעיל אוטומטית גיבוי שהוחמץ בעת ההדלקה אם הטלפון היה כבוי בשעה המתוכננת.\n\u2022 גיבוי ידני: הקש על גבה עכשיו כדי ליצור גיבוי ידני נפרד (שאינו נמחק לעולם בסבב 7 הקבצים האוטומטי), או על שמור עותק לקובץ / Drive כדי לשמור ישירות ל-Google Drive או לספק אחר.\n\u2022 שחזור: הקש על שחזר מגיבוי, בחר כל קובץ גיבוי .zip ואשר. OMADometer מאמת תחילה את הארכיון, משחזר את הנתונים שלך ומתזמן מחדש את התזכורות שלך, ומפעיל את האפליקציה מחדש אוטומטית.</string>
 </resources>
