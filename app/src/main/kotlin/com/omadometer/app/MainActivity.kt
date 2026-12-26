@@ -5,10 +5,12 @@ import android.content.Intent
 import android.content.res.AssetManager
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.graphics.Color
 import android.os.Bundle
 import android.os.LocaleList
 import android.view.View
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.setContent
@@ -48,16 +50,22 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.omadometer.app.data.backup.RestoreResult
 import com.omadometer.app.data.preferences.AppSettings
+import com.omadometer.app.domain.model.ThemePreference
 import com.omadometer.app.ui.theme.OMADometerTheme
+import com.omadometer.app.ui.theme.isDeviceSystemInDarkTheme
+import com.omadometer.app.ui.theme.syncApplicationNightMode
 import com.omadometer.app.util.AppLocaleHelper
 import com.omadometer.app.widget.OmadWidgetRefresher
 import java.time.LocalDate
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private var configChangeTick by mutableIntStateOf(0)
+    private var latestBaseConfig by mutableStateOf<Configuration?>(null)
     private var overrideResources: Resources? = null
 
     override fun getResources(): Resources {
@@ -75,6 +83,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        latestBaseConfig = Configuration(newConfig)
         configChangeTick++
     }
 
@@ -94,6 +103,14 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
+            LaunchedEffect(settingsRepo) {
+                settingsRepo.settingsFlow
+                    .map { it.themePreference }
+                    .distinctUntilChanged()
+                    .collect { pref ->
+                        syncApplicationNightMode(this@MainActivity, pref)
+                    }
+            }
             val settings by settingsRepo.settingsFlow.collectAsStateWithLifecycle(
                 initialValue = AppSettings(languagePreference = initialLang)
             )
@@ -112,7 +129,7 @@ class MainActivity : ComponentActivity() {
                     activity = this,
                     language = settings.languagePreference,
                     sysLocale = systemLocale,
-                    baseConfig = super.getResources().configuration
+                    baseConfig = latestBaseConfig ?: super.getResources().configuration
                 ).also { wrapped ->
                     overrideResources = wrapped.resources
                 }
@@ -146,6 +163,19 @@ class MainActivity : ComponentActivity() {
                 LocalOnBackPressedDispatcherOwner provides this@MainActivity
             ) {
                 OMADometerTheme(themePreference = settings.themePreference) {
+                    val isDarkTheme = when (settings.themePreference) {
+                        ThemePreference.DARK -> true
+                        ThemePreference.LIGHT -> false
+                        ThemePreference.MATCH_SYSTEM -> isDeviceSystemInDarkTheme()
+                    }
+                    LaunchedEffect(isDarkTheme) {
+                        val barStyle = if (isDarkTheme) {
+                            SystemBarStyle.dark(Color.TRANSPARENT)
+                        } else {
+                            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                        }
+                        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+                    }
                     Surface(
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background

@@ -1,7 +1,5 @@
 package com.omadometer.app.ui.settings
 
-import android.app.UiModeManager
-import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -66,6 +64,7 @@ import com.omadometer.app.domain.model.FirstDayOfWeekPreference
 import com.omadometer.app.domain.model.MeasurementUnitPreference
 import com.omadometer.app.domain.model.ThemePreference
 import com.omadometer.app.domain.model.TimeFormatPreference
+import com.omadometer.app.ui.theme.syncApplicationNightMode
 import com.omadometer.app.util.AppLocaleHelper
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -395,15 +394,7 @@ fun AppearanceSettingsScreen(
                                     onClick = {
                                         if (settings.themePreference != pref) {
                                             viewModel.updateThemePreference(pref)
-                                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                                                val uiModeManager = context.getSystemService(UiModeManager::class.java)
-                                                val mode = when (pref) {
-                                                    ThemePreference.MATCH_SYSTEM -> UiModeManager.MODE_NIGHT_AUTO
-                                                    ThemePreference.LIGHT -> UiModeManager.MODE_NIGHT_NO
-                                                    ThemePreference.DARK -> UiModeManager.MODE_NIGHT_YES
-                                                }
-                                                uiModeManager?.setApplicationNightMode(mode)
-                                            }
+                                            syncApplicationNightMode(context, pref)
                                         }
                                     },
                                     icon = {},

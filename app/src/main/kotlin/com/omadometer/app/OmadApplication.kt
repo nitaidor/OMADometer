@@ -25,6 +25,7 @@ import com.omadometer.app.data.repository.MealRepository
 import com.omadometer.app.data.repository.WeighInRepository
 import com.omadometer.app.notifications.BackupScheduler
 import com.omadometer.app.notifications.OmadReminderScheduler
+import com.omadometer.app.ui.theme.syncApplicationNightMode
 import com.omadometer.app.util.ImageStorageHelper
 import java.io.File
 import java.time.LocalDate
@@ -133,6 +134,7 @@ class OmadApplication : Application() {
                 )
 
                 val restoredSettings = container.settingsRepository.getCurrentSettings()
+                syncApplicationNightMode(this@OmadApplication, restoredSettings.themePreference)
                 container.reminderScheduler.rescheduleAll(
                     config = restoredSettings.omadSchedule,
                     timeFormat = restoredSettings.timeFormat

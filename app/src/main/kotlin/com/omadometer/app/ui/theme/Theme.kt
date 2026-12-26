@@ -1,13 +1,17 @@
 package com.omadometer.app.ui.theme
 
+import android.app.UiModeManager
+import android.content.Context
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import com.omadometer.app.domain.model.ThemePreference
 
@@ -59,13 +63,39 @@ private val LightColorScheme = lightColorScheme(
     onError = onErrorLight
 )
 
+fun syncApplicationNightMode(context: Context, preference: ThemePreference) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val uiModeManager = context.getSystemService(UiModeManager::class.java) ?: return
+        val mode = when (preference) {
+            ThemePreference.MATCH_SYSTEM -> UiModeManager.MODE_NIGHT_AUTO
+            ThemePreference.LIGHT -> UiModeManager.MODE_NIGHT_NO
+            ThemePreference.DARK -> UiModeManager.MODE_NIGHT_YES
+        }
+        runCatching { uiModeManager.setApplicationNightMode(mode) }
+    }
+}
+
+@Composable
+fun isDeviceSystemInDarkTheme(): Boolean {
+    // Subscribe to LocalConfiguration so live system dark/light toggles trigger recomposition.
+    val localConfig = LocalConfiguration.current
+    val sysNightMode = runCatching {
+        Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+    }.getOrDefault(Configuration.UI_MODE_NIGHT_UNDEFINED)
+    return when (sysNightMode) {
+        Configuration.UI_MODE_NIGHT_YES -> true
+        Configuration.UI_MODE_NIGHT_NO -> false
+        else -> (localConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    }
+}
+
 @Composable
 fun OMADometerTheme(
     themePreference: ThemePreference = ThemePreference.MATCH_SYSTEM,
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val systemInDark = isSystemInDarkTheme()
+    val systemInDark = isDeviceSystemInDarkTheme()
     val isDark = when (themePreference) {
         ThemePreference.MATCH_SYSTEM -> systemInDark
         ThemePreference.LIGHT -> false

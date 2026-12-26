@@ -1,7 +1,6 @@
 package com.omadometer.app.ui.settings
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -62,6 +61,7 @@ import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.BackupFrequency
 import com.omadometer.app.domain.model.ThemePreference
+import com.omadometer.app.ui.theme.isDeviceSystemInDarkTheme
 import com.omadometer.app.util.AppLocaleHelper
 import com.omadometer.app.util.DateTimeFormatters
 import java.time.DayOfWeek
@@ -200,7 +200,7 @@ fun SettingsScreen(
                 val isDarkActive = when (settings.themePreference) {
                     ThemePreference.DARK -> true
                     ThemePreference.LIGHT -> false
-                    ThemePreference.MATCH_SYSTEM -> isSystemInDarkTheme()
+                    ThemePreference.MATCH_SYSTEM -> isDeviceSystemInDarkTheme()
                 }
                 val themeLabel = stringResource(
                     if (isDarkActive) R.string.settings_option_dark else R.string.settings_option_light
