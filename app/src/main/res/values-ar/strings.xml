@@ -890,8 +890,7 @@
 
     <!-- Backup & Restore -->
     <string name="backup_screen_title">النسخ الاحتياطي والاستعادة</string>
-    <string name="backup_folder_section">مجلد وجهة النسخ الاحتياطي</string>
-    <string name="backup_folder_desc">اختر أي مجلد على جهازك (مثل المستندات أو مجلد متزامن) لحفظ ملفات النسخ الاحتياطي .zip التلقائية واليدوية فيه.</string>
+    <string name="backup_folder_label">مجلد الوجهة</string>
     <string name="backup_folder_not_selected">لم يتم اختيار مجلد</string>
     <string name="backup_folder_selected_fallback">المجلد المختار</string>
     <string name="backup_choose_folder">اختيار مجلد</string>
@@ -903,30 +902,33 @@
     <string name="backup_day_of_week_label">يوم الأسبوع</string>
     <string name="backup_time_label">وقت النسخ الاحتياطي</string>
     <string name="backup_time_picker_title">اختر وقت النسخ الاحتياطي</string>
-    <string name="backup_auto_hint">يحتفظ بأحدث 7 نسخ احتياطية تلقائية ويزيل الأقدم. إذا كان هاتفك مغلقًا في الوقت المجدول، يتم تشغيل النسخ الاحتياطي الفائت تلقائيًا عند التشغيل.</string>
+    <string name="backup_auto_hint">يحتفظ بأحدث 7 نسخ احتياطية تلقائية.</string>
     <string name="backup_last_auto_label">آخر نسخ احتياطي تلقائي</string>
     <string name="backup_next_auto_label">النسخ الاحتياطي المجدول التالي</string>
     <string name="backup_never">أبدًا</string>
-    <string name="backup_manual_section">النسخ الاحتياطي والاستعادة اليدويان</string>
-    <string name="backup_manual_desc">تشمل النسخ الاحتياطية جميع الوجبات والصور والأنشطة وتسجيلات الوزن والأطعمة المحفوظة والملخصات اليومية ولقطات الأيام السابقة والإعدادات (بما في ذلك جدول النسخ الاحتياطي)، باستثناء مفاتيح API المشفرة وتسجيل دخولك إلى OMADometer AI ومسار المجلد المحلي.</string>
+    <string name="backup_manual_section">النسخ الاحتياطي اليدوي</string>
+    <string name="backup_manual_desc">تشمل النسخ الاحتياطية جميع الوجبات والصور والأنشطة وتسجيلات الوزن والأطعمة المحفوظة والملخصات اليومية ولقطات الأيام السابقة والإعدادات، باستثناء مفاتيح API المشفرة وتسجيل دخولك إلى OMADometer AI.</string>
     <string name="backup_now_btn">نسخ احتياطي الآن</string>
-    <string name="backup_save_copy_btn">حفظ نسخة إلى ملف / Drive</string>
+    <string name="backup_restore_section">الاستعادة</string>
+    <string name="backup_restore_desc">اختر ملف نسخ احتياطي لـ OMADometer (.omadometer) لاستعادة وجباتك وصورك وأنشطتك وتسجيلات وزنك والأطعمة المحفوظة والملخصات اليومية والإعدادات.</string>
     <string name="backup_restore_btn">الاستعادة من نسخة احتياطية</string>
     <string name="backup_manual_success">تم حفظ النسخة الاحتياطية: %s</string>
     <string name="backup_last_manual_label">آخر نسخة احتياطية يدوية: %s</string>
     <string name="backup_restore_confirm_title">الاستعادة من نسخة احتياطية؟</string>
+    <string name="backup_restore_file_label">الملف: %s</string>
     <string name="backup_restore_confirm_body">ستؤدي الاستعادة إلى استبدال وجباتك وصورك وأنشطتك وتسجيلات وزنك والأطعمة المحفوظة والملخصات اليومية والإعدادات الحالية بالنسخة الاحتياطية المختارة (سيتم الاحتفاظ بمفاتيح API وتسجيل دخولك إلى OMADometer AI). سيتم إعادة تشغيل التطبيق تلقائيًا بعد ذلك.</string>
     <string name="backup_restore_action">استعادة</string>
-    <string name="backup_restore_success">تمت استعادة النسخة الاحتياطية.</string>
+    <string name="backup_restore_success_title">تمت الاستعادة بنجاح</string>
+    <string name="backup_restore_success_body">تمت استعادة بياناتك وإعداداتك من النسخة الاحتياطية.</string>
     <string name="backup_error_no_folder">اختر مجلد وجهة للنسخ الاحتياطي أولًا.</string>
     <string name="backup_error_folder_access">تعذرت الكتابة إلى مجلد النسخ الاحتياطي المختار. يرجى اختياره مرة أخرى.</string>
     <string name="backup_error_create_file">تعذر إنشاء ملف النسخ الاحتياطي في المجلد المختار.</string>
     <string name="backup_error_write_failed">فشلت كتابة أرشيف النسخ الاحتياطي.</string>
-    <string name="backup_error_invalid_file">الملف المختار ليس نسخة احتياطية صالحة لـ OMADometer.</string>
+    <string name="backup_error_invalid_file">الملف المختار ليس نسخة احتياطية صالحة بصيغة .omadometer.</string>
     <string name="backup_error_newer_version">تم إنشاء هذه النسخة الاحتياطية بإصدار أحدث من OMADometer (%s). يرجى تحديث التطبيق أولًا.</string>
     <string name="backup_error_corrupt_db">فشلت قاعدة بيانات النسخة الاحتياطية في فحوصات السلامة ولم تتم استعادتها.</string>
 
     <string name="help_topic12_title">12. النسخ الاحتياطي والاستعادة</string>
-    <string name="help_topic12_summary">نسخ احتياطية تلقائية يومية/أسبوعية بصيغة .zip، وتدوير 7 ملفات، واستعادة كاملة.</string>
-    <string name="help_topic12_body">احمِ جميع بيانات OMADometer المحلية تحت الإعدادات \u2190 النسخ الاحتياطي والاستعادة:\n\n\u2022 ما الذي يتم نسخه احتياطيًا: تنشئ كل نسخة احتياطية أرشيف .zip بطابع زمني يحتوي على وجباتك وصور الوجبات والأنشطة وتسجيلات الوزن والأطعمة المحفوظة والملخصات اليومية (مع أسئلة وأجوبة المتابعة) ولقطات الأيام السابقة والتفضيلات (بما في ذلك جدول النسخ الاحتياطي). يتم استبعاد مفاتيح BYOK API المشفرة واسم المستخدم/كلمة المرور لـ OMADometer AI ومسار المجلد المحلي على الجهاز عمدًا للأمان وسهولة النقل.\n\u2022 النسخ الاحتياطي التلقائي (يومي / أسبوعي): اختر أي مجلد وجهة على جهازك (يبقى حتى بعد إلغاء تثبيت التطبيق)، واختر يومي أو أسبوعي، وحدد وقتًا. يحتفظ OMADometer بأحدث 7 نسخ احتياطية تلقائية (ويزيل الأقدم) ويشغّل تلقائيًا أي نسخة احتياطية فائتة عند التشغيل إذا كان هاتفك مغلقًا في الوقت المجدول.\n\u2022 النسخ الاحتياطي اليدوي: اضغط على نسخ احتياطي الآن لإنشاء نسخة احتياطية يدوية منفصلة (لا تُحذف أبدًا ضمن تدوير الـ 7 ملفات التلقائي)، أو حفظ نسخة إلى ملف / Drive للحفظ مباشرة إلى Google Drive أو مزود آخر.\n\u2022 الاستعادة: اضغط على الاستعادة من نسخة احتياطية، واختر أي ملف نسخ احتياطي .zip، وأكّد. يتحقق OMADometer من الأرشيف أولًا، ويستعيد بياناتك ويعيد جدولة تذكيراتك، ويعيد تشغيل التطبيق تلقائيًا.</string>
+    <string name="help_topic12_summary">نسخ احتياطية تلقائية يومية/أسبوعية بصيغة .omadometer، وتدوير 7 ملفات، واستعادة كاملة.</string>
+    <string name="help_topic12_body">احمِ جميع بيانات OMADometer المحلية تحت الإعدادات \u2190 النسخ الاحتياطي والاستعادة:\n\n\u2022 ما الذي يتم نسخه احتياطيًا: تنشئ كل نسخة احتياطية أرشيف .omadometer بطابع زمني يحتوي على وجباتك وصور الوجبات والأنشطة وتسجيلات الوزن والأطعمة المحفوظة والملخصات اليومية (مع أسئلة وأجوبة المتابعة) ولقطات الأيام السابقة والتفضيلات (بما في ذلك جدول النسخ الاحتياطي). يتم استبعاد مفاتيح BYOK API المشفرة واسم المستخدم/كلمة المرور لـ OMADometer AI ومسار المجلد المحلي على الجهاز عمدًا للأمان وسهولة النقل.\n\u2022 النسخ الاحتياطي التلقائي (يومي / أسبوعي): فعّل يومي أو أسبوعي، واختر أي مجلد وجهة على جهازك (يحفظ OMADometer النسخ الاحتياطية داخل مجلد \"OMADometer Backup\" هناك لتبقى حتى بعد إلغاء تثبيت التطبيق)، وحدد وقتًا. ينشئ OMADometer ملفات auto-YYYY-MM-DD_HH-mm-ss.omadometer، ويحتفظ بأحدث 7 نسخ احتياطية تلقائية (ويزيل الأقدم)، ويشغّل تلقائيًا أي نسخة احتياطية فائتة عند التشغيل إذا كان هاتفك مغلقًا في الوقت المجدول.\n\u2022 النسخ الاحتياطي اليدوي: اضغط على نسخ احتياطي الآن لحفظ ملف omadometer-manual-YYYY-MM-DD_HH-mm-ss.omadometer منفصل في أي مكان عبر منتقي ملفات Android (يبدأ من مجلد OMADometer Backup إذا كان مهيأً، أو احفظ إلى Google Drive / موقع آخر). لا تُحذف النسخ الاحتياطية اليدوية أبدًا ضمن تدوير الـ 7 ملفات التلقائي.\n\u2022 الاستعادة: اضغط على الاستعادة من نسخة احتياطية، واختر أي ملف نسخ احتياطي .omadometer، وتحقق من اسم الملف في مربع التأكيد، وأكّد. يتحقق OMADometer من الأرشيف أولًا، ويستعيد بياناتك ويعيد جدولة تذكيراتك، ويعيد تشغيل التطبيق تلقائيًا، ويعرض نافذة تأكيد منبثقة بمجرد اكتمال الاستعادة.</string>
 </resources>

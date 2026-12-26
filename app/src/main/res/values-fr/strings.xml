@@ -864,8 +864,7 @@
 
     <!-- Backup & Restore -->
     <string name="backup_screen_title">Sauvegarde et restauration</string>
-    <string name="backup_folder_section">Dossier de destination</string>
-    <string name="backup_folder_desc">Choisissez un dossier sur votre appareil (comme Documents ou un dossier synchronisé) où seront enregistrés les fichiers .zip de sauvegarde automatique et manuelle.</string>
+    <string name="backup_folder_label">Dossier de destination</string>
     <string name="backup_folder_not_selected">Aucun dossier sélectionné</string>
     <string name="backup_folder_selected_fallback">Dossier sélectionné</string>
     <string name="backup_choose_folder">Choisir un dossier</string>
@@ -877,30 +876,33 @@
     <string name="backup_day_of_week_label">Jour de la semaine</string>
     <string name="backup_time_label">Heure de sauvegarde</string>
     <string name="backup_time_picker_title">Choisir l\'heure de sauvegarde</string>
-    <string name="backup_auto_hint">Conserve les 7 sauvegardes automatiques les plus récentes et supprime la plus ancienne. Si votre téléphone était éteint à l\'heure prévue, la sauvegarde manquée s\'exécute automatiquement au démarrage.</string>
+    <string name="backup_auto_hint">Conserve les 7 sauvegardes automatiques les plus récentes.</string>
     <string name="backup_last_auto_label">Dernière sauvegarde automatique</string>
     <string name="backup_next_auto_label">Prochaine sauvegarde prévue</string>
     <string name="backup_never">Jamais</string>
-    <string name="backup_manual_section">Sauvegarde manuelle et restauration</string>
-    <string name="backup_manual_desc">Les sauvegardes incluent tous les repas, photos, activités, pesées, Aliments enregistrés, Résumés quotidiens, instantanés des jours passés et paramètres (y compris la planification des sauvegardes), à l\'exclusion des clés API chiffrées, de votre identifiant OMADometer AI et du chemin du dossier local.</string>
+    <string name="backup_manual_section">Sauvegarde manuelle</string>
+    <string name="backup_manual_desc">Les sauvegardes incluent tous les repas, photos, activités, pesées, Aliments enregistrés, Résumés quotidiens, instantanés des jours passés et paramètres, à l\'exclusion des clés API chiffrées et de votre identifiant OMADometer AI.</string>
     <string name="backup_now_btn">Sauvegarder maintenant</string>
-    <string name="backup_save_copy_btn">Enregistrer une copie dans Fichier / Drive</string>
+    <string name="backup_restore_section">Restaurer</string>
+    <string name="backup_restore_desc">Choisissez un fichier de sauvegarde OMADometer (.omadometer) pour restaurer vos repas, photos, activités, pesées, Aliments enregistrés, Résumés quotidiens et paramètres.</string>
     <string name="backup_restore_btn">Restaurer depuis une sauvegarde</string>
     <string name="backup_manual_success">Sauvegarde enregistrée : %s</string>
     <string name="backup_last_manual_label">Dernière sauvegarde manuelle : %s</string>
     <string name="backup_restore_confirm_title">Restaurer depuis une sauvegarde ?</string>
+    <string name="backup_restore_file_label">Fichier : %s</string>
     <string name="backup_restore_confirm_body">La restauration remplacera vos repas, photos, activités, pesées, Aliments enregistrés, Résumés quotidiens et paramètres actuels par la sauvegarde sélectionnée (vos clés API et votre connexion OMADometer AI seront conservées). L\'application redémarrera automatiquement ensuite.</string>
     <string name="backup_restore_action">Restaurer</string>
-    <string name="backup_restore_success">Sauvegarde restaurée.</string>
+    <string name="backup_restore_success_title">Restauration réussie</string>
+    <string name="backup_restore_success_body">Vos données et paramètres ont été restaurés depuis la sauvegarde.</string>
     <string name="backup_error_no_folder">Sélectionnez d\'abord un dossier de destination pour la sauvegarde.</string>
     <string name="backup_error_folder_access">Impossible d\'écrire dans le dossier de sauvegarde sélectionné. Veuillez le choisir à nouveau.</string>
     <string name="backup_error_create_file">Impossible de créer le fichier de sauvegarde dans le dossier sélectionné.</string>
     <string name="backup_error_write_failed">Échec de l\'écriture de l\'archive de sauvegarde.</string>
-    <string name="backup_error_invalid_file">Le fichier sélectionné n\'est pas une sauvegarde OMADometer valide.</string>
+    <string name="backup_error_invalid_file">Le fichier sélectionné n\'est pas une sauvegarde .omadometer valide.</string>
     <string name="backup_error_newer_version">Cette sauvegarde a été créée avec une version plus récente d\'OMADometer (%s). Veuillez d\'abord mettre l\'application à jour.</string>
     <string name="backup_error_corrupt_db">La base de données de la sauvegarde a échoué aux vérifications d\'intégrité et n\'a pas été restaurée.</string>
 
     <string name="help_topic12_title">12. Sauvegarde et restauration</string>
-    <string name="help_topic12_summary">Sauvegardes automatiques quotidiennes/hebdomadaires en .zip, rotation sur 7 fichiers et restauration complète.</string>
-    <string name="help_topic12_body">Protégez toutes vos données locales OMADometer dans Paramètres \u2192 Sauvegarde et restauration :\n\n\u2022 Ce qui est sauvegardé : Chaque sauvegarde crée une archive .zip horodatée contenant vos repas, photos de repas, activités, pesées, Aliments enregistrés, Résumés quotidiens (avec questions-réponses de suivi), instantanés des jours passés et préférences (y compris votre planification de sauvegarde). Les clés API BYOK chiffrées, votre identifiant/mot de passe OMADometer AI et le chemin du dossier local sur l\'appareil sont volontairement exclus pour des raisons de sécurité et de portabilité.\n\u2022 Sauvegarde automatique (Quotidienne / Hebdomadaire) : Choisissez n\'importe quel dossier de destination sur votre appareil (conservé après désinstallation de l\'application), sélectionnez Quotidienne ou Hebdomadaire et choisissez une heure. OMADometer conserve les 7 sauvegardes automatiques les plus récentes (en supprimant la plus ancienne) et exécute automatiquement une sauvegarde manquée au démarrage si votre téléphone était éteint à l\'heure prévue.\n\u2022 Sauvegarde manuelle : Appuyez sur Sauvegarder maintenant pour créer une sauvegarde manuelle distincte (jamais supprimée par la rotation automatique sur 7 fichiers), ou sur Enregistrer une copie dans Fichier / Drive pour enregistrer directement sur Google Drive ou un autre service.\n\u2022 Restauration : Appuyez sur Restaurer depuis une sauvegarde, choisissez un fichier de sauvegarde .zip et confirmez. OMADometer valide d\'abord l\'archive, restaure vos données, replanifie vos rappels et redémarre automatiquement.</string>
+    <string name="help_topic12_summary">Sauvegardes automatiques quotidiennes/hebdomadaires en .omadometer, rotation sur 7 fichiers et restauration complète.</string>
+    <string name="help_topic12_body">Protégez toutes vos données locales OMADometer dans Paramètres \u2192 Sauvegarde et restauration :\n\n\u2022 Ce qui est sauvegardé : Chaque sauvegarde crée une archive .omadometer horodatée contenant vos repas, photos de repas, activités, pesées, Aliments enregistrés, Résumés quotidiens (avec questions-réponses de suivi), instantanés des jours passés et préférences (y compris votre planification de sauvegarde). Les clés API BYOK chiffrées, votre identifiant/mot de passe OMADometer AI et le chemin du dossier local sur l\'appareil sont volontairement exclus pour des raisons de sécurité et de portabilité.\n\u2022 Sauvegarde automatique (Quotidienne / Hebdomadaire) : Activez Quotidienne ou Hebdomadaire, choisissez n\'importe quel dossier de destination sur votre appareil (OMADometer stocke les sauvegardes dans un dossier \"OMADometer Backup\" afin qu\'elles soient conservées après désinstallation de l\'application) et choisissez une heure. OMADometer crée des fichiers auto-YYYY-MM-DD_HH-mm-ss.omadometer, conserve les 7 sauvegardes automatiques les plus récentes (en supprimant la plus ancienne) et exécute automatiquement une sauvegarde manquée au démarrage si votre téléphone était éteint à l\'heure prévue.\n\u2022 Sauvegarde manuelle : Appuyez sur Sauvegarder maintenant pour enregistrer un fichier distinct omadometer-manual-YYYY-MM-DD_HH-mm-ss.omadometer n\'importe où via le sélecteur de fichiers Android (en démarrant dans votre dossier OMADometer Backup s\'il est configuré, ou enregistrez sur Google Drive / un autre emplacement). Les sauvegardes manuelles ne sont jamais supprimées par la rotation automatique sur 7 fichiers.\n\u2022 Restauration : Appuyez sur Restaurer depuis une sauvegarde, choisissez un fichier de sauvegarde .omadometer, vérifiez le nom du fichier dans la boîte de dialogue de confirmation et confirmez. OMADometer valide d\'abord l\'archive, restaure vos données et replanifie vos rappels, redémarre automatiquement et affiche une fenêtre de confirmation une fois la restauration terminée.</string>
 </resources>

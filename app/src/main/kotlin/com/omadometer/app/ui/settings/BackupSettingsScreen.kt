@@ -1,9 +1,13 @@
 package com.omadometer.app.ui.settings
 
+import android.app.Activity
 import android.app.AlarmManager
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.provider.DocumentsContract
 import android.provider.Settings as AndroidSettings
 import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -30,7 +34,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
@@ -71,6 +74,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.omadometer.app.MainActivity
 import com.omadometer.app.OmadApplication
 import com.omadometer.app.R
 import com.omadometer.app.data.backup.BackupManager
@@ -85,7 +89,9 @@ import java.time.DayOfWeek
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.TextStyle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -110,6 +116,7 @@ fun BackupSettingsScreen(
     var showTimePicker by remember { mutableStateOf(false) }
     var isWorking by remember { mutableStateOf(false) }
     var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
+    var pendingRestoreFileName by remember { mutableStateOf<String?>(null) }
 
     var canScheduleExactAlarms by remember {
         mutableStateOf(
@@ -156,23 +163,34 @@ fun BackupSettingsScreen(
         if (treeUri != null) {
             val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
             runCatching { context.contentResolver.takePersistableUriPermission(treeUri, flags) }
-            val docName = runCatching { DocumentFile.fromTreeUri(context, treeUri)?.name }.getOrNull()
-                ?.takeIf { it.isNotBlank() }
-                ?: treeUri.lastPathSegment?.substringAfterLast(':')?.ifBlank { null }
-                ?: context.getString(R.string.backup_folder_selected_fallback)
 
             scope.launch {
-                container.settingsRepository.updateBackupFolder(treeUri.toString(), docName)
+                val resolved = withContext(Dispatchers.IO) {
+                    val treeDir = runCatching { DocumentFile.fromTreeUri(context, treeUri) }.getOrNull()
+                    val pickedName = treeDir?.name?.takeIf { it.isNotBlank() }
+                        ?: treeUri.lastPathSegment?.substringAfterLast(':')?.ifBlank { null }
+                        ?: context.getString(R.string.backup_folder_selected_fallback)
+                    val targetDir = treeDir?.let { BackupManager.resolveBackupDirectory(it, createIfMissing = true) }
+                    val ok = targetDir != null && targetDir.exists() && targetDir.canWrite()
+                    ok to BackupManager.formatFolderDisplayName(pickedName)
+                }
+                val (ok, displayLabel) = resolved
+                if (!ok) {
+                    showMessage(context.getString(R.string.backup_error_folder_access))
+                    return@launch
+                }
+                container.settingsRepository.updateBackupFolder(treeUri.toString(), displayLabel)
                 val updated = container.settingsRepository.getCurrentSettings().backupConfig
                 container.backupScheduler.rescheduleFromConfig(updated, container.settingsRepository)
-                showMessage(context.getString(R.string.backup_folder_saved, docName))
+                showMessage(context.getString(R.string.backup_folder_saved, displayLabel))
             }
         }
     }
 
     val createDocumentLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument(BackupManager.ZIP_MIME_TYPE)
-    ) { targetUri ->
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val targetUri = if (result.resultCode == Activity.RESULT_OK) result.data?.data else null
         if (targetUri != null) {
             scope.launch {
                 isWorking = true
@@ -187,10 +205,54 @@ fun BackupSettingsScreen(
     }
 
     val restoreDocumentLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
-    ) { sourceUri ->
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val sourceUri = if (result.resultCode == Activity.RESULT_OK) result.data?.data else null
         if (sourceUri != null) {
-            pendingRestoreUri = sourceUri
+            scope.launch {
+                val displayName = withContext(Dispatchers.IO) {
+                    BackupManager.resolveDisplayName(context, sourceUri)
+                }
+                if (!BackupManager.isValidBackupFileName(displayName)) {
+                    showMessage(context.getString(R.string.backup_error_invalid_file))
+                } else {
+                    pendingRestoreFileName = displayName
+                    pendingRestoreUri = sourceUri
+                }
+            }
+        }
+    }
+
+    fun launchManualBackupPicker() {
+        scope.launch {
+            val initialUri = withContext(Dispatchers.IO) {
+                BackupManager.resolveInitialPickerUri(context, backupConfig.folderUri)
+            }
+            val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = BackupManager.BACKUP_MIME_TYPE
+                putExtra(Intent.EXTRA_TITLE, BackupManager.manualBackupFileName())
+                if (initialUri != null) {
+                    putExtra(DocumentsContract.EXTRA_INITIAL_URI, initialUri)
+                }
+            }
+            createDocumentLauncher.launch(intent)
+        }
+    }
+
+    fun launchRestorePicker() {
+        scope.launch {
+            val initialUri = withContext(Dispatchers.IO) {
+                BackupManager.resolveInitialPickerUri(context, backupConfig.folderUri)
+            }
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
+                if (initialUri != null) {
+                    putExtra(DocumentsContract.EXTRA_INITIAL_URI, initialUri)
+                }
+            }
+            restoreDocumentLauncher.launch(intent)
         }
     }
 
@@ -217,32 +279,61 @@ fun BackupSettingsScreen(
 
     pendingRestoreUri?.let { restoreUri ->
         AlertDialog(
-            onDismissRequest = { if (!isWorking) pendingRestoreUri = null },
+            onDismissRequest = {
+                if (!isWorking) {
+                    pendingRestoreUri = null
+                    pendingRestoreFileName = null
+                }
+            },
             title = { Text(stringResource(R.string.backup_restore_confirm_title)) },
-            text = { Text(stringResource(R.string.backup_restore_confirm_body)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    pendingRestoreFileName?.let { fileName ->
+                        Text(
+                            text = stringResource(R.string.backup_restore_file_label, fileName),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    Text(stringResource(R.string.backup_restore_confirm_body))
+                }
+            },
             confirmButton = {
                 Button(
                     enabled = !isWorking,
                     onClick = {
+                        val restoredFileName = pendingRestoreFileName
                         scope.launch {
                             isWorking = true
                             val result = container.backupManager.restoreFromZipUri(restoreUri)
-                            isWorking = false
-                            pendingRestoreUri = null
                             when (result) {
                                 RestoreResult.Success -> {
-                                    val launchIntent = context.packageManager
-                                        .getLaunchIntentForPackage(context.packageName)
-                                    val component = launchIntent?.component
-                                    if (component != null) {
-                                        val restartIntent = Intent.makeRestartActivityTask(component)
-                                        context.startActivity(restartIntent)
-                                        Runtime.getRuntime().exit(0)
+                                    app.reloadAfterRestore()
+                                    pendingRestoreUri = null
+                                    pendingRestoreFileName = null
+                                    isWorking = false
+                                    val restartIntent = Intent(context, MainActivity::class.java).apply {
+                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                                        putExtra(MainActivity.EXTRA_RESTORE_SUCCESS, true)
+                                        if (!restoredFileName.isNullOrBlank()) {
+                                            putExtra(MainActivity.EXTRA_RESTORE_FILE_NAME, restoredFileName)
+                                        }
+                                    }
+                                    val hostActivity = context.findActivity()
+                                    if (hostActivity != null) {
+                                        hostActivity.startActivity(restartIntent)
+                                        hostActivity.finish()
                                     } else {
-                                        showMessage(context.getString(R.string.backup_restore_success))
+                                        context.startActivity(restartIntent)
                                     }
                                 }
-                                is RestoreResult.Error -> showMessage(result.message)
+                                is RestoreResult.Error -> {
+                                    isWorking = false
+                                    pendingRestoreUri = null
+                                    pendingRestoreFileName = null
+                                    showMessage(result.message)
+                                }
                             }
                         }
                     },
@@ -254,7 +345,10 @@ fun BackupSettingsScreen(
             dismissButton = {
                 OutlinedButton(
                     enabled = !isWorking,
-                    onClick = { pendingRestoreUri = null },
+                    onClick = {
+                        pendingRestoreUri = null
+                        pendingRestoreFileName = null
+                    },
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(stringResource(R.string.action_cancel))
@@ -347,77 +441,7 @@ fun BackupSettingsScreen(
                 }
             }
 
-            // 1. Backup Destination Folder
-            item {
-                SettingsSectionCard(title = stringResource(R.string.backup_folder_section)) {
-                    Text(
-                        text = stringResource(R.string.backup_folder_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 12.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(
-                                modifier = Modifier.weight(1f),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Default.FolderOpen, contentDescription = null)
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Text(
-                                    text = backupConfig.folderDisplayName
-                                        ?: stringResource(R.string.backup_folder_not_selected),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = if (backupConfig.folderDisplayName != null) {
-                                        FontWeight.SemiBold
-                                    } else {
-                                        FontWeight.Normal
-                                    },
-                                    color = if (backupConfig.folderDisplayName != null) {
-                                        MaterialTheme.colorScheme.onSurface
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    }
-                                )
-                            }
-                            OutlinedButton(
-                                onClick = { folderPickerLauncher.launch(null) },
-                                enabled = !isWorking,
-                                shape = RoundedCornerShape(12.dp),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                            ) {
-                                Text(stringResource(R.string.backup_choose_folder))
-                            }
-                        }
-                    }
-
-                    backupConfig.lastBackupError?.let { err ->
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.errorContainer,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = err,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.padding(10.dp)
-                            )
-                        }
-                    }
-                }
-            }
-
-            // 2. Automatic Backup Schedule
+            // 1. Automatic Backup (includes Destination Folder when enabled)
             item {
                 SettingsSectionCard(title = stringResource(R.string.backup_auto_section)) {
                     val freqOptions = listOf(
@@ -454,12 +478,77 @@ fun BackupSettingsScreen(
                     }
 
                     if (backupConfig.frequency != BackupFrequency.OFF) {
+                        Text(
+                            text = stringResource(R.string.backup_folder_label),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    modifier = Modifier.weight(1f),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(Icons.Default.FolderOpen, contentDescription = null)
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Text(
+                                        text = backupConfig.folderDisplayName
+                                            ?: stringResource(R.string.backup_folder_not_selected),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = if (backupConfig.folderDisplayName != null) {
+                                            FontWeight.SemiBold
+                                        } else {
+                                            FontWeight.Normal
+                                        },
+                                        color = if (backupConfig.folderDisplayName != null) {
+                                            MaterialTheme.colorScheme.onSurface
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        }
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(8.dp))
+                                OutlinedButton(
+                                    onClick = { folderPickerLauncher.launch(null) },
+                                    enabled = !isWorking,
+                                    shape = RoundedCornerShape(12.dp),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                ) {
+                                    Text(stringResource(R.string.backup_choose_folder))
+                                }
+                            }
+                        }
+
                         if (backupConfig.folderUri.isNullOrBlank()) {
                             Text(
                                 text = stringResource(R.string.backup_need_folder_warning),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error
                             )
+                        }
+
+                        backupConfig.lastBackupError?.let { err ->
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.errorContainer,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = err,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    modifier = Modifier.padding(10.dp)
+                                )
+                            }
                         }
 
                         if (backupConfig.frequency == BackupFrequency.WEEKLY) {
@@ -592,7 +681,7 @@ fun BackupSettingsScreen(
                 }
             }
 
-            // 3. Manual Backup & Restore
+            // 2. Manual Backup
             item {
                 SettingsSectionCard(title = stringResource(R.string.backup_manual_section)) {
                     Text(
@@ -602,23 +691,7 @@ fun BackupSettingsScreen(
                     )
                     Button(
                         enabled = !isWorking,
-                        onClick = {
-                            if (!backupConfig.folderUri.isNullOrBlank()) {
-                                scope.launch {
-                                    isWorking = true
-                                    val res = container.backupManager.runManualBackupToConfiguredFolder()
-                                    isWorking = false
-                                    when (res) {
-                                        is BackupResult.Success -> showMessage(
-                                            context.getString(R.string.backup_manual_success, res.fileName)
-                                        )
-                                        is BackupResult.Error -> showMessage(res.message)
-                                    }
-                                }
-                            } else {
-                                createDocumentLauncher.launch(BackupManager.manualBackupFileName())
-                            }
-                        },
+                        onClick = { launchManualBackupPicker() },
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 46.dp),
@@ -638,38 +711,6 @@ fun BackupSettingsScreen(
                         Text(stringResource(R.string.backup_now_btn))
                     }
 
-                    if (!backupConfig.folderUri.isNullOrBlank()) {
-                        OutlinedButton(
-                            enabled = !isWorking,
-                            onClick = { createDocumentLauncher.launch(BackupManager.manualBackupFileName()) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 44.dp),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Icon(Icons.Default.SaveAlt, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.backup_save_copy_btn))
-                        }
-                    }
-
-                    OutlinedButton(
-                        enabled = !isWorking,
-                        onClick = {
-                            restoreDocumentLauncher.launch(
-                                arrayOf(BackupManager.ZIP_MIME_TYPE, "application/octet-stream", "*/*")
-                            )
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 44.dp),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Icon(Icons.Default.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.backup_restore_btn))
-                    }
-
                     backupConfig.lastManualBackupEpochMs?.let { lastManualMs ->
                         Text(
                             text = stringResource(R.string.backup_last_manual_label, formatEpoch(lastManualMs)),
@@ -679,6 +720,35 @@ fun BackupSettingsScreen(
                     }
                 }
             }
+
+            // 3. Restore
+            item {
+                SettingsSectionCard(title = stringResource(R.string.backup_restore_section)) {
+                    Text(
+                        text = stringResource(R.string.backup_restore_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedButton(
+                        enabled = !isWorking,
+                        onClick = { launchRestorePicker() },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 46.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.backup_restore_btn))
+                    }
+                }
+            }
         }
     }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

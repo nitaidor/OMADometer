@@ -12,14 +12,22 @@ import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -27,7 +35,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.omadometer.app.data.preferences.AppSettings
@@ -69,6 +80,12 @@ class MainActivity : ComponentActivity() {
         val app = application as OmadApplication
         val settingsRepo = app.container.settingsRepository
         val initialLang = AppLocaleHelper.readSavedLanguage(this)
+        val initialRestoreSuccess = intent?.getBooleanExtra(EXTRA_RESTORE_SUCCESS, false) == true
+        val initialRestoreFileName = intent?.getStringExtra(EXTRA_RESTORE_FILE_NAME)
+        if (initialRestoreSuccess) {
+            intent?.removeExtra(EXTRA_RESTORE_SUCCESS)
+            intent?.removeExtra(EXTRA_RESTORE_FILE_NAME)
+        }
 
         setContent {
             val settings by settingsRepo.settingsFlow.collectAsStateWithLifecycle(
@@ -127,7 +144,41 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
                     ) {
+                        var showRestoreSuccessDialog by rememberSaveable { mutableStateOf(initialRestoreSuccess) }
+                        val restoredFileName by rememberSaveable { mutableStateOf(initialRestoreFileName) }
+
                         MainNavigation()
+
+                        if (showRestoreSuccessDialog) {
+                            AlertDialog(
+                                onDismissRequest = { showRestoreSuccessDialog = false },
+                                title = { Text(stringResource(R.string.backup_restore_success_title)) },
+                                text = {
+                                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        if (!restoredFileName.isNullOrBlank()) {
+                                            Text(
+                                                text = stringResource(
+                                                    R.string.backup_restore_file_label,
+                                                    restoredFileName.orEmpty()
+                                                ),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+                                        Text(stringResource(R.string.backup_restore_success_body))
+                                    }
+                                },
+                                confirmButton = {
+                                    Button(
+                                        onClick = { showRestoreSuccessDialog = false },
+                                        shape = RoundedCornerShape(12.dp)
+                                    ) {
+                                        Text(stringResource(R.string.action_ok))
+                                    }
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -152,5 +203,10 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         super.onPause()
         OmadWidgetRefresher.refreshAll(this)
+    }
+
+    companion object {
+        const val EXTRA_RESTORE_SUCCESS = "com.omadometer.app.EXTRA_RESTORE_SUCCESS"
+        const val EXTRA_RESTORE_FILE_NAME = "com.omadometer.app.EXTRA_RESTORE_FILE_NAME"
     }
 }

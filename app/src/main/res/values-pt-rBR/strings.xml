@@ -864,8 +864,7 @@
 
     <!-- Backup & Restore -->
     <string name="backup_screen_title">Backup e restauração</string>
-    <string name="backup_folder_section">Pasta de destino do backup</string>
-    <string name="backup_folder_desc">Escolha qualquer pasta no seu dispositivo (como Documentos ou uma pasta sincronizada) onde os arquivos .zip de backup automático e manual serão salvos.</string>
+    <string name="backup_folder_label">Pasta de destino</string>
     <string name="backup_folder_not_selected">Nenhuma pasta selecionada</string>
     <string name="backup_folder_selected_fallback">Pasta selecionada</string>
     <string name="backup_choose_folder">Escolher pasta</string>
@@ -877,30 +876,33 @@
     <string name="backup_day_of_week_label">Dia da semana</string>
     <string name="backup_time_label">Horário do backup</string>
     <string name="backup_time_picker_title">Selecionar horário do backup</string>
-    <string name="backup_auto_hint">Mantém os 7 backups automáticos mais recentes e remove o mais antigo. Se o seu celular estiver desligado no horário agendado, o backup perdido é executado automaticamente ao ligar.</string>
+    <string name="backup_auto_hint">Mantém os 7 backups automáticos mais recentes.</string>
     <string name="backup_last_auto_label">Último backup automático</string>
     <string name="backup_next_auto_label">Próximo backup agendado</string>
     <string name="backup_never">Nunca</string>
-    <string name="backup_manual_section">Backup manual e restauração</string>
-    <string name="backup_manual_desc">Os backups incluem todas as refeições, fotos, atividades, pesagens, Alimentos salvos, Resumos diários, registros de dias anteriores e configurações (incluindo o agendamento de backup), excluindo chaves API criptografadas, seu login do OMADometer AI e o caminho da pasta local.</string>
+    <string name="backup_manual_section">Backup manual</string>
+    <string name="backup_manual_desc">Os backups incluem todas as refeições, fotos, atividades, pesagens, Alimentos salvos, Resumos diários, registros de dias anteriores e configurações, excluindo chaves API criptografadas e seu login do OMADometer AI.</string>
     <string name="backup_now_btn">Fazer backup agora</string>
-    <string name="backup_save_copy_btn">Salvar cópia em arquivo / Drive</string>
+    <string name="backup_restore_section">Restaurar</string>
+    <string name="backup_restore_desc">Escolha um arquivo de backup do OMADometer (.omadometer) para restaurar suas refeições, fotos, atividades, pesagens, Alimentos salvos, Resumos diários e configurações.</string>
     <string name="backup_restore_btn">Restaurar de backup</string>
     <string name="backup_manual_success">Backup salvo: %s</string>
     <string name="backup_last_manual_label">Último backup manual: %s</string>
     <string name="backup_restore_confirm_title">Restaurar de backup?</string>
+    <string name="backup_restore_file_label">Arquivo: %s</string>
     <string name="backup_restore_confirm_body">Restaurar substituirá suas refeições, fotos, atividades, pesagens, Alimentos salvos, Resumos diários e configurações atuais pelo backup selecionado (suas chaves API e seu login do OMADometer AI serão mantidos). O app será reiniciado automaticamente em seguida.</string>
     <string name="backup_restore_action">Restaurar</string>
-    <string name="backup_restore_success">Backup restaurado.</string>
+    <string name="backup_restore_success_title">Restauração concluída</string>
+    <string name="backup_restore_success_body">Seus dados e configurações foram restaurados a partir do backup.</string>
     <string name="backup_error_no_folder">Selecione primeiro uma pasta de destino para o backup.</string>
     <string name="backup_error_folder_access">Não é possível gravar na pasta de backup selecionada. Escolha-a novamente.</string>
     <string name="backup_error_create_file">Não foi possível criar o arquivo de backup na pasta selecionada.</string>
     <string name="backup_error_write_failed">Falha ao gravar o arquivo de backup.</string>
-    <string name="backup_error_invalid_file">O arquivo selecionado não é um backup válido do OMADometer.</string>
+    <string name="backup_error_invalid_file">O arquivo selecionado não é um backup .omadometer válido.</string>
     <string name="backup_error_newer_version">Este backup foi criado com uma versão mais recente do OMADometer (%s). Atualize o app primeiro.</string>
     <string name="backup_error_corrupt_db">O banco de dados do backup falhou nas verificações de integridade e não foi restaurado.</string>
 
     <string name="help_topic12_title">12. Backup e restauração</string>
-    <string name="help_topic12_summary">Backups automáticos diários/semanais em .zip, rotação de 7 arquivos e restauração completa.</string>
-    <string name="help_topic12_body">Proteja todos os seus dados locais do OMADometer em Ajustes \u2192 Backup e restauração:\n\n\u2022 O que é salvo: Cada backup cria um arquivo .zip com data e hora contendo suas refeições, fotos de refeições, atividades, pesagens, Alimentos salvos, Resumos diários (com perguntas e respostas de acompanhamento), registros de dias anteriores e preferências (incluindo seu agendamento de backup). Chaves API BYOK criptografadas, seu usuário/senha do OMADometer AI e o caminho da pasta local do dispositivo são excluídos intencionalmente por segurança e portabilidade.\n\u2022 Backup automático (Diário / Semanal): Escolha qualquer pasta de destino no seu dispositivo (sobrevive à desinstalação do app), selecione Diário ou Semanal e defina um horário. O OMADometer mantém os 7 backups automáticos mais recentes (removendo o mais antigo) e executa automaticamente um backup perdido ao ligar o celular se ele estivesse desligado no horário agendado.\n\u2022 Backup manual: Toque em Fazer backup agora para criar um backup manual separado (nunca excluído pela rotação automática de 7 arquivos), ou em Salvar cópia em arquivo / Drive para salvar diretamente no Google Drive ou outro provedor.\n\u2022 Restauração: Toque em Restaurar de backup, escolha qualquer arquivo de backup .zip e confirme. O OMADometer valida o arquivo primeiro, restaura seus dados, reagenda seus lembretes e reinicia automaticamente.</string>
+    <string name="help_topic12_summary">Backups automáticos diários/semanais em .omadometer, rotação de 7 arquivos e restauração completa.</string>
+    <string name="help_topic12_body">Proteja todos os seus dados locais do OMADometer em Ajustes \u2192 Backup e restauração:\n\n\u2022 O que é salvo: Cada backup cria um arquivo .omadometer com data e hora contendo suas refeições, fotos de refeições, atividades, pesagens, Alimentos salvos, Resumos diários (com perguntas e respostas de acompanhamento), registros de dias anteriores e preferências (incluindo seu agendamento de backup). Chaves API BYOK criptografadas, seu usuário/senha do OMADometer AI e o caminho da pasta local do dispositivo são excluídos intencionalmente por segurança e portabilidade.\n\u2022 Backup automático (Diário / Semanal): Ative Diário ou Semanal, escolha qualquer pasta de destino no seu dispositivo (o OMADometer armazena os backups dentro de uma pasta \"OMADometer Backup\" lá para que sobrevivam à desinstalação do app) e defina um horário. O OMADometer cria arquivos auto-YYYY-MM-DD_HH-mm-ss.omadometer, mantém os 7 backups automáticos mais recentes (removendo o mais antigo) e executa automaticamente um backup perdido ao ligar o celular se ele estivesse desligado no horário agendado.\n\u2022 Backup manual: Toque em Fazer backup agora para salvar um arquivo separado omadometer-manual-YYYY-MM-DD_HH-mm-ss.omadometer em qualquer lugar pelo seletor de arquivos do Android (começando na sua pasta OMADometer Backup, se configurada, ou salve no Google Drive / outro local). Backups manuais nunca são excluídos pela rotação automática de 7 arquivos.\n\u2022 Restauração: Toque em Restaurar de backup, escolha qualquer arquivo de backup .omadometer, verifique o nome do arquivo na caixa de diálogo e confirme. O OMADometer valida o arquivo primeiro, restaura seus dados, reagenda seus lembretes, reinicia automaticamente e exibe um aviso de confirmação quando a restauração é concluída.</string>
 </resources>

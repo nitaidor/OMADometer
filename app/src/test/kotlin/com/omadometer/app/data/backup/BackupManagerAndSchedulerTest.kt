@@ -7,35 +7,63 @@ import java.time.DayOfWeek
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BackupManagerAndSchedulerTest {
 
     @Test
-    fun selectAutoBackupsToDelete_keepsNewestSevenAndNeverTouchesManualBackups() {
+    fun selectAutoBackupsToDelete_keepsNewestSevenAndNeverTouchesManualOrOtherFiles() {
         val files = listOf(
-            "omadometer-manual-2026-12-01_10-00-00.zip",
-            "omadometer-auto-2026-12-10_03-00-00.zip",
-            "omadometer-auto-2026-12-11_03-00-00.zip",
-            "omadometer-auto-2026-12-12_03-00-00.zip",
-            "omadometer-auto-2026-12-13_03-00-00.zip",
-            "omadometer-auto-2026-12-14_03-00-00.zip",
-            "omadometer-auto-2026-12-15_03-00-00.zip",
-            "omadometer-auto-2026-12-16_03-00-00.zip",
-            "omadometer-auto-2026-12-17_03-00-00.zip",
-            "omadometer-auto-2026-12-18_03-00-00.zip",
+            "omadometer-manual-2026-12-01_10-00-00.omadometer",
+            "auto-2026-12-10_03-00-00.omadometer",
+            "auto-2026-12-11_03-00-00.omadometer",
+            "auto-2026-12-12_03-00-00.omadometer",
+            "auto-2026-12-13_03-00-00.omadometer",
+            "auto-2026-12-14_03-00-00.omadometer",
+            "auto-2026-12-15_03-00-00.omadometer",
+            "auto-2026-12-16_03-00-00.omadometer",
+            "auto-2026-12-17_03-00-00.omadometer",
+            "auto-2026-12-18_03-00-00.omadometer",
+            "auto-2026-12-09_03-00-00.zip",
             "notes.txt"
         )
 
         val toDelete = BackupManager.selectAutoBackupsToDelete(files, keepCount = 7)
         assertEquals(
             listOf(
-                "omadometer-auto-2026-12-10_03-00-00.zip",
-                "omadometer-auto-2026-12-11_03-00-00.zip"
+                "auto-2026-12-10_03-00-00.omadometer",
+                "auto-2026-12-11_03-00-00.omadometer"
             ),
             toDelete
         )
+    }
+
+    @Test
+    fun isValidBackupFileName_acceptsOnlyOmadometerExtension() {
+        assertTrue(BackupManager.isValidBackupFileName("auto-2026-12-26_03-00-00.omadometer"))
+        assertTrue(BackupManager.isValidBackupFileName("omadometer-manual-2026-12-26_12-30-00.OMADOMETER"))
+        assertFalse(BackupManager.isValidBackupFileName("backup.zip"))
+        assertFalse(BackupManager.isValidBackupFileName("backup.omadometer.zip"))
+        assertFalse(BackupManager.isValidBackupFileName("notes.txt"))
+        assertFalse(BackupManager.isValidBackupFileName(""))
+        assertFalse(BackupManager.isValidBackupFileName(null))
+    }
+
+    @Test
+    fun shouldUseDirectoryDirectly_andFormatFolderDisplayName_matchSubfolderRule() {
+        assertTrue(BackupManager.shouldUseDirectoryDirectly("OMADometer Backup"))
+        assertTrue(BackupManager.shouldUseDirectoryDirectly("  omadometer backup  "))
+        assertFalse(BackupManager.shouldUseDirectoryDirectly("Documents"))
+        assertFalse(BackupManager.shouldUseDirectoryDirectly("OMADometer"))
+        assertFalse(BackupManager.shouldUseDirectoryDirectly(null))
+
+        assertEquals("OMADometer Backup", BackupManager.formatFolderDisplayName("OMADometer Backup"))
+        assertEquals("OMADometer Backup", BackupManager.formatFolderDisplayName("omadometer backup"))
+        assertEquals("Documents / OMADometer Backup", BackupManager.formatFolderDisplayName("Documents"))
+        assertEquals("OMADometer Backup", BackupManager.formatFolderDisplayName(null))
     }
 
     @Test

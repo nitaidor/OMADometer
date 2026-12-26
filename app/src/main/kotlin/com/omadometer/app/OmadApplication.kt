@@ -71,8 +71,21 @@ class AppContainer(application: Application) {
 }
 
 class OmadApplication : Application() {
+    @Volatile
     lateinit var container: AppContainer
         private set
+
+    fun reloadAfterRestore() {
+        runCatching { container.database.close() }
+        runCatching {
+            val imageLoader = coil3.SingletonImageLoader.get(this)
+            imageLoader.memoryCache?.clear()
+            imageLoader.diskCache?.clear()
+        }
+        container = AppContainer(this)
+        container.reminderScheduler.ensureNotificationChannel()
+        com.omadometer.app.widget.OmadWidgetRefresher.refreshAll(this)
+    }
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

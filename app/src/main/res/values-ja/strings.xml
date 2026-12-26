@@ -855,8 +855,7 @@
     <string name="help_topic11_body">1日のまとめは、指定した1日と直近の履歴をもとに実用的なフィードバックを提供します:\n\n\u2022 作成方法: ホームの「1日のまとめ」カード（体重の下）、またはカレンダーの任意の日（カレンダー内の今日を含み、スケジュールバナーの下）の「1日のまとめ」バナーを開きます。その日に食事、運動、または体重の記録が1件以上必要です。\n\u2022 その日付までのデータのみ使用: 1日のまとめを作成・再生成する際に送信されるのは、プロフィール（算出された年齢のみ、生年月日は送信されません。任意の AI 目標補足情報を含む）、その日と直前6日間のデータ（食事、メモを除く運動、スケジュール/目標）、その日付までの直近最大30件の体重記録（日時付き）、および継続的なアドバイスを目的とした直前6日間のみのコンパクトな過去の1日のまとめ（見出し、概要、「明日のフォーカス」のヒント、追加の質問と回答）に限られます（再生成時に対象日自身の古いまとめは送信されません）。\n\u2022 追加の質問: 保存済みの1日のまとめの下部から自由に質問できます。各質問は同じデータ、まとめ本文、およびその日のこれまでの質問と回答とともに送信され、まとめの下に別カードとして保存されます。各質問で AI リクエストを1回使用します（OMADometer AI の1日のフェアユース枠または有効な API キーから消費）。\n\u2022 ローカル保存 &amp; 再生成: 作成されたまとめは作成日時とともに端末内に保存されます。後から記録を追加した場合は、再生成できる旨のヒントが表示されます。「作成」または「再生成」を確定すると AI リクエストを1回使用します（再生成すると、このまとめに保存された追加の質問と回答は削除されます）。\n\u2022 任意のリマインダー通知: 設定 \u2192 ユーザー設定 \u2192 1日のまとめリマインダー から毎日の通知時刻を設定できます。通知をオフにしても、アプリ内の1日のまとめが非表示になることはありません。</string>
     <!-- Backup & Restore -->
     <string name="backup_screen_title">バックアップと復元</string>
-    <string name="backup_folder_section">バックアップ保存先フォルダ</string>
-    <string name="backup_folder_desc">自動および手動のバックアップ .zip ファイルを保存する端末内の任意のフォルダ（ドキュメントや同期フォルダなど）を選択してください。</string>
+    <string name="backup_folder_label">保存先フォルダ</string>
     <string name="backup_folder_not_selected">フォルダ未選択</string>
     <string name="backup_folder_selected_fallback">選択済みフォルダ</string>
     <string name="backup_choose_folder">フォルダを選択</string>
@@ -868,30 +867,33 @@
     <string name="backup_day_of_week_label">曜日</string>
     <string name="backup_time_label">バックアップ時刻</string>
     <string name="backup_time_picker_title">バックアップ時刻を選択</string>
-    <string name="backup_auto_hint">最新の自動バックアップを7件保持し、古いものから削除します。予定時刻に端末の電源がオフだった場合、次回起動時に未実行のバックアップが自動実行されます。</string>
+    <string name="backup_auto_hint">最新の自動バックアップを7件保持します。</string>
     <string name="backup_last_auto_label">前回の自動バックアップ</string>
     <string name="backup_next_auto_label">次回の予定バックアップ</string>
     <string name="backup_never">なし</string>
-    <string name="backup_manual_section">手動バックアップと復元</string>
-    <string name="backup_manual_desc">バックアップにはすべての食事、写真、活動、体重記録、保存済み食品、1日のまとめ、過去日のスナップショット、設定（バックアップ予定を含む）が含まれます。暗号化された API キー、OMADometer AI のログイン情報、端末のフォルダパスは除外されます。</string>
+    <string name="backup_manual_section">手動バックアップ</string>
+    <string name="backup_manual_desc">バックアップにはすべての食事、写真、活動、体重記録、保存済み食品、1日のまとめ、過去日のスナップショット、設定が含まれます。暗号化された API キーと OMADometer AI のログイン情報は除外されます。</string>
     <string name="backup_now_btn">今すぐバックアップ</string>
-    <string name="backup_save_copy_btn">ファイル / Drive にコピーを保存</string>
+    <string name="backup_restore_section">復元</string>
+    <string name="backup_restore_desc">OMADometer バックアップファイル（.omadometer）を選択して、食事、写真、活動、体重記録、保存済み食品、1日のまとめ、設定を復元します。</string>
     <string name="backup_restore_btn">バックアップから復元</string>
     <string name="backup_manual_success">バックアップを保存しました: %s</string>
     <string name="backup_last_manual_label">前回の手動バックアップ: %s</string>
     <string name="backup_restore_confirm_title">バックアップから復元しますか？</string>
+    <string name="backup_restore_file_label">ファイル: %s</string>
     <string name="backup_restore_confirm_body">復元すると、現在の食事、写真、活動、体重記録、保存済み食品、1日のまとめ、設定が選択したバックアップで置き換えられます（API キーと OMADometer AI のログイン情報は保持されます）。完了後、アプリは自動的に再起動します。</string>
     <string name="backup_restore_action">復元</string>
-    <string name="backup_restore_success">バックアップを復元しました。</string>
+    <string name="backup_restore_success_title">復元が完了しました</string>
+    <string name="backup_restore_success_body">バックアップからデータと設定が復元されました。</string>
     <string name="backup_error_no_folder">先にバックアップの保存先フォルダを選択してください。</string>
     <string name="backup_error_folder_access">選択したバックアップフォルダに書き込めません。もう一度選択してください。</string>
     <string name="backup_error_create_file">選択したフォルダにバックアップファイルを作成できませんでした。</string>
     <string name="backup_error_write_failed">バックアップアーカイブの書き込みに失敗しました。</string>
-    <string name="backup_error_invalid_file">選択されたファイルは有効な OMADometer バックアップではありません。</string>
+    <string name="backup_error_invalid_file">選択されたファイルは有効な .omadometer バックアップではありません。</string>
     <string name="backup_error_newer_version">このバックアップは新しいバージョンの OMADometer（%s）で作成されています。先にアプリを更新してください。</string>
     <string name="backup_error_corrupt_db">バックアップデータベースの整合性チェックに失敗したため、復元されませんでした。</string>
 
     <string name="help_topic12_title">12. バックアップと復元</string>
-    <string name="help_topic12_summary">毎日/毎週の自動 .zip バックアップ、7ファイルローテーション、完全復元。</string>
-    <string name="help_topic12_body">設定 \u2192 バックアップと復元 から端末内のすべての OMADometer データを保護できます：\n\n\u2022 バックアップ対象：すべてのバックアップでタイムスタンプ付きの .zip アーカイブが作成され、食事、食事写真、活動、体重記録、保存済み食品、1日のまとめ（追加の質問と回答を含む）、過去日のスナップショット、設定（バックアップ予定を含む）が保存されます。暗号化された BYOK API キー、OMADometer AI のユーザー名/パスワード、端末ローカルのフォルダパスは、セキュリティと移行性のため意図的に除外されます。\n\u2022 自動バックアップ（毎日 / 毎週）：端末内の任意の保存先フォルダを選択し（アプリアンインストール後も残ります）、毎日または毎週と時刻を指定します。OMADometer は最新の自動バックアップを7件保持し（古いものから削除）、予定時刻に端末の電源がオフだった場合は起動時に未実行のバックアップを自動実行します。\n\u2022 手動バックアップ：「今すぐバックアップ」をタップすると独立した手動バックアップを作成できます（7ファイルの自動ローテーションでは削除されません）。また、「ファイル / Drive にコピーを保存」で Google Drive や他の保存先に直接保存できます。\n\u2022 復元：「バックアップから復元」をタップして任意の .zip バックアップファイルを選択し、確定します。OMADometer はまずアーカイブを検証し、データを復元してリマインダーを再スケジュールした後、自動的に再起動します。</string>
+    <string name="help_topic12_summary">毎日/毎週の自動 .omadometer バックアップ、7ファイルローテーション、完全復元。</string>
+    <string name="help_topic12_body">設定 \u2192 バックアップと復元 から端末内のすべての OMADometer データを保護できます：\n\n\u2022 バックアップ対象：すべてのバックアップでタイムスタンプ付きの .omadometer アーカイブが作成され、食事、食事写真、活動、体重記録、保存済み食品、1日のまとめ（追加の質問と回答を含む）、過去日のスナップショット、設定（バックアップ予定を含む）が保存されます。暗号化された BYOK API キー、OMADometer AI のユーザー名/パスワード、端末ローカルのフォルダパスは、セキュリティと移行性のため意図的に除外されます。\n\u2022 自動バックアップ（毎日 / 毎週）：毎日または毎週を有効にし、端末内の任意の保存先フォルダを選択して（OMADometer はアプリアンインストール後も残るようその中の「OMADometer Backup」フォルダに保存します）、時刻を指定します。OMADometer は auto-YYYY-MM-DD_HH-mm-ss.omadometer ファイルを作成し、最新の自動バックアップを7件保持し（古いものから削除）、予定時刻に端末の電源がオフだった場合は起動時に未実行のバックアップを自動実行します。\n\u2022 手動バックアップ：「今すぐバックアップ」をタップすると、Android のファイルピッカー経由で任意の場所（設定済みの場合は「OMADometer Backup」フォルダから開始、または Google Drive / その他の保存先）に別の omadometer-manual-YYYY-MM-DD_HH-mm-ss.omadometer ファイルを保存できます。手動バックアップは7ファイルの自動ローテーションでは削除されません。\n\u2022 復元：「バックアップから復元」をタップして任意の .omadometer バックアップファイルを選択し、確認ダイアログでファイル名を確認して確定します。OMADometer はまずアーカイブを検証し、データを復元してリマインダーを再スケジュールした後、自動的に再起動し、復元完了後に確認ポップアップを表示します。</string>
 </resources>
