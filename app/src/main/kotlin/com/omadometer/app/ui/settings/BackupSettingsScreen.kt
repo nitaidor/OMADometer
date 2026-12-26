@@ -2,8 +2,6 @@ package com.omadometer.app.ui.settings
 
 import android.app.Activity
 import android.app.AlarmManager
-import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -74,12 +72,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.omadometer.app.MainActivity
 import com.omadometer.app.OmadApplication
 import com.omadometer.app.R
 import com.omadometer.app.data.backup.BackupManager
 import com.omadometer.app.data.backup.BackupResult
-import com.omadometer.app.data.backup.RestoreResult
+import com.omadometer.app.data.backup.StageRestoreResult
 import com.omadometer.app.data.preferences.AppSettings
 import com.omadometer.app.domain.model.BackupFrequency
 import com.omadometer.app.ui.components.OmadTimePickerDialog
@@ -97,6 +94,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun BackupSettingsScreen(
     onBack: () -> Unit,
+    onApplyStagedRestore: (stagingDirPath: String, fileName: String?) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -306,29 +304,15 @@ fun BackupSettingsScreen(
                         val restoredFileName = pendingRestoreFileName
                         scope.launch {
                             isWorking = true
-                            val result = container.backupManager.restoreFromZipUri(restoreUri)
+                            val result = container.backupManager.stageAndValidateBackup(restoreUri)
                             when (result) {
-                                RestoreResult.Success -> {
-                                    app.reloadAfterRestore()
+                                is StageRestoreResult.Ready -> {
                                     pendingRestoreUri = null
                                     pendingRestoreFileName = null
                                     isWorking = false
-                                    val restartIntent = Intent(context, MainActivity::class.java).apply {
-                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                                        putExtra(MainActivity.EXTRA_RESTORE_SUCCESS, true)
-                                        if (!restoredFileName.isNullOrBlank()) {
-                                            putExtra(MainActivity.EXTRA_RESTORE_FILE_NAME, restoredFileName)
-                                        }
-                                    }
-                                    val hostActivity = context.findActivity()
-                                    if (hostActivity != null) {
-                                        hostActivity.startActivity(restartIntent)
-                                        hostActivity.finish()
-                                    } else {
-                                        context.startActivity(restartIntent)
-                                    }
+                                    onApplyStagedRestore(result.stagingDirPath, restoredFileName)
                                 }
-                                is RestoreResult.Error -> {
+                                is StageRestoreResult.Error -> {
                                     isWorking = false
                                     pendingRestoreUri = null
                                     pendingRestoreFileName = null
@@ -710,14 +694,6 @@ fun BackupSettingsScreen(
                         }
                         Text(stringResource(R.string.backup_now_btn))
                     }
-
-                    backupConfig.lastManualBackupEpochMs?.let { lastManualMs ->
-                        Text(
-                            text = stringResource(R.string.backup_last_manual_label, formatEpoch(lastManualMs)),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
                 }
             }
 
@@ -745,10 +721,4 @@ fun BackupSettingsScreen(
             }
         }
     }
-}
-
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
 }

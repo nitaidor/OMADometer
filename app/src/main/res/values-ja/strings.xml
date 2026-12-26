@@ -878,7 +878,6 @@
     <string name="backup_restore_desc">OMADometer バックアップファイル（.omadometer）を選択して、食事、写真、活動、体重記録、保存済み食品、1日のまとめ、設定を復元します。</string>
     <string name="backup_restore_btn">バックアップから復元</string>
     <string name="backup_manual_success">バックアップを保存しました: %s</string>
-    <string name="backup_last_manual_label">前回の手動バックアップ: %s</string>
     <string name="backup_restore_confirm_title">バックアップから復元しますか？</string>
     <string name="backup_restore_file_label">ファイル: %s</string>
     <string name="backup_restore_confirm_body">復元すると、現在の食事、写真、活動、体重記録、保存済み食品、1日のまとめ、設定が選択したバックアップで置き換えられます（API キーと OMADometer AI のログイン情報は保持されます）。完了後、アプリは自動的に再起動します。</string>
@@ -895,5 +894,5 @@
 
     <string name="help_topic12_title">12. バックアップと復元</string>
     <string name="help_topic12_summary">毎日/毎週の自動 .omadometer バックアップ、7ファイルローテーション、完全復元。</string>
-    <string name="help_topic12_body">設定 \u2192 バックアップと復元 から端末内のすべての OMADometer データを保護できます：\n\n\u2022 バックアップ対象：すべてのバックアップでタイムスタンプ付きの .omadometer アーカイブが作成され、食事、食事写真、活動、体重記録、保存済み食品、1日のまとめ（追加の質問と回答を含む）、過去日のスナップショット、設定（バックアップ予定を含む）が保存されます。暗号化された BYOK API キー、OMADometer AI のユーザー名/パスワード、端末ローカルのフォルダパスは、セキュリティと移行性のため意図的に除外されます。\n\u2022 自動バックアップ（毎日 / 毎週）：毎日または毎週を有効にし、端末内の任意の保存先フォルダを選択して（OMADometer はアプリアンインストール後も残るようその中の「OMADometer Backup」フォルダに保存します）、時刻を指定します。OMADometer は auto-YYYY-MM-DD_HH-mm-ss.omadometer ファイルを作成し、最新の自動バックアップを7件保持し（古いものから削除）、予定時刻に端末の電源がオフだった場合は起動時に未実行のバックアップを自動実行します。\n\u2022 手動バックアップ：「今すぐバックアップ」をタップすると、Android のファイルピッカー経由で任意の場所（設定済みの場合は「OMADometer Backup」フォルダから開始、または Google Drive / その他の保存先）に別の omadometer-manual-YYYY-MM-DD_HH-mm-ss.omadometer ファイルを保存できます。手動バックアップは7ファイルの自動ローテーションでは削除されません。\n\u2022 復元：「バックアップから復元」をタップして任意の .omadometer バックアップファイルを選択し、確認ダイアログでファイル名を確認して確定します。OMADometer はまずアーカイブを検証し、データを復元してリマインダーを再スケジュールした後、自動的に再起動し、復元完了後に確認ポップアップを表示します。</string>
+    <string name="help_topic12_body">設定 \u2192 バックアップと復元 から端末内のすべての OMADometer データを保護できます：\n\n\u2022 バックアップ対象：すべてのバックアップでタイムスタンプ付きの .omadometer アーカイブが作成され、食事、食事写真、活動、体重記録、保存済み食品、1日のまとめ（追加の質問と回答を含む）、過去日のスナップショット、設定（バックアップ予定を含む）が保存されます。暗号化された BYOK API キー、OMADometer AI のユーザー名/パスワード、端末ローカルのフォルダパスは、セキュリティと移行性のため意図的に除外されます。\n\u2022 自動バックアップ（毎日 / 毎週）：毎日または毎週を有効にし、端末内の任意の保存先フォルダを選択して（OMADometer はアプリアンインストール後も残るようその中の「OMADometer Backup」フォルダに保存します）、時刻を指定します。OMADometer は auto-YYYY-MM-DD_HH-mm-ss.omadometer ファイルを作成し、最新の自動バックアップを7件保持し（古いものから削除）、予定時刻に端末の電源がオフだった場合は起動時に未実行のバックアップを自動実行します。\n\u2022 手動バックアップ：「今すぐバックアップ」をタップすると、Android のファイルピッカー経由で任意の場所（設定済みの場合は「OMADometer Backup」フォルダから開始、または Google Drive / その他の保存先）に別の manual-YYYY-MM-DD_HH-mm-ss.omadometer ファイルを保存できます。手動バックアップは7ファイルの自動ローテーションでは削除されません。\n\u2022 復元：「バックアップから復元」をタップして任意の .omadometer バックアップファイルを選択し、確認ダイアログでファイル名を確認して確定します。OMADometer はまずアーカイブを検証し、データを復元してリマインダーを再スケジュールした後、自動的に再起動し、復元完了後に確認ポップアップを表示します。</string>
 </resources>

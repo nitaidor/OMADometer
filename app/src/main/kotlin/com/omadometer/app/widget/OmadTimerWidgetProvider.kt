@@ -35,8 +35,11 @@ class OmadTimerWidgetProvider : AppWidgetProvider() {
         val pendingResult = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                updateWidgets(context, appWidgetManager, appWidgetIds)
-                OmadWidgetRefresher.refreshAll(context, excludeProvider = OmadTimerWidgetProvider::class.java)
+                if ((context.applicationContext as? OmadApplication)?.isRestoring == true) return@launch
+                runCatching {
+                    updateWidgets(context, appWidgetManager, appWidgetIds)
+                    OmadWidgetRefresher.refreshAll(context, excludeProvider = OmadTimerWidgetProvider::class.java)
+                }
             } finally {
                 pendingResult.finish()
             }
@@ -52,7 +55,10 @@ class OmadTimerWidgetProvider : AppWidgetProvider() {
         val pendingResult = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                updateWidgets(context, appWidgetManager, intArrayOf(appWidgetId))
+                if ((context.applicationContext as? OmadApplication)?.isRestoring == true) return@launch
+                runCatching {
+                    updateWidgets(context, appWidgetManager, intArrayOf(appWidgetId))
+                }
             } finally {
                 pendingResult.finish()
             }
@@ -66,6 +72,7 @@ class OmadTimerWidgetProvider : AppWidgetProvider() {
     companion object {
         fun refreshAll(context: Context) {
             val appContext = context.applicationContext
+            if ((appContext as? OmadApplication)?.isRestoring == true) return
             val manager = AppWidgetManager.getInstance(appContext)
             val ids = manager.getAppWidgetIds(
                 ComponentName(appContext, OmadTimerWidgetProvider::class.java)
@@ -73,7 +80,8 @@ class OmadTimerWidgetProvider : AppWidgetProvider() {
             if (ids.isEmpty()) return
 
             CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-                updateWidgets(appContext, manager, ids)
+                if ((appContext as? OmadApplication)?.isRestoring == true) return@launch
+                runCatching { updateWidgets(appContext, manager, ids) }
             }
         }
 

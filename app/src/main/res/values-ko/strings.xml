@@ -878,7 +878,6 @@
     <string name="backup_restore_desc">OMADometer 백업 파일(.omadometer)을 선택해 식사, 사진, 활동, 체중 기록, 저장된 음식, 일일 요약 및 설정을 복원하세요.</string>
     <string name="backup_restore_btn">백업에서 복원</string>
     <string name="backup_manual_success">백업 저장됨: %s</string>
-    <string name="backup_last_manual_label">마지막 수동 백업: %s</string>
     <string name="backup_restore_confirm_title">백업에서 복원할까요?</string>
     <string name="backup_restore_file_label">파일: %s</string>
     <string name="backup_restore_confirm_body">복원하면 현재 식사, 사진, 활동, 체중 기록, 저장된 음식, 일일 요약 및 설정이 선택한 백업으로 대체됩니다(API 키와 OMADometer AI 로그인은 유지됩니다). 이후 앱이 자동으로 다시 시작됩니다.</string>
@@ -895,5 +894,5 @@
 
     <string name="help_topic12_title">12. 백업 및 복원</string>
     <string name="help_topic12_summary">매일/매주 자동 .omadometer 백업, 7개 파일 순환 보관 및 전체 복원.</string>
-    <string name="help_topic12_body">설정 \u2192 백업 및 복원 에서 로컬 OMADometer 데이터를 모두 보호하세요:\n\n\u2022 백업 항목: 모든 백업은 타임스탬프가 포함된 .omadometer 아카이브를 생성하며 식사, 식사 사진, 활동, 체중 기록, 저장된 음식, 일일 요약(추가 질문과 답변 포함), 과거 날짜 스냅샷 및 환경설정(백업 일정 포함)을 담습니다. 암호화된 BYOK API 키, OMADometer AI 사용자 이름/비밀번호, 기기 로컬 폴더 경로는 보안과 이식성을 위해 의도적으로 제외됩니다.\n\u2022 자동 백업(매일 / 매주): 매일 또는 매주를 활성화하고 기기의 아무 대상 폴더나 선택해(OMADometer가 그 안의 \"OMADometer Backup\" 폴더에 저장하므로 앱 삭제 후에도 유지됨) 시간을 지정하세요. OMADometer는 auto-YYYY-MM-DD_HH-mm-ss.omadometer 파일을 생성하고 최신 자동 백업 7개를 보관하며(가장 오래된 것부터 순환 삭제) 예정된 시간에 휴대폰이 꺼져 있었으면 전원을 켤 때 누락된 백업을 자동으로 실행합니다.\n\u2022 수동 백업: 지금 백업을 탭해 Android 파일 선택기를 통해 원하는 위치(설정된 경우 OMADometer Backup 폴더에서 시작하거나 Google Drive / 다른 위치에 저장)에 별도의 omadometer-manual-YYYY-MM-DD_HH-mm-ss.omadometer 파일을 저장하세요. 수동 백업은 7개 파일 자동 순환으로 삭제되지 않습니다.\n\u2022 복원: 백업에서 복원을 탭하고 .omadometer 백업 파일을 선택한 뒤 확인 대화상자에서 파일 이름을 확인하고 확정하세요. OMADometer가 먼저 아카이브를 검증하고 데이터를 복원하며 알림을 다시 예약한 뒤 자동으로 재시작하고 복원이 완료되면 확인 팝업을 표시합니다.</string>
+    <string name="help_topic12_body">설정 \u2192 백업 및 복원 에서 로컬 OMADometer 데이터를 모두 보호하세요:\n\n\u2022 백업 항목: 모든 백업은 타임스탬프가 포함된 .omadometer 아카이브를 생성하며 식사, 식사 사진, 활동, 체중 기록, 저장된 음식, 일일 요약(추가 질문과 답변 포함), 과거 날짜 스냅샷 및 환경설정(백업 일정 포함)을 담습니다. 암호화된 BYOK API 키, OMADometer AI 사용자 이름/비밀번호, 기기 로컬 폴더 경로는 보안과 이식성을 위해 의도적으로 제외됩니다.\n\u2022 자동 백업(매일 / 매주): 매일 또는 매주를 활성화하고 기기의 아무 대상 폴더나 선택해(OMADometer가 그 안의 \"OMADometer Backup\" 폴더에 저장하므로 앱 삭제 후에도 유지됨) 시간을 지정하세요. OMADometer는 auto-YYYY-MM-DD_HH-mm-ss.omadometer 파일을 생성하고 최신 자동 백업 7개를 보관하며(가장 오래된 것부터 순환 삭제) 예정된 시간에 휴대폰이 꺼져 있었으면 전원을 켤 때 누락된 백업을 자동으로 실행합니다.\n\u2022 수동 백업: 지금 백업을 탭해 Android 파일 선택기를 통해 원하는 위치(설정된 경우 OMADometer Backup 폴더에서 시작하거나 Google Drive / 다른 위치에 저장)에 별도의 manual-YYYY-MM-DD_HH-mm-ss.omadometer 파일을 저장하세요. 수동 백업은 7개 파일 자동 순환으로 삭제되지 않습니다.\n\u2022 복원: 백업에서 복원을 탭하고 .omadometer 백업 파일을 선택한 뒤 확인 대화상자에서 파일 이름을 확인하고 확정하세요. OMADometer가 먼저 아카이브를 검증하고 데이터를 복원하며 알림을 다시 예약한 뒤 자동으로 재시작하고 복원이 완료되면 확인 팝업을 표시합니다.</string>
 </resources>

@@ -878,7 +878,6 @@
     <string name="backup_restore_desc">选择一个 OMADometer 备份文件（.omadometer）以恢复您的餐食、照片、活动、称重记录、已保存食物、每日总结和设置。</string>
     <string name="backup_restore_btn">从备份恢复</string>
     <string name="backup_manual_success">备份已保存：%s</string>
-    <string name="backup_last_manual_label">上次手动备份：%s</string>
     <string name="backup_restore_confirm_title">确定从备份恢复？</string>
     <string name="backup_restore_file_label">文件：%s</string>
     <string name="backup_restore_confirm_body">恢复操作将使用所选备份替换您当前的餐食、照片、活动、称重记录、已保存食物、每日总结和设置（您的 API 密钥和 OMADometer AI 登录状态将保留）。完成后应用将自动重启。</string>
@@ -895,5 +894,5 @@
 
     <string name="help_topic12_title">12. 备份与恢复</string>
     <string name="help_topic12_summary">每日/每周自动 .omadometer 备份、7 文件轮替保留与完整恢复。</string>
-    <string name="help_topic12_body">在 设置 \u2192 备份与恢复 中保护您所有的本地 OMADometer 数据：\n\n\u2022 备份内容：每次备份都会创建一个带时间戳的 .omadometer 压缩包，内含餐食、餐食照片、活动、称重记录、已保存食物、每日总结（含追问问答）、过往日期快照和偏好设置（含备份计划）。出于安全性和可移植性考虑，加密的 BYOK API 密钥、OMADometer AI 用户名/密码以及设备本地文件夹路径会被刻意排除。\n\u2022 自动备份（每天 / 每周）：启用每天或每周，在设备上选择任意目标文件夹（OMADometer 会将备份保存在其中的“OMADometer Backup”文件夹内，以便卸载应用后仍能保留），并设定时间。OMADometer 会创建 auto-YYYY-MM-DD_HH-mm-ss.omadometer 文件，保留最新的 7 份自动备份（自动轮替删除最旧的备份），若计划时间手机处于关机状态，开机后会自动补执行错过的备份。\n\u2022 手动备份：点击立即备份，通过 Android 文件选择器将独立的 omadometer-manual-YYYY-MM-DD_HH-mm-ss.omadometer 文件保存到任意位置（若已配置则默认从 OMADometer Backup 文件夹开始，也可保存到 Google Drive / 其他位置）。手动备份不会被 7 文件自动轮替删除。\n\u2022 恢复：点击从备份恢复，选择任意 .omadometer 备份文件，在确认弹窗中核对文件名并确认。OMADometer 会先校验压缩包，恢复您的数据并重新安排提醒，自动重启应用，并在恢复完成后显示确认弹窗。</string>
+    <string name="help_topic12_body">在 设置 \u2192 备份与恢复 中保护您所有的本地 OMADometer 数据：\n\n\u2022 备份内容：每次备份都会创建一个带时间戳的 .omadometer 压缩包，内含餐食、餐食照片、活动、称重记录、已保存食物、每日总结（含追问问答）、过往日期快照和偏好设置（含备份计划）。出于安全性和可移植性考虑，加密的 BYOK API 密钥、OMADometer AI 用户名/密码以及设备本地文件夹路径会被刻意排除。\n\u2022 自动备份（每天 / 每周）：启用每天或每周，在设备上选择任意目标文件夹（OMADometer 会将备份保存在其中的“OMADometer Backup”文件夹内，以便卸载应用后仍能保留），并设定时间。OMADometer 会创建 auto-YYYY-MM-DD_HH-mm-ss.omadometer 文件，保留最新的 7 份自动备份（自动轮替删除最旧的备份），若计划时间手机处于关机状态，开机后会自动补执行错过的备份。\n\u2022 手动备份：点击立即备份，通过 Android 文件选择器将独立的 manual-YYYY-MM-DD_HH-mm-ss.omadometer 文件保存到任意位置（若已配置则默认从 OMADometer Backup 文件夹开始，也可保存到 Google Drive / 其他位置）。手动备份不会被 7 文件自动轮替删除。\n\u2022 恢复：点击从备份恢复，选择任意 .omadometer 备份文件，在确认弹窗中核对文件名并确认。OMADometer 会先校验压缩包，恢复您的数据并重新安排提醒，自动重启应用，并在恢复完成后显示确认弹窗。</string>
 </resources>

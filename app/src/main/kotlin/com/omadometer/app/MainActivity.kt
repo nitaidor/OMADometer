@@ -1,6 +1,7 @@
 package com.omadometer.app
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.AssetManager
 import android.content.res.Configuration
 import android.content.res.Resources
@@ -13,15 +14,18 @@ import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -29,6 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -41,6 +46,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.omadometer.app.data.backup.RestoreResult
 import com.omadometer.app.data.preferences.AppSettings
 import com.omadometer.app.ui.theme.OMADometerTheme
 import com.omadometer.app.util.AppLocaleHelper
@@ -144,40 +150,94 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
                     ) {
+                        var pendingRestoreApply by remember { mutableStateOf<PendingRestoreApply?>(null) }
+                        var restoreErrorMessage by remember { mutableStateOf<String?>(null) }
                         var showRestoreSuccessDialog by rememberSaveable { mutableStateOf(initialRestoreSuccess) }
                         val restoredFileName by rememberSaveable { mutableStateOf(initialRestoreFileName) }
 
-                        MainNavigation()
-
-                        if (showRestoreSuccessDialog) {
-                            AlertDialog(
-                                onDismissRequest = { showRestoreSuccessDialog = false },
-                                title = { Text(stringResource(R.string.backup_restore_success_title)) },
-                                text = {
-                                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        if (!restoredFileName.isNullOrBlank()) {
-                                            Text(
-                                                text = stringResource(
-                                                    R.string.backup_restore_file_label,
-                                                    restoredFileName.orEmpty()
-                                                ),
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = MaterialTheme.colorScheme.primary
-                                            )
+                        val activeRestore = pendingRestoreApply
+                        if (activeRestore != null) {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator()
+                            }
+                            LaunchedEffect(activeRestore) {
+                                viewModelStore.clear()
+                                val result = app.applyStagedRestoreAndReload(activeRestore.stagingDirPath)
+                                when (result) {
+                                    RestoreResult.Success -> {
+                                        val restartIntent = Intent(this@MainActivity, MainActivity::class.java).apply {
+                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                                            putExtra(EXTRA_RESTORE_SUCCESS, true)
+                                            if (!activeRestore.fileName.isNullOrBlank()) {
+                                                putExtra(EXTRA_RESTORE_FILE_NAME, activeRestore.fileName)
+                                            }
                                         }
-                                        Text(stringResource(R.string.backup_restore_success_body))
+                                        startActivity(restartIntent)
+                                        finish()
                                     }
-                                },
-                                confirmButton = {
-                                    Button(
-                                        onClick = { showRestoreSuccessDialog = false },
-                                        shape = RoundedCornerShape(12.dp)
-                                    ) {
-                                        Text(stringResource(R.string.action_ok))
+                                    is RestoreResult.Error -> {
+                                        pendingRestoreApply = null
+                                        restoreErrorMessage = result.message
                                     }
                                 }
+                            }
+                        } else {
+                            MainNavigation(
+                                onApplyStagedRestore = { dirPath, fileName ->
+                                    app.isRestoring = true
+                                    pendingRestoreApply = PendingRestoreApply(dirPath, fileName)
+                                }
                             )
+
+                            if (showRestoreSuccessDialog) {
+                                AlertDialog(
+                                    onDismissRequest = { showRestoreSuccessDialog = false },
+                                    title = { Text(stringResource(R.string.backup_restore_success_title)) },
+                                    text = {
+                                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            if (!restoredFileName.isNullOrBlank()) {
+                                                Text(
+                                                    text = stringResource(
+                                                        R.string.backup_restore_file_label,
+                                                        restoredFileName.orEmpty()
+                                                    ),
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = MaterialTheme.colorScheme.primary
+                                                )
+                                            }
+                                            Text(stringResource(R.string.backup_restore_success_body))
+                                        }
+                                    },
+                                    confirmButton = {
+                                        Button(
+                                            onClick = { showRestoreSuccessDialog = false },
+                                            shape = RoundedCornerShape(12.dp)
+                                        ) {
+                                            Text(stringResource(R.string.action_ok))
+                                        }
+                                    }
+                                )
+                            }
+
+                            restoreErrorMessage?.let { errMsg ->
+                                AlertDialog(
+                                    onDismissRequest = { restoreErrorMessage = null },
+                                    title = { Text(stringResource(R.string.backup_screen_title)) },
+                                    text = { Text(errMsg) },
+                                    confirmButton = {
+                                        Button(
+                                            onClick = { restoreErrorMessage = null },
+                                            shape = RoundedCornerShape(12.dp)
+                                        ) {
+                                            Text(stringResource(R.string.action_ok))
+                                        }
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -188,8 +248,10 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         val app = application as OmadApplication
+        if (app.isRestoring) return
         app.container.updateManager.checkOnForegroundIfNeeded()
         lifecycleScope.launch(Dispatchers.IO) {
+            if (app.isRestoring) return@launch
             val settings = app.container.settingsRepository.getCurrentSettings()
             app.container.mealRepository.ensureTodayInitialized(
                 today = LocalDate.now(),
@@ -202,8 +264,16 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
-        OmadWidgetRefresher.refreshAll(this)
+        val app = application as OmadApplication
+        if (!app.isRestoring) {
+            OmadWidgetRefresher.refreshAll(this)
+        }
     }
+
+    private data class PendingRestoreApply(
+        val stagingDirPath: String,
+        val fileName: String?
+    )
 
     companion object {
         const val EXTRA_RESTORE_SUCCESS = "com.omadometer.app.EXTRA_RESTORE_SUCCESS"

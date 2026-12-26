@@ -9,8 +9,6 @@ import com.omadometer.app.BuildConfig
 import com.omadometer.app.R
 import com.omadometer.app.data.local.OmadDatabase
 import com.omadometer.app.data.preferences.SettingsRepository
-import com.omadometer.app.notifications.BackupScheduler
-import com.omadometer.app.notifications.OmadReminderScheduler
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
@@ -47,6 +45,11 @@ sealed interface BackupResult {
 sealed interface RestoreResult {
     data object Success : RestoreResult
     data class Error(val message: String) : RestoreResult
+}
+
+sealed interface StageRestoreResult {
+    data class Ready(val stagingDirPath: String) : StageRestoreResult
+    data class Error(val message: String) : StageRestoreResult
 }
 
 class BackupManager(
@@ -131,14 +134,15 @@ class BackupManager(
         }
     }
 
-    suspend fun restoreFromZipUri(sourceUri: Uri): RestoreResult = mutex.withLock {
+    suspend fun stageAndValidateBackup(sourceUri: Uri): StageRestoreResult = mutex.withLock {
         withContext(Dispatchers.IO) {
             val ctx = settingsRepository.currentLocalizedContext()
             val displayName = resolveDisplayName(appContext, sourceUri)
             if (displayName != null && !isValidBackupFileName(displayName)) {
-                return@withContext RestoreResult.Error(ctx.getString(R.string.backup_error_invalid_file))
+                return@withContext StageRestoreResult.Error(ctx.getString(R.string.backup_error_invalid_file))
             }
-            val stagingDir = File(appContext.cacheDir, "restore_staging_${System.currentTimeMillis()}")
+            val stagingDir = File(appContext.filesDir, "pending_restore_${System.currentTimeMillis()}")
+            var keepStagingDir = false
             try {
                 stagingDir.mkdirs()
                 val photosStaging = File(stagingDir, "meal_photos").apply { mkdirs() }
@@ -189,15 +193,15 @@ class BackupManager(
                 val dbLocal = dbFile
                 val settingsLocal = settingsFile
                 if (openResult.isFailure || manifestLocal == null || dbLocal == null || settingsLocal == null) {
-                    return@withContext RestoreResult.Error(ctx.getString(R.string.backup_error_invalid_file))
+                    return@withContext StageRestoreResult.Error(ctx.getString(R.string.backup_error_invalid_file))
                 }
 
                 val manifest = runCatching {
                     json.decodeFromString<BackupManifest>(manifestLocal.readText())
-                }.getOrNull() ?: return@withContext RestoreResult.Error(ctx.getString(R.string.backup_error_invalid_file))
+                }.getOrNull() ?: return@withContext StageRestoreResult.Error(ctx.getString(R.string.backup_error_invalid_file))
 
                 if (manifest.dbVersion > CURRENT_DB_VERSION) {
-                    return@withContext RestoreResult.Error(
+                    return@withContext StageRestoreResult.Error(
                         ctx.getString(R.string.backup_error_newer_version, manifest.appVersionName)
                     )
                 }
@@ -215,52 +219,23 @@ class BackupManager(
                     }
                 }.getOrDefault(false)
                 if (!dbValid) {
-                    return@withContext RestoreResult.Error(ctx.getString(R.string.backup_error_corrupt_db))
+                    return@withContext StageRestoreResult.Error(ctx.getString(R.string.backup_error_corrupt_db))
                 }
 
-                // Validate and import portable settings JSON first (preserves API keys, OMADometer AI creds, folderUri)
-                val settingsRaw = settingsLocal.readText()
-                val settingsImportOk = runCatching {
-                    settingsRepository.importPortableSettingsJson(settingsRaw)
+                // Validate portable settings JSON without mutating live DataStore/widgets
+                val settingsValid = runCatching {
+                    settingsRepository.validatePortableSettingsJson(settingsLocal.readText())
                 }
-                if (settingsImportOk.isFailure) {
-                    return@withContext RestoreResult.Error(ctx.getString(R.string.backup_error_invalid_file))
-                }
-
-                // Close Room DB and atomically swap database file + clear WAL/SHM
-                database.close()
-                val liveDbFile = appContext.getDatabasePath(DB_NAME)
-                liveDbFile.parentFile?.mkdirs()
-                File("${liveDbFile.absolutePath}-wal").delete()
-                File("${liveDbFile.absolutePath}-shm").delete()
-                dbLocal.copyTo(liveDbFile, overwrite = true)
-
-                // Replace meal_photos directory
-                val livePhotosDir = File(appContext.filesDir, "meal_photos")
-                if (livePhotosDir.exists()) {
-                    livePhotosDir.deleteRecursively()
-                }
-                livePhotosDir.mkdirs()
-                photosStaging.listFiles()?.forEach { src ->
-                    if (src.isFile) {
-                        src.copyTo(File(livePhotosDir, src.name), overwrite = true)
-                    }
+                if (settingsValid.isFailure) {
+                    return@withContext StageRestoreResult.Error(ctx.getString(R.string.backup_error_invalid_file))
                 }
 
-                // Reschedule reminders and backup schedule using newly restored settings
-                val restoredSettings = settingsRepository.getCurrentSettings()
-                OmadReminderScheduler(appContext).rescheduleAll(
-                    config = restoredSettings.omadSchedule,
-                    timeFormat = restoredSettings.timeFormat
-                )
-                BackupScheduler(appContext).rescheduleFromConfig(
-                    config = restoredSettings.backupConfig,
-                    settingsRepository = settingsRepository
-                )
-
-                RestoreResult.Success
+                keepStagingDir = true
+                StageRestoreResult.Ready(stagingDir.absolutePath)
             } finally {
-                stagingDir.deleteRecursively()
+                if (!keepStagingDir) {
+                    stagingDir.deleteRecursively()
+                }
             }
         }
     }
@@ -332,7 +307,7 @@ class BackupManager(
         const val SETTINGS_ENTRY = "settings.json"
         const val PHOTOS_DIR_PREFIX = "meal_photos/"
         const val AUTO_PREFIX = "auto-"
-        const val MANUAL_PREFIX = "omadometer-manual-"
+        const val MANUAL_PREFIX = "manual-"
 
         private val FILE_TS_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss")
             .withZone(ZoneId.systemDefault())

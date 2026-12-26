@@ -25,6 +25,7 @@ object OmadWidgetRefresher {
 
     fun refreshAll(context: Context, excludeProvider: Class<*>? = null) {
         val appContext = context.applicationContext
+        if ((appContext as? OmadApplication)?.isRestoring == true) return
         if (excludeProvider != OmadSummaryWidgetProvider::class.java) {
             OmadSummaryWidgetProvider.refreshAll(appContext)
         }
@@ -69,17 +70,20 @@ object OmadWidgetRefresher {
         }
 
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            val app = appContext as? OmadApplication ?: return@launch
-            val settings = app.container.settingsRepository.getCurrentSettings()
-            if (settings.omadSchedule.mode == OmadMode.OFF) {
-                alarmManager.cancel(pendingIntent)
-            } else {
-                // Non-wakeup ELAPSED_REALTIME alarm: never wakes a sleeping/locked device.
-                alarmManager.set(
-                    AlarmManager.ELAPSED_REALTIME,
-                    SystemClock.elapsedRealtime() + TICK_INTERVAL_MS,
-                    pendingIntent
-                )
+            runCatching {
+                val app = appContext as? OmadApplication ?: return@launch
+                if (app.isRestoring) return@launch
+                val settings = app.container.settingsRepository.getCurrentSettings()
+                if (settings.omadSchedule.mode == OmadMode.OFF) {
+                    alarmManager.cancel(pendingIntent)
+                } else {
+                    // Non-wakeup ELAPSED_REALTIME alarm: never wakes a sleeping/locked device.
+                    alarmManager.set(
+                        AlarmManager.ELAPSED_REALTIME,
+                        SystemClock.elapsedRealtime() + TICK_INTERVAL_MS,
+                        pendingIntent
+                    )
+                }
             }
         }
     }

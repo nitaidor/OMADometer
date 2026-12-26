@@ -757,11 +757,18 @@ class SettingsRepository(
         return json.encodeToString(payload)
     }
 
+    fun validatePortableSettingsJson(rawJson: String) {
+        json.decodeFromString<PortableSettingsPayload>(rawJson)
+    }
+
     /**
      * Imports portable settings JSON from a backup while preserving local encrypted API keys,
      * OMADometer AI credentials, and any device-local backup folder URI.
      */
-    suspend fun importPortableSettingsJson(rawJson: String) {
+    suspend fun importPortableSettingsJson(
+        rawJson: String,
+        notifyWidgetsAndLocale: Boolean = true
+    ) {
         val p = json.decodeFromString<PortableSettingsPayload>(rawJson)
         val lang = AppLanguage.fromCode(p.languageCode)
         val backupDow = runCatching { java.time.DayOfWeek.valueOf(p.backupDayOfWeek) }
@@ -819,8 +826,10 @@ class SettingsRepository(
             prefs[Keys.BACKUP_DAY_OF_WEEK] = backupDow.name
         }
         AppLocaleHelper.saveLanguage(appContext, lang)
-        AppLocaleHelper.syncSystemPerAppLocale(appContext, lang)
-        OmadWidgetRefresher.refreshAll(appContext)
+        if (notifyWidgetsAndLocale) {
+            AppLocaleHelper.syncSystemPerAppLocale(appContext, lang)
+            OmadWidgetRefresher.refreshAll(appContext)
+        }
     }
 
     fun currentLocalizedContext(): Context =

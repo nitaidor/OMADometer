@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
 import com.omadometer.app.data.backup.BackupManager
+import com.omadometer.app.data.backup.RestoreResult
 import com.omadometer.app.data.local.OmadDatabase
 import com.omadometer.app.data.preferences.SettingsRepository
 import com.omadometer.app.data.remote.CloudProxyFoodAiClient
@@ -25,11 +26,14 @@ import com.omadometer.app.data.repository.WeighInRepository
 import com.omadometer.app.notifications.BackupScheduler
 import com.omadometer.app.notifications.OmadReminderScheduler
 import com.omadometer.app.util.ImageStorageHelper
+import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class AppContainer(application: Application) {
     val database: OmadDatabase = OmadDatabase.create(application)
@@ -75,17 +79,81 @@ class OmadApplication : Application() {
     lateinit var container: AppContainer
         private set
 
-    fun reloadAfterRestore() {
-        runCatching { container.database.close() }
-        runCatching {
-            val imageLoader = coil3.SingletonImageLoader.get(this)
-            imageLoader.memoryCache?.clear()
-            imageLoader.diskCache?.clear()
+    @Volatile
+    var isRestoring: Boolean = false
+
+    suspend fun applyStagedRestoreAndReload(stagingDirPath: String): RestoreResult =
+        withContext(Dispatchers.IO) {
+            isRestoring = true
+            val stagingDir = File(stagingDirPath)
+            val ctx = container.settingsRepository.currentLocalizedContext()
+            try {
+                // Allow any already-dispatched Room or widget coroutine to settle before closing DB.
+                delay(150)
+
+                val dbLocal = File(stagingDir, BackupManager.DB_ENTRY)
+                val settingsLocal = File(stagingDir, BackupManager.SETTINGS_ENTRY)
+                val photosStaging = File(stagingDir, "meal_photos")
+                if (!dbLocal.isFile || !settingsLocal.isFile) {
+                    return@withContext RestoreResult.Error(ctx.getString(R.string.backup_error_invalid_file))
+                }
+
+                runCatching { container.database.close() }
+
+                val liveDbFile = getDatabasePath(BackupManager.DB_NAME)
+                liveDbFile.parentFile?.mkdirs()
+                File("${liveDbFile.absolutePath}-wal").delete()
+                File("${liveDbFile.absolutePath}-shm").delete()
+                dbLocal.copyTo(liveDbFile, overwrite = true)
+
+                val livePhotosDir = File(filesDir, "meal_photos")
+                if (livePhotosDir.exists()) {
+                    livePhotosDir.deleteRecursively()
+                }
+                livePhotosDir.mkdirs()
+                photosStaging.listFiles()?.forEach { src ->
+                    if (src.isFile) {
+                        src.copyTo(File(livePhotosDir, src.name), overwrite = true)
+                    }
+                }
+
+                runCatching {
+                    val imageLoader = coil3.SingletonImageLoader.get(this@OmadApplication)
+                    imageLoader.memoryCache?.clear()
+                    imageLoader.diskCache?.clear()
+                }
+
+                // Rebuild container on the freshly restored database before writing DataStore.
+                container = AppContainer(this@OmadApplication)
+                container.reminderScheduler.ensureNotificationChannel()
+
+                container.settingsRepository.importPortableSettingsJson(
+                    rawJson = settingsLocal.readText(),
+                    notifyWidgetsAndLocale = false
+                )
+
+                val restoredSettings = container.settingsRepository.getCurrentSettings()
+                container.reminderScheduler.rescheduleAll(
+                    config = restoredSettings.omadSchedule,
+                    timeFormat = restoredSettings.timeFormat
+                )
+                container.backupScheduler.rescheduleFromConfig(
+                    config = restoredSettings.backupConfig,
+                    settingsRepository = container.settingsRepository
+                )
+
+                RestoreResult.Success
+            } catch (t: Throwable) {
+                runCatching { container = AppContainer(this@OmadApplication) }
+                RestoreResult.Error(
+                    t.localizedMessage ?: ctx.getString(R.string.backup_error_invalid_file)
+                )
+            } finally {
+                runCatching { stagingDir.deleteRecursively() }
+                isRestoring = false
+                com.omadometer.app.widget.OmadWidgetRefresher.refreshAll(this@OmadApplication)
+            }
         }
-        container = AppContainer(this)
-        container.reminderScheduler.ensureNotificationChannel()
-        com.omadometer.app.widget.OmadWidgetRefresher.refreshAll(this)
-    }
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -96,7 +164,9 @@ class OmadApplication : Application() {
         registerReceiver(
             object : BroadcastReceiver() {
                 override fun onReceive(context: Context, intent: Intent?) {
-                    com.omadometer.app.widget.OmadWidgetRefresher.refreshAll(this@OmadApplication)
+                    if (!isRestoring) {
+                        com.omadometer.app.widget.OmadWidgetRefresher.refreshAll(this@OmadApplication)
+                    }
                 }
             },
             IntentFilter(Intent.ACTION_CONFIGURATION_CHANGED)
@@ -118,6 +188,8 @@ class OmadApplication : Application() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        com.omadometer.app.widget.OmadWidgetRefresher.refreshAll(this)
+        if (!isRestoring) {
+            com.omadometer.app.widget.OmadWidgetRefresher.refreshAll(this)
+        }
     }
 }

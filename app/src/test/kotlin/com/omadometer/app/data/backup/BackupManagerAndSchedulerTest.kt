@@ -17,7 +17,7 @@ class BackupManagerAndSchedulerTest {
     @Test
     fun selectAutoBackupsToDelete_keepsNewestSevenAndNeverTouchesManualOrOtherFiles() {
         val files = listOf(
-            "omadometer-manual-2026-12-01_10-00-00.omadometer",
+            "manual-2026-12-01_10-00-00.omadometer",
             "auto-2026-12-10_03-00-00.omadometer",
             "auto-2026-12-11_03-00-00.omadometer",
             "auto-2026-12-12_03-00-00.omadometer",
@@ -44,7 +44,9 @@ class BackupManagerAndSchedulerTest {
     @Test
     fun isValidBackupFileName_acceptsOnlyOmadometerExtension() {
         assertTrue(BackupManager.isValidBackupFileName("auto-2026-12-26_03-00-00.omadometer"))
-        assertTrue(BackupManager.isValidBackupFileName("omadometer-manual-2026-12-26_12-30-00.OMADOMETER"))
+        assertTrue(BackupManager.isValidBackupFileName("manual-2026-12-26_12-30-00.OMADOMETER"))
+        assertTrue(BackupManager.manualBackupFileName().startsWith("manual-"))
+        assertTrue(BackupManager.manualBackupFileName().endsWith(".omadometer"))
         assertFalse(BackupManager.isValidBackupFileName("backup.zip"))
         assertFalse(BackupManager.isValidBackupFileName("backup.omadometer.zip"))
         assertFalse(BackupManager.isValidBackupFileName("notes.txt"))

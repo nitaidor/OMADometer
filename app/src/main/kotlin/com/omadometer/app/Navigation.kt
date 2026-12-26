@@ -76,7 +76,9 @@ import java.time.LocalDate
 import java.util.UUID
 
 @Composable
-fun MainNavigation() {
+fun MainNavigation(
+    onApplyStagedRestore: (stagingDirPath: String, fileName: String?) -> Unit = { _, _ -> }
+) {
     val context = LocalContext.current
     val app = context.applicationContext as OmadApplication
     val container = app.container
@@ -802,7 +804,8 @@ fun MainNavigation() {
             entry<BackupSettingsRoute> {
                 SubRouteScaffold {
                     BackupSettingsScreen(
-                        onBack = { backStack.removeLastOrNull() }
+                        onBack = { backStack.removeLastOrNull() },
+                        onApplyStagedRestore = onApplyStagedRestore
                     )
                 }
             }
