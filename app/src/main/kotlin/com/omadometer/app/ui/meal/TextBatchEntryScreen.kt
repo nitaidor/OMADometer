@@ -1,5 +1,6 @@
 package com.omadometer.app.ui.meal
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -78,6 +79,7 @@ import com.omadometer.app.data.repository.FoodTranslationRepository
 import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.data.preferences.AppSettings
+import com.omadometer.app.ui.components.DiscardConfirmationDialog
 import com.omadometer.app.util.AppLocaleHelper
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -105,6 +107,7 @@ fun TextBatchEntryScreen(
     val foodsTextState = rememberTextFieldState()
     val selectedSaved = remember { mutableStateListOf<SavedFoodConversionEntity>() }
     var showSavedMenuSheet by remember { mutableStateOf(false) }
+    var showDiscardConfirm by remember { mutableStateOf(false) }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val screenHeightDp = LocalConfiguration.current.screenHeightDp
@@ -257,6 +260,23 @@ fun TextBatchEntryScreen(
     }
 
     val currentText = foodsTextState.text.toString()
+    val hasUnsavedInput = currentText.isNotBlank() || selectedSaved.isNotEmpty()
+
+    BackHandler(enabled = hasUnsavedInput && !showSavedMenuSheet) {
+        showDiscardConfirm = true
+    }
+
+    if (showDiscardConfirm) {
+        DiscardConfirmationDialog(
+            title = stringResource(R.string.discard_meal_title),
+            body = stringResource(R.string.discard_meal_body),
+            onKeepEditing = { showDiscardConfirm = false },
+            onDiscard = {
+                showDiscardConfirm = false
+                onBack()
+            }
+        )
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -264,7 +284,11 @@ fun TextBatchEntryScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.batch_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(
+                        onClick = {
+                            if (hasUnsavedInput) showDiscardConfirm = true else onBack()
+                        }
+                    ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.action_back)

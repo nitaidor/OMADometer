@@ -1,6 +1,7 @@
 package com.omadometer.app.ui.meal
 
 import android.text.format.DateFormat
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -100,6 +101,7 @@ import com.omadometer.app.domain.model.EditableFoodItem
 import com.omadometer.app.domain.model.ItemLoadState
 import com.omadometer.app.domain.model.PortionViewMode
 import com.omadometer.app.util.AppLocaleHelper
+import com.omadometer.app.ui.components.DiscardConfirmationDialog
 import com.omadometer.app.ui.components.NumericOutlinedTextField
 import com.omadometer.app.ui.components.OmadDatePickerDialog
 import com.omadometer.app.ui.components.OmadTimePickerDialog
@@ -142,6 +144,7 @@ fun MealEditorScreen(
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showDiscardConfirm by remember { mutableStateOf(false) }
     var showSavedFoodsSheet by remember { mutableStateOf(false) }
     var isTitleFocused by remember { mutableStateOf(false) }
     var isAddInputFocused by remember { mutableStateOf(false) }
@@ -149,6 +152,41 @@ fun MealEditorScreen(
 
     val savedFoodsSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val screenHeightDp = LocalConfiguration.current.screenHeightDp
+
+    val shouldConfirmBack = !state.completedAndExit &&
+        !state.isSaving &&
+        !state.isDeleting &&
+        viewModel.hasUnsavedChanges(state)
+
+    val handleBack = {
+        if (state.isSaving || state.isDeleting) {
+            Unit
+        } else if (shouldConfirmBack) {
+            showDiscardConfirm = true
+        } else {
+            onBack()
+        }
+    }
+
+    BackHandler(enabled = !state.completedAndExit && (shouldConfirmBack || state.isSaving || state.isDeleting)) {
+        handleBack()
+    }
+
+    if (showDiscardConfirm) {
+        DiscardConfirmationDialog(
+            title = stringResource(
+                if (state.isExistingMeal) R.string.discard_changes_title else R.string.discard_meal_title
+            ),
+            body = stringResource(
+                if (state.isExistingMeal) R.string.discard_changes_body else R.string.discard_meal_body
+            ),
+            onKeepEditing = { showDiscardConfirm = false },
+            onDiscard = {
+                showDiscardConfirm = false
+                onBack()
+            }
+        )
+    }
 
     LaunchedEffect(state.completedAndExit) {
         if (state.completedAndExit) {
@@ -427,7 +465,7 @@ fun MealEditorScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = handleBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.action_back)

@@ -1,6 +1,7 @@
 package com.omadometer.app.ui.activity
 
 import android.text.format.DateFormat
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -71,6 +72,7 @@ import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.DateFormatPreference
 import com.omadometer.app.domain.model.TimeFormatPreference
 import com.omadometer.app.ui.components.BurnAccent
+import com.omadometer.app.ui.components.DiscardConfirmationDialog
 import com.omadometer.app.ui.components.NumericOutlinedTextField
 import com.omadometer.app.ui.components.OmadDatePickerDialog
 import com.omadometer.app.ui.components.OmadTimePickerDialog
@@ -119,6 +121,27 @@ class ActivityEditorViewModel(
 
     private var existingTimestampEpochMs: Long? = null
 
+    private data class ActivityEditSnapshot(
+        val title: String,
+        val caloriesBurnedText: String,
+        val notes: String,
+        val date: LocalDate,
+        val minutesOfDay: Int
+    )
+
+    private var initialSnapshot: ActivityEditSnapshot? = null
+
+    private fun snapshotOf(state: ActivityEditorUiState): ActivityEditSnapshot = ActivityEditSnapshot(
+        title = state.title,
+        caloriesBurnedText = state.caloriesBurnedText,
+        notes = state.notes,
+        date = state.date,
+        minutesOfDay = state.minutesOfDay
+    )
+
+    fun hasUnsavedChanges(state: ActivityEditorUiState): Boolean =
+        !state.isLoading && snapshotOf(state) != initialSnapshot
+
     init {
         viewModelScope.launch {
             settingsRepository.settingsFlow.collect { settings ->
@@ -136,7 +159,11 @@ class ActivityEditorViewModel(
     private fun loadInitial() {
         viewModelScope.launch {
             if (existingActivityId.isNullOrBlank()) {
-                _uiState.update { it.copy(isLoading = false) }
+                _uiState.update { state ->
+                    val updated = state.copy(isLoading = false)
+                    initialSnapshot = snapshotOf(updated)
+                    updated
+                }
                 return@launch
             }
             val existing = activityRepository.getActivity(existingActivityId)
@@ -151,7 +178,7 @@ class ActivityEditorViewModel(
             }
             existingTimestampEpochMs = existing.timestampEpochMs
             _uiState.update {
-                it.copy(
+                val updated = it.copy(
                     isLoading = false,
                     isExisting = true,
                     activityId = existing.id,
@@ -161,6 +188,8 @@ class ActivityEditorViewModel(
                     date = runCatching { LocalDate.parse(existing.dateIso) }.getOrDefault(LocalDate.now()),
                     minutesOfDay = existing.minutesOfDay
                 )
+                initialSnapshot = snapshotOf(updated)
+                updated
             }
         }
     }
@@ -302,6 +331,42 @@ fun ActivityEditorScreen(
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showDiscardConfirm by remember { mutableStateOf(false) }
+
+    val shouldConfirmBack = !state.completedAndExit &&
+        !state.isSaving &&
+        !state.isDeleting &&
+        viewModel.hasUnsavedChanges(state)
+
+    val handleBack = {
+        if (state.isSaving || state.isDeleting) {
+            Unit
+        } else if (shouldConfirmBack) {
+            showDiscardConfirm = true
+        } else {
+            onBack()
+        }
+    }
+
+    BackHandler(enabled = !state.completedAndExit && (shouldConfirmBack || state.isSaving || state.isDeleting)) {
+        handleBack()
+    }
+
+    if (showDiscardConfirm) {
+        DiscardConfirmationDialog(
+            title = stringResource(
+                if (state.isExisting) R.string.discard_changes_title else R.string.discard_activity_title
+            ),
+            body = stringResource(
+                if (state.isExisting) R.string.discard_changes_body else R.string.discard_activity_body
+            ),
+            onKeepEditing = { showDiscardConfirm = false },
+            onDiscard = {
+                showDiscardConfirm = false
+                onBack()
+            }
+        )
+    }
 
     LaunchedEffect(state.completedAndExit) {
         if (state.completedAndExit) {
@@ -381,7 +446,7 @@ fun ActivityEditorScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = handleBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.action_back)

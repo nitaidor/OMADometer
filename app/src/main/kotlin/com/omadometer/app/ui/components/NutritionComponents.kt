@@ -49,6 +49,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
@@ -90,6 +91,8 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.omadometer.app.R
 import com.omadometer.app.data.local.ActivityEntity
@@ -426,6 +429,7 @@ private fun MacroRowSection(
         }
     }
 }
+
 
 @Composable
 private fun EnergyCaloriesHeadlineSection(
@@ -880,6 +884,7 @@ private fun LegacyActivitySummarySection(
     }
 }
 
+
 @Composable
 private fun MacroTargetCard(
     tagSuffix: String,
@@ -958,6 +963,7 @@ private fun MacroTargetCard(
         }
     }
 }
+
 
 @Composable
 fun MealSummaryCard(
@@ -1062,6 +1068,7 @@ fun MealSummaryCard(
         }
     }
 }
+
 
 @Composable
 fun ActivitySummaryCard(
@@ -1220,6 +1227,7 @@ fun LogMealSourceSheet(
         }
     }
 }
+
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -1409,4 +1417,61 @@ fun OmadDatePickerDialog(
             }
         }
     }
+}
+
+@Composable
+fun AutoFitSingleLineText(
+    text: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.bodyMedium,
+    fontWeight: FontWeight? = null,
+    color: Color = Color.Unspecified,
+    minScale: Float = 0.60f
+) {
+    var scale by remember(text) { mutableFloatStateOf(1f) }
+    val baseSize = if (style.fontSize.isSpecified) style.fontSize else 14.sp
+    Text(
+        text = text,
+        modifier = modifier.fillMaxWidth(),
+        style = style,
+        fontWeight = fontWeight,
+        color = color,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Ellipsis,
+        fontSize = baseSize * scale,
+        onTextLayout = { result ->
+            if ((result.didOverflowWidth || result.hasVisualOverflow) && scale > minScale) {
+                scale = (scale * 0.92f).coerceAtLeast(minScale)
+            }
+        }
+    )
+}
+
+@Composable
+fun DiscardConfirmationDialog(
+    title: String,
+    body: String,
+    onKeepEditing: () -> Unit,
+    onDiscard: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onKeepEditing,
+        title = { Text(title) },
+        text = { Text(body) },
+        confirmButton = {
+            TextButton(onClick = onDiscard) {
+                Text(
+                    text = stringResource(R.string.action_discard),
+                    color = MaterialTheme.colorScheme.error,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onKeepEditing) {
+                Text(stringResource(R.string.action_keep_editing))
+            }
+        }
+    )
 }

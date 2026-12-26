@@ -106,6 +106,33 @@ class MealEditorViewModel(
     }
     private val pendingParsedInputs = mutableMapOf<String, ParsedAddFoodInput>()
 
+    private data class MealEditSnapshot(
+        val title: String,
+        val date: LocalDate,
+        val minutesOfDay: Int,
+        val itemsSignature: List<List<Any?>>
+    )
+
+    private var initialExistingSnapshot: MealEditSnapshot? = null
+
+    private fun snapshotOf(state: MealEditorUiState): MealEditSnapshot = MealEditSnapshot(
+        title = state.mealTitle,
+        date = state.mealDate,
+        minutesOfDay = state.minutesOfDay,
+        itemsSignature = state.items.map { item ->
+            listOf(item.id, item.name, item.scaleFactor, item.baseline)
+        }
+    )
+
+    fun hasUnsavedChanges(state: MealEditorUiState): Boolean {
+        return if (!state.isExistingMeal) {
+            state.initialLoadState !is InitialLoadState.Error
+        } else {
+            state.initialLoadState is InitialLoadState.Ready &&
+                (snapshotOf(state) != initialExistingSnapshot || state.addFoodInput.isNotBlank())
+        }
+    }
+
     init {
         viewModelScope.launch {
             settingsRepository.settingsFlow.collect { settings ->
@@ -340,7 +367,7 @@ class MealEditorViewModel(
         }
 
         _uiState.update { state ->
-            state.copy(
+            val updated = state.copy(
                 initialLoadState = InitialLoadState.Ready,
                 isExistingMeal = true,
                 mealId = mealWithItems.meal.id,
@@ -353,6 +380,8 @@ class MealEditorViewModel(
                 items = sortedItems,
                 totals = PortionRatioEngine.sumMealTotals(sortedItems)
             )
+            initialExistingSnapshot = snapshotOf(updated)
+            updated
         }
     }
 

@@ -79,6 +79,7 @@ import com.omadometer.app.data.backup.BackupResult
 import com.omadometer.app.data.backup.StageRestoreResult
 import com.omadometer.app.data.preferences.AppSettings
 import com.omadometer.app.domain.model.BackupFrequency
+import com.omadometer.app.ui.components.AutoFitSingleLineText
 import com.omadometer.app.ui.components.OmadTimePickerDialog
 import com.omadometer.app.util.AppLocaleHelper
 import com.omadometer.app.util.DateTimeFormatters
@@ -287,7 +288,7 @@ fun BackupSettingsScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     pendingRestoreFileName?.let { fileName ->
-                        Text(
+                        AutoFitSingleLineText(
                             text = stringResource(R.string.backup_restore_file_label, fileName),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,

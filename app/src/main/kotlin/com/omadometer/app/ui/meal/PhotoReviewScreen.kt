@@ -1,5 +1,6 @@
 package com.omadometer.app.ui.meal
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,6 +31,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -40,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.omadometer.app.R
+import com.omadometer.app.ui.components.DiscardConfirmationDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,6 +53,23 @@ fun PhotoReviewScreen(
     modifier: Modifier = Modifier
 ) {
     var noteText by rememberSaveable { mutableStateOf("") }
+    var showDiscardConfirm by remember { mutableStateOf(false) }
+
+    BackHandler(enabled = !showDiscardConfirm) {
+        showDiscardConfirm = true
+    }
+
+    if (showDiscardConfirm) {
+        DiscardConfirmationDialog(
+            title = stringResource(R.string.discard_meal_title),
+            body = stringResource(R.string.discard_meal_body),
+            onKeepEditing = { showDiscardConfirm = false },
+            onDiscard = {
+                showDiscardConfirm = false
+                onBack()
+            }
+        )
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -57,7 +77,7 @@ fun PhotoReviewScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.photo_review_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = { showDiscardConfirm = true }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.action_back)
@@ -77,7 +97,7 @@ fun PhotoReviewScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     OutlinedButton(
-                        onClick = onBack,
+                        onClick = { showDiscardConfirm = true },
                         modifier = Modifier.heightIn(min = 48.dp),
                         shape = RoundedCornerShape(14.dp)
                     ) {

@@ -51,6 +51,7 @@ import androidx.lifecycle.lifecycleScope
 import com.omadometer.app.data.backup.RestoreResult
 import com.omadometer.app.data.preferences.AppSettings
 import com.omadometer.app.domain.model.ThemePreference
+import com.omadometer.app.ui.components.AutoFitSingleLineText
 import com.omadometer.app.ui.theme.OMADometerTheme
 import com.omadometer.app.ui.theme.isDeviceSystemInDarkTheme
 import com.omadometer.app.ui.theme.syncApplicationNightMode
@@ -229,7 +230,7 @@ class MainActivity : ComponentActivity() {
                                     text = {
                                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                             if (!restoredFileName.isNullOrBlank()) {
-                                                Text(
+                                                AutoFitSingleLineText(
                                                     text = stringResource(
                                                         R.string.backup_restore_file_label,
                                                         restoredFileName.orEmpty()
