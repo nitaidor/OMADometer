@@ -164,10 +164,10 @@
     <string name="error_future_time_select">לא ניתן לבחור שעה בעתיד.</string>
 
     <!-- Home / Today Screen -->
-    <string name="home_setup_ai_prompt">התחבר או הוסף מפתח API של AI בהגדרות כדי לסרוק ארוחות.</string>
+    <string name="home_setup_ai_prompt">הגדר את OMADometer AI או הוסף מפתח API בהגדרות כדי לסרוק ארוחות.</string>
     <string name="home_action_setup">הגדרה</string>
     <string name="home_builtin_issue_prefix">OMADometer AI: %s</string>
-    <string name="home_check_account_settings">בדוק את החשבון שלך בהגדרות.</string>
+    <string name="home_check_account_settings">בדוק את הגדרות OMADometer AI שלך.</string>
     <string name="home_action_fix">תיקון</string>
     <string name="home_key_issue_format">%1$s: %2$s</string>
     <string name="home_check_key_settings">בדוק את מפתח ה-API בהגדרות.</string>
@@ -233,7 +233,7 @@
     <string name="profile_field_height">גובה</string>
     <string name="profile_field_dob">תאריך לידה</string>
     <string name="profile_field_sex">מין</string>
-    <string name="auto_targets_no_key">אין חשבון OMADometer פעיל או מפתח API מוגדר. התחבר או הוסף מפתח בהגדרות כדי לחשב יעדים אוטומטיים.</string>
+    <string name="auto_targets_no_key">OMADometer AI או מפתח API אינם מוגדרים. הגדר את OMADometer AI או הוסף מפתח בהגדרות כדי לחשב יעדים אוטומטיים.</string>
     <string name="auto_targets_failed">חישוב יעדי התזונה האוטומטיים נכשל.</string>
 
     <!-- Shared Period Mode -->
@@ -348,7 +348,7 @@
     <string name="batch_get_foods_mixed">קבלת מזונות (AI לחדשים + %d שמורים)</string>
     <string name="batch_get_foods">קבלת מזונות ויחסים</string>
     <string name="batch_target_date">תאריך יעד: %s</string>
-    <string name="batch_no_ai_warning">התחבר או הוסף מפתח API של AI בהגדרות לפני ניתוח מזונות חדשים.</string>
+    <string name="batch_no_ai_warning">הגדר את OMADometer AI או הוסף מפתח API בהגדרות לפני ניתוח מזונות חדשים.</string>
     <string name="batch_intro_title">בחר מזונות שמורים או הזן פריטים חדשים</string>
     <string name="batch_new_foods_label">מזונות חדשים (יישלחו ל-AI):</string>
     <string name="batch_new_foods_field_label">מזונות חדשים לא שמורים (אופציונלי אם משתמשים בשמורים)</string>
@@ -400,9 +400,9 @@
     <string name="meal_error_no_photo">לא נבחרה תמונת ארוחה.</string>
     <string name="meal_error_read_photo">לא ניתן לקרוא את התמונה: %s</string>
     <string name="meal_error_unknown">שגיאה לא ידועה</string>
-    <string name="meal_error_no_ai_retry">אין חשבון OMADometer פעיל או מפתח API מוגדר. התחבר או הוסף מפתח בהגדרות, ולאחר מכן הקש על ניסיון חוזר.</string>
-    <string name="meal_error_no_ai">אין חשבון OMADometer פעיל או מפתח API מוגדר. התחבר או הוסף מפתח בהגדרות.</string>
-    <string name="meal_error_no_ai_short">אין חשבון OMADometer פעיל או מפתח API. התחבר או הוסף מפתח בהגדרות.</string>
+    <string name="meal_error_no_ai_retry">OMADometer AI או מפתח API אינם מוגדרים. הגדר את OMADometer AI או הוסף מפתח בהגדרות, ולאחר מכן הקש על ניסיון חוזר.</string>
+    <string name="meal_error_no_ai">OMADometer AI או מפתח API אינם מוגדרים. הגדר את OMADometer AI או הוסף מפתח בהגדרות.</string>
+    <string name="meal_error_no_ai_short">OMADometer AI או מפתח API אינם מוגדרים. הגדר את OMADometer AI או הוסף מפתח בהגדרות.</string>
     <string name="meal_error_analyze_photo">ניתוח התמונה נכשל.</string>
     <string name="meal_error_no_foods_selected">לא נבחרו ולא הוזנו פריטי מזון.</string>
     <string name="meal_error_analyze_foods">ניתוח המזונות נכשל.</string>
@@ -470,7 +470,7 @@
     <string name="saved_chart_unit_required">אנא הזן שם יחידה.</string>
     <string name="saved_chart_amount_invalid">אנא הזן כמות מדויקת גדולה מ-0.</string>
     <string name="saved_chart_duplicate_name">כבר קיים מזון שמור בשם זה.</string>
-    <string name="saved_chart_ai_required_to_translate">הוספה או שינוי שם של מזונות בשפה זו מתרגמים אותם לאנגלית באמצעות AI. אנא התחבר או הוסף מפתח API תחילה.</string>
+    <string name="saved_chart_ai_required_to_translate">הוספה או שינוי שם של מזונות בשפה זו מתרגמים אותם לאנגלית באמצעות AI. הגדר את OMADometer AI או הוסף מפתח API בהגדרות תחילה.</string>
     <string name="saved_chart_translate_failed">לא ניתן היה לתרגם את שם המזון או היחידה. אנא נסה שוב.</string>
     <string name="saved_chart_translate_note_builtin">שמירת מזון חדש או מזון ששמו שונה מתרגמת את שמו ואת היחידה לאנגלית באמצעות בקשה אחת מתוך מגבלת השימוש ההוגן היומית שלך.</string>
     <string name="saved_chart_translate_note_byok">שמירת מזון חדש או מזון ששמו שונה מתרגמת את שמו ואת היחידה לאנגלית באמצעות בקשה אחת עם מפתח ה-API הפעיל שלך.</string>
@@ -664,7 +664,7 @@
     <string name="lang_switch_translating_single">מתרגם ל-%s...</string>
     <string name="lang_switch_translating_batch">מתרגם ל-%1$s (קבוצה %2$d מתוך %3$d)...</string>
     <string name="lang_switch_blocked_title">נדרש AI להחלפת שפה</string>
-    <string name="lang_switch_blocked_body">יש לך %1$s שחייבים להיות מתורגמים לפני המעבר ל-%2$s. התחבר לאינטרנט והתחבר ל-OMADometer AI או הוסף מפתח API בהגדרות תחילה.</string>
+    <string name="lang_switch_blocked_body">יש לך %1$s שחייבים להיות מתורגמים לפני המעבר ל-%2$s. התחבר לאינטרנט והגדר את OMADometer AI או הוסף מפתח API בהגדרות תחילה.</string>
     <string name="lang_switch_error_title">לא ניתן לתרגם מזונות שמורים</string>
     <string name="lang_switch_error_fallback">תרגום המזונות השמורים נכשל.</string>
 
@@ -793,7 +793,7 @@
     <string name="help_topic1_summary">השתמש ב-OMADometer AI (מופעל על ידי Google Gemini) עם חשבון OMADometer, או הוסף מפתח Gemini, Claude או ChatGPT משלך.</string>
     <string name="help_topic1_body">OMADometer תומך הן ב-OMADometer AI (מופעל על ידי Google Gemini, דרך חשבון OMADometer) והן בשימוש במפתח משלך (BYOK) דרך הגדרות \u2190 בינה מלאכותית ומפתחות API.\n\n\u2022 OMADometer AI (Google Gemini): בחר ב-OMADometer AI והתחבר עם חשבון ה-OMADometer שלך כדי לנתח ארוחות, רשומות טקסט, ליצור סיכומים יומיים, לחשב יעדים אוטומטיים ולתרגם מזונות שמורים באמצעות Google Gemini ומכסת השימוש ההוגן היומית ללא צורך בהגדרת מפתח API.\n\u2022 הבא מפתח משלך (BYOK): בחר ב-BYOK כדי להשתמש במפתח ה-API שלך מ-Google Gemini, Anthropic Claude או OpenAI (ChatGPT). הקש על + הוספת מפתח חדש, בחר את הספק, הוסף כינוי אופציונלי (לדוגמה: \"מסלול חינמי\") והדבק את המפתח. הקש על כל מפתח שמור כדי להפוך אותו לפעיל; האפליקציה בודקת אוטומטית אם הוא תקין, מוגבל בקצב או שגוי.\n\u2022 אבטחה במכשיר: הן מפתחות ה-API השמורים שלך והן סיסמת חשבון ה-OMADometer מוצפנים מקומית בטלפון שלך.</string>
     <string name="help_topic1_summary_play">הירשם ל-OMADometer AI (מופעל על ידי Google Gemini) דרך Google Play, או הוסף מפתח Gemini, Claude או ChatGPT משלך.</string>
-    <string name="help_topic1_body_play">OMADometer תומך הן ב-OMADometer AI (מופעל על ידי Google Gemini, דרך מנוי Google Play) והן בשימוש במפתח משלך (BYOK) דרך הגדרות \u2190 בינה מלאכותית ומפתחות API. אין צורך בחשבון או בהתחברות.\n\n\u2022 OMADometer AI (Google Gemini): בחר ב-OMADometer AI והירשם דרך Google Play (חודשי או שנתי) כדי לנתח ארוחות, רשומות טקסט, ליצור סיכומים יומיים, לחשב יעדים אוטומטיים ולתרגם מזונות שמורים עם מכסת שימוש הוגן יומית וללא צורך בהגדרת מפתח API.\n\u2022 הבא מפתח משלך (BYOK): בחר ב-BYOK כדי להשתמש במפתח ה-API שלך מ-Google Gemini, Anthropic Claude או OpenAI (ChatGPT) בחינם. הקש על + הוספת מפתח חדש, בחר את הספק, הוסף כינוי אופציונלי (לדוגמה: \"מסלול חינמי\") והדבק את המפתח. הקש על כל מפתח שמור כדי להפוך אותו לפעיל; האפליקציה בודקת אוטומטית אם הוא תקין, מוגבל בקצב או שגוי.\n\u2022 אבטחה במכשיר: מפתחות ה-API השמורים שלך מוצפנים מקומית בטלפון שלך.</string>
+    <string name="help_topic1_body_play">OMADometer תומך הן ב-OMADometer AI (מופעל על ידי Google Gemini, דרך מנוי Google Play) והן בשימוש במפתח משלך (BYOK) דרך הגדרות \u2190 בינה מלאכותית ומפתחות API. אין צורך בחשבון או בהתחברות.\n\n\u2022 OMADometer AI (Google Gemini): בחר ב-OMADometer AI והירשם דרך Google Play כדי לנתח ארוחות, רשומות טקסט, ליצור סיכומים יומיים, לחשב יעדים אוטומטיים ולתרגם מזונות שמורים עם מכסת שימוש הוגן יומית וללא צורך בהגדרת מפתח API.\n\u2022 הבא מפתח משלך (BYOK): בחר ב-BYOK כדי להשתמש במפתח ה-API שלך מ-Google Gemini, Anthropic Claude או OpenAI (ChatGPT) בחינם. הקש על + הוספת מפתח חדש, בחר את הספק, הוסף כינוי אופציונלי (לדוגמה: \"מסלול חינמי\") והדבק את המפתח. הקש על כל מפתח שמור כדי להפוך אותו לפעיל; האפליקציה בודקת אוטומטית אם הוא תקין, מוגבל בקצב או שגוי.\n\u2022 אבטחה במכשיר: מפתחות ה-API השמורים שלך מוצפנים מקומית בטלפון שלך.</string>
 
     <!-- Play Billing Subscription UI -->
     <string name="play_sub_summary_active">פעיל</string>
@@ -805,7 +805,7 @@
     <string name="play_sub_price_yearly">%s / שנה</string>
     <string name="play_sub_free_trial_days">%d ימי ניסיון בחינם</string>
     <string name="play_sub_free_trial_generic">כולל תקופת ניסיון בחינם</string>
-    <string name="play_sub_intro">פתח סריקת ארוחות מתמונה, סיכומים יומיים, יעדים אוטומטיים ותרגום מזונות המופעלים על ידי Google Gemini ללא צורך בהגדרת מפתח API.</string>
+    <string name="play_sub_intro">פתח סריקת ארוחות מתמונה, סיכומים יומיים, יעדים אוטומטיים ותרגום מזונות ללא צורך בהגדרת מפתח API.</string>
     <string name="play_sub_action_subscribe">הרשמה למנוי</string>
     <string name="play_sub_action_start_trial">התחל ניסיון בחינם</string>
     <string name="play_sub_action_restore">שחזור רכישה</string>
@@ -813,7 +813,7 @@
     <string name="play_sub_action_refresh">בדיקת סטטוס</string>
     <string name="play_sub_action_retry">ניסיון חוזר</string>
     <string name="play_sub_loading_plans">טוען תוכניות מ-Google Play...</string>
-    <string name="play_sub_plans_unavailable">תוכניות המנוי אינן זמינות כרגע. ודא ש-Google Play מחובר ונסה שוב.</string>
+    <string name="play_sub_plans_unavailable">לא ניתן לטעון את תוכניות המנוי כרגע. בדוק את החיבור לאינטרנט ונסה שוב.</string>
     <string name="play_sub_pending_notice">הרכישה שלך ממתינה לאישור מ-Google Play. הגישה תיפתח אוטומטית לאחר האישור.</string>
     <string name="play_sub_renewal_disclosure">מנויים מתחדשים אוטומטית דרך Google Play אלא אם בוטלו לפחות 24 שעות לפני סוף התקופה הנוכחית. ניתן לנהל או לבטל בכל עת ב-Google Play.</string>
     <string name="play_sub_verifying">מאמת מנוי...</string>
@@ -859,6 +859,9 @@
     <string name="help_topic10_title">10. תצוגה, שפות, פרטיות, משוב ועדכונים</string>
     <string name="help_topic10_summary">התאם אישית שפות, ערכות נושא, תבניות, כרטיסי מדדים, משוב ועדכונים.</string>
     <string name="help_topic10_body">\u2022 שפה ומזונות שמורים: תחת הגדרות \u2190 מראה ותצוגה \u2190 שפה, בחר ברירת מחדל של המערכת או כל אחת מ-12 השפות הנתמכות (כולל פריסת RTL מלאה לעברית וערבית). מעבר לשפה חדשה מתרגם אוטומטית את המזונות השמורים שלך באמצעות ספק ה-AI הפעיל כדי שחיפושים חדשים יתאימו בצורה חלקה, בעוד ארוחות ופעילויות שתועדו בעבר נשארות בשפתן המקורית.\n\u2022 התאמת תצוגה אישית וסרגל ניווט: בחר ערכת נושא של המערכת / בהירה / כהה, יחידות מטריות / אימפריאליות / מערכת, שעון 12 או 24 שעות, תבנית תאריך (מערכת, יום/חודש/שנה DD/MM/YYYY או חודש/יום/שנה MM/DD/YYYY), היום הראשון בשבוע (מערכת, ראשון, שני או שבת), הפעל או כבה אילו כרטיסים יוצגו בבית ובתצוגות יום בלוח שנה (קלוריות, בסיס, פעילות, גירעון יומי, מאקרו, משקל, לוח זמנים לצום וסיכום יומי), והסתר את הלשוניות היום ו/או משקל בסרגל ניווט (כשמשקל מוסתר, הקש על כרטיס המשקל בבית כדי לפתוח אותו).\n\u2022 ווידג׳טים למסך הבית: הוסף כל אחד מ-5 הווידג׳טים של OMADometer למסך הבית של הטלפון שלך: סיכום תזונה (3\u00D72\u20134\u00D72), קלוריות וגירעון (2\u00D71\u20134\u00D71), טיימר צום (2\u00D71), קלוריות וצום (4\u00D71), או משקל ויעד (2\u00D71\u20134\u00D71). כל הווידג׳טים מתאימים את עצמם אוטומטית לערכת הנושא הבהירה/כהה ולשפת האפליקציה הפעילה.\n\u2022 פרטיות מקומית: כל יומני הארוחות, התמונות, השקילות, המזונות השמורים, הסיכומים היומיים שנוצרו ופרטי ההתחברות המוצפנים נשמרים מקומית במכשירך. לא נעשה שימוש במסד נתונים בענן לתזונה או משקל.\n\u2022 דיווח באגים ובקשות תכונות: פתח הגדרות \u2190 דיווח על באג / הצעת תכונה (מתחת לעזרה) כדי לשלוח משוב ישירות מהאפליקציה, עם עד 3 צילומי מסך אופציונליים, פרטי קשר אופציונליים ואבחון מכשיר בהסכמתך.\n\u2022 עדכונים: השתמש בבדיקת עדכונים בהגדרות (או בבדיקה האוטומטית בפתיחת האפליקציה) כדי לצפות בהערות גרסה באפליקציה, לדפדף בהצג גרסאות קודמות כשהאפליקציה מעודכנת, ולהוריד/להתקין גרסאות חדשות ישירות מ-GitHub.</string>
+    <string name="help_topic10_title_play">10. תצוגה, שפות, פרטיות ומשוב</string>
+    <string name="help_topic10_summary_play">התאם אישית שפות, ערכות נושא, תבניות, כרטיסי מדדים ומשוב.</string>
+    <string name="help_topic10_body_play">\u2022 שפה ומזונות שמורים: תחת הגדרות \u2190 מראה ותצוגה \u2190 שפה, בחר ברירת מחדל של המערכת או כל אחת מ-12 השפות הנתמכות (כולל פריסת RTL מלאה לעברית וערבית). מעבר לשפה חדשה מתרגם אוטומטית את המזונות השמורים שלך באמצעות ספק ה-AI הפעיל כדי שחיפושים חדשים יתאימו בצורה חלקה, בעוד ארוחות ופעילויות שתועדו בעבר נשארות בשפתן המקורית.\n\u2022 התאמת תצוגה אישית וסרגל ניווט: בחר ערכת נושא של המערכת / בהירה / כהה, יחידות מטריות / אימפריאליות / מערכת, שעון 12 או 24 שעות, תבנית תאריך (מערכת, יום/חודש/שנה DD/MM/YYYY או חודש/יום/שנה MM/DD/YYYY), היום הראשון בשבוע (מערכת, ראשון, שני או שבת), הפעל או כבה אילו כרטיסים יוצגו בבית ובתצוגות יום בלוח שנה (קלוריות, בסיס, פעילות, גירעון יומי, מאקרו, משקל, לוח זמנים לצום וסיכום יומי), והסתר את הלשוניות היום ו/או משקל בסרגל ניווט (כשמשקל מוסתר, הקש על כרטיס המשקל בבית כדי לפתוח אותו).\n\u2022 ווידג׳טים למסך הבית: הוסף כל אחד מ-5 הווידג׳טים של OMADometer למסך הבית של הטלפון שלך: סיכום תזונה (3\u00D72\u20134\u00D72), קלוריות וגירעון (2\u00D71\u20134\u00D71), טיימר צום (2\u00D71), קלוריות וצום (4\u00D71), או משקל ויעד (2\u00D71\u20134\u00D71). כל הווידג׳טים מתאימים את עצמם אוטומטית לערכת הנושא הבהירה/כהה ולשפת האפליקציה הפעילה.\n\u2022 פרטיות מקומית: כל יומני הארוחות, התמונות, השקילות, המזונות השמורים, הסיכומים היומיים שנוצרו ומפתחות ה-API המוצפנים נשמרים מקומית במכשירך. לא נעשה שימוש במסד נתונים בענן לתזונה או משקל.\n\u2022 דיווח באגים ובקשות תכונות: פתח הגדרות \u2190 דיווח על באג / הצעת תכונה (מתחת לעזרה) כדי לשלוח משוב ישירות מהאפליקציה, עם עד 3 צילומי מסך אופציונליים, פרטי קשר אופציונליים ואבחון מכשיר בהסכמתך.</string>
 
     <!-- Daily Summary Reminder & AI Coaching Report -->
     <string name="notif_daily_summary_title">הסיכום היומי מוכן</string>
@@ -925,14 +928,14 @@
     <string name="backup_next_auto_label">הגיבוי המתוכנן הבא</string>
     <string name="backup_never">אף פעם</string>
     <string name="backup_manual_section">גיבוי ידני</string>
-    <string name="backup_manual_desc">הגיבויים כוללים את כל הארוחות, התמונות, הפעילויות, השקילות, מזונות שמורים, סיכומים יומיים, תמונות מצב של ימים קודמים והגדרות, ללא מפתחות API מוצפנים ופרטי ההתחברות שלך ל-OMADometer AI.</string>
+    <string name="backup_manual_desc">הגיבויים כוללים את כל הארוחות, התמונות, הפעילויות, השקילות, מזונות שמורים, סיכומים יומיים, תמונות מצב של ימים קודמים והגדרות, ללא מפתחות API מוצפנים והגישה שלך ל-OMADometer AI.</string>
     <string name="backup_now_btn">גבה עכשיו</string>
     <string name="backup_restore_section">שחזור</string>
     <string name="backup_restore_desc">בחר קובץ גיבוי של OMADometer (.omadometer) כדי לשחזר את הארוחות, התמונות, הפעילויות, השקילות, מזונות שמורים, הסיכומים היומיים וההגדרות שלך.</string>
     <string name="backup_restore_btn">שחזר מגיבוי</string>
     <string name="backup_manual_success">הגיבוי נשמר: %s</string>
     <string name="backup_restore_confirm_title">לשחזר מגיבוי?</string>
-    <string name="backup_restore_confirm_body">השחזור יחליף את הארוחות, התמונות, הפעילויות, השקילות, מזונות שמורים, הסיכומים היומיים וההגדרות הנוכחיים שלך בגיבוי שנבחר (מפתחות ה-API ופרטי ההתחברות ל-OMADometer AI יישמרו).</string>
+    <string name="backup_restore_confirm_body">השחזור יחליף את הארוחות, התמונות, הפעילויות, השקילות, מזונות שמורים, הסיכומים היומיים וההגדרות הנוכחיים שלך בגיבוי שנבחר (מפתחות ה-API והגישה שלך ל-OMADometer AI יישמרו).</string>
     <string name="backup_restore_action">שחזר</string>
     <string name="backup_restore_success_title">השחזור הצליח</string>
     <string name="backup_restore_success_body">הנתונים וההגדרות שלך שוחזרו מהגיבוי.</string>
@@ -946,5 +949,5 @@
 
     <string name="help_topic12_title">12. גיבוי ושחזור</string>
     <string name="help_topic12_summary">גיבויי .omadometer אוטומטיים יומיים/שבועיים, סבב של 7 קבצים ושחזור מלא.</string>
-    <string name="help_topic12_body">הגן על כל נתוני OMADometer המקומיים שלך תחת הגדרות \u2190 גיבוי ושחזור:\n\n\u2022 מה מגובה: כל גיבוי יוצר ארכיון .omadometer עם חותמת זמן המכיל את הארוחות, תמונות הארוחות, הפעילויות, השקילות, מזונות שמורים, סיכומים יומיים (כולל שאלות ותשובות המשך), תמונות מצב של ימים קודמים והעדפות (כולל לוח זמני הגיבוי שלך). מפתחות BYOK API מוצפנים, שם המשתמש/הסיסמה שלך ל-OMADometer AI ונתיב התיקייה המקומית במכשיר מוחרגים בכוונה למען אבטחה וניידות.\n\u2022 גיבוי אוטומטי (יומי / שבועי): הפעל יומי או שבועי, בחר כל תיקיית יעד במכשירך (OMADometer שומר גיבויים בתוך תיקיית \"OMADometer Backup\" שם כדי שיישרדו הסרת התקנה של האפליקציה), ובחר שעה. OMADometer יוצר קובצי auto-YYYY-MM-DD_HH-mm-ss.omadometer, שומר את 7 הגיבויים האוטומטיים החדשים ביותר (ומסיר את הישנים ביותר), ומפעיל אוטומטית גיבוי שהוחמץ בעת ההדלקה אם הטלפון היה כבוי בשעה המתוכננת.\n\u2022 גיבוי ידני: הקש על גבה עכשיו כדי לשמור קובץ manual-YYYY-MM-DD_HH-mm-ss.omadometer נפרד בכל מקום דרך בוחר הקבצים של Android (המתחיל בתיקיית OMADometer Backup שלך אם הוגדרה, או שמור ל-Google Drive / מיקום אחר). גיבויים ידניים לעולם אינם נמחקים בסבב 7 הקבצים האוטומטי.\n\u2022 שחזור: הקש על שחזר מגיבוי, בחר כל קובץ גיבוי .omadometer, אמת את שם הקובץ בחלונית האישור ואשר. OMADometer מאמת תחילה את הארכיון, משחזר את הנתונים שלך ומתזמן מחדש את התזכורות שלך ומציג חלונית אישור לאחר השלמת השחזור.</string>
+    <string name="help_topic12_body">הגן על כל נתוני OMADometer המקומיים שלך תחת הגדרות \u2190 גיבוי ושחזור:\n\n\u2022 מה מגובה: כל גיבוי יוצר ארכיון .omadometer עם חותמת זמן המכיל את הארוחות, תמונות הארוחות, הפעילויות, השקילות, מזונות שמורים, סיכומים יומיים (כולל שאלות ותשובות המשך), תמונות מצב של ימים קודמים והעדפות (כולל לוח זמני הגיבוי שלך). מפתחות BYOK API מוצפנים, הגישה שלך ל-OMADometer AI ונתיב התיקייה המקומית במכשיר מוחרגים בכוונה למען אבטחה וניידות.\n\u2022 גיבוי אוטומטי (יומי / שבועי): הפעל יומי או שבועי, בחר כל תיקיית יעד במכשירך (OMADometer שומר גיבויים בתוך תיקיית \"OMADometer Backup\" שם כדי שיישרדו הסרת התקנה של האפליקציה), ובחר שעה. OMADometer יוצר קובצי auto-YYYY-MM-DD_HH-mm-ss.omadometer, שומר את 7 הגיבויים האוטומטיים החדשים ביותר (ומסיר את הישנים ביותר), ומפעיל אוטומטית גיבוי שהוחמץ בעת ההדלקה אם הטלפון היה כבוי בשעה המתוכננת.\n\u2022 גיבוי ידני: הקש על גבה עכשיו כדי לשמור קובץ manual-YYYY-MM-DD_HH-mm-ss.omadometer נפרד בכל מקום דרך בוחר הקבצים של Android (המתחיל בתיקיית OMADometer Backup שלך אם הוגדרה, או שמור ל-Google Drive / מיקום אחר). גיבויים ידניים לעולם אינם נמחקים בסבב 7 הקבצים האוטומטי.\n\u2022 שחזור: הקש על שחזר מגיבוי, בחר כל קובץ גיבוי .omadometer, אמת את שם הקובץ בחלונית האישור ואשר. OMADometer מאמת תחילה את הארכיון, משחזר את הנתונים שלך ומתזמן מחדש את התזכורות שלך ומציג חלונית אישור לאחר השלמת השחזור.</string>
 </resources>

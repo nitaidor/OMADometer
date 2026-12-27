@@ -164,10 +164,10 @@
     <string name="error_future_time_select">Cannot select a time in the future.</string>
 
     <!-- Home / Today Screen -->
-    <string name="home_setup_ai_prompt">Sign in or add an AI API key in Settings to scan meals.</string>
+    <string name="home_setup_ai_prompt">Set up OMADometer AI or add an API key in Settings to scan meals.</string>
     <string name="home_action_setup">Set Up</string>
     <string name="home_builtin_issue_prefix">OMADometer AI: %s</string>
-    <string name="home_check_account_settings">Check your account in Settings.</string>
+    <string name="home_check_account_settings">Check your OMADometer AI settings.</string>
     <string name="home_action_fix">Fix</string>
     <string name="home_key_issue_format">%1$s: %2$s</string>
     <string name="home_check_key_settings">Check API key in Settings.</string>
@@ -233,7 +233,7 @@
     <string name="profile_field_height">Height</string>
     <string name="profile_field_dob">Date of birth</string>
     <string name="profile_field_sex">Sex</string>
-    <string name="auto_targets_no_key">No active OMADometer account or API key configured. Sign in or add a key in Settings to calculate automatic targets.</string>
+    <string name="auto_targets_no_key">OMADometer AI or an API key is not configured. Set up OMADometer AI or add a key in Settings to calculate automatic targets.</string>
     <string name="auto_targets_failed">Failed to calculate automatic nutrition targets.</string>
 
     <!-- Shared Period Mode -->
@@ -348,7 +348,7 @@
     <string name="batch_get_foods_mixed">Get Foods (AI for new + %d saved)</string>
     <string name="batch_get_foods">Get Foods &amp; Ratios</string>
     <string name="batch_target_date">Target date: %s</string>
-    <string name="batch_no_ai_warning">Sign in or add an AI API key in Settings before analyzing new foods.</string>
+    <string name="batch_no_ai_warning">Set up OMADometer AI or add an API key in Settings before analyzing new foods.</string>
     <string name="batch_intro_title">Pick saved foods or enter new items</string>
     <string name="batch_new_foods_label">New foods (will ask AI):</string>
     <string name="batch_new_foods_field_label">Unsaved new foods (optional if using saved foods)</string>
@@ -400,9 +400,9 @@
     <string name="meal_error_no_photo">No meal photo was selected.</string>
     <string name="meal_error_read_photo">Could not read photo: %s</string>
     <string name="meal_error_unknown">unknown error</string>
-    <string name="meal_error_no_ai_retry">No active OMADometer account or API key configured. Sign in or add a key in Settings, then tap Retry.</string>
-    <string name="meal_error_no_ai">No active OMADometer account or API key configured. Sign in or add a key in Settings.</string>
-    <string name="meal_error_no_ai_short">No active OMADometer account or API key. Sign in or add a key in Settings.</string>
+    <string name="meal_error_no_ai_retry">OMADometer AI or an API key is not configured. Set up OMADometer AI or add a key in Settings, then tap Retry.</string>
+    <string name="meal_error_no_ai">OMADometer AI or an API key is not configured. Set up OMADometer AI or add a key in Settings.</string>
+    <string name="meal_error_no_ai_short">OMADometer AI or an API key is not configured. Set up OMADometer AI or add a key in Settings.</string>
     <string name="meal_error_analyze_photo">Failed to analyze photo.</string>
     <string name="meal_error_no_foods_selected">No food items selected or entered.</string>
     <string name="meal_error_analyze_foods">Failed to analyze foods.</string>
@@ -470,7 +470,7 @@
     <string name="saved_chart_unit_required">Please enter a unit name.</string>
     <string name="saved_chart_amount_invalid">Please enter an exact quantity greater than 0.</string>
     <string name="saved_chart_duplicate_name">A saved food with that name already exists.</string>
-    <string name="saved_chart_ai_required_to_translate">Adding or renaming foods in this language translates them to English via AI. Please sign in or add an API key first.</string>
+    <string name="saved_chart_ai_required_to_translate">Adding or renaming foods in this language translates them to English via AI. Set up OMADometer AI or add an API key in Settings first.</string>
     <string name="saved_chart_translate_failed">Could not translate the food name or unit. Please try again.</string>
     <string name="saved_chart_translate_note_builtin">Saving a new or renamed food translates its name and unit to English using 1 request from your daily fair-use limit.</string>
     <string name="saved_chart_translate_note_byok">Saving a new or renamed food translates its name and unit to English using 1 request with your active API key.</string>
@@ -664,7 +664,7 @@
     <string name="lang_switch_translating_single">Translating to %s...</string>
     <string name="lang_switch_translating_batch">Translating to %1$s (batch %2$d of %3$d)...</string>
     <string name="lang_switch_blocked_title">AI Required to Switch Language</string>
-    <string name="lang_switch_blocked_body">You have %1$s that must be translated before switching to %2$s. Connect to the internet and sign in to OMADometer AI or add an API key in Settings first.</string>
+    <string name="lang_switch_blocked_body">You have %1$s that must be translated before switching to %2$s. Connect to the internet and set up OMADometer AI or add an API key in Settings first.</string>
     <string name="lang_switch_error_title">Could Not Translate Saved Foods</string>
     <string name="lang_switch_error_fallback">Failed to translate saved foods.</string>
 
@@ -793,7 +793,7 @@
     <string name="help_topic1_summary">Use OMADometer AI (powered by Google Gemini) with an OMADometer account, or add your own Gemini, Claude, or ChatGPT key.</string>
     <string name="help_topic1_body">OMADometer supports both OMADometer AI (powered by Google Gemini, via an OMADometer account) and Bring Your Own Key (BYOK) in Settings \u2192 AI &amp; API Keys.\n\n\u2022 OMADometer AI (Google Gemini): Choose OMADometer AI and sign in with your OMADometer account to analyze meals, text entries, generate Daily Summaries, calculate Automatic Targets, and translate Saved Foods using Google Gemini with your daily fair-use allowance without setting up an API key.\n\u2022 Bring Your Own Key (BYOK): Choose BYOK to use your own Google Gemini, Anthropic Claude, or OpenAI (ChatGPT) API key. Tap + Add New Key, pick your provider, optionally add a nickname (e.g., \"Free Tier\"), and paste your key. Tap any saved key to make it active; the app automatically verifies whether it is valid, rate-limited, or invalid.\n\u2022 On-Device Security: Both your saved API keys and your OMADometer account password are encrypted locally on your phone.</string>
     <string name="help_topic1_summary_play">Subscribe to OMADometer AI (powered by Google Gemini) via Google Play, or add your own Gemini, Claude, or ChatGPT key.</string>
-    <string name="help_topic1_body_play">OMADometer supports both OMADometer AI (powered by Google Gemini, via a Google Play subscription) and Bring Your Own Key (BYOK) in Settings \u2192 AI &amp; API Keys. No account or login is required.\n\n\u2022 OMADometer AI (Google Gemini): Choose OMADometer AI and subscribe through Google Play (Monthly or Yearly) to analyze meals, text entries, generate Daily Summaries, calculate Automatic Targets, and translate Saved Foods with a daily fair-use allowance and no API key setup.\n\u2022 Bring Your Own Key (BYOK): Choose BYOK to use your own Google Gemini, Anthropic Claude, or OpenAI (ChatGPT) API key for free. Tap + Add New Key, pick your provider, optionally add a nickname (e.g., \"Free Tier\"), and paste your key. Tap any saved key to make it active; the app automatically verifies whether it is valid, rate-limited, or invalid.\n\u2022 On-Device Security: Your saved API keys are encrypted locally on your phone.</string>
+    <string name="help_topic1_body_play">OMADometer supports both OMADometer AI (powered by Google Gemini, via a Google Play subscription) and Bring Your Own Key (BYOK) in Settings \u2192 AI &amp; API Keys. No account or login is required.\n\n\u2022 OMADometer AI (Google Gemini): Choose OMADometer AI and subscribe through Google Play to analyze meals, text entries, generate Daily Summaries, calculate Automatic Targets, and translate Saved Foods with a daily fair-use allowance and no API key setup.\n\u2022 Bring Your Own Key (BYOK): Choose BYOK to use your own Google Gemini, Anthropic Claude, or OpenAI (ChatGPT) API key for free. Tap + Add New Key, pick your provider, optionally add a nickname (e.g., \"Free Tier\"), and paste your key. Tap any saved key to make it active; the app automatically verifies whether it is valid, rate-limited, or invalid.\n\u2022 On-Device Security: Your saved API keys are encrypted locally on your phone.</string>
 
     <!-- Play Billing Subscription UI -->
     <string name="play_sub_summary_active">Active</string>
@@ -805,7 +805,7 @@
     <string name="play_sub_price_yearly">%s / year</string>
     <string name="play_sub_free_trial_days">%d-day free trial</string>
     <string name="play_sub_free_trial_generic">Free trial included</string>
-    <string name="play_sub_intro">Unlock photo meal scanning, Daily Summaries, Automatic Targets, and food translation powered by Google Gemini with no API key setup.</string>
+    <string name="play_sub_intro">Unlock photo meal scanning, Daily Summaries, Automatic Targets, and food translation with no API key setup.</string>
     <string name="play_sub_action_subscribe">Subscribe</string>
     <string name="play_sub_action_start_trial">Start Free Trial</string>
     <string name="play_sub_action_restore">Restore Purchase</string>
@@ -813,7 +813,7 @@
     <string name="play_sub_action_refresh">Check Status</string>
     <string name="play_sub_action_retry">Retry</string>
     <string name="play_sub_loading_plans">Loading plans from Google Play...</string>
-    <string name="play_sub_plans_unavailable">Subscription plans are currently unavailable. Make sure Google Play is connected and try again.</string>
+    <string name="play_sub_plans_unavailable">Unable to load subscription plans right now. Check your internet connection and try again.</string>
     <string name="play_sub_pending_notice">Your purchase is pending confirmation from Google Play. Access will unlock automatically once confirmed.</string>
     <string name="play_sub_renewal_disclosure">Subscriptions renew automatically through Google Play unless canceled at least 24 hours before the end of the current period. Manage or cancel anytime in Google Play.</string>
     <string name="play_sub_verifying">Verifying subscription...</string>
@@ -859,6 +859,9 @@
     <string name="help_topic10_title">10. Display, Languages, Privacy, Feedback &amp; Updates</string>
     <string name="help_topic10_summary">Customize languages, themes, formats, dashboard cards, feedback, and updates.</string>
     <string name="help_topic10_body">\u2022 Language &amp; Saved Foods: Under Settings \u2192 Appearance &amp; Display \u2192 Language, pick System Default or any of the 12 supported languages (including full RTL layout for Hebrew and Arabic). Switching to a new language automatically translates your Saved Foods using your active AI provider so new lookups match cleanly, while previously logged meals and activities remain in their original language.\n\u2022 Personalize Display &amp; Navigation Bar: Choose System / Light / Dark theme, Metric / Imperial / System units, 12-hour or 24-hour clocks, date format (System, DD/MM/YYYY, or MM/DD/YYYY), first day of the week (System, Sunday, Monday, or Saturday), toggle which cards appear on Home and Calendar day views (calories, baseline, activity, daily deficit, macros, weight, fasting schedule, and Daily Summary), and hide the Today and/or Weight tabs in the Navigation Bar (when Weight is hidden, tap the Weight card on Home to open it).\n\u2022 Home Screen Widgets: Add any of the 5 OMADometer widgets to your phone\'s home screen: Nutrition Summary (3\u00D72\u20134\u00D72), Calories &amp; Deficit (2\u00D71\u20134\u00D71), Fasting Timer (2\u00D71), Calories &amp; Fasting (4\u00D71), or Weight &amp; Goal (2\u00D71\u20134\u00D71). All widgets automatically follow your device\'s Light/Dark theme and active app language.\n\u2022 Local Privacy: All meal logs, photos, weights, Saved Foods, generated Daily Summaries, and encrypted credentials stay locally on your device. No cloud nutrition or weight database is used.\n\u2022 Bug Reports &amp; Feature Requests: Open Settings \u2192 Report a Bug / Suggest a Feature (below Help) to send feedback directly from the app, with up to 3 optional screenshots, optional contact info, and opt-in device diagnostics.\n\u2022 Updates: Use Check for Updates in Settings (or the automatic startup check when opening the app) to view in-app release notes, browse View Past Releases when up to date, and download/install new releases directly from GitHub.</string>
+    <string name="help_topic10_title_play">10. Display, Languages, Privacy &amp; Feedback</string>
+    <string name="help_topic10_summary_play">Customize languages, themes, formats, dashboard cards, and feedback.</string>
+    <string name="help_topic10_body_play">\u2022 Language &amp; Saved Foods: Under Settings \u2192 Appearance &amp; Display \u2192 Language, pick System Default or any of the 12 supported languages (including full RTL layout for Hebrew and Arabic). Switching to a new language automatically translates your Saved Foods using your active AI provider so new lookups match cleanly, while previously logged meals and activities remain in their original language.\n\u2022 Personalize Display &amp; Navigation Bar: Choose System / Light / Dark theme, Metric / Imperial / System units, 12-hour or 24-hour clocks, date format (System, DD/MM/YYYY, or MM/DD/YYYY), first day of the week (System, Sunday, Monday, or Saturday), toggle which cards appear on Home and Calendar day views (calories, baseline, activity, daily deficit, macros, weight, fasting schedule, and Daily Summary), and hide the Today and/or Weight tabs in the Navigation Bar (when Weight is hidden, tap the Weight card on Home to open it).\n\u2022 Home Screen Widgets: Add any of the 5 OMADometer widgets to your phone\'s home screen: Nutrition Summary (3\u00D72\u20134\u00D72), Calories &amp; Deficit (2\u00D71\u20134\u00D71), Fasting Timer (2\u00D71), Calories &amp; Fasting (4\u00D71), or Weight &amp; Goal (2\u00D71\u20134\u00D71). All widgets automatically follow your device\'s Light/Dark theme and active app language.\n\u2022 Local Privacy: All meal logs, photos, weights, Saved Foods, generated Daily Summaries, and encrypted API keys stay locally on your device. No cloud nutrition or weight database is used.\n\u2022 Bug Reports &amp; Feature Requests: Open Settings \u2192 Report a Bug / Suggest a Feature (below Help) to send feedback directly from the app, with up to 3 optional screenshots, optional contact info, and opt-in device diagnostics.</string>
 
     <!-- Daily Summary & Reminder -->
     <string name="notif_daily_summary_title">Daily Summary Ready</string>
@@ -925,14 +928,14 @@
     <string name="backup_next_auto_label">Next Scheduled Backup</string>
     <string name="backup_never">Never</string>
     <string name="backup_manual_section">Manual Backup</string>
-    <string name="backup_manual_desc">Backups include all meals, photos, activities, weigh-ins, Saved Foods, Daily Summaries, past day snapshots, and settings, excluding encrypted API keys and your OMADometer AI login.</string>
+    <string name="backup_manual_desc">Backups include all meals, photos, activities, weigh-ins, Saved Foods, Daily Summaries, past day snapshots, and settings, excluding encrypted API keys and your OMADometer AI access.</string>
     <string name="backup_now_btn">Back Up Now</string>
     <string name="backup_restore_section">Restore</string>
     <string name="backup_restore_desc">Choose an OMADometer backup file (.omadometer) to restore your meals, photos, activities, weigh-ins, Saved Foods, Daily Summaries, and settings.</string>
     <string name="backup_restore_btn">Restore from Backup</string>
     <string name="backup_manual_success">Backup saved: %s</string>
     <string name="backup_restore_confirm_title">Restore from Backup?</string>
-    <string name="backup_restore_confirm_body">Restoring will replace your current meals, photos, activities, weigh-ins, Saved Foods, Daily Summaries, and settings with the selected backup (your API keys and OMADometer AI login will be kept).</string>
+    <string name="backup_restore_confirm_body">Restoring will replace your current meals, photos, activities, weigh-ins, Saved Foods, Daily Summaries, and settings with the selected backup (your API keys and OMADometer AI access will be kept).</string>
     <string name="backup_restore_action">Restore</string>
     <string name="backup_restore_success_title">Restore Successful</string>
     <string name="backup_restore_success_body">Your data and settings have been restored from the backup.</string>
@@ -946,5 +949,5 @@
 
     <string name="help_topic12_title">12. Backup &amp; Restore</string>
     <string name="help_topic12_summary">Automatic daily/weekly .omadometer backups, 7-file rotation, and full restore.</string>
-    <string name="help_topic12_body">Protect all of your local OMADometer data under Settings \u2192 Backup &amp; Restore:\n\n\u2022 What Is Backed Up: Every backup creates a timestamped .omadometer archive containing your meals, meal photos, activities, weigh-ins, Saved Foods, Daily Summaries (with follow-up Q&amp;As), past day snapshots, and preferences (including your backup schedule). Encrypted BYOK API keys, your OMADometer AI username/password, and the device-local folder path are intentionally excluded for security and portability.\n\u2022 Automatic Backup (Daily / Weekly): Enable Daily or Weekly, pick any destination folder on your device (OMADometer stores backups inside an \"OMADometer Backup\" folder there so they survive app uninstalls), and pick a time. OMADometer creates auto-YYYY-MM-DD_HH-mm-ss.omadometer files, keeps the 7 newest automatic backups (rotating out the oldest), and automatically runs a missed backup on power-on if your phone was off at the scheduled time.\n\u2022 Manual Backup: Tap Back Up Now to save a separate manual-YYYY-MM-DD_HH-mm-ss.omadometer file anywhere via Android\'s file picker (starting in your OMADometer Backup folder if configured, or save to Google Drive / another location). Manual backups are never deleted by the 7-file automatic rotation.\n\u2022 Restoring: Tap Restore from Backup, pick any .omadometer backup file, verify the filename in the confirmation dialog, and confirm. OMADometer validates the archive first, restores your data and reschedules your reminders, and shows a confirmation popup once the restore is complete.</string>
+    <string name="help_topic12_body">Protect all of your local OMADometer data under Settings \u2192 Backup &amp; Restore:\n\n\u2022 What Is Backed Up: Every backup creates a timestamped .omadometer archive containing your meals, meal photos, activities, weigh-ins, Saved Foods, Daily Summaries (with follow-up Q&amp;As), past day snapshots, and preferences (including your backup schedule). Encrypted BYOK API keys, your OMADometer AI access, and the device-local folder path are intentionally excluded for security and portability.\n\u2022 Automatic Backup (Daily / Weekly): Enable Daily or Weekly, pick any destination folder on your device (OMADometer stores backups inside an \"OMADometer Backup\" folder there so they survive app uninstalls), and pick a time. OMADometer creates auto-YYYY-MM-DD_HH-mm-ss.omadometer files, keeps the 7 newest automatic backups (rotating out the oldest), and automatically runs a missed backup on power-on if your phone was off at the scheduled time.\n\u2022 Manual Backup: Tap Back Up Now to save a separate manual-YYYY-MM-DD_HH-mm-ss.omadometer file anywhere via Android\'s file picker (starting in your OMADometer Backup folder if configured, or save to Google Drive / another location). Manual backups are never deleted by the 7-file automatic rotation.\n\u2022 Restoring: Tap Restore from Backup, pick any .omadometer backup file, verify the filename in the confirmation dialog, and confirm. OMADometer validates the archive first, restores your data and reschedules your reminders, and shows a confirmation popup once the restore is complete.</string>
 </resources>

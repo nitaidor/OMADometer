@@ -163,10 +163,10 @@
     <string name="error_future_time_select">未来の時刻は選択できません。</string>
 
     <!-- Home / Today Screen -->
-    <string name="home_setup_ai_prompt">食事をスキャンするには、設定でサインインするか AI API キーを追加してください。</string>
+    <string name="home_setup_ai_prompt">食事をスキャンするには、設定で OMADometer AI をセットアップするか API キーを追加してください。</string>
     <string name="home_action_setup">設定する</string>
     <string name="home_builtin_issue_prefix">OMADometer AI: %s</string>
-    <string name="home_check_account_settings">設定でアカウントを確認してください。</string>
+    <string name="home_check_account_settings">OMADometer AI の設定を確認してください。</string>
     <string name="home_action_fix">修正</string>
     <string name="home_key_issue_format">%1$s: %2$s</string>
     <string name="home_check_key_settings">設定で API キーを確認してください。</string>
@@ -232,7 +232,7 @@
     <string name="profile_field_height">身長</string>
     <string name="profile_field_dob">生年月日</string>
     <string name="profile_field_sex">性別</string>
-    <string name="auto_targets_no_key">有効な OMADometer アカウントまたは API キーが設定されていません。自動目標を計算するには、設定でサインインするかキーを追加してください。</string>
+    <string name="auto_targets_no_key">OMADometer AI または API キーが設定されていません。自動目標を計算するには、設定で OMADometer AI をセットアップするかキーを追加してください。</string>
     <string name="auto_targets_failed">自動栄養目標を計算できませんでした。</string>
 
     <!-- Weight Loss Screen -->
@@ -343,7 +343,7 @@
     <string name="batch_get_foods_mixed">食品を取得（新規は AI + 保存済み %d 件）</string>
     <string name="batch_get_foods">食品と換算比を取得</string>
     <string name="batch_target_date">対象日: %s</string>
-    <string name="batch_no_ai_warning">新しい食品を解析する前に、設定でサインインするか AI API キーを追加してください。</string>
+    <string name="batch_no_ai_warning">新しい食品を解析する前に、設定で OMADometer AI をセットアップするか API キーを追加してください。</string>
     <string name="batch_intro_title">保存済みを選択または新しい食品を入力</string>
     <string name="batch_new_foods_label">新しい食品（AI に問い合わせ）:</string>
     <string name="batch_new_foods_field_label">未保存の新しい食品（保存済みのみ使う場合は任意）</string>
@@ -395,9 +395,9 @@
     <string name="meal_error_no_photo">食事写真が選択されていません。</string>
     <string name="meal_error_read_photo">写真を読み込めませんでした: %s</string>
     <string name="meal_error_unknown">不明なエラー</string>
-    <string name="meal_error_no_ai_retry">有効な OMADometer アカウントまたは API キーが設定されていません。設定でサインインするかキーを追加してから「再試行」をタップしてください。</string>
-    <string name="meal_error_no_ai">有効な OMADometer アカウントまたは API キーが設定されていません。設定でサインインするかキーを追加してください。</string>
-    <string name="meal_error_no_ai_short">有効な OMADometer アカウントまたは API キーがありません。設定でサインインまたはキー追加を行ってください。</string>
+    <string name="meal_error_no_ai_retry">OMADometer AI または API キーが設定されていません。設定で OMADometer AI をセットアップするかキーを追加してから「再試行」をタップしてください。</string>
+    <string name="meal_error_no_ai">OMADometer AI または API キーが設定されていません。設定で OMADometer AI をセットアップするかキーを追加してください。</string>
+    <string name="meal_error_no_ai_short">OMADometer AI または API キーが設定されていません。設定で OMADometer AI をセットアップするかキーを追加してください。</string>
     <string name="meal_error_analyze_photo">写真の解析に失敗しました。</string>
     <string name="meal_error_no_foods_selected">食品が選択または入力されていません。</string>
     <string name="meal_error_analyze_foods">食品の解析に失敗しました。</string>
@@ -464,7 +464,7 @@
     <string name="saved_chart_unit_required">単位名を入力してください。</string>
     <string name="saved_chart_amount_invalid">0より大きい正確な分量を入力してください。</string>
     <string name="saved_chart_duplicate_name">同じ名前の保存済み食品が既に存在します。</string>
-    <string name="saved_chart_ai_required_to_translate">この言語で食品を追加または名前変更すると、AIで英語に翻訳されます。先にサインインするか API キーを追加してください。</string>
+    <string name="saved_chart_ai_required_to_translate">この言語で食品を追加または名前変更すると、AIで英語に翻訳されます。先に設定で OMADometer AI をセットアップするか API キーを追加してください。</string>
     <string name="saved_chart_translate_failed">食品名または単位を翻訳できませんでした。もう一度お試しください。</string>
     <string name="saved_chart_translate_note_builtin">新規または名前変更した食品を保存すると、1日のフェアユース枠を1回分使用して名前と単位を英語に翻訳します。</string>
     <string name="saved_chart_translate_note_byok">新規または名前変更した食品を保存すると、有効な API キーのリクエストを1回使用して名前と単位を英語に翻訳します。</string>
@@ -654,7 +654,7 @@
     <string name="lang_switch_translating_single">%s に翻訳中...</string>
     <string name="lang_switch_translating_batch">%1$s に翻訳中（バッチ %2$d / %3$d）...</string>
     <string name="lang_switch_blocked_title">言語の切り替えには AI が必要です</string>
-    <string name="lang_switch_blocked_body">%2$s に切り替える前に翻訳が必要な %1$s があります。インターネットに接続し、設定で OMADometer AI にサインインするか API キーを追加してください。</string>
+    <string name="lang_switch_blocked_body">%2$s に切り替える前に翻訳が必要な %1$s があります。インターネットに接続し、設定で OMADometer AI をセットアップするか API キーを追加してください。</string>
     <string name="lang_switch_error_title">保存済み食品を翻訳できませんでした</string>
     <string name="lang_switch_error_fallback">保存済み食品の翻訳に失敗しました。</string>
 
@@ -783,7 +783,7 @@
     <string name="help_topic1_summary">OMADometer アカウントの OMADometer AI（Google Gemini 搭載）、またはお手持ちの Gemini、Claude、ChatGPT キーを利用できます。</string>
     <string name="help_topic1_body">OMADometer は、設定 \u2192 AI と API キー から OMADometer AI（Google Gemini 搭載、OMADometer アカウント経由）と Bring Your Own Key（BYOK）の両方に対応しています。\n\n\u2022 OMADometer AI (Google Gemini): OMADometer AI を選択して OMADometer アカウントでサインインすると、API キーを設定せずに Google Gemini を使い毎日のフェアユース枠内で食事やテキストの解析、1日のまとめの生成、自動目標の計算、保存済み食品の翻訳を行えます。\n\u2022 Bring Your Own Key (BYOK): Google Gemini、Anthropic Claude、または OpenAI (ChatGPT) のご自身の API キーを使う場合は BYOK を選択してください。+ 新しいキーを追加 をタップし、プロバイダーを選び、必要に応じてニックネーム（例: \"Free Tier\"）を付けてキーを貼り付けます。保存したキーをタップすると有効になり、有効・制限中・無効の判定が自動で行われます。\n\u2022 端末内セキュリティ: 保存した API キーと OMADometer アカウントのパスワードはどちらも端末上でローカル暗号化されます。</string>
     <string name="help_topic1_summary_play">Google Play から OMADometer AI（Google Gemini 搭載）に登録するか、お手持ちの Gemini、Claude、ChatGPT キーを追加してください。</string>
-    <string name="help_topic1_body_play">OMADometer は、設定 \u2192 AI と API キー から OMADometer AI（Google Gemini 搭載、Google Play サブスクリプション）と Bring Your Own Key（BYOK）の両方に対応しています。アカウント登録やログインは不要です。\n\n\u2022 OMADometer AI (Google Gemini): OMADometer AI を選択して Google Play から登録（月額または年額）すると、API キーを設定せずに毎日のフェアユース枠内で食事やテキストの解析、1日のまとめの生成、自動目標の計算、保存済み食品の翻訳を利用できます。\n\u2022 Bring Your Own Key (BYOK): Google Gemini、Anthropic Claude、または OpenAI (ChatGPT) のご自身の API キーを無料で使う場合は BYOK を選択してください。+ 新しいキーを追加 をタップし、プロバイダーを選び、必要に応じてニックネーム（例: \"Free Tier\"）を付けてキーを貼り付けます。保存したキーをタップすると有効になり、有効・制限中・無効の判定が自動で行われます。\n\u2022 端末内セキュリティ: 保存した API キーは端末上でローカル暗号化されます。</string>
+    <string name="help_topic1_body_play">OMADometer は、設定 \u2192 AI と API キー から OMADometer AI（Google Gemini 搭載、Google Play サブスクリプション）と Bring Your Own Key（BYOK）の両方に対応しています。アカウント登録やログインは不要です。\n\n\u2022 OMADometer AI (Google Gemini): OMADometer AI を選択して Google Play から登録すると、API キーを設定せずに毎日のフェアユース枠内で食事やテキストの解析、1日のまとめの生成、自動目標の計算、保存済み食品の翻訳を利用できます。\n\u2022 Bring Your Own Key (BYOK): Google Gemini、Anthropic Claude、または OpenAI (ChatGPT) のご自身の API キーを無料で使う場合は BYOK を選択してください。+ 新しいキーを追加 をタップし、プロバイダーを選び、必要に応じてニックネーム（例: \"Free Tier\"）を付けてキーを貼り付けます。保存したキーをタップすると有効になり、有効・制限中・無効の判定が自動で行われます。\n\u2022 端末内セキュリティ: 保存した API キーは端末上でローカル暗号化されます。</string>
 
     <!-- Play Billing Subscription UI -->
     <string name="play_sub_summary_active">有効</string>
@@ -795,7 +795,7 @@
     <string name="play_sub_price_yearly">%s / 年</string>
     <string name="play_sub_free_trial_days">%d日間の無料トライアル</string>
     <string name="play_sub_free_trial_generic">無料トライアル付き</string>
-    <string name="play_sub_intro">API キーの設定なしで、Google Gemini による写真での食事スキャン、1日のまとめ、自動目標、食品の翻訳を利用できます。</string>
+    <string name="play_sub_intro">API キーの設定なしで、写真での食事スキャン、1日のまとめ、自動目標、食品の翻訳を利用できます。</string>
     <string name="play_sub_action_subscribe">登録する</string>
     <string name="play_sub_action_start_trial">無料トライアルを開始</string>
     <string name="play_sub_action_restore">購入を復元</string>
@@ -803,7 +803,7 @@
     <string name="play_sub_action_refresh">ステータスを確認</string>
     <string name="play_sub_action_retry">再試行</string>
     <string name="play_sub_loading_plans">Google Play からプランを読み込み中...</string>
-    <string name="play_sub_plans_unavailable">現在サブスクリプションプランを取得できません。Google Play に接続していることを確認して、もう一度お試しください。</string>
+    <string name="play_sub_plans_unavailable">現在サブスクリプションプランを読み込めません。インターネット接続を確認して、もう一度お試しください。</string>
     <string name="play_sub_pending_notice">ご購入は Google Play の確認待ちです。確認が完了すると自動的に利用できるようになります。</string>
     <string name="play_sub_renewal_disclosure">サブスクリプションは、現在の期間終了の 24 時間前までに解約しない限り、Google Play を通じて自動更新されます。管理または解約はいつでも Google Play から行えます。</string>
     <string name="play_sub_verifying">サブスクリプションを確認中...</string>
@@ -849,6 +849,9 @@
     <string name="help_topic10_title">10. 表示、言語、プライバシー、フィードバック &amp; アップデート</string>
     <string name="help_topic10_summary">言語、テーマ、表示形式、ダッシュボードカード、フィードバック、アップデートをカスタマイズ。</string>
     <string name="help_topic10_body">\u2022 言語と保存済み食品: 設定 \u2192 外観と表示 \u2192 言語 から「システムのデフォルト」または対応する12言語（ヘブライ語・アラビア語の完全 RTL レイアウト含む）を選べます。新しい言語に切り替えると、保存済み食品が有効な AI プロバイダーによって自動翻訳され、新しい検索も自然に一致します。過去に記録された食事や運動は元の言語のまま残ります。\n\u2022 表示とナビゲーションバーのカスタマイズ: テーマ（システム / ライト / ダーク）、単位系（メートル法 / ヤード・ポンド法 / システム）、12時間・24時間表示、日付形式（システム、DD/MM/YYYY、または MM/DD/YYYY）、週の始まり（システム、日曜日、月曜日、または土曜日）を選択し、ホームとカレンダーの日別ビューに表示するカード（カロリー、基礎消費、運動、1日の収支差、マクロ栄養素、体重、断食スケジュール、1日のまとめ）の切り替えや、ナビゲーションバーで「今日」「体重」タブを非表示にすることができます（「体重」を非表示にした場合は、ホームの体重カードをタップして開きます）。\n\u2022 ホーム画面ウィジェット: 5種類の OMADometer ウィジェットをホーム画面に追加できます: 栄養サマリー（3\u00D72\u20134\u00D72）、カロリーと収支（2\u00D71\u20134\u00D71）、断食タイマー（2\u00D71）、カロリーと断食（4\u00D71）、体重と目標（2\u00D71\u20134\u00D71）。すべてのウィジェットは端末のライト/ダークテーマとアプリの言語設定に自動追従します。\n\u2022 ローカルプライバシー: すべての食事記録、写真、体重、保存済み食品、生成された1日のまとめ、暗号化された認証情報は端末内にローカル保存されます。栄養や体重のクラウドデータベースは使用しません。\n\u2022 不具合報告と機能提案: 設定 \u2192 不具合の報告 / 機能の提案（ヘルプの下）からアプリ内で直接フィードバックを送信できます。最大3枚のスクリーンショット、任意の連絡先、任意で端末診断情報を含められます。\n\u2022 アップデート: 設定の「アップデートを確認」（またはアプリ起動時の自動チェック）からアプリ内のリリースノートを確認でき、最新の場合は「過去のリリースを見る」を閲覧し、GitHub から新しいリリースを直接ダウンロード・インストールできます。</string>
+    <string name="help_topic10_title_play">10. 表示、言語、プライバシー &amp; フィードバック</string>
+    <string name="help_topic10_summary_play">言語、テーマ、表示形式、ダッシュボードカード、フィードバックをカスタマイズ。</string>
+    <string name="help_topic10_body_play">\u2022 言語と保存済み食品: 設定 \u2192 外観と表示 \u2192 言語 から「システムのデフォルト」または対応する12言語（ヘブライ語・アラビア語の完全 RTL レイアウト含む）を選べます。新しい言語に切り替えると、保存済み食品が有効な AI プロバイダーによって自動翻訳され、新しい検索も自然に一致します。過去に記録された食事や運動は元の言語のまま残ります。\n\u2022 表示とナビゲーションバーのカスタマイズ: テーマ（システム / ライト / ダーク）、単位系（メートル法 / ヤード・ポンド法 / システム）、12時間・24時間表示、日付形式（システム、DD/MM/YYYY、または MM/DD/YYYY）、週の始まり（システム、日曜日、月曜日、または土曜日）を選択し、ホームとカレンダーの日別ビューに表示するカード（カロリー、基礎消費、運動、1日の収支差、マクロ栄養素、体重、断食スケジュール、1日のまとめ）の切り替えや、ナビゲーションバーで「今日」「体重」タブを非表示にすることができます（「体重」を非表示にした場合は、ホームの体重カードをタップして開きます）。\n\u2022 ホーム画面ウィジェット: 5種類の OMADometer ウィジェットをホーム画面に追加できます: 栄養サマリー（3\u00D72\u20134\u00D72）、カロリーと収支（2\u00D71\u20134\u00D71）、断食タイマー（2\u00D71）、カロリーと断食（4\u00D71）、体重と目標（2\u00D71\u20134\u00D71）。すべてのウィジェットは端末のライト/ダークテーマとアプリの言語設定に自動追従します。\n\u2022 ローカルプライバシー: すべての食事記録、写真、体重、保存済み食品、生成された1日のまとめ、暗号化された API キーは端末内にローカル保存されます。栄養や体重のクラウドデータベースは使用しません。\n\u2022 不具合報告と機能提案: 設定 \u2192 不具合の報告 / 機能の提案（ヘルプの下）からアプリ内で直接フィードバックを送信できます。最大3枚のスクリーンショット、任意の連絡先、任意で端末診断情報を含められます。</string>
 
     <!-- Daily Summary Reminder & AI Coaching Report -->
     <string name="notif_daily_summary_title">1日のまとめが完成しました</string>
@@ -914,14 +917,14 @@
     <string name="backup_next_auto_label">次回の予定バックアップ</string>
     <string name="backup_never">なし</string>
     <string name="backup_manual_section">手動バックアップ</string>
-    <string name="backup_manual_desc">バックアップにはすべての食事、写真、活動、体重記録、保存済み食品、1日のまとめ、過去日のスナップショット、設定が含まれます。暗号化された API キーと OMADometer AI のログイン情報は除外されます。</string>
+    <string name="backup_manual_desc">バックアップにはすべての食事、写真、活動、体重記録、保存済み食品、1日のまとめ、過去日のスナップショット、設定が含まれます。暗号化された API キーと OMADometer AI へのアクセスは除外されます。</string>
     <string name="backup_now_btn">今すぐバックアップ</string>
     <string name="backup_restore_section">復元</string>
     <string name="backup_restore_desc">OMADometer バックアップファイル（.omadometer）を選択して、食事、写真、活動、体重記録、保存済み食品、1日のまとめ、設定を復元します。</string>
     <string name="backup_restore_btn">バックアップから復元</string>
     <string name="backup_manual_success">バックアップを保存しました: %s</string>
     <string name="backup_restore_confirm_title">バックアップから復元しますか？</string>
-    <string name="backup_restore_confirm_body">復元すると、現在の食事、写真、活動、体重記録、保存済み食品、1日のまとめ、設定が選択したバックアップで置き換えられます（API キーと OMADometer AI のログイン情報は保持されます）。</string>
+    <string name="backup_restore_confirm_body">復元すると、現在の食事、写真、活動、体重記録、保存済み食品、1日のまとめ、設定が選択したバックアップで置き換えられます（API キーと OMADometer AI へのアクセスは保持されます）。</string>
     <string name="backup_restore_action">復元</string>
     <string name="backup_restore_success_title">復元が完了しました</string>
     <string name="backup_restore_success_body">バックアップからデータと設定が復元されました。</string>
@@ -935,5 +938,5 @@
 
     <string name="help_topic12_title">12. バックアップと復元</string>
     <string name="help_topic12_summary">毎日/毎週の自動 .omadometer バックアップ、7ファイルローテーション、完全復元。</string>
-    <string name="help_topic12_body">設定 \u2192 バックアップと復元 から端末内のすべての OMADometer データを保護できます：\n\n\u2022 バックアップ対象：すべてのバックアップでタイムスタンプ付きの .omadometer アーカイブが作成され、食事、食事写真、活動、体重記録、保存済み食品、1日のまとめ（追加の質問と回答を含む）、過去日のスナップショット、設定（バックアップ予定を含む）が保存されます。暗号化された BYOK API キー、OMADometer AI のユーザー名/パスワード、端末ローカルのフォルダパスは、セキュリティと移行性のため意図的に除外されます。\n\u2022 自動バックアップ（毎日 / 毎週）：毎日または毎週を有効にし、端末内の任意の保存先フォルダを選択して（OMADometer はアプリアンインストール後も残るようその中の「OMADometer Backup」フォルダに保存します）、時刻を指定します。OMADometer は auto-YYYY-MM-DD_HH-mm-ss.omadometer ファイルを作成し、最新の自動バックアップを7件保持し（古いものから削除）、予定時刻に端末の電源がオフだった場合は起動時に未実行のバックアップを自動実行します。\n\u2022 手動バックアップ：「今すぐバックアップ」をタップすると、Android のファイルピッカー経由で任意の場所（設定済みの場合は「OMADometer Backup」フォルダから開始、または Google Drive / その他の保存先）に別の manual-YYYY-MM-DD_HH-mm-ss.omadometer ファイルを保存できます。手動バックアップは7ファイルの自動ローテーションでは削除されません。\n\u2022 復元：「バックアップから復元」をタップして任意の .omadometer バックアップファイルを選択し、確認ダイアログでファイル名を確認して確定します。OMADometer はまずアーカイブを検証し、データを復元してリマインダーを再スケジュールし、復元完了後に確認ポップアップを表示します。</string>
+    <string name="help_topic12_body">設定 \u2192 バックアップと復元 から端末内のすべての OMADometer データを保護できます：\n\n\u2022 バックアップ対象：すべてのバックアップでタイムスタンプ付きの .omadometer アーカイブが作成され、食事、食事写真、活動、体重記録、保存済み食品、1日のまとめ（追加の質問と回答を含む）、過去日のスナップショット、設定（バックアップ予定を含む）が保存されます。暗号化された BYOK API キー、OMADometer AI へのアクセス、端末ローカルのフォルダパスは、セキュリティと移行性のため意図的に除外されます。\n\u2022 自動バックアップ（毎日 / 毎週）：毎日または毎週を有効にし、端末内の任意の保存先フォルダを選択して（OMADometer はアプリアンインストール後も残るようその中の「OMADometer Backup」フォルダに保存します）、時刻を指定します。OMADometer は auto-YYYY-MM-DD_HH-mm-ss.omadometer ファイルを作成し、最新の自動バックアップを7件保持し（古いものから削除）、予定時刻に端末の電源がオフだった場合は起動時に未実行のバックアップを自動実行します。\n\u2022 手動バックアップ：「今すぐバックアップ」をタップすると、Android のファイルピッカー経由で任意の場所（設定済みの場合は「OMADometer Backup」フォルダから開始、または Google Drive / その他の保存先）に別の manual-YYYY-MM-DD_HH-mm-ss.omadometer ファイルを保存できます。手動バックアップは7ファイルの自動ローテーションでは削除されません。\n\u2022 復元：「バックアップから復元」をタップして任意の .omadometer バックアップファイルを選択し、確認ダイアログでファイル名を確認して確定します。OMADometer はまずアーカイブを検証し、データを復元してリマインダーを再スケジュールし、復元完了後に確認ポップアップを表示します。</string>
 </resources>

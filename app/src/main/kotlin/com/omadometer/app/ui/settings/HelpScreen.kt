@@ -129,10 +129,28 @@ private fun rememberHelpTopics(): List<HelpTopic> = listOf(
         body = stringResource(R.string.help_topic9_body)
     ),
     HelpTopic(
-        title = stringResource(R.string.help_topic10_title),
-        summary = stringResource(R.string.help_topic10_summary),
+        title = stringResource(
+            if (BuildConfig.IS_PLAY_DISTRIBUTION) {
+                R.string.help_topic10_title_play
+            } else {
+                R.string.help_topic10_title
+            }
+        ),
+        summary = stringResource(
+            if (BuildConfig.IS_PLAY_DISTRIBUTION) {
+                R.string.help_topic10_summary_play
+            } else {
+                R.string.help_topic10_summary
+            }
+        ),
         icon = Icons.Default.Settings,
-        body = stringResource(R.string.help_topic10_body)
+        body = stringResource(
+            if (BuildConfig.IS_PLAY_DISTRIBUTION) {
+                R.string.help_topic10_body_play
+            } else {
+                R.string.help_topic10_body
+            }
+        )
     ),
     HelpTopic(
         title = stringResource(R.string.help_topic11_title),

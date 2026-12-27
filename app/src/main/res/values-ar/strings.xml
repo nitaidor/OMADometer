@@ -167,10 +167,10 @@
     <string name="error_future_time_select">لا يمكن اختيار وقت في المستقبل.</string>
 
     <!-- Home / Today Screen -->
-    <string name="home_setup_ai_prompt">سجّل الدخول أو أضف مفتاح API للذكاء الاصطناعي في الإعدادات لمسح الوجبات.</string>
+    <string name="home_setup_ai_prompt">قم بإعداد OMADometer AI أو أضف مفتاح API في الإعدادات لمسح الوجبات.</string>
     <string name="home_action_setup">إعداد</string>
     <string name="home_builtin_issue_prefix">OMADometer AI: %s</string>
-    <string name="home_check_account_settings">تحقق من حسابك في الإعدادات.</string>
+    <string name="home_check_account_settings">تحقق من إعدادات OMADometer AI الخاصة بك.</string>
     <string name="home_action_fix">إصلاح</string>
     <string name="home_key_issue_format">%1$s: %2$s</string>
     <string name="home_check_key_settings">تحقق من مفتاح API في الإعدادات.</string>
@@ -236,7 +236,7 @@
     <string name="profile_field_height">الطول</string>
     <string name="profile_field_dob">تاريخ الميلاد</string>
     <string name="profile_field_sex">الجنس</string>
-    <string name="auto_targets_no_key">لا يوجد حساب OMADometer نشط أو مفتاح API مهيأ. سجّل الدخول أو أضف مفتاحًا في الإعدادات لحساب الأهداف التلقائية.</string>
+    <string name="auto_targets_no_key">لم يتم إعداد OMADometer AI أو مفتاح API. قم بإعداد OMADometer AI أو أضف مفتاحًا في الإعدادات لحساب الأهداف التلقائية.</string>
     <string name="auto_targets_failed">فشل حساب أهداف التغذية التلقائية.</string>
 
     <!-- Shared Period Mode -->
@@ -357,7 +357,7 @@
     <string name="batch_get_foods_mixed">جلب الأطعمة (AI للجديدة + %d محفوظ)</string>
     <string name="batch_get_foods">جلب الأطعمة والنسب</string>
     <string name="batch_target_date">التاريخ المستهدف: %s</string>
-    <string name="batch_no_ai_warning">سجّل الدخول أو أضف مفتاح API للذكاء الاصطناعي في الإعدادات قبل تحليل أطعمة جديدة.</string>
+    <string name="batch_no_ai_warning">قم بإعداد OMADometer AI أو أضف مفتاح API في الإعدادات قبل تحليل أطعمة جديدة.</string>
     <string name="batch_intro_title">اختر أطعمة محفوظة أو أدخل عناصر جديدة</string>
     <string name="batch_new_foods_label">أطعمة جديدة (ستُسأل للذكاء الاصطناعي):</string>
     <string name="batch_new_foods_field_label">أطعمة جديدة غير محفوظة (اختياري عند استخدام المحفوظة)</string>
@@ -409,9 +409,9 @@
     <string name="meal_error_no_photo">لم يتم اختيار صورة للوجبة.</string>
     <string name="meal_error_read_photo">تعذر قراءة الصورة: %s</string>
     <string name="meal_error_unknown">خطأ غير معروف</string>
-    <string name="meal_error_no_ai_retry">لا يوجد حساب OMADometer نشط أو مفتاح API مهيأ. سجّل الدخول أو أضف مفتاحًا في الإعدادات، ثم اضغط إعادة المحاولة.</string>
-    <string name="meal_error_no_ai">لا يوجد حساب OMADometer نشط أو مفتاح API مهيأ. سجّل الدخول أو أضف مفتاحًا في الإعدادات.</string>
-    <string name="meal_error_no_ai_short">لا يوجد حساب OMADometer نشط أو مفتاح API. سجّل الدخول أو أضف مفتاحًا في الإعدادات.</string>
+    <string name="meal_error_no_ai_retry">لم يتم إعداد OMADometer AI أو مفتاح API. قم بإعداد OMADometer AI أو أضف مفتاحًا في الإعدادات، ثم اضغط إعادة المحاولة.</string>
+    <string name="meal_error_no_ai">لم يتم إعداد OMADometer AI أو مفتاح API. قم بإعداد OMADometer AI أو أضف مفتاحًا في الإعدادات.</string>
+    <string name="meal_error_no_ai_short">لم يتم إعداد OMADometer AI أو مفتاح API. قم بإعداد OMADometer AI أو أضف مفتاحًا في الإعدادات.</string>
     <string name="meal_error_analyze_photo">فشل تحليل الصورة.</string>
     <string name="meal_error_no_foods_selected">لم يتم تحديد أو إدخال أي عناصر طعام.</string>
     <string name="meal_error_analyze_foods">فشل تحليل الأطعمة.</string>
@@ -482,7 +482,7 @@
     <string name="saved_chart_unit_required">يرجى إدخال اسم الوحدة.</string>
     <string name="saved_chart_amount_invalid">يرجى إدخال كمية دقيقة أكبر من 0.</string>
     <string name="saved_chart_duplicate_name">يوجد طعام محفوظ بهذا الاسم بالفعل.</string>
-    <string name="saved_chart_ai_required_to_translate">تتم ترجمة الأطعمة عند إضافتها أو إعادة تسميتها بهذه اللغة إلى الإنجليزية عبر الذكاء الاصطناعي. يرجى تسجيل الدخول أو إضافة مفتاح API أولًا.</string>
+    <string name="saved_chart_ai_required_to_translate">تتم ترجمة الأطعمة عند إضافتها أو إعادة تسميتها بهذه اللغة إلى الإنجليزية عبر الذكاء الاصطناعي. قم بإعداد OMADometer AI أو أضف مفتاح API في الإعدادات أولًا.</string>
     <string name="saved_chart_translate_failed">تعذرت ترجمة اسم الطعام أو الوحدة. يرجى المحاولة مرة أخرى.</string>
     <string name="saved_chart_translate_note_builtin">حفظ طعام جديد أو معاد تسميته يترجم اسمه ووحدته إلى الإنجليزية باستخدام طلب واحد من حد الاستخدام العادل اليومي.</string>
     <string name="saved_chart_translate_note_byok">حفظ طعام جديد أو معاد تسميته يترجم اسمه ووحدته إلى الإنجليزية باستخدام طلب واحد عبر مفتاح API النشط.</string>
@@ -688,7 +688,7 @@
     <string name="lang_switch_translating_single">جاري الترجمة إلى %s...</string>
     <string name="lang_switch_translating_batch">جاري الترجمة إلى %1$s (الدفعة %2$d من %3$d)...</string>
     <string name="lang_switch_blocked_title">مطلوب AI لتبديل اللغة</string>
-    <string name="lang_switch_blocked_body">لديك %1$s يجب ترجمتها قبل التبديل إلى %2$s. اتصل بالإنترنت وسجّل الدخول إلى OMADometer AI أو أضف مفتاح API في الإعدادات أولًا.</string>
+    <string name="lang_switch_blocked_body">لديك %1$s يجب ترجمتها قبل التبديل إلى %2$s. اتصل بالإنترنت وقم بإعداد OMADometer AI أو أضف مفتاح API في الإعدادات أولًا.</string>
     <string name="lang_switch_error_title">تعذرت ترجمة الأطعمة المحفوظة</string>
     <string name="lang_switch_error_fallback">فشلت ترجمة الأطعمة المحفوظة.</string>
 
@@ -817,7 +817,7 @@
     <string name="help_topic1_summary">استخدم OMADometer AI (المدعوم من Google Gemini) مع حساب OMADometer، أو أضف مفتاح Gemini أو Claude أو ChatGPT الخاص بك.</string>
     <string name="help_topic1_body">يدعم OMADometer كلًا من OMADometer AI (المدعوم من Google Gemini عبر حساب OMADometer) واستخدام مفتاحك الخاص (BYOK) في الإعدادات \u2190 الذكاء الاصطناعي ومفاتيح API.\n\n\u2022 OMADometer AI (Google Gemini): اختر OMADometer AI وسجّل الدخول بحساب OMADometer لتحليل الوجبات والإدخالات النصية وإنشاء الملخصات اليومية وحساب الأهداف التلقائية وترجمة الأطعمة المحفوظة باستخدام Google Gemini وحصة الاستخدام العادل اليومية دون إعداد مفتاح API.\n\u2022 استخدام مفتاحك الخاص (BYOK): اختر BYOK لاستخدام مفتاح API الخاص بك من Google Gemini أو Anthropic Claude أو OpenAI (ChatGPT). اضغط على + إضافة مفتاح جديد، واختر المزود، وأضف اسمًا وديًا اختياريًا (مثل: \"الفئة المجانية\")، ثم الصق مفتاحك. اضغط على أي مفتاح محفوظ لتفعيله؛ يتحقق التطبيق تلقائيًا مما إذا كان صالحًا أو مقيدًا أو غير صالح.\n\u2022 الأمان على الجهاز: يتم تشفير كل من مفاتيح API المحفوظة وكلمة مرور حساب OMADometer محليًا على هاتفك.</string>
     <string name="help_topic1_summary_play">اشترك في OMADometer AI (المدعوم من Google Gemini) عبر Google Play، أو أضف مفتاح Gemini أو Claude أو ChatGPT الخاص بك.</string>
-    <string name="help_topic1_body_play">يدعم OMADometer كلًا من OMADometer AI (المدعوم من Google Gemini عبر اشتراك Google Play) واستخدام مفتاحك الخاص (BYOK) في الإعدادات \u2190 الذكاء الاصطناعي ومفاتيح API. لا يلزم وجود حساب أو تسجيل دخول.\n\n\u2022 OMADometer AI (Google Gemini): اختر OMADometer AI واشترك عبر Google Play (شهريًا أو سنويًا) لتحليل الوجبات والإدخالات النصية وإنشاء الملخصات اليومية وحساب الأهداف التلقائية وترجمة الأطعمة المحفوظة مع حصة استخدام عادل يومية دون إعداد مفتاح API.\n\u2022 استخدام مفتاحك الخاص (BYOK): اختر BYOK لاستخدام مفتاح API الخاص بك من Google Gemini أو Anthropic Claude أو OpenAI (ChatGPT) مجانًا. اضغط على + إضافة مفتاح جديد، واختر المزود، وأضف اسمًا وديًا اختياريًا (مثل: \"الفئة المجانية\")، ثم الصق مفتاحك. اضغط على أي مفتاح محفوظ لتفعيله؛ يتحقق التطبيق تلقائيًا مما إذا كان صالحًا أو مقيدًا أو غير صالح.\n\u2022 الأمان على الجهاز: يتم تشفير مفاتيح API المحفوظة محليًا على هاتفك.</string>
+    <string name="help_topic1_body_play">يدعم OMADometer كلًا من OMADometer AI (المدعوم من Google Gemini عبر اشتراك Google Play) واستخدام مفتاحك الخاص (BYOK) في الإعدادات \u2190 الذكاء الاصطناعي ومفاتيح API. لا يلزم وجود حساب أو تسجيل دخول.\n\n\u2022 OMADometer AI (Google Gemini): اختر OMADometer AI واشترك عبر Google Play لتحليل الوجبات والإدخالات النصية وإنشاء الملخصات اليومية وحساب الأهداف التلقائية وترجمة الأطعمة المحفوظة مع حصة استخدام عادل يومية دون إعداد مفتاح API.\n\u2022 استخدام مفتاحك الخاص (BYOK): اختر BYOK لاستخدام مفتاح API الخاص بك من Google Gemini أو Anthropic Claude أو OpenAI (ChatGPT) مجانًا. اضغط على + إضافة مفتاح جديد، واختر المزود، وأضف اسمًا وديًا اختياريًا (مثل: \"الفئة المجانية\")، ثم الصق مفتاحك. اضغط على أي مفتاح محفوظ لتفعيله؛ يتحقق التطبيق تلقائيًا مما إذا كان صالحًا أو مقيدًا أو غير صالح.\n\u2022 الأمان على الجهاز: يتم تشفير مفاتيح API المحفوظة محليًا على هاتفك.</string>
 
     <!-- Play Billing Subscription UI -->
     <string name="play_sub_summary_active">نشط</string>
@@ -829,7 +829,7 @@
     <string name="play_sub_price_yearly">%s / سنة</string>
     <string name="play_sub_free_trial_days">تجربة مجانية لمدة %d يوم</string>
     <string name="play_sub_free_trial_generic">يتضمن تجربة مجانية</string>
-    <string name="play_sub_intro">فعّل مسح الوجبات بالصور والملخصات اليومية والأهداف التلقائية وترجمة الأطعمة بدعم من Google Gemini دون إعداد مفتاح API.</string>
+    <string name="play_sub_intro">فعّل مسح الوجبات بالصور والملخصات اليومية والأهداف التلقائية وترجمة الأطعمة دون إعداد مفتاح API.</string>
     <string name="play_sub_action_subscribe">اشترك</string>
     <string name="play_sub_action_start_trial">ابدأ التجربة المجانية</string>
     <string name="play_sub_action_restore">استعادة الشراء</string>
@@ -837,7 +837,7 @@
     <string name="play_sub_action_refresh">التحقق من الحالة</string>
     <string name="play_sub_action_retry">إعادة المحاولة</string>
     <string name="play_sub_loading_plans">جاري تحميل الخطط من Google Play...</string>
-    <string name="play_sub_plans_unavailable">خطط الاشتراك غير متوفرة حاليًا. تأكد من الاتصال بـ Google Play وحاول مرة أخرى.</string>
+    <string name="play_sub_plans_unavailable">تعذّر تحميل خطط الاشتراك حاليًا. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.</string>
     <string name="play_sub_pending_notice">عملية الشراء بانتظار التأكيد من Google Play. سيتم تفعيل الوصول تلقائيًا بمجرد التأكيد.</string>
     <string name="play_sub_renewal_disclosure">تتجدد الاشتراكات تلقائيًا عبر Google Play ما لم يتم إلغاؤها قبل 24 ساعة على الأقل من نهاية الفترة الحالية. يمكنك الإدارة أو الإلغاء في أي وقت عبر Google Play.</string>
     <string name="play_sub_verifying">جاري التحقق من الاشتراك...</string>
@@ -883,6 +883,9 @@
     <string name="help_topic10_title">10. العرض واللغات والخصوصية والملاحظات والتحديثات</string>
     <string name="help_topic10_summary">خصّص اللغات والسمات والتنسيقات وبطاقات اللوحة والملاحظات والتحديثات.</string>
     <string name="help_topic10_body">\u2022 اللغة والأطعمة المحفوظة: تحت الإعدادات \u2190 المظهر والعرض \u2190 اللغة، اختر لغة النظام الافتراضية أو أيًا من اللغات الـ 12 المدعومة (بما في ذلك تخطيط RTL كامل للعربية والعبرية). يؤدي التبديل إلى لغة جديدة إلى ترجمة الأطعمة المحفوظة تلقائيًا باستخدام مزود الذكاء الاصطناعي النشط لتتطابق عمليات البحث الجديدة بسلاسة، بينما تبقى الوجبات والأنشطة المسجلة سابقًا بلغتها الأصلية.\n\u2022 تخصيص العرض وشريط التنقل: اختر سمة النظام / فاتح / داكن، ووحدات متري / إمبراطوري / النظام، وساعة 12 أو 24 ساعة، وتنسيق التاريخ (النظام، يوم/شهر/سنة DD/MM/YYYY أو شهر/يوم/سنة MM/DD/YYYY)، وأول يوم في الأسبوع (النظام، الأحد، الإثنين أو السبت)، وتحكم في البطاقات التي تظهر في الرئيسية وعروض اليوم في التقويم (السعرات، الأساسي، النشاط، العجز اليومي، الماكروز، الوزن، جدول الصيام، والملخص اليومي)، وأخفِ تبويب اليوم و/أو تبويب الوزن في شريط التنقل (عند إخفاء الوزن، اضغط على بطاقة الوزن في الرئيسية لفتحه).\n\u2022 ودجات الشاشة الرئيسية: أضف أيًا من ودجات OMADometer الخمس إلى شاشة هاتفك الرئيسية: ملخص التغذية (3\u00D72\u20134\u00D72)، السعرات والعجز (2\u00D71\u20134\u00D71)، مؤقت الصيام (2\u00D71)، السعرات والصيام (4\u00D71)، أو الوزن والهدف (2\u00D71\u20134\u00D71). تتبع جميع الودجات تلقائيًا السمة الفاتحة/الداكنة لجهازك ولغة التطبيق النشطة.\n\u2022 الخصوصية المحلية: تبقى جميع سجلات الوجبات والصور والأوزان والأطعمة المحفوظة والملخصات اليومية المنشأة وبيانات الاعتماد المشفرة محليًا على جهازك. لا يتم استخدام أي قاعدة بيانات سحابية للتغذية أو الوزن.\n\u2022 بلاغات الأخطاء وطلبات الميزات: افتح الإعدادات \u2190 الإبلاغ عن خطأ / اقتراح ميزة (أسفل المساعدة) لإرسال ملاحظاتك مباشرة من التطبيق، مع ما يصل إلى 3 لقطات شاشة اختيارية ومعلومات تواصل اختيارية وتشخيصات الجهاز بموافقتك.\n\u2022 التحديثات: استخدم التحقق من التحديثات في الإعدادات (أو الفحص التلقائي عند فتح التطبيق) لعرض ملاحظات الإصدار داخل التطبيق، وتصفح عرض الإصدارات السابقة عندما يكون التطبيق محدثًا، وتنزيل/تثبيت الإصدارات الجديدة مباشرة من GitHub.</string>
+    <string name="help_topic10_title_play">10. العرض واللغات والخصوصية والملاحظات</string>
+    <string name="help_topic10_summary_play">خصّص اللغات والسمات والتنسيقات وبطاقات اللوحة والملاحظات.</string>
+    <string name="help_topic10_body_play">\u2022 اللغة والأطعمة المحفوظة: تحت الإعدادات \u2190 المظهر والعرض \u2190 اللغة، اختر لغة النظام الافتراضية أو أيًا من اللغات الـ 12 المدعومة (بما في ذلك تخطيط RTL كامل للعربية والعبرية). يؤدي التبديل إلى لغة جديدة إلى ترجمة الأطعمة المحفوظة تلقائيًا باستخدام مزود الذكاء الاصطناعي النشط لتتطابق عمليات البحث الجديدة بسلاسة، بينما تبقى الوجبات والأنشطة المسجلة سابقًا بلغتها الأصلية.\n\u2022 تخصيص العرض وشريط التنقل: اختر سمة النظام / فاتح / داكن، ووحدات متري / إمبراطوري / النظام، وساعة 12 أو 24 ساعة، وتنسيق التاريخ (النظام، يوم/شهر/سنة DD/MM/YYYY أو شهر/يوم/سنة MM/DD/YYYY)، وأول يوم في الأسبوع (النظام، الأحد، الإثنين أو السبت)، وتحكم في البطاقات التي تظهر في الرئيسية وعروض اليوم في التقويم (السعرات، الأساسي، النشاط، العجز اليومي، الماكروز، الوزن، جدول الصيام، والملخص اليومي)، وأخفِ تبويب اليوم و/أو تبويب الوزن في شريط التنقل (عند إخفاء الوزن، اضغط على بطاقة الوزن في الرئيسية لفتحه).\n\u2022 ودجات الشاشة الرئيسية: أضف أيًا من ودجات OMADometer الخمس إلى شاشة هاتفك الرئيسية: ملخص التغذية (3\u00D72\u20134\u00D72)، السعرات والعجز (2\u00D71\u20134\u00D71)، مؤقت الصيام (2\u00D71)، السعرات والصيام (4\u00D71)، أو الوزن والهدف (2\u00D71\u20134\u00D71). تتبع جميع الودجات تلقائيًا السمة الفاتحة/الداكنة لجهازك ولغة التطبيق النشطة.\n\u2022 الخصوصية المحلية: تبقى جميع سجلات الوجبات والصور والأوزان والأطعمة المحفوظة والملخصات اليومية المنشأة ومفاتيح API المشفرة محليًا على جهازك. لا يتم استخدام أي قاعدة بيانات سحابية للتغذية أو الوزن.\n\u2022 بلاغات الأخطاء وطلبات الميزات: افتح الإعدادات \u2190 الإبلاغ عن خطأ / اقتراح ميزة (أسفل المساعدة) لإرسال ملاحظاتك مباشرة من التطبيق، مع ما يصل إلى 3 لقطات شاشة اختيارية ومعلومات تواصل اختيارية وتشخيصات الجهاز بموافقتك.</string>
 
     <!-- Daily Summary Reminder & AI Coaching Report -->
     <string name="notif_daily_summary_title">الملخص اليومي جاهز</string>
@@ -949,14 +952,14 @@
     <string name="backup_next_auto_label">النسخ الاحتياطي المجدول التالي</string>
     <string name="backup_never">أبدًا</string>
     <string name="backup_manual_section">النسخ الاحتياطي اليدوي</string>
-    <string name="backup_manual_desc">تشمل النسخ الاحتياطية جميع الوجبات والصور والأنشطة وتسجيلات الوزن والأطعمة المحفوظة والملخصات اليومية ولقطات الأيام السابقة والإعدادات، باستثناء مفاتيح API المشفرة وتسجيل دخولك إلى OMADometer AI.</string>
+    <string name="backup_manual_desc">تشمل النسخ الاحتياطية جميع الوجبات والصور والأنشطة وتسجيلات الوزن والأطعمة المحفوظة والملخصات اليومية ولقطات الأيام السابقة والإعدادات، باستثناء مفاتيح API المشفرة ووصولك إلى OMADometer AI.</string>
     <string name="backup_now_btn">نسخ احتياطي الآن</string>
     <string name="backup_restore_section">الاستعادة</string>
     <string name="backup_restore_desc">اختر ملف نسخ احتياطي لـ OMADometer (.omadometer) لاستعادة وجباتك وصورك وأنشطتك وتسجيلات وزنك والأطعمة المحفوظة والملخصات اليومية والإعدادات.</string>
     <string name="backup_restore_btn">الاستعادة من نسخة احتياطية</string>
     <string name="backup_manual_success">تم حفظ النسخة الاحتياطية: %s</string>
     <string name="backup_restore_confirm_title">الاستعادة من نسخة احتياطية؟</string>
-    <string name="backup_restore_confirm_body">ستؤدي الاستعادة إلى استبدال وجباتك وصورك وأنشطتك وتسجيلات وزنك والأطعمة المحفوظة والملخصات اليومية والإعدادات الحالية بالنسخة الاحتياطية المختارة (سيتم الاحتفاظ بمفاتيح API وتسجيل دخولك إلى OMADometer AI).</string>
+    <string name="backup_restore_confirm_body">ستؤدي الاستعادة إلى استبدال وجباتك وصورك وأنشطتك وتسجيلات وزنك والأطعمة المحفوظة والملخصات اليومية والإعدادات الحالية بالنسخة الاحتياطية المختارة (سيتم الاحتفاظ بمفاتيح API ووصولك إلى OMADometer AI).</string>
     <string name="backup_restore_action">استعادة</string>
     <string name="backup_restore_success_title">تمت الاستعادة بنجاح</string>
     <string name="backup_restore_success_body">تمت استعادة بياناتك وإعداداتك من النسخة الاحتياطية.</string>
@@ -970,5 +973,5 @@
 
     <string name="help_topic12_title">12. النسخ الاحتياطي والاستعادة</string>
     <string name="help_topic12_summary">نسخ احتياطية تلقائية يومية/أسبوعية بصيغة .omadometer، وتدوير 7 ملفات، واستعادة كاملة.</string>
-    <string name="help_topic12_body">احمِ جميع بيانات OMADometer المحلية تحت الإعدادات \u2190 النسخ الاحتياطي والاستعادة:\n\n\u2022 ما الذي يتم نسخه احتياطيًا: تنشئ كل نسخة احتياطية أرشيف .omadometer بطابع زمني يحتوي على وجباتك وصور الوجبات والأنشطة وتسجيلات الوزن والأطعمة المحفوظة والملخصات اليومية (مع أسئلة وأجوبة المتابعة) ولقطات الأيام السابقة والتفضيلات (بما في ذلك جدول النسخ الاحتياطي). يتم استبعاد مفاتيح BYOK API المشفرة واسم المستخدم/كلمة المرور لـ OMADometer AI ومسار المجلد المحلي على الجهاز عمدًا للأمان وسهولة النقل.\n\u2022 النسخ الاحتياطي التلقائي (يومي / أسبوعي): فعّل يومي أو أسبوعي، واختر أي مجلد وجهة على جهازك (يحفظ OMADometer النسخ الاحتياطية داخل مجلد \"OMADometer Backup\" هناك لتبقى حتى بعد إلغاء تثبيت التطبيق)، وحدد وقتًا. ينشئ OMADometer ملفات auto-YYYY-MM-DD_HH-mm-ss.omadometer، ويحتفظ بأحدث 7 نسخ احتياطية تلقائية (ويزيل الأقدم)، ويشغّل تلقائيًا أي نسخة احتياطية فائتة عند التشغيل إذا كان هاتفك مغلقًا في الوقت المجدول.\n\u2022 النسخ الاحتياطي اليدوي: اضغط على نسخ احتياطي الآن لحفظ ملف manual-YYYY-MM-DD_HH-mm-ss.omadometer منفصل في أي مكان عبر منتقي ملفات Android (يبدأ من مجلد OMADometer Backup إذا كان مهيأً، أو احفظ إلى Google Drive / موقع آخر). لا تُحذف النسخ الاحتياطية اليدوية أبدًا ضمن تدوير الـ 7 ملفات التلقائي.\n\u2022 الاستعادة: اضغط على الاستعادة من نسخة احتياطية، واختر أي ملف نسخ احتياطي .omadometer، وتحقق من اسم الملف في مربع التأكيد، وأكّد. يتحقق OMADometer من الأرشيف أولًا، ويستعيد بياناتك ويعيد جدولة تذكيراتك، ويعرض نافذة تأكيد منبثقة بمجرد اكتمال الاستعادة.</string>
+    <string name="help_topic12_body">احمِ جميع بيانات OMADometer المحلية تحت الإعدادات \u2190 النسخ الاحتياطي والاستعادة:\n\n\u2022 ما الذي يتم نسخه احتياطيًا: تنشئ كل نسخة احتياطية أرشيف .omadometer بطابع زمني يحتوي على وجباتك وصور الوجبات والأنشطة وتسجيلات الوزن والأطعمة المحفوظة والملخصات اليومية (مع أسئلة وأجوبة المتابعة) ولقطات الأيام السابقة والتفضيلات (بما في ذلك جدول النسخ الاحتياطي). يتم استبعاد مفاتيح BYOK API المشفرة ووصولك إلى OMADometer AI ومسار المجلد المحلي على الجهاز عمدًا للأمان وسهولة النقل.\n\u2022 النسخ الاحتياطي التلقائي (يومي / أسبوعي): فعّل يومي أو أسبوعي، واختر أي مجلد وجهة على جهازك (يحفظ OMADometer النسخ الاحتياطية داخل مجلد \"OMADometer Backup\" هناك لتبقى حتى بعد إلغاء تثبيت التطبيق)، وحدد وقتًا. ينشئ OMADometer ملفات auto-YYYY-MM-DD_HH-mm-ss.omadometer، ويحتفظ بأحدث 7 نسخ احتياطية تلقائية (ويزيل الأقدم)، ويشغّل تلقائيًا أي نسخة احتياطية فائتة عند التشغيل إذا كان هاتفك مغلقًا في الوقت المجدول.\n\u2022 النسخ الاحتياطي اليدوي: اضغط على نسخ احتياطي الآن لحفظ ملف manual-YYYY-MM-DD_HH-mm-ss.omadometer منفصل في أي مكان عبر منتقي ملفات Android (يبدأ من مجلد OMADometer Backup إذا كان مهيأً، أو احفظ إلى Google Drive / موقع آخر). لا تُحذف النسخ الاحتياطية اليدوية أبدًا ضمن تدوير الـ 7 ملفات التلقائي.\n\u2022 الاستعادة: اضغط على الاستعادة من نسخة احتياطية، واختر أي ملف نسخ احتياطي .omadometer، وتحقق من اسم الملف في مربع التأكيد، وأكّد. يتحقق OMADometer من الأرشيف أولًا، ويستعيد بياناتك ويعيد جدولة تذكيراتك، ويعرض نافذة تأكيد منبثقة بمجرد اكتمال الاستعادة.</string>
 </resources>

@@ -164,10 +164,10 @@
     <string name="error_future_time_select">Impossible de sélectionner une heure dans le futur.</string>
 
     <!-- Home / Today Screen -->
-    <string name="home_setup_ai_prompt">Connectez-vous ou ajoutez une clé API d\'IA dans les Paramètres pour scanner des repas.</string>
+    <string name="home_setup_ai_prompt">Configurez OMADometer AI ou ajoutez une clé API dans les Paramètres pour scanner des repas.</string>
     <string name="home_action_setup">Configurer</string>
     <string name="home_builtin_issue_prefix">OMADometer AI : %s</string>
-    <string name="home_check_account_settings">Vérifiez votre compte dans les Paramètres.</string>
+    <string name="home_check_account_settings">Vérifiez vos paramètres OMADometer AI.</string>
     <string name="home_action_fix">Corriger</string>
     <string name="home_key_issue_format">%1$s : %2$s</string>
     <string name="home_check_key_settings">Vérifiez la clé API dans les Paramètres.</string>
@@ -233,7 +233,7 @@
     <string name="profile_field_height">Taille</string>
     <string name="profile_field_dob">Date de naissance</string>
     <string name="profile_field_sex">Sexe</string>
-    <string name="auto_targets_no_key">Aucun compte OMADometer ni clé API active configuré. Connectez-vous ou ajoutez une clé dans les Paramètres pour calculer des objectifs automatiques.</string>
+    <string name="auto_targets_no_key">OMADometer AI ou une clé API ne sont pas configurés. Configurez OMADometer AI ou ajoutez une clé dans les Paramètres pour calculer des objectifs automatiques.</string>
     <string name="auto_targets_failed">Échec du calcul des objectifs nutritionnels automatiques.</string>
 
     <!-- Weight Loss Screen -->
@@ -346,7 +346,7 @@
     <string name="batch_get_foods_mixed">Obtenir les aliments (IA pour les nouveaux + %d enregistrés)</string>
     <string name="batch_get_foods">Obtenir les aliments et ratios</string>
     <string name="batch_target_date">Date cible : %s</string>
-    <string name="batch_no_ai_warning">Connectez-vous ou ajoutez une clé API d\'IA dans les Paramètres avant d\'analyser de nouveaux aliments.</string>
+    <string name="batch_no_ai_warning">Configurez OMADometer AI ou ajoutez une clé API dans les Paramètres avant d\'analyser de nouveaux aliments.</string>
     <string name="batch_intro_title">Choisissez des aliments enregistrés ou saisissez-en de nouveaux</string>
     <string name="batch_new_foods_label">Nouveaux aliments (interrogera l\'IA) :</string>
     <string name="batch_new_foods_field_label">Nouveaux aliments non enregistrés (facultatif si vous utilisez les enregistrés)</string>
@@ -398,9 +398,9 @@
     <string name="meal_error_no_photo">Aucune photo de repas n\'a été sélectionnée.</string>
     <string name="meal_error_read_photo">Impossible de lire la photo : %s</string>
     <string name="meal_error_unknown">erreur inconnue</string>
-    <string name="meal_error_no_ai_retry">Aucun compte OMADometer ni clé API active configuré. Connectez-vous ou ajoutez une clé dans les Paramètres, puis appuyez sur Réessayer.</string>
-    <string name="meal_error_no_ai">Aucun compte OMADometer ni clé API active configuré. Connectez-vous ou ajoutez une clé dans les Paramètres.</string>
-    <string name="meal_error_no_ai_short">Aucun compte OMADometer ni clé API active. Connectez-vous ou ajoutez une clé dans les Paramètres.</string>
+    <string name="meal_error_no_ai_retry">OMADometer AI ou une clé API ne sont pas configurés. Configurez OMADometer AI ou ajoutez une clé dans les Paramètres, puis appuyez sur Réessayer.</string>
+    <string name="meal_error_no_ai">OMADometer AI ou une clé API ne sont pas configurés. Configurez OMADometer AI ou ajoutez une clé dans les Paramètres.</string>
+    <string name="meal_error_no_ai_short">OMADometer AI ou une clé API ne sont pas configurés. Configurez OMADometer AI ou ajoutez une clé dans les Paramètres.</string>
     <string name="meal_error_analyze_photo">Échec de l\'analyse de la photo.</string>
     <string name="meal_error_no_foods_selected">Aucun aliment sélectionné ou saisi.</string>
     <string name="meal_error_analyze_foods">Échec de l\'analyse des aliments.</string>
@@ -468,7 +468,7 @@
     <string name="saved_chart_unit_required">Veuillez saisir un nom d\'unité.</string>
     <string name="saved_chart_amount_invalid">Veuillez saisir une quantité exacte supérieure à 0.</string>
     <string name="saved_chart_duplicate_name">Un aliment enregistré portant ce nom existe déjà.</string>
-    <string name="saved_chart_ai_required_to_translate">Ajouter ou renommer des aliments dans cette langue les traduit en anglais via l\'IA. Veuillez d\'abord vous connecter ou ajouter une clé API.</string>
+    <string name="saved_chart_ai_required_to_translate">Ajouter ou renommer des aliments dans cette langue les traduit en anglais via l\'IA. Configurez d\'abord OMADometer AI ou ajoutez une clé API dans les Paramètres.</string>
     <string name="saved_chart_translate_failed">Impossible de traduire le nom ou l\'unité de l\'aliment. Veuillez réessayer.</string>
     <string name="saved_chart_translate_note_builtin">Enregistrer un aliment nouveau ou renommé traduit son nom et son unité en anglais en utilisant 1 requête de votre limite quotidienne d\'usage équitable.</string>
     <string name="saved_chart_translate_note_byok">Enregistrer un aliment nouveau ou renommé traduit son nom et son unité en anglais en utilisant 1 requête avec votre clé API active.</string>
@@ -662,7 +662,7 @@
     <string name="lang_switch_translating_single">Traduction en %s...</string>
     <string name="lang_switch_translating_batch">Traduction en %1$s (lot %2$d sur %3$d)...</string>
     <string name="lang_switch_blocked_title">IA requise pour changer de langue</string>
-    <string name="lang_switch_blocked_body">Vous avez %1$s qui doivent être traduits avant de passer en %2$s. Connectez-vous à Internet et connectez-vous à OMADometer AI ou ajoutez d\'abord une clé API dans les Paramètres.</string>
+    <string name="lang_switch_blocked_body">Vous avez %1$s qui doivent être traduits avant de passer en %2$s. Connectez-vous à Internet et configurez d\'abord OMADometer AI ou ajoutez une clé API dans les Paramètres.</string>
     <string name="lang_switch_error_title">Impossible de traduire les aliments enregistrés</string>
     <string name="lang_switch_error_fallback">Échec de la traduction des aliments enregistrés.</string>
 
@@ -791,7 +791,7 @@
     <string name="help_topic1_summary">Utilisez OMADometer AI (propulsé par Google Gemini) avec un compte OMADometer, ou ajoutez votre propre clé Gemini, Claude ou ChatGPT.</string>
     <string name="help_topic1_body">OMADometer prend en charge OMADometer AI (propulsé par Google Gemini via un compte OMADometer) et l\'option Apporter votre propre clé (BYOK) dans Paramètres \u2192 IA et clés API.\n\n\u2022 OMADometer AI (Google Gemini) : Choisissez OMADometer AI et connectez-vous avec votre compte OMADometer pour analyser les repas, les saisies texte, générer des Résumés quotidiens, calculer des Objectifs automatiques et traduire les Aliments enregistrés avec Google Gemini et votre quota quotidien d\'usage équitable sans configurer de clé API.\n\u2022 Apporter votre propre clé (BYOK) : Choisissez BYOK pour utiliser votre propre clé API Google Gemini, Anthropic Claude ou OpenAI (ChatGPT). Appuyez sur + Ajouter une nouvelle clé, sélectionnez votre fournisseur, ajoutez éventuellement un surnom (ex. \"Niveau gratuit\") et collez votre clé. Appuyez sur une clé enregistrée pour l\'activer ; l\'application vérifie automatiquement si elle est valide, limitée ou invalide.\n\u2022 Sécurité sur l\'appareil : Vos clés API enregistrées comme le mot de passe de votre compte OMADometer sont chiffrés localement sur votre téléphone.</string>
     <string name="help_topic1_summary_play">Abonnez-vous à OMADometer AI (propulsé par Google Gemini) via Google Play, ou ajoutez votre propre clé Gemini, Claude ou ChatGPT.</string>
-    <string name="help_topic1_body_play">OMADometer prend en charge OMADometer AI (propulsé par Google Gemini via un abonnement Google Play) et l\'option Apporter votre propre clé (BYOK) dans Paramètres \u2192 IA et clés API. Aucun compte ni connexion n\'est requis.\n\n\u2022 OMADometer AI (Google Gemini) : Choisissez OMADometer AI et abonnez-vous via Google Play (Mensuel ou Annuel) pour analyser les repas, les saisies texte, générer des Résumés quotidiens, calculer des Objectifs automatiques et traduire les Aliments enregistrés avec un quota quotidien d\'usage équitable et sans configurer de clé API.\n\u2022 Apporter votre propre clé (BYOK) : Choisissez BYOK pour utiliser gratuitement votre propre clé API Google Gemini, Anthropic Claude ou OpenAI (ChatGPT). Appuyez sur + Ajouter une nouvelle clé, sélectionnez votre fournisseur, ajoutez éventuellement un surnom (ex. \"Niveau gratuit\") et collez votre clé. Appuyez sur une clé enregistrée pour l\'activer ; l\'application vérifie automatiquement si elle est valide, limitée ou invalide.\n\u2022 Sécurité sur l\'appareil : Vos clés API enregistrées sont chiffrées localement sur votre téléphone.</string>
+    <string name="help_topic1_body_play">OMADometer prend en charge OMADometer AI (propulsé par Google Gemini via un abonnement Google Play) et l\'option Apporter votre propre clé (BYOK) dans Paramètres \u2192 IA et clés API. Aucun compte ni connexion n\'est requis.\n\n\u2022 OMADometer AI (Google Gemini) : Choisissez OMADometer AI et abonnez-vous via Google Play pour analyser les repas, les saisies texte, générer des Résumés quotidiens, calculer des Objectifs automatiques et traduire les Aliments enregistrés avec un quota quotidien d\'usage équitable et sans configurer de clé API.\n\u2022 Apporter votre propre clé (BYOK) : Choisissez BYOK pour utiliser gratuitement votre propre clé API Google Gemini, Anthropic Claude ou OpenAI (ChatGPT). Appuyez sur + Ajouter une nouvelle clé, sélectionnez votre fournisseur, ajoutez éventuellement un surnom (ex. \"Niveau gratuit\") et collez votre clé. Appuyez sur une clé enregistrée pour l\'activer ; l\'application vérifie automatiquement si elle est valide, limitée ou invalide.\n\u2022 Sécurité sur l\'appareil : Vos clés API enregistrées sont chiffrées localement sur votre téléphone.</string>
 
     <!-- Play Billing Subscription UI -->
     <string name="play_sub_summary_active">Actif</string>
@@ -803,7 +803,7 @@
     <string name="play_sub_price_yearly">%s / an</string>
     <string name="play_sub_free_trial_days">Essai gratuit de %d jours</string>
     <string name="play_sub_free_trial_generic">Essai gratuit inclus</string>
-    <string name="play_sub_intro">Débloquez l\'analyse des repas par photo, les Résumés quotidiens, les Objectifs automatiques et la traduction des aliments avec Google Gemini sans configurer de clé API.</string>
+    <string name="play_sub_intro">Débloquez l\'analyse des repas par photo, les Résumés quotidiens, les Objectifs automatiques et la traduction des aliments sans configurer de clé API.</string>
     <string name="play_sub_action_subscribe">S\'abonner</string>
     <string name="play_sub_action_start_trial">Démarrer l\'essai gratuit</string>
     <string name="play_sub_action_restore">Restaurer l\'achat</string>
@@ -811,7 +811,7 @@
     <string name="play_sub_action_refresh">Vérifier le statut</string>
     <string name="play_sub_action_retry">Réessayer</string>
     <string name="play_sub_loading_plans">Chargement des offres depuis Google Play...</string>
-    <string name="play_sub_plans_unavailable">Les offres d\'abonnement sont actuellement indisponibles. Assurez-vous que Google Play est connecté et réessayez.</string>
+    <string name="play_sub_plans_unavailable">Impossible de charger les offres d\'abonnement pour le moment. Vérifiez votre connexion Internet et réessayez.</string>
     <string name="play_sub_pending_notice">Votre achat est en attente de confirmation par Google Play. L\'accès sera débloqué automatiquement une fois confirmé.</string>
     <string name="play_sub_renewal_disclosure">Les abonnements se renouvellent automatiquement via Google Play sauf résiliation au moins 24 heures avant la fin de la période en cours. Gérez ou annulez à tout moment dans Google Play.</string>
     <string name="play_sub_verifying">Vérification de l\'abonnement...</string>
@@ -857,6 +857,9 @@
     <string name="help_topic10_title">10. Affichage, langues, confidentialité, retours et mises à jour</string>
     <string name="help_topic10_summary">Personnalisez les langues, thèmes, formats, cartes du tableau de bord, retours et mises à jour.</string>
     <string name="help_topic10_body">\u2022 Langue et aliments enregistrés : Sous Paramètres \u2192 Apparence et affichage \u2192 Langue, choisissez Par défaut du système ou l\'une des 12 langues prises en charge (y compris une mise en page RTL complète pour l\'hébreu et l\'arabe). Passer à une nouvelle langue traduit automatiquement vos Aliments enregistrés via votre fournisseur d\'IA actif afin que les nouvelles recherches correspondent parfaitement, tandis que les repas et activités déjà enregistrés restent dans leur langue d\'origine.\n\u2022 Personnaliser l\'affichage et la Barre de navigation : Choisissez le thème Système / Clair / Sombre, les unités Métrique / Impérial / Système, l\'horloge 12 ou 24 heures, le format de date (Système, JJ/MM/AAAA ou MM/JJ/AAAA), le premier jour de la semaine (Système, Dimanche, Lundi ou Samedi), activez ou désactivez les cartes affichées sur Accueil et dans les vues jour du Calendrier (calories, dépense de base, activité, déficit quotidien, macros, poids, programme de jeûne et Résumé quotidien), et masquez les onglets Aujourd\'hui et/ou Poids dans la Barre de navigation (lorsque Poids est masqué, appuyez sur la carte Poids sur Accueil pour l\'ouvrir).\n\u2022 Widgets de l\'écran d\'accueil : Ajoutez l\'un des 5 widgets OMADometer à l\'écran d\'accueil de votre téléphone : Résumé nutritionnel (3\u00D72\u20134\u00D72), Calories et déficit (2\u00D71\u20134\u00D71), Minuteur de jeûne (2\u00D71), Calories et jeûne (4\u00D71) ou Poids et objectif (2\u00D71\u20134\u00D71). Tous les widgets suivent automatiquement le thème Clair/Sombre et la langue active de l\'application.\n\u2022 Confidentialité locale : Tous les journaux de repas, photos, poids, Aliments enregistrés, Résumés quotidiens générés et identifiants chiffrés restent localement sur votre appareil. Aucune base de données cloud de nutrition ou de poids n\'est utilisée.\n\u2022 Rapports de bugs et suggestions : Ouvrez Paramètres \u2192 Signaler un bug / Suggérer une fonctionnalité (sous Aide) pour envoyer des retours directement depuis l\'application, avec jusqu\'à 3 captures d\'écran facultatives, un contact facultatif et des diagnostics de l\'appareil avec votre accord.\n\u2022 Mises à jour : Utilisez Rechercher des mises à jour dans les Paramètres (ou la vérification automatique au démarrage de l\'application) pour consulter les notes de version intégrées, parcourir Voir les versions précédentes lorsque vous êtes à jour et télécharger/installer de nouvelles versions directement depuis GitHub.</string>
+    <string name="help_topic10_title_play">10. Affichage, langues, confidentialité et retours</string>
+    <string name="help_topic10_summary_play">Personnalisez les langues, thèmes, formats, cartes du tableau de bord et retours.</string>
+    <string name="help_topic10_body_play">\u2022 Langue et aliments enregistrés : Sous Paramètres \u2192 Apparence et affichage \u2192 Langue, choisissez Par défaut du système ou l\'une des 12 langues prises en charge (y compris une mise en page RTL complète pour l\'hébreu et l\'arabe). Passer à une nouvelle langue traduit automatiquement vos Aliments enregistrés via votre fournisseur d\'IA actif afin que les nouvelles recherches correspondent parfaitement, tandis que les repas et activités déjà enregistrés restent dans leur langue d\'origine.\n\u2022 Personnaliser l\'affichage et la Barre de navigation : Choisissez le thème Système / Clair / Sombre, les unités Métrique / Impérial / Système, l\'horloge 12 ou 24 heures, le format de date (Système, JJ/MM/AAAA ou MM/JJ/AAAA), le premier jour de la semaine (Système, Dimanche, Lundi ou Samedi), activez ou désactivez les cartes affichées sur Accueil et dans les vues jour du Calendrier (calories, dépense de base, activité, déficit quotidien, macros, poids, programme de jeûne et Résumé quotidien), et masquez les onglets Aujourd\'hui et/ou Poids dans la Barre de navigation (lorsque Poids est masqué, appuyez sur la carte Poids sur Accueil pour l\'ouvrir).\n\u2022 Widgets de l\'écran d\'accueil : Ajoutez l\'un des 5 widgets OMADometer à l\'écran d\'accueil de votre téléphone : Résumé nutritionnel (3\u00D72\u20134\u00D72), Calories et déficit (2\u00D71\u20134\u00D71), Minuteur de jeûne (2\u00D71), Calories et jeûne (4\u00D71) ou Poids et objectif (2\u00D71\u20134\u00D71). Tous les widgets suivent automatiquement le thème Clair/Sombre et la langue active de l\'application.\n\u2022 Confidentialité locale : Tous les journaux de repas, photos, poids, Aliments enregistrés, Résumés quotidiens générés et clés API chiffrées restent localement sur votre appareil. Aucune base de données cloud de nutrition ou de poids n\'est utilisée.\n\u2022 Rapports de bugs et suggestions : Ouvrez Paramètres \u2192 Signaler un bug / Suggérer une fonctionnalité (sous Aide) pour envoyer des retours directement depuis l\'application, avec jusqu\'à 3 captures d\'écran facultatives, un contact facultatif et des diagnostics de l\'appareil avec votre accord.</string>
 
     <!-- Rappel de résumé quotidien et rapport de coaching IA -->
     <string name="notif_daily_summary_title">Résumé quotidien prêt</string>
@@ -923,14 +926,14 @@
     <string name="backup_next_auto_label">Prochaine sauvegarde prévue</string>
     <string name="backup_never">Jamais</string>
     <string name="backup_manual_section">Sauvegarde manuelle</string>
-    <string name="backup_manual_desc">Les sauvegardes incluent tous les repas, photos, activités, pesées, Aliments enregistrés, Résumés quotidiens, instantanés des jours passés et paramètres, à l\'exclusion des clés API chiffrées et de votre identifiant OMADometer AI.</string>
+    <string name="backup_manual_desc">Les sauvegardes incluent tous les repas, photos, activités, pesées, Aliments enregistrés, Résumés quotidiens, instantanés des jours passés et paramètres, à l\'exclusion des clés API chiffrées et de votre accès à OMADometer AI.</string>
     <string name="backup_now_btn">Sauvegarder maintenant</string>
     <string name="backup_restore_section">Restaurer</string>
     <string name="backup_restore_desc">Choisissez un fichier de sauvegarde OMADometer (.omadometer) pour restaurer vos repas, photos, activités, pesées, Aliments enregistrés, Résumés quotidiens et paramètres.</string>
     <string name="backup_restore_btn">Restaurer depuis une sauvegarde</string>
     <string name="backup_manual_success">Sauvegarde enregistrée : %s</string>
     <string name="backup_restore_confirm_title">Restaurer depuis une sauvegarde ?</string>
-    <string name="backup_restore_confirm_body">La restauration remplacera vos repas, photos, activités, pesées, Aliments enregistrés, Résumés quotidiens et paramètres actuels par la sauvegarde sélectionnée (vos clés API et votre connexion OMADometer AI seront conservées).</string>
+    <string name="backup_restore_confirm_body">La restauration remplacera vos repas, photos, activités, pesées, Aliments enregistrés, Résumés quotidiens et paramètres actuels par la sauvegarde sélectionnée (vos clés API et votre accès à OMADometer AI seront conservés).</string>
     <string name="backup_restore_action">Restaurer</string>
     <string name="backup_restore_success_title">Restauration réussie</string>
     <string name="backup_restore_success_body">Vos données et paramètres ont été restaurés depuis la sauvegarde.</string>
@@ -944,5 +947,5 @@
 
     <string name="help_topic12_title">12. Sauvegarde et restauration</string>
     <string name="help_topic12_summary">Sauvegardes automatiques quotidiennes/hebdomadaires en .omadometer, rotation sur 7 fichiers et restauration complète.</string>
-    <string name="help_topic12_body">Protégez toutes vos données locales OMADometer dans Paramètres \u2192 Sauvegarde et restauration :\n\n\u2022 Ce qui est sauvegardé : Chaque sauvegarde crée une archive .omadometer horodatée contenant vos repas, photos de repas, activités, pesées, Aliments enregistrés, Résumés quotidiens (avec questions-réponses de suivi), instantanés des jours passés et préférences (y compris votre planification de sauvegarde). Les clés API BYOK chiffrées, votre identifiant/mot de passe OMADometer AI et le chemin du dossier local sur l\'appareil sont volontairement exclus pour des raisons de sécurité et de portabilité.\n\u2022 Sauvegarde automatique (Quotidienne / Hebdomadaire) : Activez Quotidienne ou Hebdomadaire, choisissez n\'importe quel dossier de destination sur votre appareil (OMADometer stocke les sauvegardes dans un dossier \"OMADometer Backup\" afin qu\'elles soient conservées après désinstallation de l\'application) et choisissez une heure. OMADometer crée des fichiers auto-YYYY-MM-DD_HH-mm-ss.omadometer, conserve les 7 sauvegardes automatiques les plus récentes (en supprimant la plus ancienne) et exécute automatiquement une sauvegarde manquée au démarrage si votre téléphone était éteint à l\'heure prévue.\n\u2022 Sauvegarde manuelle : Appuyez sur Sauvegarder maintenant pour enregistrer un fichier distinct manual-YYYY-MM-DD_HH-mm-ss.omadometer n\'importe où via le sélecteur de fichiers Android (en démarrant dans votre dossier OMADometer Backup s\'il est configuré, ou enregistrez sur Google Drive / un autre emplacement). Les sauvegardes manuelles ne sont jamais supprimées par la rotation automatique sur 7 fichiers.\n\u2022 Restauration : Appuyez sur Restaurer depuis une sauvegarde, choisissez un fichier de sauvegarde .omadometer, vérifiez le nom du fichier dans la boîte de dialogue de confirmation et confirmez. OMADometer valide d\'abord l\'archive, restaure vos données et replanifie vos rappels et affiche une fenêtre de confirmation une fois la restauration terminée.</string>
+    <string name="help_topic12_body">Protégez toutes vos données locales OMADometer dans Paramètres \u2192 Sauvegarde et restauration :\n\n\u2022 Ce qui est sauvegardé : Chaque sauvegarde crée une archive .omadometer horodatée contenant vos repas, photos de repas, activités, pesées, Aliments enregistrés, Résumés quotidiens (avec questions-réponses de suivi), instantanés des jours passés et préférences (y compris votre planification de sauvegarde). Les clés API BYOK chiffrées, votre accès à OMADometer AI et le chemin du dossier local sur l\'appareil sont volontairement exclus pour des raisons de sécurité et de portabilité.\n\u2022 Sauvegarde automatique (Quotidienne / Hebdomadaire) : Activez Quotidienne ou Hebdomadaire, choisissez n\'importe quel dossier de destination sur votre appareil (OMADometer stocke les sauvegardes dans un dossier \"OMADometer Backup\" afin qu\'elles soient conservées après désinstallation de l\'application) et choisissez une heure. OMADometer crée des fichiers auto-YYYY-MM-DD_HH-mm-ss.omadometer, conserve les 7 sauvegardes automatiques les plus récentes (en supprimant la plus ancienne) et exécute automatiquement une sauvegarde manquée au démarrage si votre téléphone était éteint à l\'heure prévue.\n\u2022 Sauvegarde manuelle : Appuyez sur Sauvegarder maintenant pour enregistrer un fichier distinct manual-YYYY-MM-DD_HH-mm-ss.omadometer n\'importe où via le sélecteur de fichiers Android (en démarrant dans votre dossier OMADometer Backup s\'il est configuré, ou enregistrez sur Google Drive / un autre emplacement). Les sauvegardes manuelles ne sont jamais supprimées par la rotation automatique sur 7 fichiers.\n\u2022 Restauration : Appuyez sur Restaurer depuis une sauvegarde, choisissez un fichier de sauvegarde .omadometer, vérifiez le nom du fichier dans la boîte de dialogue de confirmation et confirmez. OMADometer valide d\'abord l\'archive, restaure vos données et replanifie vos rappels et affiche une fenêtre de confirmation une fois la restauration terminée.</string>
 </resources>
