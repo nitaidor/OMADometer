@@ -72,6 +72,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -455,6 +456,7 @@ fun SchedulesSettingsScreen(
                                             verticalArrangement = Arrangement.spacedBy(2.dp)
                                         ) {
                                             Row(
+                                                modifier = Modifier.fillMaxWidth(),
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                                             ) {
@@ -468,16 +470,20 @@ fun SchedulesSettingsScreen(
                                                     text = title,
                                                     style = MaterialTheme.typography.titleSmall,
                                                     fontWeight = FontWeight.SemiBold,
-                                                    color = MaterialTheme.colorScheme.onSurface
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                Text(
+                                                    text = "$startLabel \u2013 $closeLabel",
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                    maxLines = 1,
+                                                    softWrap = false
                                                 )
                                             }
-                                            Text(
-                                                text = "$startLabel \u2013 $closeLabel",
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.padding(start = 26.dp)
-                                            )
                                             if (reminderParts.isNotEmpty()) {
                                                 Text(
                                                     text = reminderParts.joinToString(" \u00B7 "),
@@ -487,6 +493,7 @@ fun SchedulesSettingsScreen(
                                                 )
                                             }
                                         }
+                                        Spacer(modifier = Modifier.width(6.dp))
                                         Icon(
                                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                                             contentDescription = null,
@@ -920,7 +927,7 @@ private fun ReminderToggleWithChips(
                                 label = {
                                     AutoFitSingleLineText(
                                         text = stringResource(R.string.settings_lead_minutes_chip, lead),
-                                        style = MaterialTheme.typography.labelLarge,
+                                        style = MaterialTheme.typography.labelMedium,
                                         color = LocalContentColor.current,
                                         modifier = Modifier.fillMaxWidth(),
                                         textAlign = TextAlign.Center
