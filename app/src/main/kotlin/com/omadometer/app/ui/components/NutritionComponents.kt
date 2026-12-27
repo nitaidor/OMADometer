@@ -91,8 +91,6 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.isSpecified
-import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.omadometer.app.R
 import com.omadometer.app.data.local.ActivityEntity
@@ -1417,35 +1415,6 @@ fun OmadDatePickerDialog(
             }
         }
     }
-}
-
-@Composable
-fun AutoFitSingleLineText(
-    text: String,
-    modifier: Modifier = Modifier,
-    style: TextStyle = MaterialTheme.typography.bodyMedium,
-    fontWeight: FontWeight? = null,
-    color: Color = Color.Unspecified,
-    minScale: Float = 0.60f
-) {
-    var scale by remember(text) { mutableFloatStateOf(1f) }
-    val baseSize = if (style.fontSize.isSpecified) style.fontSize else 14.sp
-    Text(
-        text = text,
-        modifier = modifier.fillMaxWidth(),
-        style = style,
-        fontWeight = fontWeight,
-        color = color,
-        maxLines = 1,
-        softWrap = false,
-        overflow = TextOverflow.Ellipsis,
-        fontSize = baseSize * scale,
-        onTextLayout = { result ->
-            if ((result.didOverflowWidth || result.hasVisualOverflow) && scale > minScale) {
-                scale = (scale * 0.92f).coerceAtLeast(minScale)
-            }
-        }
-    )
 }
 
 @Composable

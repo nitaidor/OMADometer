@@ -292,7 +292,8 @@ fun BackupSettingsScreen(
                             text = fileName,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                     Text(stringResource(R.string.backup_restore_confirm_body))

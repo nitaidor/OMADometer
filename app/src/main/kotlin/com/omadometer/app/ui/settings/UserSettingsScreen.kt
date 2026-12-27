@@ -51,6 +51,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -115,7 +116,7 @@ import java.time.LocalDate
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-private val LEAD_MINUTE_OPTIONS = listOf(5, 10, 15, 30, 60)
+private val LEAD_MINUTE_OPTIONS = listOf(5, 10, 15, 30, 45, 60)
 
 private enum class MacroInputMode {
     GRAMS,
@@ -1981,7 +1982,6 @@ private fun ScheduleTimeRow(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ReminderToggleWithChips(
     title: String,
@@ -2004,16 +2004,29 @@ private fun ReminderToggleWithChips(
             Switch(checked = checked, onCheckedChange = onCheckedChange)
         }
         if (checked) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                LEAD_MINUTE_OPTIONS.forEach { lead ->
-                    FilterChip(
-                        selected = lead in selectedLeads,
-                        onClick = { onToggleLead(lead) },
-                        label = { Text(stringResource(R.string.settings_lead_minutes_chip, lead)) }
-                    )
+            Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                LEAD_MINUTE_OPTIONS.chunked(3).forEach { rowLeads ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        rowLeads.forEach { lead ->
+                            FilterChip(
+                                selected = lead in selectedLeads,
+                                onClick = { onToggleLead(lead) },
+                                modifier = Modifier.weight(1f),
+                                label = {
+                                    AutoFitSingleLineText(
+                                        text = stringResource(R.string.settings_lead_minutes_chip, lead),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = LocalContentColor.current,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }
