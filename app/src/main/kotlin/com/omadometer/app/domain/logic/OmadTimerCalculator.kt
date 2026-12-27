@@ -137,23 +137,17 @@ object OmadTimerCalculator {
             }
 
             OmadMode.EATING_WINDOW -> {
-                val startMin = config.startMinutesOfDay.coerceIn(0, 1439)
-                val endMin = (config.endMinutesOfDay ?: ((startMin + 120) % 1440)).coerceIn(0, 1439)
-                val startTime = minutesToLocalTime(startMin)
-                val endTime = minutesToLocalTime(endMin)
-                val startLabel = DateTimeFormatters.formatTime(startTime, timeFormat, isSystem24Hour, locale)
-                val endLabel = DateTimeFormatters.formatTime(endTime, timeFormat, isSystem24Hour, locale)
-                val subtitle = String.format(locale, strings.eatingWindowPattern, startLabel, endLabel)
+                val windows = config.resolvedEatingWindows()
+                val activeWindow = windows.firstOrNull { it.containsMinute(currentMinutes) }
 
-                val overnight = endMin < startMin
-                val isOpen = if (!overnight) {
-                    currentMinutes in startMin until endMin
-                } else {
-                    currentMinutes >= startMin || currentMinutes < endMin
-                }
+                if (activeWindow != null) {
+                    val startTime = minutesToLocalTime(activeWindow.startMinutesOfDay)
+                    val endTime = minutesToLocalTime(activeWindow.endMinutesOfDay)
+                    val startLabel = DateTimeFormatters.formatTime(startTime, timeFormat, isSystem24Hour, locale)
+                    val endLabel = DateTimeFormatters.formatTime(endTime, timeFormat, isSystem24Hour, locale)
+                    val subtitle = String.format(locale, strings.eatingWindowPattern, startLabel, endLabel)
 
-                if (isOpen) {
-                    val closeTarget = if (!overnight || currentMinutes < endMin) {
+                    val closeTarget = if (!activeWindow.isOvernight || currentMinutes < activeWindow.endMinutesOfDay) {
                         now.toLocalDate().atTime(endTime)
                     } else {
                         now.toLocalDate().plusDays(1).atTime(endTime)
@@ -170,8 +164,20 @@ object OmadTimerCalculator {
                         scheduleSubtitle = subtitle
                     )
                 } else {
-                    val todayStart = now.toLocalDate().atTime(startTime)
-                    val nextOpen = if (now.isBefore(todayStart)) todayStart else todayStart.plusDays(1)
+                    val nextCandidate = windows.map { w ->
+                        val wStartTime = minutesToLocalTime(w.startMinutesOfDay)
+                        val todayStart = now.toLocalDate().atTime(wStartTime)
+                        val nextOpen = if (now.isBefore(todayStart)) todayStart else todayStart.plusDays(1)
+                        w to nextOpen
+                    }.minBy { it.second }
+
+                    val nextWindow = nextCandidate.first
+                    val nextOpen = nextCandidate.second
+                    val startTime = minutesToLocalTime(nextWindow.startMinutesOfDay)
+                    val endTime = minutesToLocalTime(nextWindow.endMinutesOfDay)
+                    val startLabel = DateTimeFormatters.formatTime(startTime, timeFormat, isSystem24Hour, locale)
+                    val endLabel = DateTimeFormatters.formatTime(endTime, timeFormat, isSystem24Hour, locale)
+                    val subtitle = String.format(locale, strings.eatingWindowPattern, startLabel, endLabel)
                     val remaining = Duration.between(now, nextOpen).coerceAtLeast(Duration.ZERO)
                     OmadTimerStatus(
                         phase = OmadPhase.FASTING,

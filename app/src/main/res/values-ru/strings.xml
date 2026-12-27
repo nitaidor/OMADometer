@@ -322,6 +322,7 @@
     <string name="timeline_fasting_off">График голодания: выкл.</string>
     <string name="timeline_omad_meal_at">Приём пищи OMAD: %s</string>
     <string name="timeline_eating_window_at">Окно питания: %1$s \u2013 %2$s</string>
+    <string name="timeline_eating_windows_at">Окна питания: %s</string>
     <string name="timeline_band_eating_window">Окно питания</string>
     <string name="timeline_band_omad">OMAD</string>
 
@@ -598,6 +599,13 @@
     <string name="settings_notify_before_meal">Напомнить до еды</string>
     <string name="settings_window_starts">Начало окна</string>
     <string name="settings_window_closes">Закрытие окна</string>
+    <string name="settings_window_numbered">Окно %d</string>
+    <string name="settings_add_eating_window">Добавить окно</string>
+    <string name="settings_remove_eating_window_desc">Удалить окно</string>
+    <string name="settings_window_end_after_start">Время закрытия должно быть позже времени открытия в тот же день.</string>
+    <string name="settings_window_overlap_error">Окна питания не могут пересекаться или соприкасаться.</string>
+    <string name="settings_window_no_free_slot">В этот день не осталось свободного времени для ещё одного окна.</string>
+    <string name="settings_window_close_lead_hint">Напоминания, превышающие длительность окна, пропускаются для этого окна.</string>
     <string name="settings_notify_before_window_start">Напомнить до открытия окна</string>
     <string name="settings_notify_before_window_close">Напомнить до закрытия окна</string>
     <string name="settings_omad_meal_picker">Время приёма пищи OMAD</string>
@@ -864,7 +872,7 @@
 
     <string name="help_topic8_title">8. Таймер OMAD, окна питания и напоминания</string>
     <string name="help_topic8_summary">Настройте время приёма пищи OMAD, окна питания и напоминания о взвешивании.</string>
-    <string name="help_topic8_body">В разделе Настройки \u2192 Настройки пользователя \u2192 OMAD и график голодания выберите режим голодания:\n\n\u2022 Приём пищи OMAD: задайте одно ежедневное время еды с живым обратным отсчётом на Главной и необязательным напоминанием (за 5 до 60 минут).\n\u2022 Окно питания: задайте время начала и окончания (включая ночные интервалы через полночь) с отдельными напоминаниями перед открытием и закрытием.\n\u2022 Ежедневное напоминание о взвешивании: включите уведомление на удобное время в разделе Напоминание о взвешивании.\n\u2022 Точные будильники: на устройствах с Android 12 и выше, если в верхней части раздела Настройки пользователя отображается предупреждение о точных будильниках, нажмите Разрешить, чтобы уведомления срабатывали точно по времени даже при заблокированном экране.</string>
+    <string name="help_topic8_body">В разделе Настройки \u2192 Настройки пользователя \u2192 OMAD и график голодания выберите режим голодания:\n\n\u2022 Приём пищи OMAD: задайте одно ежедневное время еды с живым обратным отсчётом на Главной и необязательным напоминанием (за 5 до 60 минут).\n\u2022 Окно питания: задайте до 5 непересекающихся ежедневных окон питания (в пределах одного дня) с отдельными напоминаниями перед открытием и закрытием.\n\u2022 Ежедневное напоминание о взвешивании: включите уведомление на удобное время в разделе Напоминание о взвешивании.\n\u2022 Точные будильники: на устройствах с Android 12 и выше, если в верхней части раздела Настройки пользователя отображается предупреждение о точных будильниках, нажмите Разрешить, чтобы уведомления срабатывали точно по времени даже при заблокированном экране.</string>
 
     <string name="help_topic9_title">9. Календарь и 24-часовая лента дня</string>
     <string name="help_topic9_summary">Просматривайте прошлые и будущие дни по часам.</string>

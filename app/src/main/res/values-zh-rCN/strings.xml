@@ -313,6 +313,7 @@
     <string name="timeline_fasting_off">断食计划：关闭</string>
     <string name="timeline_omad_meal_at">OMAD 用餐时间：%s</string>
     <string name="timeline_eating_window_at">进食窗口：%1$s \u2013 %2$s</string>
+    <string name="timeline_eating_windows_at">进食窗口：%s</string>
     <string name="timeline_band_eating_window">进食窗口</string>
     <string name="timeline_band_omad">OMAD</string>
 
@@ -583,6 +584,13 @@
     <string name="settings_notify_before_meal">餐前提醒</string>
     <string name="settings_window_starts">窗口开启</string>
     <string name="settings_window_closes">窗口关闭</string>
+    <string name="settings_window_numbered">窗口 %d</string>
+    <string name="settings_add_eating_window">添加窗口</string>
+    <string name="settings_remove_eating_window_desc">删除窗口</string>
+    <string name="settings_window_end_after_start">关闭时间必须晚于同一天的开启时间。</string>
+    <string name="settings_window_overlap_error">进食窗口不能重叠或相邻。</string>
+    <string name="settings_window_no_free_slot">当天已没有可供添加其他窗口的空闲时间段。</string>
+    <string name="settings_window_close_lead_hint">提前时长超过窗口持续时间的提醒将在该窗口中跳过。</string>
     <string name="settings_notify_before_window_start">窗口开启前提醒</string>
     <string name="settings_notify_before_window_close">窗口关闭前提醒</string>
     <string name="settings_omad_meal_picker">OMAD 用餐时间</string>
@@ -840,7 +848,7 @@
 
     <string name="help_topic8_title">8. OMAD 计时器、进食窗口与提醒</string>
     <string name="help_topic8_summary">配置 OMAD 用餐时间、进食窗口与称重提醒。</string>
-    <string name="help_topic8_body">在 设置 \u2192 用户设置 \u2192 OMAD 与断食计划 中选择您的断食方式：\n\n\u2022 OMAD 用餐：设置每日固定一餐的时间，首页将显示实时倒计时，并可开启餐前提醒（提前 5 到 60 分钟）。\n\u2022 进食窗口：设置开始和结束时间（支持跨午夜的夜间窗口），并可分别为开启前与关闭前设置独立提醒。\n\u2022 每日称重提醒：在称重提醒下为您偏好的时间开启每日提醒。\n\u2022 精确闹钟权限：在 Android 12 及以上设备上，如果您在用户设置顶部看到精确闹钟警告横幅，请点击允许，以确保锁屏时提醒也能准时触发。</string>
+    <string name="help_topic8_body">在 设置 \u2192 用户设置 \u2192 OMAD 与断食计划 中选择您的断食方式：\n\n\u2022 OMAD 用餐：设置每日固定一餐的时间，首页将显示实时倒计时，并可开启餐前提醒（提前 5 到 60 分钟）。\n\u2022 进食窗口：最多可设置 5 个互不重叠的每日进食窗口（在同一天内），并可分别为开启前与关闭前设置独立提醒。\n\u2022 每日称重提醒：在称重提醒下为您偏好的时间开启每日提醒。\n\u2022 精确闹钟权限：在 Android 12 及以上设备上，如果您在用户设置顶部看到精确闹钟警告横幅，请点击允许，以确保锁屏时提醒也能准时触发。</string>
 
     <string name="help_topic9_title">9. 日历与 24 小时时间线</string>
     <string name="help_topic9_summary">按小时浏览过去和未来的每一天。</string>

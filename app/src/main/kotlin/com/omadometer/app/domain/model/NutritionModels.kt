@@ -2,6 +2,7 @@ package com.omadometer.app.domain.model
 
 import com.omadometer.app.BuildConfig
 import java.util.Locale
+import kotlinx.serialization.Serializable
 
 enum class AppLanguage(
     val code: String,
@@ -257,10 +258,107 @@ data class UserProfileConfig(
     val autoTargetsNotes: String? = null
 )
 
+@Serializable
+data class EatingWindow(
+    val startMinutesOfDay: Int,
+    val endMinutesOfDay: Int
+) {
+    val isOvernight: Boolean
+        get() = endMinutesOfDay < startMinutesOfDay
+
+    val durationMinutes: Int
+        get() = when {
+            endMinutesOfDay > startMinutesOfDay -> endMinutesOfDay - startMinutesOfDay
+            endMinutesOfDay < startMinutesOfDay -> (1440 - startMinutesOfDay) + endMinutesOfDay
+            else -> 0
+        }
+
+    fun containsMinute(minute: Int): Boolean {
+        val m = ((minute % 1440) + 1440) % 1440
+        return if (!isOvernight) {
+            m in startMinutesOfDay until endMinutesOfDay
+        } else {
+            m >= startMinutesOfDay || m < endMinutesOfDay
+        }
+    }
+
+    fun containsInclusiveMinute(minute: Int): Boolean {
+        val m = ((minute % 1440) + 1440) % 1440
+        return if (!isOvernight) {
+            m in startMinutesOfDay..endMinutesOfDay
+        } else {
+            m >= startMinutesOfDay || m <= endMinutesOfDay
+        }
+    }
+
+    companion object {
+        const val MAX_WINDOWS = 5
+
+        fun toSameDayIntervals(w: EatingWindow): List<Pair<Int, Int>> {
+            val s = w.startMinutesOfDay.coerceIn(0, 1439)
+            val e = w.endMinutesOfDay.coerceIn(0, 1439)
+            return when {
+                e > s -> listOf(s to e)
+                e < s -> listOf(s to 1440, 0 to e)
+                else -> emptyList()
+            }
+        }
+
+        fun windowsOverlap(a: EatingWindow, b: EatingWindow): Boolean {
+            val intervalsA = toSameDayIntervals(a)
+            val intervalsB = toSameDayIntervals(b)
+            for ((s1, e1) in intervalsA) {
+                for ((s2, e2) in intervalsB) {
+                    if (s1 <= e2 && s2 <= e1) return true
+                }
+            }
+            return false
+        }
+
+        fun suggestNextWindow(existing: List<EatingWindow>): EatingWindow? {
+            if (existing.size >= MAX_WINDOWS) return null
+            val preferredDurations = listOf(120, 60, 30, 15)
+            val latestSameDayEnd = existing
+                .filter { !it.isOvernight && it.endMinutesOfDay > it.startMinutesOfDay }
+                .maxOfOrNull { it.endMinutesOfDay }
+
+            for (duration in preferredDurations) {
+                if (latestSameDayEnd != null) {
+                    for (gap in listOf(120, 60, 30, 15)) {
+                        val start = latestSameDayEnd + gap
+                        val end = start + duration
+                        if (end <= 1439) {
+                            val candidate = EatingWindow(start, end)
+                            if (existing.none { windowsOverlap(candidate, it) }) {
+                                return candidate
+                            }
+                        }
+                    }
+                }
+                val maxStart = 1439 - duration
+                for (start in 360..maxStart step 15) {
+                    val candidate = EatingWindow(start, start + duration)
+                    if (existing.none { windowsOverlap(candidate, it) }) {
+                        return candidate
+                    }
+                }
+                for (start in 0 until minOf(360, maxStart + 1) step 15) {
+                    val candidate = EatingWindow(start, start + duration)
+                    if (existing.none { windowsOverlap(candidate, it) }) {
+                        return candidate
+                    }
+                }
+            }
+            return null
+        }
+    }
+}
+
 data class OmadScheduleConfig(
     val mode: OmadMode = OmadMode.OFF,
     val startMinutesOfDay: Int = 17 * 60,
     val endMinutesOfDay: Int? = 19 * 60,
+    val eatingWindows: List<EatingWindow> = emptyList(),
     val notifyBeforeMealEnabled: Boolean = false,
     val mealLeadMinutes: List<Int> = listOf(15),
     val notifyBeforeWindowStartEnabled: Boolean = false,
@@ -271,15 +369,36 @@ data class OmadScheduleConfig(
     val weighInReminderMinutesOfDay: Int = 8 * 60,
     val notifyDailySummaryEnabled: Boolean = false,
     val dailySummaryReminderMinutesOfDay: Int = 21 * 60
-)
+) {
+    fun resolvedEatingWindows(): List<EatingWindow> {
+        val explicit = eatingWindows.filter { it.durationMinutes > 0 }
+        if (explicit.isNotEmpty()) {
+            return explicit.sortedBy { it.startMinutesOfDay }
+        }
+        val start = startMinutesOfDay.coerceIn(0, 1439)
+        val end = (endMinutesOfDay ?: ((start + 120) % 1440)).coerceIn(0, 1439)
+        return listOf(EatingWindow(start, end))
+    }
+}
 
 data class DayScheduleAndTargets(
     val dateIso: String,
     val mode: OmadMode,
     val startMinutesOfDay: Int,
     val endMinutesOfDay: Int?,
-    val targets: NutritionTargets
-)
+    val targets: NutritionTargets,
+    val eatingWindows: List<EatingWindow> = emptyList()
+) {
+    fun resolvedEatingWindows(): List<EatingWindow> {
+        val explicit = eatingWindows.filter { it.durationMinutes > 0 }
+        if (explicit.isNotEmpty()) {
+            return explicit.sortedBy { it.startMinutesOfDay }
+        }
+        val start = startMinutesOfDay.coerceIn(0, 1439)
+        val end = (endMinutesOfDay ?: ((start + 120) % 1440)).coerceIn(0, 1439)
+        return listOf(EatingWindow(start, end))
+    }
+}
 
 enum class OmadPhase {
     OFF,

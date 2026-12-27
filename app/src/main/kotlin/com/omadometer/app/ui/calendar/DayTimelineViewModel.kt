@@ -103,7 +103,12 @@ class DayTimelineViewModel(
                 mode = settings.omadSchedule.mode,
                 startMinutesOfDay = settings.omadSchedule.startMinutesOfDay,
                 endMinutesOfDay = settings.omadSchedule.endMinutesOfDay,
-                targets = settings.targets
+                targets = settings.targets,
+                eatingWindows = if (settings.omadSchedule.mode == OmadMode.EATING_WINDOW) {
+                    settings.omadSchedule.resolvedEatingWindows()
+                } else {
+                    emptyList()
+                }
             )
         }
         DayTimelineUiState(

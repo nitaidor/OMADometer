@@ -316,6 +316,7 @@
     <string name="timeline_fasting_off">Programma di digiuno: Disattivato</string>
     <string name="timeline_omad_meal_at">Ora pasto OMAD: %s</string>
     <string name="timeline_eating_window_at">Finestra alimentare: %1$s \u2013 %2$s</string>
+    <string name="timeline_eating_windows_at">Finestre alimentari: %s</string>
     <string name="timeline_band_eating_window">Finestra alimentare</string>
     <string name="timeline_band_omad">OMAD</string>
 
@@ -588,6 +589,13 @@
     <string name="settings_notify_before_meal">Avvisa prima del pasto</string>
     <string name="settings_window_starts">La finestra apre</string>
     <string name="settings_window_closes">La finestra chiude</string>
+    <string name="settings_window_numbered">Finestra %d</string>
+    <string name="settings_add_eating_window">Aggiungi finestra</string>
+    <string name="settings_remove_eating_window_desc">Rimuovi finestra</string>
+    <string name="settings_window_end_after_start">L\'orario di chiusura deve essere successivo all\'orario di apertura nello stesso giorno.</string>
+    <string name="settings_window_overlap_error">Le finestre alimentari non possono sovrapporsi né toccarsi.</string>
+    <string name="settings_window_no_free_slot">Non ci sono altri spazi liberi nella giornata per un\'altra finestra.</string>
+    <string name="settings_window_close_lead_hint">I promemoria più lunghi della durata di una finestra vengono saltati per quella finestra.</string>
     <string name="settings_notify_before_window_start">Avvisa prima che la finestra apra</string>
     <string name="settings_notify_before_window_close">Avvisa prima che la finestra chiuda</string>
     <string name="settings_omad_meal_picker">Ora pasto OMAD</string>
@@ -848,7 +856,7 @@
 
     <string name="help_topic8_title">8. Timer OMAD, finestre di digiuno e promemoria</string>
     <string name="help_topic8_summary">Configura orario del pasto OMAD, finestre alimentari e avvisi di pesata.</string>
-    <string name="help_topic8_body">In Impostazioni \u2192 Impostazioni utente \u2192 OMAD e programma di digiuno, scegli come digiunare:\n\n\u2022 Pasto OMAD: Imposta un orario giornaliero per il pasto con conto alla rovescia in tempo reale su Home e promemoria facoltativo (da 5 a 60 minuti prima).\n\u2022 Finestra alimentare: Imposta un orario di inizio e chiusura (incluse finestre notturne a cavallo della mezzanotte) con promemoria indipendenti prima dell\'apertura e della chiusura.\n\u2022 Avviso pesata giornaliera: Attiva un promemoria quotidiano all\'orario preferito in Promemoria pesata.\n\u2022 Autorizzazione allarmi esatti: Sui dispositivi Android 12+, se vedi il banner di avviso Allarmi esatti nella parte superiore di Impostazioni utente, tocca Consenti così le notifiche suonano puntuali anche con il telefono bloccato.</string>
+    <string name="help_topic8_body">In Impostazioni \u2192 Impostazioni utente \u2192 OMAD e programma di digiuno, scegli come digiunare:\n\n\u2022 Pasto OMAD: Imposta un orario giornaliero per il pasto con conto alla rovescia in tempo reale su Home e promemoria facoltativo (da 5 a 60 minuti prima).\n\u2022 Finestra alimentare: Imposta fino a 5 finestre alimentari giornaliere non sovrapposte (nello stesso giorno) con promemoria indipendenti prima dell\'apertura e della chiusura.\n\u2022 Avviso pesata giornaliera: Attiva un promemoria quotidiano all\'orario preferito in Promemoria pesata.\n\u2022 Autorizzazione allarmi esatti: Sui dispositivi Android 12+, se vedi il banner di avviso Allarmi esatti nella parte superiore di Impostazioni utente, tocca Consenti così le notifiche suonano puntuali anche con il telefono bloccato.</string>
 
     <string name="help_topic9_title">9. Calendario e timeline di 24 ore</string>
     <string name="help_topic9_summary">Esplora i giorni passati e futuri ora per ora.</string>

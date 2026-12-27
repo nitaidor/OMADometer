@@ -99,7 +99,8 @@ data class DailyDaySnapshotEntity(
     val dailyDeficitTarget: Int? = null,
     val activityProteinPct: Int? = null,
     val activityCarbsPct: Int? = null,
-    val activityFatPct: Int? = null
+    val activityFatPct: Int? = null,
+    val eatingWindowsJson: String? = null
 )
 
 @Entity(tableName = "saved_food_conversions")

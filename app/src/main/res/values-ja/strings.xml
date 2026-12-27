@@ -313,6 +313,7 @@
     <string name="timeline_fasting_off">断食スケジュール: オフ</string>
     <string name="timeline_omad_meal_at">OMAD 食事時刻: %s</string>
     <string name="timeline_eating_window_at">食事時間枠: %1$s \u2013 %2$s</string>
+    <string name="timeline_eating_windows_at">食事時間枠: %s</string>
     <string name="timeline_band_eating_window">食事時間枠</string>
     <string name="timeline_band_omad">OMAD</string>
 
@@ -583,6 +584,13 @@
     <string name="settings_notify_before_meal">食事前に通知</string>
     <string name="settings_window_starts">時間枠の開始</string>
     <string name="settings_window_closes">時間枠の終了</string>
+    <string name="settings_window_numbered">時間枠 %d</string>
+    <string name="settings_add_eating_window">時間枠を追加</string>
+    <string name="settings_remove_eating_window_desc">時間枠を削除</string>
+    <string name="settings_window_end_after_start">終了時刻は同じ日の開始時刻より後である必要があります。</string>
+    <string name="settings_window_overlap_error">食事時間枠は重複したり隣接したりできません。</string>
+    <string name="settings_window_no_free_slot">別の時間枠を追加できる空き時間がこの日にありません。</string>
+    <string name="settings_window_close_lead_hint">時間枠の長さより長いリマインダーは、その時間枠ではスキップされます。</string>
     <string name="settings_notify_before_window_start">開始前に通知</string>
     <string name="settings_notify_before_window_close">終了前に通知</string>
     <string name="settings_omad_meal_picker">OMAD 食事時刻</string>
@@ -840,7 +848,7 @@
 
     <string name="help_topic8_title">8. OMAD タイマー、食事時間枠 &amp; リマインダー</string>
     <string name="help_topic8_summary">OMAD の食事時刻、食事時間枠、体重測定アラートを設定。</string>
-    <string name="help_topic8_body">設定 \u2192 ユーザー設定 \u2192 OMAD と断食スケジュール で断食スタイルを選択します:\n\n\u2022 OMAD 食事: 毎日の食事時刻を1つ設定すると、ホームにリアルタイムのカウントダウンが表示され、任意で事前リマインダー（5〜60分前）を受け取れます。\n\u2022 食事時間枠: 開始時刻と終了時刻（日付をまたぐ夜間ウィンドウにも対応）を設定し、開始前・終了前にそれぞれ独立した通知を設定できます。\n\u2022 毎日の体重測定アラート: 体重測定リマインダー でお好みの時刻に毎日の通知を有効にできます。\n\u2022 正確なアラーム権限: Android 12 以降の端末で、ユーザー設定の上部に正確なアラームの警告バナーが表示された場合は「許可」をタップすると、画面ロック中でも定刻に通知が届きます。</string>
+    <string name="help_topic8_body">設定 \u2192 ユーザー設定 \u2192 OMAD と断食スケジュール で断食スタイルを選択します:\n\n\u2022 OMAD 食事: 毎日の食事時刻を1つ設定すると、ホームにリアルタイムのカウントダウンが表示され、任意で事前リマインダー（5〜60分前）を受け取れます。\n\u2022 食事時間枠: 重複しない毎日の食事時間枠を最大5つ（同じ日内）まで設定し、開始前・終了前にそれぞれ独立したリマインダーを設定できます。\n\u2022 毎日の体重測定アラート: 体重測定リマインダー でお好みの時刻に毎日の通知を有効にできます。\n\u2022 正確なアラーム権限: Android 12 以降の端末で、ユーザー設定の上部に正確なアラームの警告バナーが表示された場合は「許可」をタップすると、画面ロック中でも定刻に通知が届きます。</string>
 
     <string name="help_topic9_title">9. カレンダー &amp; 24時間タイムライン</string>
     <string name="help_topic9_summary">過去や未来の日付を1時間単位で確認。</string>

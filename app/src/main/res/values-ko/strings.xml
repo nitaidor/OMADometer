@@ -313,6 +313,7 @@
     <string name="timeline_fasting_off">단식 일정: 꺼짐</string>
     <string name="timeline_omad_meal_at">OMAD 식사 시간: %s</string>
     <string name="timeline_eating_window_at">식사 가능 시간: %1$s \u2013 %2$s</string>
+    <string name="timeline_eating_windows_at">식사 가능 시간: %s</string>
     <string name="timeline_band_eating_window">식사 가능 시간</string>
     <string name="timeline_band_omad">OMAD</string>
 
@@ -583,6 +584,13 @@
     <string name="settings_notify_before_meal">식사 전 알림</string>
     <string name="settings_window_starts">식사 시작 시간</string>
     <string name="settings_window_closes">식사 종료 시간</string>
+    <string name="settings_window_numbered">식사 시간 %d</string>
+    <string name="settings_add_eating_window">식사 시간 추가</string>
+    <string name="settings_remove_eating_window_desc">식사 시간 삭제</string>
+    <string name="settings_window_end_after_start">종료 시간은 같은 날 시작 시간보다 늦어야 합니다.</string>
+    <string name="settings_window_overlap_error">식사 가능 시간은 겹치거나 맞닿을 수 없습니다.</string>
+    <string name="settings_window_no_free_slot">하루 중 추가 식사 시간을 넣을 수 있는 빈 시간이 없습니다.</string>
+    <string name="settings_window_close_lead_hint">식사 가능 시간의 길이보다 긴 알림은 해당 시간에서 건너뜁니다.</string>
     <string name="settings_notify_before_window_start">식사 시작 전 알림</string>
     <string name="settings_notify_before_window_close">식사 종료 전 알림</string>
     <string name="settings_omad_meal_picker">OMAD 식사 시간</string>
@@ -840,7 +848,7 @@
 
     <string name="help_topic8_title">8. OMAD 타이머, 식사 가능 시간 및 알림</string>
     <string name="help_topic8_summary">OMAD 식사 시간, 식사 가능 시간 및 체중 측정 알림을 설정하세요.</string>
-    <string name="help_topic8_body">설정 \u2192 사용자 설정 \u2192 OMAD 및 단식 일정에서 단식 방식을 선택하세요:\n\n\u2022 OMAD 식사: 매일 식사 시간을 하나 지정하면 홈에 실시간 카운트다운이 표시되고 선택적으로 사전 알림(5~60분 전)을 받을 수 있습니다.\n\u2022 식사 가능 시간: 시작 및 종료 시간(자정을 넘기는 야간 식사 시간 포함)을 설정하고 시작 전과 종료 전에 각각 별도의 알림을 설정하세요.\n\u2022 매일 체중 측정 알림: 체중 측정 알림에서 원하는 시간에 매일 알림을 받도록 설정할 수 있습니다.\n\u2022 정확한 알람 권한: Android 12 이상 기기에서 사용자 설정 상단에 정확한 알람 경고 배너가 표시되면 허용을 탭하여 화면이 잠겨 있을 때도 제시간에 알림이 울리도록 하세요.</string>
+    <string name="help_topic8_body">설정 \u2192 사용자 설정 \u2192 OMAD 및 단식 일정에서 단식 방식을 선택하세요:\n\n\u2022 OMAD 식사: 매일 식사 시간을 하나 지정하면 홈에 실시간 카운트다운이 표시되고 선택적으로 사전 알림(5~60분 전)을 받을 수 있습니다.\n\u2022 식사 가능 시간: 하루에 겹치지 않는 식사 가능 시간을 최대 5개(같은 날 이내)까지 설정하고 시작 전과 종료 전에 각각 별도의 알림을 설정하세요.\n\u2022 매일 체중 측정 알림: 체중 측정 알림에서 원하는 시간에 매일 알림을 받도록 설정할 수 있습니다.\n\u2022 정확한 알람 권한: Android 12 이상 기기에서 사용자 설정 상단에 정확한 알람 경고 배너가 표시되면 허용을 탭하여 화면이 잠겨 있을 때도 제시간에 알림이 울리도록 하세요.</string>
 
     <string name="help_topic9_title">9. 캘린더 및 24시간 타임라인</string>
     <string name="help_topic9_summary">과거와 미래의 날짜를 시간대별로 살펴보세요.</string>

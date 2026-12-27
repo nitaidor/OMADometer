@@ -316,6 +316,7 @@
     <string name="timeline_fasting_off">Horario de ayuno: Desactivado</string>
     <string name="timeline_omad_meal_at">Hora de comida OMAD: %s</string>
     <string name="timeline_eating_window_at">Ventana de alimentación: %1$s \u2013 %2$s</string>
+    <string name="timeline_eating_windows_at">Ventanas de alimentación: %s</string>
     <string name="timeline_band_eating_window">Ventana de alimentación</string>
     <string name="timeline_band_omad">OMAD</string>
 
@@ -588,6 +589,13 @@
     <string name="settings_notify_before_meal">Notificar antes de la comida</string>
     <string name="settings_window_starts">La ventana abre</string>
     <string name="settings_window_closes">La ventana cierra</string>
+    <string name="settings_window_numbered">Ventana %d</string>
+    <string name="settings_add_eating_window">Añadir ventana</string>
+    <string name="settings_remove_eating_window_desc">Quitar ventana</string>
+    <string name="settings_window_end_after_start">La hora de cierre debe ser posterior a la hora de apertura en el mismo día.</string>
+    <string name="settings_window_overlap_error">Las ventanas de alimentación no pueden superponerse ni tocarse.</string>
+    <string name="settings_window_no_free_slot">No queda ningún espacio libre en el día para otra ventana.</string>
+    <string name="settings_window_close_lead_hint">Los recordatorios más largos que la duración de una ventana se omiten para esa ventana.</string>
     <string name="settings_notify_before_window_start">Notificar antes de abrir la ventana</string>
     <string name="settings_notify_before_window_close">Notificar antes de cerrar la ventana</string>
     <string name="settings_omad_meal_picker">Hora de comida OMAD</string>
@@ -848,7 +856,7 @@
 
     <string name="help_topic8_title">8. Temporizador OMAD, ventanas de ayuno y recordatorios</string>
     <string name="help_topic8_summary">Configura la hora de comida OMAD, ventanas de alimentación y alertas de pesaje.</string>
-    <string name="help_topic8_body">En Ajustes \u2192 Ajustes de usuario \u2192 OMAD y horario de ayuno, elige cómo ayunas:\n\n\u2022 Comida OMAD: Define una hora diaria de comida con cuenta regresiva en vivo en Inicio y un recordatorio opcional (de 5 a 60 minutos antes).\n\u2022 Ventana de alimentación: Define una hora de inicio y cierre (incluidas ventanas nocturnas que cruzan la medianoche) con recordatorios independientes antes de abrir y cerrar.\n\u2022 Alerta diaria de pesaje: Activa un recordatorio diario a tu hora preferida en Recordatorio de pesaje.\n\u2022 Permiso de alarma exacta: En dispositivos Android 12+, si ves el banner de advertencia de Alarmas exactas en la parte superior de Ajustes de usuario, toca Permitir para que las notificaciones suenen a tiempo incluso con el teléfono bloqueado.</string>
+    <string name="help_topic8_body">En Ajustes \u2192 Ajustes de usuario \u2192 OMAD y horario de ayuno, elige cómo ayunas:\n\n\u2022 Comida OMAD: Define una hora diaria de comida con cuenta regresiva en vivo en Inicio y un recordatorio opcional (de 5 a 60 minutos antes).\n\u2022 Ventana de alimentación: Define hasta 5 ventanas diarias de alimentación sin superposición (dentro del mismo día) con recordatorios independientes antes de abrir y cerrar.\n\u2022 Alerta diaria de pesaje: Activa un recordatorio diario a tu hora preferida en Recordatorio de pesaje.\n\u2022 Permiso de alarma exacta: En dispositivos Android 12+, si ves el banner de advertencia de Alarmas exactas en la parte superior de Ajustes de usuario, toca Permitir para que las notificaciones suenen a tiempo incluso con el teléfono bloqueado.</string>
 
     <string name="help_topic9_title">9. Calendario y línea de tiempo de 24 horas</string>
     <string name="help_topic9_summary">Explora días pasados y futuros hora por hora.</string>

@@ -27,6 +27,7 @@ import com.omadometer.app.domain.model.BiologicalSex
 import com.omadometer.app.domain.model.BuiltInAiConfig
 import com.omadometer.app.domain.model.DashboardVisibilityConfig
 import com.omadometer.app.domain.model.DateFormatPreference
+import com.omadometer.app.domain.model.EatingWindow
 import com.omadometer.app.domain.model.FirstDayOfWeekPreference
 import com.omadometer.app.domain.model.MeasurementUnitPreference
 import com.omadometer.app.domain.model.NutritionTargets
@@ -71,6 +72,7 @@ private data class OmadSchedulePayload(
     val mode: OmadMode = OmadMode.OFF,
     val startMinutesOfDay: Int = 17 * 60,
     val endMinutesOfDay: Int? = 19 * 60,
+    val eatingWindows: List<EatingWindow> = emptyList(),
     val notifyBeforeMealEnabled: Boolean = false,
     val mealLeadMinutes: List<Int> = listOf(15),
     val notifyBeforeWindowStartEnabled: Boolean = false,
@@ -86,6 +88,7 @@ private data class OmadSchedulePayload(
         mode = mode,
         startMinutesOfDay = startMinutesOfDay,
         endMinutesOfDay = endMinutesOfDay,
+        eatingWindows = eatingWindows,
         notifyBeforeMealEnabled = notifyBeforeMealEnabled,
         mealLeadMinutes = mealLeadMinutes,
         notifyBeforeWindowStartEnabled = notifyBeforeWindowStartEnabled,
@@ -103,6 +106,7 @@ private data class OmadSchedulePayload(
             mode = config.mode,
             startMinutesOfDay = config.startMinutesOfDay,
             endMinutesOfDay = config.endMinutesOfDay,
+            eatingWindows = config.eatingWindows,
             notifyBeforeMealEnabled = config.notifyBeforeMealEnabled,
             mealLeadMinutes = config.mealLeadMinutes,
             notifyBeforeWindowStartEnabled = config.notifyBeforeWindowStartEnabled,

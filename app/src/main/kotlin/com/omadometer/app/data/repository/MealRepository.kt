@@ -12,6 +12,7 @@ import com.omadometer.app.data.local.OmadDatabase
 import com.omadometer.app.data.local.WeighInDao
 import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.DayScheduleAndTargets
+import com.omadometer.app.domain.model.EatingWindow
 import com.omadometer.app.domain.model.FoodBaseline
 import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.NutritionTotals
@@ -24,6 +25,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 class MealRepository(
     private val database: OmadDatabase,
@@ -154,27 +157,35 @@ class MealRepository(
 
     companion object {
         private const val MAX_BACKFILL_DAYS = 365L
+        private val snapshotJson = Json { ignoreUnknownKeys = true }
 
         fun createSnapshotEntity(
             dateIso: String,
             schedule: OmadScheduleConfig,
             targets: NutritionTargets
-        ): DailyDaySnapshotEntity = DailyDaySnapshotEntity(
-            dateIso = dateIso,
-            mode = schedule.mode.name,
-            startMinutesOfDay = schedule.startMinutesOfDay,
-            endMinutesOfDay = schedule.endMinutesOfDay,
-            targetCalories = targets.calories,
-            targetProteinGrams = targets.proteinGrams,
-            targetCarbsGrams = targets.carbsGrams,
-            targetFatGrams = targets.fatGrams,
-            targetCaloriesBurned = targets.caloriesBurned,
-            restingCalories = targets.restingCalories,
-            dailyDeficitTarget = targets.dailyDeficitTarget,
-            activityProteinPct = targets.activityProteinPct,
-            activityCarbsPct = targets.activityCarbsPct,
-            activityFatPct = targets.activityFatPct
-        )
+        ): DailyDaySnapshotEntity {
+            val isWindow = schedule.mode == OmadMode.EATING_WINDOW
+            val resolvedWindows = if (isWindow) schedule.resolvedEatingWindows() else emptyList()
+            val primaryStart = if (isWindow) resolvedWindows.first().startMinutesOfDay else schedule.startMinutesOfDay
+            val primaryEnd = if (isWindow) resolvedWindows.first().endMinutesOfDay else schedule.endMinutesOfDay
+            return DailyDaySnapshotEntity(
+                dateIso = dateIso,
+                mode = schedule.mode.name,
+                startMinutesOfDay = primaryStart,
+                endMinutesOfDay = primaryEnd,
+                targetCalories = targets.calories,
+                targetProteinGrams = targets.proteinGrams,
+                targetCarbsGrams = targets.carbsGrams,
+                targetFatGrams = targets.fatGrams,
+                targetCaloriesBurned = targets.caloriesBurned,
+                restingCalories = targets.restingCalories,
+                dailyDeficitTarget = targets.dailyDeficitTarget,
+                activityProteinPct = targets.activityProteinPct,
+                activityCarbsPct = targets.activityCarbsPct,
+                activityFatPct = targets.activityFatPct,
+                eatingWindowsJson = if (isWindow) snapshotJson.encodeToString(resolvedWindows) else null
+            )
+        }
 
         fun computeTotals(meals: List<MealWithItems>): NutritionTotals {
             var calories = 0.0
@@ -196,6 +207,13 @@ class MealRepository(
 
 fun DailyDaySnapshotEntity.toDomain(): DayScheduleAndTargets {
     val parsedMode = runCatching { OmadMode.valueOf(mode) }.getOrDefault(OmadMode.OFF)
+    val parsedWindows = eatingWindowsJson
+        ?.takeIf { it.isNotBlank() }
+        ?.let { raw ->
+            runCatching { Json { ignoreUnknownKeys = true }.decodeFromString<List<EatingWindow>>(raw) }
+                .getOrDefault(emptyList())
+        }
+        .orEmpty()
     return DayScheduleAndTargets(
         dateIso = dateIso,
         mode = parsedMode,
@@ -212,7 +230,8 @@ fun DailyDaySnapshotEntity.toDomain(): DayScheduleAndTargets {
             activityProteinPct = activityProteinPct,
             activityCarbsPct = activityCarbsPct,
             activityFatPct = activityFatPct
-        )
+        ),
+        eatingWindows = parsedWindows
     )
 }
 

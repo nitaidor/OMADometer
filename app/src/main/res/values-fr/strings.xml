@@ -316,6 +316,7 @@
     <string name="timeline_fasting_off">Programme de jeûne : Désactivé</string>
     <string name="timeline_omad_meal_at">Heure du repas OMAD : %s</string>
     <string name="timeline_eating_window_at">Fenêtre alimentaire : %1$s \u2013 %2$s</string>
+    <string name="timeline_eating_windows_at">Fenêtres alimentaires : %s</string>
     <string name="timeline_band_eating_window">Fenêtre alimentaire</string>
     <string name="timeline_band_omad">OMAD</string>
 
@@ -588,6 +589,13 @@
     <string name="settings_notify_before_meal">Notifier avant le repas</string>
     <string name="settings_window_starts">La fenêtre ouvre</string>
     <string name="settings_window_closes">La fenêtre ferme</string>
+    <string name="settings_window_numbered">Fenêtre %d</string>
+    <string name="settings_add_eating_window">Ajouter une fenêtre</string>
+    <string name="settings_remove_eating_window_desc">Retirer la fenêtre</string>
+    <string name="settings_window_end_after_start">L\'heure de fermeture doit être postérieure à l\'heure d\'ouverture le même jour.</string>
+    <string name="settings_window_overlap_error">Les fenêtres alimentaires ne peuvent pas se chevaucher ni se toucher.</string>
+    <string name="settings_window_no_free_slot">Aucun créneau libre ne reste dans la journée pour une autre fenêtre.</string>
+    <string name="settings_window_close_lead_hint">Les rappels plus longs que la durée d\'une fenêtre sont ignorés pour cette fenêtre.</string>
     <string name="settings_notify_before_window_start">Notifier avant l\'ouverture</string>
     <string name="settings_notify_before_window_close">Notifier avant la fermeture</string>
     <string name="settings_omad_meal_picker">Heure du repas OMAD</string>
@@ -848,7 +856,7 @@
 
     <string name="help_topic8_title">8. Minuteur OMAD, fenêtres de jeûne et rappels</string>
     <string name="help_topic8_summary">Configurez l\'heure du repas OMAD, les fenêtres alimentaires et les alertes de pesée.</string>
-    <string name="help_topic8_body">Sous Paramètres \u2192 Paramètres utilisateur \u2192 OMAD et programme de jeûne, choisissez votre mode de jeûne :\n\n\u2022 Repas OMAD : Définissez une heure de repas quotidienne avec compte à rebours en direct sur Accueil et un rappel facultatif (de 5 à 60 minutes avant).\n\u2022 Fenêtre alimentaire : Définissez une heure d\'ouverture et de fermeture (y compris des fenêtres nocturnes passant minuit) avec des rappels indépendants avant l\'ouverture et la fermeture.\n\u2022 Alerte de pesée quotidienne : Activez un rappel quotidien à l\'heure de votre choix sous Rappel de pesée.\n\u2022 Autorisation d\'alarme exacte : Sur les appareils Android 12+, si vous voyez la bannière d\'avertissement Alarmes exactes en haut de Paramètres utilisateur, appuyez sur Autoriser afin que les notifications se déclenchent à l\'heure même lorsque le téléphone est verrouillé.</string>
+    <string name="help_topic8_body">Sous Paramètres \u2192 Paramètres utilisateur \u2192 OMAD et programme de jeûne, choisissez votre mode de jeûne :\n\n\u2022 Repas OMAD : Définissez une heure de repas quotidienne avec compte à rebours en direct sur Accueil et un rappel facultatif (de 5 à 60 minutes avant).\n\u2022 Fenêtre alimentaire : Définissez jusqu\'à 5 fenêtres alimentaires quotidiennes sans chevauchement (le même jour) avec des rappels indépendants avant l\'ouverture et la fermeture.\n\u2022 Alerte de pesée quotidienne : Activez un rappel quotidien à l\'heure de votre choix sous Rappel de pesée.\n\u2022 Autorisation d\'alarme exacte : Sur les appareils Android 12+, si vous voyez la bannière d\'avertissement Alarmes exactes en haut de Paramètres utilisateur, appuyez sur Autoriser afin que les notifications se déclenchent à l\'heure même lorsque le téléphone est verrouillé.</string>
 
     <string name="help_topic9_title">9. Calendrier et chronologie sur 24 heures</string>
     <string name="help_topic9_summary">Parcourez les jours passés et futurs heure par heure.</string>

@@ -78,6 +78,7 @@ import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.DayScheduleAndTargets
+import com.omadometer.app.domain.model.EatingWindow
 import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.OmadMode
 import com.omadometer.app.domain.model.TimeFormatPreference
@@ -725,15 +726,40 @@ private fun ScheduleSnapshotBanner(
             stringResource(R.string.timeline_omad_meal_at, t)
         }
         OmadMode.EATING_WINDOW -> {
-            val start = DateTimeFormatters.formatTime(
-                schedule.startMinutesOfDay,
-                timeFormat,
-                isSystem24Hour,
-                context
-            )
-            val endMin = schedule.endMinutesOfDay ?: ((schedule.startMinutesOfDay + 120) % 1440)
-            val end = DateTimeFormatters.formatTime(endMin, timeFormat, isSystem24Hour, context)
-            stringResource(R.string.timeline_eating_window_at, start, end)
+            val windows = schedule.resolvedEatingWindows()
+            if (windows.size == 1) {
+                val first = windows.first()
+                val start = DateTimeFormatters.formatTime(
+                    first.startMinutesOfDay,
+                    timeFormat,
+                    isSystem24Hour,
+                    context
+                )
+                val end = DateTimeFormatters.formatTime(
+                    first.endMinutesOfDay,
+                    timeFormat,
+                    isSystem24Hour,
+                    context
+                )
+                stringResource(R.string.timeline_eating_window_at, start, end)
+            } else {
+                val formattedRanges = windows.joinToString(", ") { w ->
+                    val start = DateTimeFormatters.formatTime(
+                        w.startMinutesOfDay,
+                        timeFormat,
+                        isSystem24Hour,
+                        context
+                    )
+                    val end = DateTimeFormatters.formatTime(
+                        w.endMinutesOfDay,
+                        timeFormat,
+                        isSystem24Hour,
+                        context
+                    )
+                    "$start \u2013 $end"
+                }
+                stringResource(R.string.timeline_eating_windows_at, formattedRanges)
+            }
         }
     }
 
@@ -760,7 +786,7 @@ private fun ScheduleSnapshotBanner(
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
         }
@@ -830,15 +856,8 @@ private fun Vertical24HourTimeline(
         ) {
             when (schedule?.mode) {
                 OmadMode.EATING_WINDOW -> {
-                    val startMin = schedule.startMinutesOfDay.coerceIn(0, 1439)
-                    val endMin = (schedule.endMinutesOfDay ?: ((startMin + 120) % 1440)).coerceIn(0, 1439)
-                    val segments = if (endMin > startMin) {
-                        listOf(startMin to endMin)
-                    } else if (endMin < startMin) {
-                        listOf(startMin to 1440, 0 to endMin)
-                    } else {
-                        emptyList()
-                    }
+                    val windows = schedule.resolvedEatingWindows()
+                    val segments = windows.flatMap { EatingWindow.toSameDayIntervals(it) }
                     segments.forEach { (segStart, segEnd) ->
                         val topDp = layout.minuteToY(segStart)
                         val bottomDp = layout.minuteToY(segEnd)

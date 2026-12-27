@@ -318,6 +318,7 @@
     <string name="timeline_fasting_off">Fasting schedule: Off</string>
     <string name="timeline_omad_meal_at">OMAD Meal Time: %s</string>
     <string name="timeline_eating_window_at">Eating Window: %1$s \u2013 %2$s</string>
+    <string name="timeline_eating_windows_at">Eating Windows: %s</string>
     <string name="timeline_band_eating_window">Eating Window</string>
     <string name="timeline_band_omad">OMAD</string>
 
@@ -590,6 +591,13 @@
     <string name="settings_notify_before_meal">Notify before meal</string>
     <string name="settings_window_starts">Window Starts</string>
     <string name="settings_window_closes">Window Closes</string>
+    <string name="settings_window_numbered">Window %d</string>
+    <string name="settings_add_eating_window">Add Window</string>
+    <string name="settings_remove_eating_window_desc">Remove window</string>
+    <string name="settings_window_end_after_start">Closing time must be later than opening time on the same day.</string>
+    <string name="settings_window_overlap_error">Eating windows cannot overlap or touch.</string>
+    <string name="settings_window_no_free_slot">No free time slot is left in the day for another window.</string>
+    <string name="settings_window_close_lead_hint">Reminders longer than a window\'s duration are skipped for that window.</string>
     <string name="settings_notify_before_window_start">Notify before window starts</string>
     <string name="settings_notify_before_window_close">Notify before window closes</string>
     <string name="settings_omad_meal_picker">OMAD Meal Time</string>
@@ -850,7 +858,7 @@
 
     <string name="help_topic8_title">8. OMAD Timer, Fasting Windows &amp; Reminders</string>
     <string name="help_topic8_summary">Configure OMAD meal time, eating windows, and weigh-in alerts.</string>
-    <string name="help_topic8_body">Under Settings \u2192 User Settings \u2192 OMAD &amp; Fasting Schedule, choose how you fast:\n\n\u2022 OMAD Meal: Set one daily meal time with a live countdown on Home and an optional reminder (5 to 60 minutes before).\n\u2022 Eating Window: Set a start and close time (including overnight windows across midnight) with independent reminders before opening and closing.\n\u2022 Daily Weigh-In Alert: Enable a daily reminder at your preferred time under Weigh-In Reminder.\n\u2022 Exact Alarm Permission: On Android 12+ devices, if you see the Exact Alarms warning banner at the top of User Settings, tap Allow so notifications fire on time even when the phone is locked.</string>
+    <string name="help_topic8_body">Under Settings \u2192 User Settings \u2192 OMAD &amp; Fasting Schedule, choose how you fast:\n\n\u2022 OMAD Meal: Set one daily meal time with a live countdown on Home and an optional reminder (5 to 60 minutes before).\n\u2022 Eating Window: Set up to 5 non-overlapping daily eating windows (within the same day) with independent reminders before opening and closing.\n\u2022 Daily Weigh-In Alert: Enable a daily reminder at your preferred time under Weigh-In Reminder.\n\u2022 Exact Alarm Permission: On Android 12+ devices, if you see the Exact Alarms warning banner at the top of User Settings, tap Allow so notifications fire on time even when the phone is locked.</string>
 
     <string name="help_topic9_title">9. Calendar &amp; 24-Hour Timeline</string>
     <string name="help_topic9_summary">Browse past and future days hour by hour.</string>

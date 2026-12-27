@@ -1,5 +1,6 @@
 package com.omadometer.app.notifications
 
+import com.omadometer.app.domain.model.EatingWindow
 import com.omadometer.app.domain.model.OmadMode
 import com.omadometer.app.domain.model.OmadScheduleConfig
 import com.omadometer.app.domain.model.TimeFormatPreference
@@ -148,5 +149,37 @@ class OmadReminderSchedulerTest {
         assertTrue(!OmadAlarmReceiver.shouldSuppressReminder(ReminderKind.WINDOW_START, hasTodayWeighIn = true, hasTodaySummary = true))
         assertTrue(!OmadAlarmReceiver.shouldSuppressReminder(ReminderKind.WINDOW_CLOSE, hasTodayWeighIn = true, hasTodaySummary = true))
         assertTrue(!OmadAlarmReceiver.shouldSuppressReminder(null, hasTodayWeighIn = true, hasTodaySummary = true))
+    }
+
+    @Test
+    fun multiWindow_usesUniqueRequestCodesAndSkipsInvalidLeads() {
+        val now = ZonedDateTime.of(2026, 12, 27, 6, 0, 0, 0, ZoneId.of("UTC"))
+        val config = OmadScheduleConfig(
+            mode = OmadMode.EATING_WINDOW,
+            eatingWindows = listOf(
+                EatingWindow(10 * 60, 10 * 60 + 30), // 30-min window: 45m close must skip
+                EatingWindow(11 * 60, 13 * 60)       // 120-min window: 45m start falls inside window 0 -> skip
+            ),
+            notifyBeforeWindowStartEnabled = true,
+            windowStartLeadMinutes = listOf(15, 45),
+            notifyBeforeWindowCloseEnabled = true,
+            windowCloseLeadMinutes = listOf(15, 45)
+        )
+
+        val triggers = OmadReminderScheduler.computeNextTriggers(
+            config = config,
+            now = now,
+            timeFormat = TimeFormatPreference.HOUR_24,
+            isSystem24Hour = true
+        )
+
+        // Window 0 start: 15m and 45m (2)
+        // Window 0 close: 15m only (45m >= 30m duration -> skipped!) (1)
+        // Window 1 start: 15m only (11:00 - 45m = 10:15 inside window 0 -> skipped!) (1)
+        // Window 1 close: 15m and 45m (2)
+        assertEquals(6, triggers.size)
+        assertEquals(6, triggers.map { it.requestCode }.distinct().size)
+        assertTrue(triggers.none { it.kind == ReminderKind.WINDOW_CLOSE && it.leadMinutes == 45 && it.body.contains("10:30") })
+        assertTrue(triggers.none { it.kind == ReminderKind.WINDOW_START && it.leadMinutes == 45 && it.body.contains("11:00") })
     }
 }

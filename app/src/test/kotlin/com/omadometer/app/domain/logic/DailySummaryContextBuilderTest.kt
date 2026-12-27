@@ -9,6 +9,7 @@ import com.omadometer.app.domain.model.ActivityLevel
 import com.omadometer.app.domain.model.AppLanguage
 import com.omadometer.app.domain.model.BiologicalSex
 import com.omadometer.app.domain.model.DayScheduleAndTargets
+import com.omadometer.app.domain.model.EatingWindow
 import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.OmadMode
 import com.omadometer.app.domain.model.OmadScheduleConfig
@@ -265,6 +266,47 @@ class DailySummaryContextBuilderTest {
 
         val subHour = adherenceFor(mealMinutes = 17 * 60 + 45, omadMinutes = 17 * 60)
         assertTrue(subHour.contains("45 minutes later than scheduled OMAD time (17:00)"))
+    }
+
+    @Test
+    fun eatingWindowAdherence_multiWindowChecksAllWindowsAndEmitsArray() {
+        val targetDate = LocalDate.of(2026, 12, 27)
+        val jsonStr = DailySummaryContextBuilder.buildContextJson(
+            DailySummaryContextInput(
+                targetDate = targetDate,
+                todayDate = targetDate,
+                mealsInWindow = listOf(
+                    meal("m1", targetDate.toString(), 9 * 60, "Breakfast", 600.0, 40.0, 50.0, 20.0),
+                    meal("m2", targetDate.toString(), 18 * 60 + 30, "Dinner", 900.0, 70.0, 70.0, 30.0),
+                    meal("m3", targetDate.toString(), 14 * 60, "Snack", 200.0, 5.0, 30.0, 5.0)
+                ),
+                lastMealBeforeTargetDate = null,
+                activitiesInWindow = emptyList(),
+                recentWeighInsUpToTarget = emptyList(),
+                snapshotsInWindow = emptyMap(),
+                liveScheduleForToday = OmadScheduleConfig(
+                    mode = OmadMode.EATING_WINDOW,
+                    eatingWindows = listOf(
+                        EatingWindow(8 * 60, 10 * 60),
+                        EatingWindow(18 * 60, 20 * 60)
+                    )
+                ),
+                liveTargetsForToday = NutritionTargets(),
+                userProfile = UserProfileConfig(),
+                isImperial = false,
+                targetLanguage = AppLanguage.EN
+            )
+        )
+
+        val root = Json.parseToJsonElement(jsonStr).jsonObject
+        val targetSummary = root["target_day_summary"]!!.jsonObject
+        val adherence = targetSummary["eating_window_adherence"]!!.jsonPrimitive.content
+        assertEquals("2 of 3 meal(s) logged inside eating windows (08:00-10:00, 18:00-20:00)", adherence)
+
+        val scheduleJson = targetSummary["schedule"]!!.jsonObject
+        assertTrue(scheduleJson.toString().contains("\"eating_windows\""))
+        assertTrue(scheduleJson.toString().contains("08:00"))
+        assertTrue(scheduleJson.toString().contains("20:00"))
     }
 
     @Test

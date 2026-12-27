@@ -318,6 +318,7 @@
     <string name="timeline_fasting_off">לוח זמנים לצום: כבוי</string>
     <string name="timeline_omad_meal_at">שעת ארוחת OMAD\u200F: %s</string>
     <string name="timeline_eating_window_at">חלון אכילה: \u2066%1$s \u2013 %2$s\u2069</string>
+    <string name="timeline_eating_windows_at">חלונות אכילה: \u2066%s\u2069</string>
     <string name="timeline_band_eating_window">חלון אכילה</string>
     <string name="timeline_band_omad">OMAD</string>
 
@@ -590,6 +591,13 @@
     <string name="settings_notify_before_meal">התראה לפני הארוחה</string>
     <string name="settings_window_starts">פתיחת החלון</string>
     <string name="settings_window_closes">סגירת החלון</string>
+    <string name="settings_window_numbered">חלון %d</string>
+    <string name="settings_add_eating_window">הוספת חלון</string>
+    <string name="settings_remove_eating_window_desc">הסרת חלון</string>
+    <string name="settings_window_end_after_start">שעת הסגירה חייבת להיות מאוחרת משעת הפתיחה באותו יום.</string>
+    <string name="settings_window_overlap_error">חלונות אכילה אינם יכולים לחפוף או לגעת זה בזה.</string>
+    <string name="settings_window_no_free_slot">לא נותר פרק זמן פנוי ביום עבור חלון נוסף.</string>
+    <string name="settings_window_close_lead_hint">תזכורות הארוכות ממשך החלון מדולגות עבור אותו חלון.</string>
     <string name="settings_notify_before_window_start">התראה לפני פתיחת החלון</string>
     <string name="settings_notify_before_window_close">התראה לפני סגירת החלון</string>
     <string name="settings_omad_meal_picker">שעת ארוחת OMAD</string>
@@ -850,7 +858,7 @@
 
     <string name="help_topic8_title">8. טיימר OMAD, חלונות צום ותזכורות</string>
     <string name="help_topic8_summary">הגדר שעת ארוחת OMAD, חלונות אכילה והתראות שקילה.</string>
-    <string name="help_topic8_body">תחת הגדרות \u2190 הגדרות משתמש \u2190 OMAD ולוח זמנים לצום, בחר כיצד לצום:\n\n\u2022 ארוחת OMAD: הגדר שעת ארוחה יומית אחת עם ספירה לאחור חיה במסך הבית ותזכורת אופציונלית (5 עד 60 דקות לפני).\n\u2022 חלון אכילה: הגדר שעת פתיחה וסגירה (כולל חלונות ליליים החוצים חצות) עם תזכורות עצמאיות לפני הפתיחה ולפני הסגירה.\n\u2022 התראת שקילה יומית: הפעל תזכורת יומית בשעה המועדפת עליך תחת תזכורת שקילה.\n\u2022 הרשאת התראה מדויקת: במכשירי Android 12+, אם מופיע באנר האזהרה של התראות מדויקות בראש הגדרות משתמש, הקש על אפשר כדי שהתראות יופעלו בזמן גם כשהטלפון נעול.</string>
+    <string name="help_topic8_body">תחת הגדרות \u2190 הגדרות משתמש \u2190 OMAD ולוח זמנים לצום, בחר כיצד לצום:\n\n\u2022 ארוחת OMAD: הגדר שעת ארוחה יומית אחת עם ספירה לאחור חיה במסך הבית ותזכורת אופציונלית (5 עד 60 דקות לפני).\n\u2022 חלון אכילה: הגדר עד 5 חלונות אכילה יומיים שאינם חופפים (באותו יום) עם תזכורות עצמאיות לפני הפתיחה ולפני הסגירה.\n\u2022 התראת שקילה יומית: הפעל תזכורת יומית בשעה המועדפת עליך תחת תזכורת שקילה.\n\u2022 הרשאת התראה מדויקת: במכשירי Android 12+, אם מופיע באנר האזהרה של התראות מדויקות בראש הגדרות משתמש, הקש על אפשר כדי שהתראות יופעלו בזמן גם כשהטלפון נעול.</string>
 
     <string name="help_topic9_title">9. לוח שנה וציר זמן של 24 שעות</string>
     <string name="help_topic9_summary">עיין בימים קודמים ועתידיים שעה אחר שעה.</string>

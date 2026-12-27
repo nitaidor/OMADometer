@@ -327,6 +327,7 @@
     <string name="timeline_fasting_off">جدول الصيام: متوقف</string>
     <string name="timeline_omad_meal_at">وقت وجبة OMAD\u200F: %s</string>
     <string name="timeline_eating_window_at">نافذة الأكل: \u2066%1$s \u2013 %2$s\u2069</string>
+    <string name="timeline_eating_windows_at">نوافذ الأكل: \u2066%s\u2069</string>
     <string name="timeline_band_eating_window">نافذة الأكل</string>
     <string name="timeline_band_omad">OMAD</string>
 
@@ -605,6 +606,13 @@
     <string name="settings_notify_before_meal">إشعار قبل الوجبة</string>
     <string name="settings_window_starts">بداية النافذة</string>
     <string name="settings_window_closes">إغلاق النافذة</string>
+    <string name="settings_window_numbered">النافذة %d</string>
+    <string name="settings_add_eating_window">إضافة نافذة</string>
+    <string name="settings_remove_eating_window_desc">إزالة النافذة</string>
+    <string name="settings_window_end_after_start">يجب أن يكون وقت الإغلاق بعد وقت الفتح في اليوم نفسه.</string>
+    <string name="settings_window_overlap_error">لا يمكن أن تتداخل نوافذ الأكل أو تتلامس.</string>
+    <string name="settings_window_no_free_slot">لا توجد فترة زمنية متاحة في اليوم لنافذة أخرى.</string>
+    <string name="settings_window_close_lead_hint">يتم تخطي التذكيرات الأطول من مدة النافذة لتلك النافذة.</string>
     <string name="settings_notify_before_window_start">إشعار قبل فتح النافذة</string>
     <string name="settings_notify_before_window_close">إشعار قبل إغلاق النافذة</string>
     <string name="settings_omad_meal_picker">وقت وجبة OMAD</string>
@@ -874,7 +882,7 @@
 
     <string name="help_topic8_title">8. مؤقت OMAD ونوافذ الصيام والتذكيرات</string>
     <string name="help_topic8_summary">اضبط وقت وجبة OMAD ونوافذ الأكل وتنبيهات الوزن.</string>
-    <string name="help_topic8_body">تحت الإعدادات \u2190 إعدادات المستخدم \u2190 OMAD وجدول الصيام، اختر طريقة صيامك:\n\n\u2022 وجبة OMAD: حدد وقت وجبة يومية واحدة مع عد تنازلي مباشر في الرئيسية وتذكير اختياري (من 5 إلى 60 دقيقة قبلها).\n\u2022 نافذة الأكل: حدد وقت الفتح والإغلاق (بما في ذلك النوافذ الليلية التي تعبر منتصف الليل) مع تذكيرات مستقلة قبل الفتح وقبل الإغلاق.\n\u2022 تنبيه الوزن اليومي: فعّل تذكيرًا يوميًا في وقتك المفضل تحت تذكير قياس الوزن.\n\u2022 إذن المنبه الدقيق: على أجهزة Android 12+، إذا رأيت شريط تحذير المنبهات الدقيقة أعلى إعدادات المستخدم، فاضغط على سماح حتى تنطلق التنبيهات في وقتها حتى عند قفل الهاتف.</string>
+    <string name="help_topic8_body">تحت الإعدادات \u2190 إعدادات المستخدم \u2190 OMAD وجدول الصيام، اختر طريقة صيامك:\n\n\u2022 وجبة OMAD: حدد وقت وجبة يومية واحدة مع عد تنازلي مباشر في الرئيسية وتذكير اختياري (من 5 إلى 60 دقيقة قبلها).\n\u2022 نافذة الأكل: حدد ما يصل إلى 5 نوافذ أكل يومية غير متداخلة (في اليوم نفسه) مع تذكيرات مستقلة قبل الفتح وقبل الإغلاق.\n\u2022 تنبيه الوزن اليومي: فعّل تذكيرًا يوميًا في وقتك المفضل تحت تذكير قياس الوزن.\n\u2022 إذن المنبه الدقيق: على أجهزة Android 12+، إذا رأيت شريط تحذير المنبهات الدقيقة أعلى إعدادات المستخدم، فاضغط على سماح حتى تنطلق التنبيهات في وقتها حتى عند قفل الهاتف.</string>
 
     <string name="help_topic9_title">9. التقويم والجدول الزمني لـ 24 ساعة</string>
     <string name="help_topic9_summary">تصفح الأيام الماضية والمستقبلية ساعة بساعة.</string>

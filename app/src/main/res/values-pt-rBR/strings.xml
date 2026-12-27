@@ -316,6 +316,7 @@
     <string name="timeline_fasting_off">Cronograma de jejum: Desativado</string>
     <string name="timeline_omad_meal_at">Hora da refeição OMAD: %s</string>
     <string name="timeline_eating_window_at">Janela alimentar: %1$s \u2013 %2$s</string>
+    <string name="timeline_eating_windows_at">Janelas alimentares: %s</string>
     <string name="timeline_band_eating_window">Janela alimentar</string>
     <string name="timeline_band_omad">OMAD</string>
 
@@ -588,6 +589,13 @@
     <string name="settings_notify_before_meal">Notificar antes da refeição</string>
     <string name="settings_window_starts">A janela abre</string>
     <string name="settings_window_closes">A janela fecha</string>
+    <string name="settings_window_numbered">Janela %d</string>
+    <string name="settings_add_eating_window">Adicionar janela</string>
+    <string name="settings_remove_eating_window_desc">Remover janela</string>
+    <string name="settings_window_end_after_start">O horário de fechamento deve ser posterior ao horário de abertura no mesmo dia.</string>
+    <string name="settings_window_overlap_error">As janelas alimentares não podem se sobrepor nem se tocar.</string>
+    <string name="settings_window_no_free_slot">Não há mais espaço livre no dia para outra janela.</string>
+    <string name="settings_window_close_lead_hint">Lembretes mais longos que a duração de uma janela são ignorados para essa janela.</string>
     <string name="settings_notify_before_window_start">Notificar antes de abrir a janela</string>
     <string name="settings_notify_before_window_close">Notificar antes de fechar a janela</string>
     <string name="settings_omad_meal_picker">Horário da refeição OMAD</string>
@@ -848,7 +856,7 @@
 
     <string name="help_topic8_title">8. Timer OMAD, janelas de jejum e lembretes</string>
     <string name="help_topic8_summary">Configure o horário da refeição OMAD, janelas alimentares e alertas de pesagem.</string>
-    <string name="help_topic8_body">Em Ajustes \u2192 Configurações do usuário \u2192 OMAD e cronograma de jejum, escolha como você jejua:\n\n\u2022 Refeição OMAD: Defina um horário diário de refeição com contagem regressiva ao vivo em Início e um lembrete opcional (5 a 60 minutos antes).\n\u2022 Janela alimentar: Defina um horário de início e fechamento (incluindo janelas noturnas que passam da meia-noite) com lembretes independentes antes de abrir e fechar.\n\u2022 Alerta diário de pesagem: Ative um lembrete diário no seu horário preferido em Lembrete de pesagem.\n\u2022 Permissão de alarme exato: Em dispositivos Android 12+, se você vir o banner de aviso de Alarmes exatos na parte superior de Configurações do usuário, toque em Permitir para que as notificações toquem na hora certa mesmo com o celular bloqueado.</string>
+    <string name="help_topic8_body">Em Ajustes \u2192 Configurações do usuário \u2192 OMAD e cronograma de jejum, escolha como você jejua:\n\n\u2022 Refeição OMAD: Defina um horário diário de refeição com contagem regressiva ao vivo em Início e um lembrete opcional (5 a 60 minutos antes).\n\u2022 Janela alimentar: Defina até 5 janelas alimentares diárias sem sobreposição (no mesmo dia) com lembretes independentes antes de abrir e fechar.\n\u2022 Alerta diário de pesagem: Ative um lembrete diário no seu horário preferido em Lembrete de pesagem.\n\u2022 Permissão de alarme exato: Em dispositivos Android 12+, se você vir o banner de aviso de Alarmes exatos na parte superior de Configurações do usuário, toque em Permitir para que as notificações toquem na hora certa mesmo com o celular bloqueado.</string>
 
     <string name="help_topic9_title">9. Calendário e linha do tempo de 24 horas</string>
     <string name="help_topic9_summary">Navegue por dias passados e futuros hora a hora.</string>

@@ -207,46 +207,58 @@ class OmadReminderScheduler(private val context: Context) {
                 }
 
                 OmadMode.EATING_WINDOW -> {
-                    val startMin = config.startMinutesOfDay
-                    val endMin = config.endMinutesOfDay ?: ((startMin + 120) % 1440)
-                    if (config.notifyBeforeWindowStartEnabled) {
-                        val startLabel = DateTimeFormatters.formatTime(startMin, timeFormat, isSystem24Hour, locale)
-                        for (lead in config.windowStartLeadMinutes.distinct().sorted()) {
-                            if (lead < 0) continue
-                            val triggerAt = nextOccurrence(startMin, lead, now)
-                            val body = if (lead == 0) {
-                                String.format(locale, strings.windowOpenNowPattern, startLabel)
-                            } else {
-                                String.format(locale, strings.windowOpenSoonPattern, lead, startLabel)
+                    val windows = config.resolvedEatingWindows()
+                    windows.forEachIndexed { windowIndex, window ->
+                        val startMin = window.startMinutesOfDay.coerceIn(0, 1439)
+                        val endMin = window.endMinutesOfDay.coerceIn(0, 1439)
+                        val duration = window.durationMinutes
+                        if (config.notifyBeforeWindowStartEnabled) {
+                            val startLabel = DateTimeFormatters.formatTime(startMin, timeFormat, isSystem24Hour, locale)
+                            for (lead in config.windowStartLeadMinutes.distinct().sorted()) {
+                                if (lead < 0) continue
+                                if (lead > 0) {
+                                    val triggerMin = ((startMin - lead) % 1440 + 1440) % 1440
+                                    val insideAnotherWindow = windows.withIndex().any { (otherIdx, other) ->
+                                        otherIdx != windowIndex && other.containsMinute(triggerMin)
+                                    }
+                                    if (insideAnotherWindow) continue
+                                }
+                                val triggerAt = nextOccurrence(startMin, lead, now)
+                                val body = if (lead == 0) {
+                                    String.format(locale, strings.windowOpenNowPattern, startLabel)
+                                } else {
+                                    String.format(locale, strings.windowOpenSoonPattern, lead, startLabel)
+                                }
+                                result += PlannedReminder(
+                                    requestCode = ReminderKind.WINDOW_START.baseRequestCode + windowIndex * 100 + lead,
+                                    kind = ReminderKind.WINDOW_START,
+                                    leadMinutes = lead,
+                                    triggerAt = triggerAt,
+                                    title = strings.windowOpenTitle,
+                                    body = body
+                                )
                             }
-                            result += PlannedReminder(
-                                requestCode = ReminderKind.WINDOW_START.baseRequestCode + lead,
-                                kind = ReminderKind.WINDOW_START,
-                                leadMinutes = lead,
-                                triggerAt = triggerAt,
-                                title = strings.windowOpenTitle,
-                                body = body
-                            )
                         }
-                    }
-                    if (config.notifyBeforeWindowCloseEnabled) {
-                        val endLabel = DateTimeFormatters.formatTime(endMin, timeFormat, isSystem24Hour, locale)
-                        for (lead in config.windowCloseLeadMinutes.distinct().sorted()) {
-                            if (lead < 0) continue
-                            val triggerAt = nextOccurrence(endMin, lead, now)
-                            val body = if (lead == 0) {
-                                String.format(locale, strings.windowCloseNowPattern, endLabel)
-                            } else {
-                                String.format(locale, strings.windowCloseSoonPattern, lead, endLabel)
+                        if (config.notifyBeforeWindowCloseEnabled) {
+                            val endLabel = DateTimeFormatters.formatTime(endMin, timeFormat, isSystem24Hour, locale)
+                            for (lead in config.windowCloseLeadMinutes.distinct().sorted()) {
+                                if (lead < 0) continue
+                                if (lead > 0 && lead >= duration) continue
+                                val triggerAt = nextOccurrence(endMin, lead, now)
+                                val body = if (lead == 0) {
+                                    String.format(locale, strings.windowCloseNowPattern, endLabel)
+                                } else {
+                                    String.format(locale, strings.windowCloseSoonPattern, lead, endLabel)
+                                }
+                                result += PlannedReminder(
+                                    requestCode = ReminderKind.WINDOW_CLOSE.baseRequestCode + windowIndex * 100 + lead,
+                                    kind = ReminderKind.WINDOW_CLOSE,
+                                    leadMinutes = lead,
+                                    triggerAt = triggerAt,
+                                    title = strings.windowCloseTitle,
+                                    body = body
+                                )
                             }
-                            result += PlannedReminder(
-                                requestCode = ReminderKind.WINDOW_CLOSE.baseRequestCode + lead,
-                                kind = ReminderKind.WINDOW_CLOSE,
-                                leadMinutes = lead,
-                                triggerAt = triggerAt,
-                                title = strings.windowCloseTitle,
-                                body = body
-                            )
                         }
                     }
                 }

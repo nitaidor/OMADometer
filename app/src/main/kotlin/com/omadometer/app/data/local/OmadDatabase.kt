@@ -18,7 +18,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         TextTranslationEntity::class,
         DailySummaryEntity::class
     ],
-    version = 7,
+    version = 8,
     exportSchema = false
 )
 abstract class OmadDatabase : RoomDatabase() {
@@ -145,6 +145,14 @@ abstract class OmadDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_7_8: Migration = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE `daily_day_snapshots` ADD COLUMN `eatingWindowsJson` TEXT"
+                )
+            }
+        }
+
         fun create(context: Context): OmadDatabase {
             return Room.databaseBuilder(
                 context.applicationContext,
@@ -157,7 +165,8 @@ abstract class OmadDatabase : RoomDatabase() {
                     MIGRATION_3_4,
                     MIGRATION_4_5,
                     MIGRATION_5_6,
-                    MIGRATION_6_7
+                    MIGRATION_6_7,
+                    MIGRATION_7_8
                 )
                 .build()
         }

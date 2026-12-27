@@ -316,6 +316,7 @@
     <string name="timeline_fasting_off">Fastenplan: Aus</string>
     <string name="timeline_omad_meal_at">OMAD-Mahlzeit: %s</string>
     <string name="timeline_eating_window_at">Essensfenster: %1$s \u2013 %2$s</string>
+    <string name="timeline_eating_windows_at">Essensfenster: %s</string>
     <string name="timeline_band_eating_window">Essensfenster</string>
     <string name="timeline_band_omad">OMAD</string>
 
@@ -588,6 +589,13 @@
     <string name="settings_notify_before_meal">Vor der Mahlzeit erinnern</string>
     <string name="settings_window_starts">Fenster öffnet</string>
     <string name="settings_window_closes">Fenster schließt</string>
+    <string name="settings_window_numbered">Fenster %d</string>
+    <string name="settings_add_eating_window">Fenster hinzufügen</string>
+    <string name="settings_remove_eating_window_desc">Fenster entfernen</string>
+    <string name="settings_window_end_after_start">Die Schließzeit muss am selben Tag später als die Öffnungszeit liegen.</string>
+    <string name="settings_window_overlap_error">Essensfenster dürfen sich nicht überschneiden oder berühren.</string>
+    <string name="settings_window_no_free_slot">Für ein weiteres Fenster ist an diesem Tag kein freies Zeitfenster mehr verfügbar.</string>
+    <string name="settings_window_close_lead_hint">Erinnerungen, die länger als die Dauer eines Fensters sind, werden für dieses Fenster übersprungen.</string>
     <string name="settings_notify_before_window_start">Vor Fensteröffnung erinnern</string>
     <string name="settings_notify_before_window_close">Vor Fensterschließung erinnern</string>
     <string name="settings_omad_meal_picker">OMAD-Mahlzeit-Uhrzeit</string>
@@ -848,7 +856,7 @@
 
     <string name="help_topic8_title">8. OMAD-Timer, Fastenfenster &amp; Erinnerungen</string>
     <string name="help_topic8_summary">Richte OMAD-Mahlzeit, Essensfenster und Wiege-Erinnerungen ein.</string>
-    <string name="help_topic8_body">Wähle unter Einstellungen \u2192 Benutzereinstellungen \u2192 OMAD &amp; Fastenplan deine Fastenmethode:\n\n\u2022 OMAD-Mahlzeit: Lege eine tägliche Mahlzeit-Uhrzeit mit Live-Countdown auf Start und optionaler Erinnerung (5 bis 60 Minuten vorher) fest.\n\u2022 Essensfenster: Lege Start- und Endzeit fest (auch über Mitternacht hinweg) mit unabhängigen Erinnerungen vor Öffnung und Schließung.\n\u2022 Tägliche Wiege-Erinnerung: Aktiviere unter Wiege-Erinnerung eine tägliche Benachrichtigung zu deiner Wunschzeit.\n\u2022 Berechtigung für exakte Alarme: Wenn du auf Geräten ab Android 12 oben in den Benutzereinstellungen das Warnbanner zu exakten Alarmen siehst, tippe auf Erlauben, damit Benachrichtigungen auch bei gesperrtem Smartphone pünktlich erscheinen.</string>
+    <string name="help_topic8_body">Wähle unter Einstellungen \u2192 Benutzereinstellungen \u2192 OMAD &amp; Fastenplan deine Fastenmethode:\n\n\u2022 OMAD-Mahlzeit: Lege eine tägliche Mahlzeit-Uhrzeit mit Live-Countdown auf Start und optionaler Erinnerung (5 bis 60 Minuten vorher) fest.\n\u2022 Essensfenster: Lege bis zu 5 sich nicht überschneidende tägliche Essensfenster (am selben Tag) mit unabhängigen Erinnerungen vor Öffnung und Schließung fest.\n\u2022 Tägliche Wiege-Erinnerung: Aktiviere unter Wiege-Erinnerung eine tägliche Benachrichtigung zu deiner Wunschzeit.\n\u2022 Berechtigung für exakte Alarme: Wenn du auf Geräten ab Android 12 oben in den Benutzereinstellungen das Warnbanner zu exakten Alarmen siehst, tippe auf Erlauben, damit Benachrichtigungen auch bei gesperrtem Smartphone pünktlich erscheinen.</string>
 
     <string name="help_topic9_title">9. Kalender &amp; 24-Stunden-Zeitleiste</string>
     <string name="help_topic9_summary">Vergangene und zukünftige Tage Stunde für Stunde durchsehen.</string>

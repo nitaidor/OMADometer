@@ -301,7 +301,12 @@ object DailySummaryContextBuilder {
                 mode = input.liveScheduleForToday.mode,
                 startMinutesOfDay = input.liveScheduleForToday.startMinutesOfDay,
                 endMinutesOfDay = input.liveScheduleForToday.endMinutesOfDay,
-                targets = input.liveTargetsForToday
+                targets = input.liveTargetsForToday,
+                eatingWindows = if (input.liveScheduleForToday.mode == OmadMode.EATING_WINDOW) {
+                    input.liveScheduleForToday.resolvedEatingWindows()
+                } else {
+                    emptyList()
+                }
             )
         }
         return null
@@ -320,9 +325,22 @@ object DailySummaryContextBuilder {
                 put("end_time", JsonNull)
             }
             OmadMode.EATING_WINDOW -> {
-                put("start_time", formatMinutes24(snapshot!!.startMinutesOfDay))
-                val endMin = snapshot.endMinutesOfDay ?: ((snapshot.startMinutesOfDay + 120) % 1440)
-                put("end_time", formatMinutes24(endMin))
+                val windows = snapshot!!.resolvedEatingWindows()
+                put("start_time", formatMinutes24(windows.first().startMinutesOfDay))
+                put("end_time", formatMinutes24(windows.first().endMinutesOfDay))
+                put(
+                    "eating_windows",
+                    buildJsonArray {
+                        for (w in windows) {
+                            add(
+                                buildJsonObject {
+                                    put("start_time", formatMinutes24(w.startMinutesOfDay))
+                                    put("end_time", formatMinutes24(w.endMinutesOfDay))
+                                }
+                            )
+                        }
+                    }
+                )
             }
         }
     }
@@ -534,20 +552,18 @@ object DailySummaryContextBuilder {
                 if (mealsCount == 1) "1 meal logged, $timingNote" else "$mealsCount meals logged (first meal $timingNote)"
             }
             OmadMode.EATING_WINDOW -> {
-                val startMin = snapshot.startMinutesOfDay.coerceIn(0, 1439)
-                val endMin = (snapshot.endMinutesOfDay ?: ((startMin + 120) % 1440)).coerceIn(0, 1439)
-                val windowLabel = "${formatMinutes24(startMin)}-${formatMinutes24(endMin)}"
+                val windows = snapshot.resolvedEatingWindows()
+                val windowLabels = windows.joinToString(", ") { w ->
+                    "${formatMinutes24(w.startMinutesOfDay)}-${formatMinutes24(w.endMinutesOfDay)}"
+                }
+                val windowNoun = if (windows.size == 1) "eating window" else "eating windows"
                 val insideCount = minutesList.count { m ->
-                    if (endMin >= startMin) {
-                        m in startMin..endMin
-                    } else {
-                        m >= startMin || m <= endMin
-                    }
+                    windows.any { it.containsInclusiveMinute(m) }
                 }
                 when (insideCount) {
-                    minutesList.size -> "all ${minutesList.size} meal(s) logged inside eating window ($windowLabel)"
-                    0 -> "0 of ${minutesList.size} meal(s) logged inside eating window ($windowLabel)"
-                    else -> "$insideCount of ${minutesList.size} meal(s) logged inside eating window ($windowLabel)"
+                    minutesList.size -> "all ${minutesList.size} meal(s) logged inside $windowNoun ($windowLabels)"
+                    0 -> "0 of ${minutesList.size} meal(s) logged inside $windowNoun ($windowLabels)"
+                    else -> "$insideCount of ${minutesList.size} meal(s) logged inside $windowNoun ($windowLabels)"
                 }
             }
         }

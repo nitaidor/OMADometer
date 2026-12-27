@@ -36,7 +36,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -105,6 +107,7 @@ import com.omadometer.app.domain.logic.EnergyBalanceCalculator
 import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.ActivityLevel
 import com.omadometer.app.domain.model.BiologicalSex
+import com.omadometer.app.domain.model.EatingWindow
 import com.omadometer.app.domain.model.NutritionTargets
 import com.omadometer.app.domain.model.OmadMode
 import com.omadometer.app.ui.components.AutoFitSingleLineText
@@ -123,12 +126,12 @@ private enum class MacroInputMode {
     PERCENT
 }
 
-private enum class ActiveTimePickerTarget {
-    OMAD_MEAL,
-    WINDOW_START,
-    WINDOW_CLOSE,
-    WEIGH_IN_REMINDER,
-    DAILY_SUMMARY_REMINDER
+private sealed interface ActiveTimePickerTarget {
+    data object OmadMeal : ActiveTimePickerTarget
+    data class WindowStart(val index: Int) : ActiveTimePickerTarget
+    data class WindowClose(val index: Int) : ActiveTimePickerTarget
+    data object WeighInReminder : ActiveTimePickerTarget
+    data object DailySummaryReminder : ActiveTimePickerTarget
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -296,20 +299,23 @@ fun UserSettingsScreen(
     }
 
     timePickerTarget?.let { target ->
+        val resolvedWindows = schedule.resolvedEatingWindows()
         val initialMinutes = when (target) {
-            ActiveTimePickerTarget.OMAD_MEAL -> schedule.startMinutesOfDay
-            ActiveTimePickerTarget.WINDOW_START -> schedule.startMinutesOfDay
-            ActiveTimePickerTarget.WINDOW_CLOSE ->
-                schedule.endMinutesOfDay ?: ((schedule.startMinutesOfDay + 120) % 1440)
-            ActiveTimePickerTarget.WEIGH_IN_REMINDER -> schedule.weighInReminderMinutesOfDay
-            ActiveTimePickerTarget.DAILY_SUMMARY_REMINDER -> schedule.dailySummaryReminderMinutesOfDay
+            ActiveTimePickerTarget.OmadMeal -> schedule.startMinutesOfDay
+            is ActiveTimePickerTarget.WindowStart ->
+                resolvedWindows.getOrNull(target.index)?.startMinutesOfDay ?: schedule.startMinutesOfDay
+            is ActiveTimePickerTarget.WindowClose ->
+                resolvedWindows.getOrNull(target.index)?.endMinutesOfDay
+                    ?: (schedule.endMinutesOfDay ?: ((schedule.startMinutesOfDay + 120) % 1440))
+            ActiveTimePickerTarget.WeighInReminder -> schedule.weighInReminderMinutesOfDay
+            ActiveTimePickerTarget.DailySummaryReminder -> schedule.dailySummaryReminderMinutesOfDay
         }
         val dialogTitle = when (target) {
-            ActiveTimePickerTarget.OMAD_MEAL -> stringResource(R.string.settings_omad_meal_picker)
-            ActiveTimePickerTarget.WINDOW_START -> stringResource(R.string.settings_window_start_picker)
-            ActiveTimePickerTarget.WINDOW_CLOSE -> stringResource(R.string.settings_window_close_picker)
-            ActiveTimePickerTarget.WEIGH_IN_REMINDER -> stringResource(R.string.settings_weighin_picker)
-            ActiveTimePickerTarget.DAILY_SUMMARY_REMINDER -> stringResource(R.string.settings_daily_summary_picker)
+            ActiveTimePickerTarget.OmadMeal -> stringResource(R.string.settings_omad_meal_picker)
+            is ActiveTimePickerTarget.WindowStart -> stringResource(R.string.settings_window_start_picker)
+            is ActiveTimePickerTarget.WindowClose -> stringResource(R.string.settings_window_close_picker)
+            ActiveTimePickerTarget.WeighInReminder -> stringResource(R.string.settings_weighin_picker)
+            ActiveTimePickerTarget.DailySummaryReminder -> stringResource(R.string.settings_daily_summary_picker)
         }
         OmadTimePickerDialog(
             initialMinutesOfDay = initialMinutes,
@@ -318,19 +324,54 @@ fun UserSettingsScreen(
             onDismiss = { timePickerTarget = null },
             onConfirm = { pickedMinutes ->
                 timePickerTarget = null
-                val updated = when (target) {
-                    ActiveTimePickerTarget.OMAD_MEAL ->
-                        schedule.copy(startMinutesOfDay = pickedMinutes)
-                    ActiveTimePickerTarget.WINDOW_START ->
-                        schedule.copy(startMinutesOfDay = pickedMinutes)
-                    ActiveTimePickerTarget.WINDOW_CLOSE ->
-                        schedule.copy(endMinutesOfDay = pickedMinutes)
-                    ActiveTimePickerTarget.WEIGH_IN_REMINDER ->
-                        schedule.copy(weighInReminderMinutesOfDay = pickedMinutes)
-                    ActiveTimePickerTarget.DAILY_SUMMARY_REMINDER ->
-                        schedule.copy(dailySummaryReminderMinutesOfDay = pickedMinutes)
+                when (target) {
+                    ActiveTimePickerTarget.OmadMeal ->
+                        viewModel.updateOmadSchedule(schedule.copy(startMinutesOfDay = pickedMinutes))
+                    ActiveTimePickerTarget.WeighInReminder ->
+                        viewModel.updateOmadSchedule(schedule.copy(weighInReminderMinutesOfDay = pickedMinutes))
+                    ActiveTimePickerTarget.DailySummaryReminder ->
+                        viewModel.updateOmadSchedule(schedule.copy(dailySummaryReminderMinutesOfDay = pickedMinutes))
+                    is ActiveTimePickerTarget.WindowStart,
+                    is ActiveTimePickerTarget.WindowClose -> {
+                        val idx = when (target) {
+                            is ActiveTimePickerTarget.WindowStart -> target.index
+                            is ActiveTimePickerTarget.WindowClose -> target.index
+                            else -> 0
+                        }
+                        val currentWindow = resolvedWindows.getOrNull(idx) ?: return@OmadTimePickerDialog
+                        val candidate = if (target is ActiveTimePickerTarget.WindowStart) {
+                            currentWindow.copy(startMinutesOfDay = pickedMinutes)
+                        } else {
+                            currentWindow.copy(endMinutesOfDay = pickedMinutes)
+                        }
+                        if (candidate.endMinutesOfDay <= candidate.startMinutesOfDay) {
+                            viewModel.showStatusMessage(context.getString(R.string.settings_window_end_after_start))
+                            return@OmadTimePickerDialog
+                        }
+                        val overlapsOther = resolvedWindows.withIndex().any { (otherIdx, other) ->
+                            otherIdx != idx && EatingWindow.windowsOverlap(candidate, other)
+                        }
+                        if (overlapsOther) {
+                            viewModel.showStatusMessage(context.getString(R.string.settings_window_overlap_error))
+                            return@OmadTimePickerDialog
+                        }
+                        val nextWindows = resolvedWindows.toMutableList().apply {
+                            this[idx] = candidate
+                        }.sortedBy { it.startMinutesOfDay }
+                        val maxDur = nextWindows.maxOf { it.durationMinutes }
+                        val validCloseLeads = schedule.windowCloseLeadMinutes.filter { it < maxDur }
+                        val keepCloseEnabled = schedule.notifyBeforeWindowCloseEnabled && validCloseLeads.isNotEmpty()
+                        viewModel.updateOmadSchedule(
+                            schedule.copy(
+                                startMinutesOfDay = nextWindows.first().startMinutesOfDay,
+                                endMinutesOfDay = nextWindows.first().endMinutesOfDay,
+                                eatingWindows = nextWindows,
+                                windowCloseLeadMinutes = validCloseLeads,
+                                notifyBeforeWindowCloseEnabled = keepCloseEnabled
+                            )
+                        )
+                    }
                 }
-                viewModel.updateOmadSchedule(updated)
             }
         )
     }
@@ -497,7 +538,7 @@ fun UserSettingsScreen(
                             ScheduleTimeRow(
                                 label = stringResource(R.string.settings_daily_omad_time),
                                 value = timeLabel,
-                                onClick = { timePickerTarget = ActiveTimePickerTarget.OMAD_MEAL }
+                                onClick = { timePickerTarget = ActiveTimePickerTarget.OmadMeal }
                             )
 
                             ReminderToggleWithChips(
@@ -534,30 +575,137 @@ fun UserSettingsScreen(
                         }
 
                         OmadMode.EATING_WINDOW -> {
-                            val startLabel = DateTimeFormatters.formatTime(
-                                schedule.startMinutesOfDay,
-                                settings.timeFormat,
-                                isSystem24Hour,
-                                context
-                            )
-                            val closeMin = schedule.endMinutesOfDay ?: ((schedule.startMinutesOfDay + 120) % 1440)
-                            val closeLabel = DateTimeFormatters.formatTime(
-                                closeMin,
-                                settings.timeFormat,
-                                isSystem24Hour,
-                                context
-                            )
+                            val windows = schedule.resolvedEatingWindows()
+                            val maxWindowDuration = windows.maxOfOrNull { it.durationMinutes } ?: 0
+                            val disabledCloseLeads = LEAD_MINUTE_OPTIONS
+                                .filter { it >= maxWindowDuration }
+                                .toSet()
+                            val closeHint = if (
+                                schedule.notifyBeforeWindowCloseEnabled &&
+                                windows.any { w ->
+                                    schedule.windowCloseLeadMinutes.any { it >= w.durationMinutes }
+                                }
+                            ) {
+                                stringResource(R.string.settings_window_close_lead_hint)
+                            } else {
+                                null
+                            }
 
-                            ScheduleTimeRow(
-                                label = stringResource(R.string.settings_window_starts),
-                                value = startLabel,
-                                onClick = { timePickerTarget = ActiveTimePickerTarget.WINDOW_START }
-                            )
-                            ScheduleTimeRow(
-                                label = stringResource(R.string.settings_window_closes),
-                                value = closeLabel,
-                                onClick = { timePickerTarget = ActiveTimePickerTarget.WINDOW_CLOSE }
-                            )
+                            windows.forEachIndexed { index, window ->
+                                val startLabel = DateTimeFormatters.formatTime(
+                                    window.startMinutesOfDay,
+                                    settings.timeFormat,
+                                    isSystem24Hour,
+                                    context
+                                )
+                                val closeLabel = DateTimeFormatters.formatTime(
+                                    window.endMinutesOfDay,
+                                    settings.timeFormat,
+                                    isSystem24Hour,
+                                    context
+                                )
+                                if (windows.size == 1) {
+                                    ScheduleTimeRow(
+                                        label = stringResource(R.string.settings_window_starts),
+                                        value = startLabel,
+                                        onClick = { timePickerTarget = ActiveTimePickerTarget.WindowStart(index) }
+                                    )
+                                    ScheduleTimeRow(
+                                        label = stringResource(R.string.settings_window_closes),
+                                        value = closeLabel,
+                                        onClick = { timePickerTarget = ActiveTimePickerTarget.WindowClose(index) }
+                                    )
+                                } else {
+                                    Surface(
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(10.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    text = stringResource(R.string.settings_window_numbered, index + 1),
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = MaterialTheme.colorScheme.primary
+                                                )
+                                                IconButton(
+                                                    onClick = {
+                                                        val nextWindows = windows.toMutableList().apply { removeAt(index) }
+                                                        val nextMaxDur = nextWindows.maxOf { it.durationMinutes }
+                                                        val validCloseLeads = schedule.windowCloseLeadMinutes.filter { it < nextMaxDur }
+                                                        viewModel.updateOmadSchedule(
+                                                            schedule.copy(
+                                                                startMinutesOfDay = nextWindows.first().startMinutesOfDay,
+                                                                endMinutesOfDay = nextWindows.first().endMinutesOfDay,
+                                                                eatingWindows = nextWindows,
+                                                                windowCloseLeadMinutes = validCloseLeads,
+                                                                notifyBeforeWindowCloseEnabled =
+                                                                    schedule.notifyBeforeWindowCloseEnabled && validCloseLeads.isNotEmpty()
+                                                            )
+                                                        )
+                                                    },
+                                                    modifier = Modifier.size(32.dp)
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Default.Delete,
+                                                        contentDescription = stringResource(R.string.settings_remove_eating_window_desc),
+                                                        modifier = Modifier.size(18.dp),
+                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                            }
+                                            ScheduleTimeRow(
+                                                label = stringResource(R.string.settings_window_starts),
+                                                value = startLabel,
+                                                onClick = { timePickerTarget = ActiveTimePickerTarget.WindowStart(index) }
+                                            )
+                                            ScheduleTimeRow(
+                                                label = stringResource(R.string.settings_window_closes),
+                                                value = closeLabel,
+                                                onClick = { timePickerTarget = ActiveTimePickerTarget.WindowClose(index) }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (windows.size < EatingWindow.MAX_WINDOWS) {
+                                OutlinedButton(
+                                    onClick = {
+                                        val suggested = EatingWindow.suggestNextWindow(windows)
+                                        if (suggested == null) {
+                                            viewModel.showStatusMessage(context.getString(R.string.settings_window_no_free_slot))
+                                        } else {
+                                            val nextWindows = (windows + suggested).sortedBy { it.startMinutesOfDay }
+                                            viewModel.updateOmadSchedule(
+                                                schedule.copy(
+                                                    startMinutesOfDay = nextWindows.first().startMinutesOfDay,
+                                                    endMinutesOfDay = nextWindows.first().endMinutesOfDay,
+                                                    eatingWindows = nextWindows
+                                                )
+                                            )
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Add,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(stringResource(R.string.settings_add_eating_window))
+                                }
+                            }
 
                             ReminderToggleWithChips(
                                 title = stringResource(R.string.settings_notify_before_window_start),
@@ -595,16 +743,25 @@ fun UserSettingsScreen(
                                 title = stringResource(R.string.settings_notify_before_window_close),
                                 checked = schedule.notifyBeforeWindowCloseEnabled,
                                 selectedLeads = schedule.windowCloseLeadMinutes,
+                                disabledLeads = disabledCloseLeads,
+                                helperNote = closeHint,
                                 onCheckedChange = { enable ->
                                     if (enable) {
-                                        runWithNotificationPermission {
-                                            val leads = schedule.windowCloseLeadMinutes.ifEmpty { listOf(15) }
-                                            viewModel.updateOmadSchedule(
-                                                schedule.copy(
-                                                    notifyBeforeWindowCloseEnabled = true,
-                                                    windowCloseLeadMinutes = leads
+                                        val validExisting = schedule.windowCloseLeadMinutes.filter { it < maxWindowDuration }
+                                        val defaultLead = LEAD_MINUTE_OPTIONS.firstOrNull { it == 15 && it < maxWindowDuration }
+                                            ?: LEAD_MINUTE_OPTIONS.lastOrNull { it < maxWindowDuration }
+                                        if (validExisting.isEmpty() && defaultLead == null) {
+                                            viewModel.showStatusMessage(context.getString(R.string.settings_window_close_lead_hint))
+                                        } else {
+                                            runWithNotificationPermission {
+                                                val leads = validExisting.ifEmpty { listOfNotNull(defaultLead) }
+                                                viewModel.updateOmadSchedule(
+                                                    schedule.copy(
+                                                        notifyBeforeWindowCloseEnabled = true,
+                                                        windowCloseLeadMinutes = leads
+                                                    )
                                                 )
-                                            )
+                                            }
                                         }
                                     } else {
                                         viewModel.updateOmadSchedule(
@@ -613,7 +770,9 @@ fun UserSettingsScreen(
                                     }
                                 },
                                 onToggleLead = { lead ->
+                                    if (lead in disabledCloseLeads) return@ReminderToggleWithChips
                                     val updated = toggleLeadMinute(schedule.windowCloseLeadMinutes, lead)
+                                        .filter { it < maxWindowDuration }
                                     viewModel.updateOmadSchedule(
                                         schedule.copy(
                                             windowCloseLeadMinutes = updated,
@@ -667,7 +826,7 @@ fun UserSettingsScreen(
                                 isSystem24Hour,
                                 context
                             ),
-                            onClick = { timePickerTarget = ActiveTimePickerTarget.WEIGH_IN_REMINDER }
+                            onClick = { timePickerTarget = ActiveTimePickerTarget.WeighInReminder }
                         )
                     }
                 }
@@ -715,7 +874,7 @@ fun UserSettingsScreen(
                                 isSystem24Hour,
                                 context
                             ),
-                            onClick = { timePickerTarget = ActiveTimePickerTarget.DAILY_SUMMARY_REMINDER }
+                            onClick = { timePickerTarget = ActiveTimePickerTarget.DailySummaryReminder }
                         )
                     }
                 }
@@ -1988,7 +2147,9 @@ private fun ReminderToggleWithChips(
     checked: Boolean,
     selectedLeads: List<Int>,
     onCheckedChange: (Boolean) -> Unit,
-    onToggleLead: (Int) -> Unit
+    onToggleLead: (Int) -> Unit,
+    disabledLeads: Set<Int> = emptySet(),
+    helperNote: String? = null
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(
@@ -2011,8 +2172,10 @@ private fun ReminderToggleWithChips(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         rowLeads.forEach { lead ->
+                            val isEnabled = lead !in disabledLeads
                             FilterChip(
-                                selected = lead in selectedLeads,
+                                selected = lead in selectedLeads && isEnabled,
+                                enabled = isEnabled,
                                 onClick = { onToggleLead(lead) },
                                 modifier = Modifier.weight(1f),
                                 label = {
@@ -2028,6 +2191,13 @@ private fun ReminderToggleWithChips(
                         }
                     }
                 }
+            }
+            if (!helperNote.isNullOrBlank()) {
+                Text(
+                    text = helperNote,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
