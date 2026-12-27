@@ -925,6 +925,7 @@
     <string name="backup_time_picker_title">בחר שעת גיבוי</string>
     <string name="backup_auto_hint">שומר את 7 הגיבויים האוטומטיים החדשים ביותר.</string>
     <string name="backup_last_auto_label">גיבוי אוטומטי אחרון</string>
+    <string name="backup_last_manual_label">גיבוי ידני אחרון</string>
     <string name="backup_next_auto_label">הגיבוי המתוכנן הבא</string>
     <string name="backup_never">אף פעם</string>
     <string name="backup_manual_section">גיבוי ידני</string>

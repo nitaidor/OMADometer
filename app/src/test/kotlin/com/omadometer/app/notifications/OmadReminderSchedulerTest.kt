@@ -116,4 +116,37 @@ class OmadReminderSchedulerTest {
         )
         assertTrue(disabledTriggers.isEmpty())
     }
+
+    @Test
+    fun alarmReceiver_resolveReminderKindSupportsExtraAndLegacyRequestCode() {
+        assertEquals(
+            ReminderKind.WEIGH_IN,
+            OmadAlarmReceiver.resolveReminderKind("WEIGH_IN", 999)
+        )
+        assertEquals(
+            ReminderKind.DAILY_SUMMARY,
+            OmadAlarmReceiver.resolveReminderKind(null, ReminderKind.DAILY_SUMMARY.baseRequestCode)
+        )
+        assertEquals(
+            ReminderKind.WEIGH_IN,
+            OmadAlarmReceiver.resolveReminderKind(null, ReminderKind.WEIGH_IN.baseRequestCode)
+        )
+        assertEquals(
+            ReminderKind.OMAD_MEAL,
+            OmadAlarmReceiver.resolveReminderKind("OMAD_MEAL", ReminderKind.OMAD_MEAL.baseRequestCode + 15)
+        )
+        assertEquals(null, OmadAlarmReceiver.resolveReminderKind(null, ReminderKind.OMAD_MEAL.baseRequestCode + 15))
+    }
+
+    @Test
+    fun alarmReceiver_suppressesOnlyLoggedWeighInAndDailySummary() {
+        assertTrue(OmadAlarmReceiver.shouldSuppressReminder(ReminderKind.WEIGH_IN, hasTodayWeighIn = true, hasTodaySummary = false))
+        assertTrue(!OmadAlarmReceiver.shouldSuppressReminder(ReminderKind.WEIGH_IN, hasTodayWeighIn = false, hasTodaySummary = true))
+        assertTrue(OmadAlarmReceiver.shouldSuppressReminder(ReminderKind.DAILY_SUMMARY, hasTodayWeighIn = false, hasTodaySummary = true))
+        assertTrue(!OmadAlarmReceiver.shouldSuppressReminder(ReminderKind.DAILY_SUMMARY, hasTodayWeighIn = true, hasTodaySummary = false))
+        assertTrue(!OmadAlarmReceiver.shouldSuppressReminder(ReminderKind.OMAD_MEAL, hasTodayWeighIn = true, hasTodaySummary = true))
+        assertTrue(!OmadAlarmReceiver.shouldSuppressReminder(ReminderKind.WINDOW_START, hasTodayWeighIn = true, hasTodaySummary = true))
+        assertTrue(!OmadAlarmReceiver.shouldSuppressReminder(ReminderKind.WINDOW_CLOSE, hasTodayWeighIn = true, hasTodaySummary = true))
+        assertTrue(!OmadAlarmReceiver.shouldSuppressReminder(null, hasTodayWeighIn = true, hasTodaySummary = true))
+    }
 }

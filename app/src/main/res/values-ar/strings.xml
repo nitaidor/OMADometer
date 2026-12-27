@@ -949,6 +949,7 @@
     <string name="backup_time_picker_title">اختر وقت النسخ الاحتياطي</string>
     <string name="backup_auto_hint">يحتفظ بأحدث 7 نسخ احتياطية تلقائية.</string>
     <string name="backup_last_auto_label">آخر نسخ احتياطي تلقائي</string>
+    <string name="backup_last_manual_label">آخر نسخ احتياطي يدوي</string>
     <string name="backup_next_auto_label">النسخ الاحتياطي المجدول التالي</string>
     <string name="backup_never">أبدًا</string>
     <string name="backup_manual_section">النسخ الاحتياطي اليدوي</string>

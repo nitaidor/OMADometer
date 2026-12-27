@@ -923,6 +923,7 @@
     <string name="backup_time_picker_title">Seleccionar hora de la copia</string>
     <string name="backup_auto_hint">Conserva las 7 copias automáticas más recientes.</string>
     <string name="backup_last_auto_label">Última copia automática</string>
+    <string name="backup_last_manual_label">Última copia manual</string>
     <string name="backup_next_auto_label">Próxima copia programada</string>
     <string name="backup_never">Nunca</string>
     <string name="backup_manual_section">Copia manual</string>

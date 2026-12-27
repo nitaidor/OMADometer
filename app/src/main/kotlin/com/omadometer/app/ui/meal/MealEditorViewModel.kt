@@ -126,7 +126,7 @@ class MealEditorViewModel(
 
     fun hasUnsavedChanges(state: MealEditorUiState): Boolean {
         return if (!state.isExistingMeal) {
-            state.initialLoadState !is InitialLoadState.Error
+            true
         } else {
             state.initialLoadState is InitialLoadState.Ready &&
                 (snapshotOf(state) != initialExistingSnapshot || state.addFoodInput.isNotBlank())

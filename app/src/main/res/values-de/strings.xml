@@ -922,6 +922,7 @@
     <string name="backup_time_picker_title">Sicherungszeit wählen</string>
     <string name="backup_auto_hint">Behält die 7 neuesten automatischen Sicherungen.</string>
     <string name="backup_last_auto_label">Letzte automatische Sicherung</string>
+    <string name="backup_last_manual_label">Letzte manuelle Sicherung</string>
     <string name="backup_next_auto_label">Nächste geplante Sicherung</string>
     <string name="backup_never">Nie</string>
     <string name="backup_manual_section">Manuelle Sicherung</string>

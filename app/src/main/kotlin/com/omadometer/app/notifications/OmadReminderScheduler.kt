@@ -114,6 +114,7 @@ class OmadReminderScheduler(private val context: Context) {
         for (reminder in triggers) {
             val intent = Intent(context, OmadAlarmReceiver::class.java).apply {
                 putExtra(EXTRA_NOTIFICATION_ID, reminder.requestCode)
+                putExtra(EXTRA_REMINDER_KIND, reminder.kind.name)
                 putExtra(EXTRA_TITLE, reminder.title)
                 putExtra(EXTRA_BODY, reminder.body)
             }
@@ -160,6 +161,7 @@ class OmadReminderScheduler(private val context: Context) {
     companion object {
         const val CHANNEL_ID = "omadometer_reminders"
         const val EXTRA_NOTIFICATION_ID = "extra_notification_id"
+        const val EXTRA_REMINDER_KIND = "extra_reminder_kind"
         const val EXTRA_TITLE = "extra_title"
         const val EXTRA_BODY = "extra_body"
         private const val PREFS_NAME = "omadometer_alarm_registry"

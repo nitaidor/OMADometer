@@ -24,7 +24,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Key
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -82,7 +81,6 @@ fun AiSettingsScreen(
     val subscriptionManager = app.container.subscriptionManager
     val subscriptionState by subscriptionManager.uiState.collectAsStateWithLifecycle()
 
-    var showApiKeysDialog by remember { mutableStateOf(false) }
     var showBuiltInAiDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -105,18 +103,6 @@ fun AiSettingsScreen(
             snackbarHostState.showSnackbar(msg)
             subscriptionManager.clearMessages()
         }
-    }
-
-    if (showApiKeysDialog) {
-        ApiKeysDialog(
-            keys = settings.apiKeys,
-            onDismiss = { showApiKeysDialog = false },
-            onAddKey = viewModel::addApiKey,
-            onSelectActive = viewModel::setActiveApiKey,
-            onCheckKey = viewModel::checkApiKey,
-            onRenameKey = viewModel::renameApiKey,
-            onDeleteKey = viewModel::deleteApiKey
-        )
     }
 
     if (!BuildConfig.IS_PLAY_DISTRIBUTION && showBuiltInAiDialog) {
@@ -162,7 +148,6 @@ fun AiSettingsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             val isBuiltInActive = settings.aiAccessMode == AiAccessMode.BUILT_IN
-            val isByokActive = !isBuiltInActive
 
             // 1. Mode Switch Card
             item {
@@ -194,112 +179,109 @@ fun AiSettingsScreen(
                 }
             }
 
-            // 2. OMADometer AI Card (Subscription on Play, Account login on GitHub)
-            item {
-                val builtIn = settings.builtInAi
-                if (BuildConfig.IS_PLAY_DISTRIBUTION) {
-                    PlaySubscriptionCard(
-                        isModeActive = isBuiltInActive,
-                        builtIn = builtIn,
-                        subState = subscriptionState,
-                        onSelectMode = { viewModel.updateAiAccessMode(AiAccessMode.BUILT_IN) },
-                        onRefresh = { subscriptionManager.refreshAll(isUserRestore = false) },
-                        onRestore = { subscriptionManager.refreshAll(isUserRestore = true) },
-                        onSubscribe = { offer ->
-                            val activity = context.findActivity()
-                            if (activity != null) {
-                                subscriptionManager.launchPurchase(activity, offer.offerToken)
+            // 2. Active Mode Content (only the selected mode's card is shown)
+            if (isBuiltInActive) {
+                item {
+                    val builtIn = settings.builtInAi
+                    if (BuildConfig.IS_PLAY_DISTRIBUTION) {
+                        PlaySubscriptionCard(
+                            isModeActive = true,
+                            builtIn = builtIn,
+                            subState = subscriptionState,
+                            onSelectMode = { viewModel.updateAiAccessMode(AiAccessMode.BUILT_IN) },
+                            onRefresh = { subscriptionManager.refreshAll(isUserRestore = false) },
+                            onRestore = { subscriptionManager.refreshAll(isUserRestore = true) },
+                            onSubscribe = { offer ->
+                                val activity = context.findActivity()
+                                if (activity != null) {
+                                    subscriptionManager.launchPurchase(activity, offer.offerToken)
+                                }
+                            },
+                            onManage = { subscriptionManager.openManageSubscriptions(context) },
+                            onOpenUrl = { url ->
+                                runCatching {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                }
                             }
-                        },
-                        onManage = { subscriptionManager.openManageSubscriptions(context) },
-                        onOpenUrl = { url ->
-                            runCatching {
-                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                            }
-                        }
-                    )
-                } else {
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        tonalElevation = if (isBuiltInActive) 3.dp else 1.dp,
-                        border = if (isBuiltInActive) {
-                            BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-                        } else {
-                            null
-                        },
-                        onClick = {
-                            viewModel.clearBuiltInSignInError()
-                            showBuiltInAiDialog = true
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        )
+                    } else {
+                        Surface(
+                            shape = RoundedCornerShape(20.dp),
+                            tonalElevation = 2.dp,
+                            onClick = {
+                                viewModel.clearBuiltInSignInError()
+                                showBuiltInAiDialog = true
+                            },
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(
-                                text = stringResource(R.string.settings_ai_mode_built_in),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
+                                Text(
+                                    text = stringResource(R.string.settings_ai_mode_built_in),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
                                 Row(
+                                    modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
+                                    horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Icon(Icons.Default.AccountCircle, contentDescription = null)
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                        ) {
-                                            Text(
-                                                text = if (builtIn.isConfigured) {
-                                                    builtIn.username
-                                                } else {
-                                                    stringResource(R.string.settings_no_omad_account)
-                                                },
-                                                style = MaterialTheme.typography.titleSmall,
-                                                fontWeight = FontWeight.SemiBold,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                                modifier = Modifier.weight(1f, fill = false)
-                                            )
-                                            if (builtIn.isConfigured) {
-                                                ProviderBadge(provider = AiProvider.BUILT_IN)
-                                            }
-                                        }
-                                        if (builtIn.isConfigured) {
-                                            val used = builtIn.dailyUsed
-                                            val limit = builtIn.dailyLimit
-                                            if (used != null && limit != null) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Icon(Icons.Default.AccountCircle, contentDescription = null)
+                                        Spacer(modifier = Modifier.width(10.dp))
+                                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
                                                 Text(
-                                                    text = stringResource(R.string.settings_daily_fair_use_summary, used, limit),
+                                                    text = if (builtIn.isConfigured) {
+                                                        builtIn.username
+                                                    } else {
+                                                        stringResource(R.string.settings_no_omad_account)
+                                                    },
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier.weight(1f, fill = false)
+                                                )
+                                                if (builtIn.isConfigured) {
+                                                    ProviderBadge(provider = AiProvider.BUILT_IN)
+                                                }
+                                            }
+                                            if (builtIn.isConfigured) {
+                                                val used = builtIn.dailyUsed
+                                                val limit = builtIn.dailyLimit
+                                                if (used != null && limit != null) {
+                                                    Text(
+                                                        text = stringResource(R.string.settings_daily_fair_use_summary, used, limit),
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                                Text(
+                                                    text = stringResource(R.string.settings_tap_manage_account),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                                ApiKeyStatusRow(
+                                                    status = builtIn.validationStatus,
+                                                    message = builtIn.validationMessage,
+                                                    isAccount = true
+                                                )
+                                            } else {
+                                                Text(
+                                                    text = stringResource(R.string.settings_tap_enter_credentials),
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             }
-                                            Text(
-                                                text = stringResource(R.string.settings_tap_manage_account),
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                            ApiKeyStatusRow(
-                                                status = builtIn.validationStatus,
-                                                message = builtIn.validationMessage,
-                                                isAccount = true
-                                            )
-                                        } else {
-                                            Text(
-                                                text = stringResource(R.string.settings_tap_enter_credentials),
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
                                         }
                                     }
                                 }
@@ -307,92 +289,16 @@ fun AiSettingsScreen(
                         }
                     }
                 }
-            }
-
-            // 3. BYOK API Keys Card
-            item {
-                val activeKey = settings.apiKeys.firstOrNull { it.isActive }
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    tonalElevation = if (isByokActive) 3.dp else 1.dp,
-                    border = if (isByokActive) {
-                        BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-                    } else {
-                        null
-                    },
-                    onClick = { showApiKeysDialog = true },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.settings_ai_mode_byok),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Icon(Icons.Default.Key, contentDescription = null)
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Text(
-                                            text = activeKey?.friendlyName ?: stringResource(R.string.settings_no_active_key),
-                                            style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f, fill = false)
-                                        )
-                                        if (activeKey != null) {
-                                            ProviderBadge(provider = activeKey.provider)
-                                        }
-                                    }
-                                    if (activeKey != null) {
-                                        Text(
-                                            text = stringResource(
-                                                R.string.settings_key_preview_count,
-                                                activeKey.maskedPreview,
-                                                settings.apiKeys.size
-                                            ),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Text(
-                                            text = stringResource(R.string.settings_tap_to_manage),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1
-                                        )
-                                        ApiKeyStatusRow(
-                                            status = activeKey.validationStatus,
-                                            message = activeKey.validationMessage
-                                        )
-                                    } else {
-                                        Text(
-                                            text = stringResource(R.string.settings_tap_add_key),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
+            } else {
+                item {
+                    ByokApiKeysCard(
+                        keys = settings.apiKeys,
+                        onAddKey = viewModel::addApiKey,
+                        onSelectActive = viewModel::setActiveApiKey,
+                        onCheckKey = viewModel::checkApiKey,
+                        onRenameKey = viewModel::renameApiKey,
+                        onDeleteKey = viewModel::deleteApiKey
+                    )
                 }
             }
         }

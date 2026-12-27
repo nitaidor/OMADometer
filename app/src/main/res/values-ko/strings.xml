@@ -914,6 +914,7 @@
     <string name="backup_time_picker_title">백업 시간 선택</string>
     <string name="backup_auto_hint">최신 자동 백업 7개를 유지합니다.</string>
     <string name="backup_last_auto_label">마지막 자동 백업</string>
+    <string name="backup_last_manual_label">마지막 수동 백업</string>
     <string name="backup_next_auto_label">다음 예정된 백업</string>
     <string name="backup_never">없음</string>
     <string name="backup_manual_section">수동 백업</string>
