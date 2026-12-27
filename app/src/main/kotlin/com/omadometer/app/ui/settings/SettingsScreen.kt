@@ -55,6 +55,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.omadometer.app.BuildConfig
 import com.omadometer.app.OmadApplication
 import com.omadometer.app.R
 import com.omadometer.app.domain.logic.UnitConverter
@@ -157,7 +158,20 @@ fun SettingsScreen(
                 val aiSummary = if (settings.aiAccessMode == AiAccessMode.BUILT_IN) {
                     val builtInLabel = stringResource(R.string.settings_ai_mode_built_in)
                     val builtIn = settings.builtInAi
-                    if (builtIn.isConfigured) {
+                    if (BuildConfig.IS_PLAY_DISTRIBUTION) {
+                        if (builtIn.isConfigured) {
+                            val activeLabel = stringResource(R.string.play_sub_summary_active)
+                            val used = builtIn.dailyUsed
+                            val limit = builtIn.dailyLimit
+                            if (used != null && limit != null) {
+                                "\u2066$builtInLabel \u00B7 $activeLabel \u00B7 $used/$limit\u2069"
+                            } else {
+                                "\u2066$builtInLabel \u00B7 $activeLabel\u2069"
+                            }
+                        } else {
+                            "\u2066$builtInLabel\u2069 \u00B7 ${stringResource(R.string.play_sub_summary_inactive)}"
+                        }
+                    } else if (builtIn.isConfigured) {
                         val used = builtIn.dailyUsed
                         val limit = builtIn.dailyLimit
                         if (used != null && limit != null) {
@@ -332,15 +346,17 @@ fun SettingsScreen(
                             title = stringResource(R.string.settings_about),
                             onClick = { showAboutDialog = true }
                         )
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            color = dividerColor
-                        )
-                        SettingsGroupedActionRow(
-                            icon = Icons.Default.SystemUpdate,
-                            title = stringResource(R.string.settings_check_updates),
-                            onClick = { app.container.updateManager.checkForUpdatesManual() }
-                        )
+                        if (app.container.updateManager.isSupported) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                color = dividerColor
+                            )
+                            SettingsGroupedActionRow(
+                                icon = Icons.Default.SystemUpdate,
+                                title = stringResource(R.string.settings_check_updates),
+                                onClick = { app.container.updateManager.checkForUpdatesManual() }
+                            )
+                        }
                     }
                 }
             }

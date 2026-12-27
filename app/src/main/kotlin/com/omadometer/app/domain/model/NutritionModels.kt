@@ -1,5 +1,6 @@
 package com.omadometer.app.domain.model
 
+import com.omadometer.app.BuildConfig
 import java.util.Locale
 
 enum class AppLanguage(
@@ -122,13 +123,19 @@ enum class AiProvider(val displayName: String, val keyHint: String) {
 data class BuiltInAiConfig(
     val username: String = "",
     val hasPassword: Boolean = false,
+    val hasPlaySubscription: Boolean = false,
+    val playSubscriptionPlanId: String? = null,
     val validationStatus: ApiKeyValidationStatus = ApiKeyValidationStatus.UNCHECKED,
     val validationMessage: String? = null,
     val dailyUsed: Int? = null,
     val dailyLimit: Int? = null
 ) {
     val isConfigured: Boolean
-        get() = username.isNotBlank() && hasPassword
+        get() = if (BuildConfig.IS_PLAY_DISTRIBUTION) {
+            hasPlaySubscription
+        } else {
+            username.isNotBlank() && hasPassword
+        }
 }
 
 data class NutritionTotals(

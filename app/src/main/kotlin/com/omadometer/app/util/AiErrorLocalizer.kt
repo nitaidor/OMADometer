@@ -1,6 +1,7 @@
 package com.omadometer.app.util
 
 import android.content.Context
+import com.omadometer.app.BuildConfig
 import com.omadometer.app.R
 import com.omadometer.app.data.remote.GeminiApiException
 import com.omadometer.app.data.remote.GeminiErrorKind
@@ -23,12 +24,22 @@ object AiErrorLocalizer {
         return when (status) {
             ApiKeyValidationStatus.UNCHECKED -> context.getString(R.string.key_status_unchecked)
             ApiKeyValidationStatus.CHECKING -> context.getString(
-                if (isAccount) R.string.vm_verifying_account else R.string.key_status_checking
+                when {
+                    isAccount && BuildConfig.IS_PLAY_DISTRIBUTION -> R.string.play_sub_verifying
+                    isAccount -> R.string.vm_verifying_account
+                    else -> R.string.key_status_checking
+                }
             )
             ApiKeyValidationStatus.VALID -> context.getString(R.string.key_status_valid)
             ApiKeyValidationStatus.INVALID -> {
                 if (isAccount) {
-                    context.getString(R.string.vm_invalid_credentials)
+                    context.getString(
+                        if (BuildConfig.IS_PLAY_DISTRIBUTION) {
+                            R.string.play_sub_error_inactive
+                        } else {
+                            R.string.vm_invalid_credentials
+                        }
+                    )
                 } else {
                     context.getString(R.string.key_status_invalid)
                 }
@@ -93,7 +104,11 @@ object AiErrorLocalizer {
                 context.getString(R.string.meal_error_no_ai_retry)
             GeminiErrorKind.UNAUTHORIZED ->
                 context.getString(
-                    if (isBuiltInMode) R.string.ai_error_account_rejected else R.string.ai_error_key_rejected
+                    when {
+                        isBuiltInMode && BuildConfig.IS_PLAY_DISTRIBUTION -> R.string.play_sub_error_inactive
+                        isBuiltInMode -> R.string.ai_error_account_rejected
+                        else -> R.string.ai_error_key_rejected
+                    }
                 )
             GeminiErrorKind.RATE_LIMITED ->
                 context.getString(

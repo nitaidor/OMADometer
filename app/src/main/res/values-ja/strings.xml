@@ -750,7 +750,10 @@
 
     <!-- About & Updates Dialogs -->
     <string name="about_version_label">バージョン %s</string>
-    <string name="about_description">AI（Gemini、Claude、ChatGPT）、Jetpack Compose、およびオフライン換算エンジンを搭載したネイティブ Android 食事管理・断食タイマー・OMAD サポートアプリ。</string>
+    <string name="about_description">ネイティブ Android 食事管理・断食タイマー・OMAD サポートアプリ。</string>
+    <string name="about_privacy_policy">プライバシーポリシー</string>
+    <string name="about_terms_of_use">利用規約</string>
+    <string name="about_medical_ai_disclaimer">OMADometer は一般的な情報提供および個人の記録管理を目的としており、医療上の助言ではありません。AI による栄養推定や1日のまとめは不正確な場合があります。食事や医療に関する変更を行う前に、資格を持つ医療専門家にご相談ください。</string>
     <string name="about_view_github">GitHub で見る</string>
     <string name="about_license_footer">MIT ライセンスの下で公開 \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">アップデートを確認中...</string>
@@ -779,6 +782,37 @@
     <string name="help_topic1_title">1. はじめに &amp; AI アクセス</string>
     <string name="help_topic1_summary">OMADometer アカウントの OMADometer AI（Google Gemini 搭載）、またはお手持ちの Gemini、Claude、ChatGPT キーを利用できます。</string>
     <string name="help_topic1_body">OMADometer は、設定 \u2192 AI と API キー から OMADometer AI（Google Gemini 搭載、OMADometer アカウント経由）と Bring Your Own Key（BYOK）の両方に対応しています。\n\n\u2022 OMADometer AI (Google Gemini): OMADometer AI を選択して OMADometer アカウントでサインインすると、API キーを設定せずに Google Gemini を使い毎日のフェアユース枠内で食事やテキストの解析、1日のまとめの生成、自動目標の計算、保存済み食品の翻訳を行えます。\n\u2022 Bring Your Own Key (BYOK): Google Gemini、Anthropic Claude、または OpenAI (ChatGPT) のご自身の API キーを使う場合は BYOK を選択してください。+ 新しいキーを追加 をタップし、プロバイダーを選び、必要に応じてニックネーム（例: \"Free Tier\"）を付けてキーを貼り付けます。保存したキーをタップすると有効になり、有効・制限中・無効の判定が自動で行われます。\n\u2022 端末内セキュリティ: 保存した API キーと OMADometer アカウントのパスワードはどちらも端末上でローカル暗号化されます。</string>
+    <string name="help_topic1_summary_play">Google Play から OMADometer AI（Google Gemini 搭載）に登録するか、お手持ちの Gemini、Claude、ChatGPT キーを追加してください。</string>
+    <string name="help_topic1_body_play">OMADometer は、設定 \u2192 AI と API キー から OMADometer AI（Google Gemini 搭載、Google Play サブスクリプション）と Bring Your Own Key（BYOK）の両方に対応しています。アカウント登録やログインは不要です。\n\n\u2022 OMADometer AI (Google Gemini): OMADometer AI を選択して Google Play から登録（月額または年額）すると、API キーを設定せずに毎日のフェアユース枠内で食事やテキストの解析、1日のまとめの生成、自動目標の計算、保存済み食品の翻訳を利用できます。\n\u2022 Bring Your Own Key (BYOK): Google Gemini、Anthropic Claude、または OpenAI (ChatGPT) のご自身の API キーを無料で使う場合は BYOK を選択してください。+ 新しいキーを追加 をタップし、プロバイダーを選び、必要に応じてニックネーム（例: \"Free Tier\"）を付けてキーを貼り付けます。保存したキーをタップすると有効になり、有効・制限中・無効の判定が自動で行われます。\n\u2022 端末内セキュリティ: 保存した API キーは端末上でローカル暗号化されます。</string>
+
+    <!-- Play Billing Subscription UI -->
+    <string name="play_sub_summary_active">有効</string>
+    <string name="play_sub_summary_inactive">未登録</string>
+    <string name="play_sub_active_title">有効なサブスクリプション</string>
+    <string name="play_sub_plan_monthly">月額</string>
+    <string name="play_sub_plan_yearly">年額</string>
+    <string name="play_sub_price_monthly">%s / 月</string>
+    <string name="play_sub_price_yearly">%s / 年</string>
+    <string name="play_sub_free_trial_days">%d日間の無料トライアル</string>
+    <string name="play_sub_free_trial_generic">無料トライアル付き</string>
+    <string name="play_sub_intro">API キーの設定なしで、Google Gemini による写真での食事スキャン、1日のまとめ、自動目標、食品の翻訳を利用できます。</string>
+    <string name="play_sub_action_subscribe">登録する</string>
+    <string name="play_sub_action_start_trial">無料トライアルを開始</string>
+    <string name="play_sub_action_restore">購入を復元</string>
+    <string name="play_sub_action_manage">サブスクリプションを管理</string>
+    <string name="play_sub_action_refresh">ステータスを確認</string>
+    <string name="play_sub_action_retry">再試行</string>
+    <string name="play_sub_loading_plans">Google Play からプランを読み込み中...</string>
+    <string name="play_sub_plans_unavailable">現在サブスクリプションプランを取得できません。Google Play に接続していることを確認して、もう一度お試しください。</string>
+    <string name="play_sub_pending_notice">ご購入は Google Play の確認待ちです。確認が完了すると自動的に利用できるようになります。</string>
+    <string name="play_sub_renewal_disclosure">サブスクリプションは、現在の期間終了の 24 時間前までに解約しない限り、Google Play を通じて自動更新されます。管理または解約はいつでも Google Play から行えます。</string>
+    <string name="play_sub_verifying">サブスクリプションを確認中...</string>
+    <string name="play_sub_restored">サブスクリプションを復元しました！</string>
+    <string name="play_sub_activated">OMADometer AI サブスクリプションが有効になりました！</string>
+    <string name="play_sub_none_found">この Google Play アカウントに有効なサブスクリプションは見つかりませんでした。</string>
+    <string name="play_sub_error_inactive">OMADometer AI サブスクリプションが有効ではありません。設定でサブスクリプションを確認するか、「購入を復元」をタップしてください。</string>
+    <string name="play_sub_error_billing_unavailable">この端末では Google Play の定期購入を利用できません。</string>
+    <string name="play_sub_error_generic">サブスクリプションのリクエストを完了できませんでした。もう一度お試しください。</string>
 
     <string name="help_topic2_title">2. 食事の記録（写真・ギャラリー・テキスト）</string>
     <string name="help_topic2_summary">料理のスキャン、写真の選択、または AI 呼び出しなしの保存済み食品による一括入力が可能です。</string>

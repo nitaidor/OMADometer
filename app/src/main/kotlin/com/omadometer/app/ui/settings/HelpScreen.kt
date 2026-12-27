@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.omadometer.app.BuildConfig
 import com.omadometer.app.R
 
 private data class HelpTopic(
@@ -63,9 +64,21 @@ private data class HelpTopic(
 private fun rememberHelpTopics(): List<HelpTopic> = listOf(
     HelpTopic(
         title = stringResource(R.string.help_topic1_title),
-        summary = stringResource(R.string.help_topic1_summary),
+        summary = stringResource(
+            if (BuildConfig.IS_PLAY_DISTRIBUTION) {
+                R.string.help_topic1_summary_play
+            } else {
+                R.string.help_topic1_summary
+            }
+        ),
         icon = Icons.Default.Key,
-        body = stringResource(R.string.help_topic1_body)
+        body = stringResource(
+            if (BuildConfig.IS_PLAY_DISTRIBUTION) {
+                R.string.help_topic1_body_play
+            } else {
+                R.string.help_topic1_body
+            }
+        )
     ),
     HelpTopic(
         title = stringResource(R.string.help_topic2_title),

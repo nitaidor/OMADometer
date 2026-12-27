@@ -760,7 +760,10 @@
 
     <!-- About & Updates Dialogs -->
     <string name="about_version_label">גרסה %s</string>
-    <string name="about_description">מעקב תזונה מקורי ל-Android, טיימר צום ובן לוויה ל-OMAD המופעל על ידי AI (Gemini, Claude, ChatGPT), Jetpack Compose ומנוע יחסים לא מקוון.</string>
+    <string name="about_description">מעקב תזונה מקורי ל-Android, טיימר צום ובן לוויה ל-OMAD.</string>
+    <string name="about_privacy_policy">מדיניות פרטיות</string>
+    <string name="about_terms_of_use">תנאי שימוש</string>
+    <string name="about_medical_ai_disclaimer">OMADometer מיועד למטרות מידע כללי ומעקב אישי בלבד ואינו מהווה ייעוץ רפואי. הערכות תזונה וסיכומים יומיים שנוצרים על ידי AI עשויים להיות לא מדויקים. יש להתייעץ עם גורם רפואי מוסמך לפני ביצוע שינויים תזונתיים או רפואיים.</string>
     <string name="about_view_github">הצגה ב-GitHub</string>
     <string name="about_license_footer">מופץ תחת רישיון MIT \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">בודק עדכונים...</string>
@@ -789,6 +792,37 @@
     <string name="help_topic1_title">1. תחילת העבודה וגישה ל-AI</string>
     <string name="help_topic1_summary">השתמש ב-OMADometer AI (מופעל על ידי Google Gemini) עם חשבון OMADometer, או הוסף מפתח Gemini, Claude או ChatGPT משלך.</string>
     <string name="help_topic1_body">OMADometer תומך הן ב-OMADometer AI (מופעל על ידי Google Gemini, דרך חשבון OMADometer) והן בשימוש במפתח משלך (BYOK) דרך הגדרות \u2190 בינה מלאכותית ומפתחות API.\n\n\u2022 OMADometer AI (Google Gemini): בחר ב-OMADometer AI והתחבר עם חשבון ה-OMADometer שלך כדי לנתח ארוחות, רשומות טקסט, ליצור סיכומים יומיים, לחשב יעדים אוטומטיים ולתרגם מזונות שמורים באמצעות Google Gemini ומכסת השימוש ההוגן היומית ללא צורך בהגדרת מפתח API.\n\u2022 הבא מפתח משלך (BYOK): בחר ב-BYOK כדי להשתמש במפתח ה-API שלך מ-Google Gemini, Anthropic Claude או OpenAI (ChatGPT). הקש על + הוספת מפתח חדש, בחר את הספק, הוסף כינוי אופציונלי (לדוגמה: \"מסלול חינמי\") והדבק את המפתח. הקש על כל מפתח שמור כדי להפוך אותו לפעיל; האפליקציה בודקת אוטומטית אם הוא תקין, מוגבל בקצב או שגוי.\n\u2022 אבטחה במכשיר: הן מפתחות ה-API השמורים שלך והן סיסמת חשבון ה-OMADometer מוצפנים מקומית בטלפון שלך.</string>
+    <string name="help_topic1_summary_play">הירשם ל-OMADometer AI (מופעל על ידי Google Gemini) דרך Google Play, או הוסף מפתח Gemini, Claude או ChatGPT משלך.</string>
+    <string name="help_topic1_body_play">OMADometer תומך הן ב-OMADometer AI (מופעל על ידי Google Gemini, דרך מנוי Google Play) והן בשימוש במפתח משלך (BYOK) דרך הגדרות \u2190 בינה מלאכותית ומפתחות API. אין צורך בחשבון או בהתחברות.\n\n\u2022 OMADometer AI (Google Gemini): בחר ב-OMADometer AI והירשם דרך Google Play (חודשי או שנתי) כדי לנתח ארוחות, רשומות טקסט, ליצור סיכומים יומיים, לחשב יעדים אוטומטיים ולתרגם מזונות שמורים עם מכסת שימוש הוגן יומית וללא צורך בהגדרת מפתח API.\n\u2022 הבא מפתח משלך (BYOK): בחר ב-BYOK כדי להשתמש במפתח ה-API שלך מ-Google Gemini, Anthropic Claude או OpenAI (ChatGPT) בחינם. הקש על + הוספת מפתח חדש, בחר את הספק, הוסף כינוי אופציונלי (לדוגמה: \"מסלול חינמי\") והדבק את המפתח. הקש על כל מפתח שמור כדי להפוך אותו לפעיל; האפליקציה בודקת אוטומטית אם הוא תקין, מוגבל בקצב או שגוי.\n\u2022 אבטחה במכשיר: מפתחות ה-API השמורים שלך מוצפנים מקומית בטלפון שלך.</string>
+
+    <!-- Play Billing Subscription UI -->
+    <string name="play_sub_summary_active">פעיל</string>
+    <string name="play_sub_summary_inactive">ללא מנוי</string>
+    <string name="play_sub_active_title">מנוי פעיל</string>
+    <string name="play_sub_plan_monthly">חודשי</string>
+    <string name="play_sub_plan_yearly">שנתי</string>
+    <string name="play_sub_price_monthly">%s / חודש</string>
+    <string name="play_sub_price_yearly">%s / שנה</string>
+    <string name="play_sub_free_trial_days">%d ימי ניסיון בחינם</string>
+    <string name="play_sub_free_trial_generic">כולל תקופת ניסיון בחינם</string>
+    <string name="play_sub_intro">פתח סריקת ארוחות מתמונה, סיכומים יומיים, יעדים אוטומטיים ותרגום מזונות המופעלים על ידי Google Gemini ללא צורך בהגדרת מפתח API.</string>
+    <string name="play_sub_action_subscribe">הרשמה למנוי</string>
+    <string name="play_sub_action_start_trial">התחל ניסיון בחינם</string>
+    <string name="play_sub_action_restore">שחזור רכישה</string>
+    <string name="play_sub_action_manage">ניהול מנוי</string>
+    <string name="play_sub_action_refresh">בדיקת סטטוס</string>
+    <string name="play_sub_action_retry">ניסיון חוזר</string>
+    <string name="play_sub_loading_plans">טוען תוכניות מ-Google Play...</string>
+    <string name="play_sub_plans_unavailable">תוכניות המנוי אינן זמינות כרגע. ודא ש-Google Play מחובר ונסה שוב.</string>
+    <string name="play_sub_pending_notice">הרכישה שלך ממתינה לאישור מ-Google Play. הגישה תיפתח אוטומטית לאחר האישור.</string>
+    <string name="play_sub_renewal_disclosure">מנויים מתחדשים אוטומטית דרך Google Play אלא אם בוטלו לפחות 24 שעות לפני סוף התקופה הנוכחית. ניתן לנהל או לבטל בכל עת ב-Google Play.</string>
+    <string name="play_sub_verifying">מאמת מנוי...</string>
+    <string name="play_sub_restored">המנוי שוחזר!</string>
+    <string name="play_sub_activated">מנוי OMADometer AI הופעל!</string>
+    <string name="play_sub_none_found">לא נמצא מנוי פעיל עבור חשבון Google Play זה.</string>
+    <string name="play_sub_error_inactive">מנוי OMADometer AI שלך אינו פעיל. בדוק את המנוי שלך או הקש על שחזור רכישה בהגדרות.</string>
+    <string name="play_sub_error_billing_unavailable">חיוב Google Play אינו זמין במכשיר זה.</string>
+    <string name="play_sub_error_generic">לא ניתן להשלים את בקשת המנוי. אנא נסה שוב.</string>
 
     <string name="help_topic2_title">2. תיעוד ארוחות (תמונה, גלריה וטקסט)</string>
     <string name="help_topic2_summary">סרוק את הצלחת, בחר תמונה או הזן מזונות בקבוצה עם פריטים שמורים ללא AI.</string>

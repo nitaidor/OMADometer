@@ -280,6 +280,7 @@ class MainActivity : ComponentActivity() {
         val app = application as OmadApplication
         if (app.isRestoring) return
         app.container.updateManager.checkOnForegroundIfNeeded()
+        app.container.subscriptionManager.refreshOnForeground()
         lifecycleScope.launch(Dispatchers.IO) {
             if (app.isRestoring) return@launch
             val settings = app.container.settingsRepository.getCurrentSettings()

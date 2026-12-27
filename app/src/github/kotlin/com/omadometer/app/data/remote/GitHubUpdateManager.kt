@@ -57,37 +57,6 @@ data class GitHubReleaseDto(
     val assets: List<GitHubAssetDto> = emptyList()
 )
 
-data class ReleaseNotesItem(
-    val tag: String,
-    val title: String,
-    val publishedDateLabel: String?,
-    val notesMarkdown: String
-)
-
-data class AvailableUpdateInfo(
-    val currentVersionTag: String,
-    val latestTag: String,
-    val releaseTitle: String,
-    val publishedDateLabel: String?,
-    val apkAssetName: String,
-    val apkDownloadUrl: String,
-    val releaseHtmlUrl: String,
-    val newerReleases: List<ReleaseNotesItem> = emptyList()
-)
-
-sealed interface UpdateDialogState {
-    data object Hidden : UpdateDialogState
-    data object Checking : UpdateDialogState
-    data class UpToDate(
-        val currentVersionTag: String,
-        val pastReleases: List<ReleaseNotesItem> = emptyList()
-    ) : UpdateDialogState
-    data class UpdateAvailable(val info: AvailableUpdateInfo) : UpdateDialogState
-    data class Downloading(val info: AvailableUpdateInfo, val progressPercent: Int?) : UpdateDialogState
-    data class PermissionRequired(val info: AvailableUpdateInfo, val apkFilePath: String) : UpdateDialogState
-    data class Error(val message: String, val retryInfo: AvailableUpdateInfo? = null) : UpdateDialogState
-}
-
 class GitHubUpdateManager(
     private val context: Context? = null,
     private val repoOwner: String = DEFAULT_REPO_OWNER,
@@ -97,7 +66,9 @@ class GitHubUpdateManager(
     private val httpClient: OkHttpClient = defaultHttpClient(),
     private val clockMs: () -> Long = System::currentTimeMillis,
     private val retryDelaysMs: List<Long> = listOf(2_000L, 5_000L)
-) {
+) : AppUpdateManager {
+    override val isSupported: Boolean = true
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val autoCheckInProgress = AtomicBoolean(false)
     private val json = Json { ignoreUnknownKeys = true }
@@ -124,7 +95,7 @@ class GitHubUpdateManager(
     private var activeDownloadCall: Call? = null
 
     private val _dialogState = MutableStateFlow<UpdateDialogState>(UpdateDialogState.Hidden)
-    val dialogState: StateFlow<UpdateDialogState> = _dialogState.asStateFlow()
+    override val dialogState: StateFlow<UpdateDialogState> = _dialogState.asStateFlow()
 
     val currentVersionDisplay: String
         get() = formatVersionTag(currentVersionProvider())
@@ -133,7 +104,7 @@ class GitHubUpdateManager(
         checkOnForegroundIfNeeded()
     }
 
-    fun checkOnForegroundIfNeeded() {
+    override fun checkOnForegroundIfNeeded() {
         if (_dialogState.value !is UpdateDialogState.Hidden) return
 
         val now = clockMs()
@@ -179,7 +150,7 @@ class GitHubUpdateManager(
         job.start()
     }
 
-    fun checkForUpdatesManual() {
+    override fun checkForUpdatesManual() {
         val current = _dialogState.value
         if (current is UpdateDialogState.Checking || current is UpdateDialogState.Downloading) return
 
@@ -224,7 +195,7 @@ class GitHubUpdateManager(
         job.start()
     }
 
-    fun startDownloadAndInstall(info: AvailableUpdateInfo) {
+    override fun startDownloadAndInstall(info: AvailableUpdateInfo) {
         val appContext = context?.applicationContext ?: return
 
         activeDownloadCall?.cancel()
@@ -276,7 +247,7 @@ class GitHubUpdateManager(
         job.start()
     }
 
-    fun onResumeFromPermissionSettings() {
+    override fun onResumeFromPermissionSettings() {
         val state = _dialogState.value as? UpdateDialogState.PermissionRequired ?: return
         val appContext = context?.applicationContext ?: return
         if (canInstallPackages(appContext)) {
@@ -290,7 +261,7 @@ class GitHubUpdateManager(
         }
     }
 
-    fun openInstallUnknownAppsSettings(uiContext: Context) {
+    override fun openInstallUnknownAppsSettings(uiContext: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val intent = Intent(
                 Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
@@ -300,7 +271,7 @@ class GitHubUpdateManager(
         }
     }
 
-    fun dismissDialog() {
+    override fun dismissDialog() {
         val current = _dialogState.value
         if (current is UpdateDialogState.UpdateAvailable) {
             dismissedVersionTag = current.info.latestTag
@@ -475,7 +446,7 @@ class GitHubUpdateManager(
         const val DEFAULT_REPO_OWNER = "nitaidor"
         const val DEFAULT_REPO_NAME = "OMADometer"
         const val DEFAULT_API_BASE_URL = "https://api.github.com"
-        const val REPO_HTML_URL = "https://github.com/nitaidor/OMADometer"
+        const val REPO_HTML_URL = AppLinks.REPO_HTML_URL
         const val AUTO_CHECK_SUCCESS_COOLDOWN_MS = 12L * 60L * 60L * 1000L
         const val AUTO_CHECK_FAILURE_COOLDOWN_MS = 60_000L
 

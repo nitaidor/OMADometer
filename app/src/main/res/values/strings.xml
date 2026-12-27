@@ -760,7 +760,10 @@
 
     <!-- About & Updates Dialogs -->
     <string name="about_version_label">Version %s</string>
-    <string name="about_description">A native Android diet tracker, fasting timer, and OMAD companion powered by AI (Gemini, Claude, ChatGPT), Jetpack Compose, and an offline ratio engine.</string>
+    <string name="about_description">A native Android diet tracker, fasting timer, and OMAD companion.</string>
+    <string name="about_privacy_policy">Privacy Policy</string>
+    <string name="about_terms_of_use">Terms of Use</string>
+    <string name="about_medical_ai_disclaimer">OMADometer is for general informational and personal tracking purposes only and is not medical advice. AI-generated nutrition estimates and daily summaries may be inaccurate. Consult a qualified healthcare professional before making dietary or medical changes.</string>
     <string name="about_view_github">View on GitHub</string>
     <string name="about_license_footer">Released under the MIT License \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">Checking for Updates...</string>
@@ -789,6 +792,37 @@
     <string name="help_topic1_title">1. Getting Started &amp; AI Access</string>
     <string name="help_topic1_summary">Use OMADometer AI (powered by Google Gemini) with an OMADometer account, or add your own Gemini, Claude, or ChatGPT key.</string>
     <string name="help_topic1_body">OMADometer supports both OMADometer AI (powered by Google Gemini, via an OMADometer account) and Bring Your Own Key (BYOK) in Settings \u2192 AI &amp; API Keys.\n\n\u2022 OMADometer AI (Google Gemini): Choose OMADometer AI and sign in with your OMADometer account to analyze meals, text entries, generate Daily Summaries, calculate Automatic Targets, and translate Saved Foods using Google Gemini with your daily fair-use allowance without setting up an API key.\n\u2022 Bring Your Own Key (BYOK): Choose BYOK to use your own Google Gemini, Anthropic Claude, or OpenAI (ChatGPT) API key. Tap + Add New Key, pick your provider, optionally add a nickname (e.g., \"Free Tier\"), and paste your key. Tap any saved key to make it active; the app automatically verifies whether it is valid, rate-limited, or invalid.\n\u2022 On-Device Security: Both your saved API keys and your OMADometer account password are encrypted locally on your phone.</string>
+    <string name="help_topic1_summary_play">Subscribe to OMADometer AI (powered by Google Gemini) via Google Play, or add your own Gemini, Claude, or ChatGPT key.</string>
+    <string name="help_topic1_body_play">OMADometer supports both OMADometer AI (powered by Google Gemini, via a Google Play subscription) and Bring Your Own Key (BYOK) in Settings \u2192 AI &amp; API Keys. No account or login is required.\n\n\u2022 OMADometer AI (Google Gemini): Choose OMADometer AI and subscribe through Google Play (Monthly or Yearly) to analyze meals, text entries, generate Daily Summaries, calculate Automatic Targets, and translate Saved Foods with a daily fair-use allowance and no API key setup.\n\u2022 Bring Your Own Key (BYOK): Choose BYOK to use your own Google Gemini, Anthropic Claude, or OpenAI (ChatGPT) API key for free. Tap + Add New Key, pick your provider, optionally add a nickname (e.g., \"Free Tier\"), and paste your key. Tap any saved key to make it active; the app automatically verifies whether it is valid, rate-limited, or invalid.\n\u2022 On-Device Security: Your saved API keys are encrypted locally on your phone.</string>
+
+    <!-- Play Billing Subscription UI -->
+    <string name="play_sub_summary_active">Active</string>
+    <string name="play_sub_summary_inactive">Not subscribed</string>
+    <string name="play_sub_active_title">Active Subscription</string>
+    <string name="play_sub_plan_monthly">Monthly</string>
+    <string name="play_sub_plan_yearly">Yearly</string>
+    <string name="play_sub_price_monthly">%s / month</string>
+    <string name="play_sub_price_yearly">%s / year</string>
+    <string name="play_sub_free_trial_days">%d-day free trial</string>
+    <string name="play_sub_free_trial_generic">Free trial included</string>
+    <string name="play_sub_intro">Unlock photo meal scanning, Daily Summaries, Automatic Targets, and food translation powered by Google Gemini with no API key setup.</string>
+    <string name="play_sub_action_subscribe">Subscribe</string>
+    <string name="play_sub_action_start_trial">Start Free Trial</string>
+    <string name="play_sub_action_restore">Restore Purchase</string>
+    <string name="play_sub_action_manage">Manage Subscription</string>
+    <string name="play_sub_action_refresh">Check Status</string>
+    <string name="play_sub_action_retry">Retry</string>
+    <string name="play_sub_loading_plans">Loading plans from Google Play...</string>
+    <string name="play_sub_plans_unavailable">Subscription plans are currently unavailable. Make sure Google Play is connected and try again.</string>
+    <string name="play_sub_pending_notice">Your purchase is pending confirmation from Google Play. Access will unlock automatically once confirmed.</string>
+    <string name="play_sub_renewal_disclosure">Subscriptions renew automatically through Google Play unless canceled at least 24 hours before the end of the current period. Manage or cancel anytime in Google Play.</string>
+    <string name="play_sub_verifying">Verifying subscription...</string>
+    <string name="play_sub_restored">Subscription restored!</string>
+    <string name="play_sub_activated">OMADometer AI subscription activated!</string>
+    <string name="play_sub_none_found">No active subscription found for this Google Play account.</string>
+    <string name="play_sub_error_inactive">Your OMADometer AI subscription is not active. Check your subscription or tap Restore Purchase in Settings.</string>
+    <string name="play_sub_error_billing_unavailable">Google Play Billing is unavailable on this device.</string>
+    <string name="play_sub_error_generic">Could not complete the subscription request. Please try again.</string>
 
     <string name="help_topic2_title">2. Logging Meals (Photo, Gallery &amp; Text)</string>
     <string name="help_topic2_summary">Scan your plate, pick a photo, or batch-enter foods with zero-AI saved items.</string>

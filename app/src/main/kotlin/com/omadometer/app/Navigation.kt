@@ -129,16 +129,18 @@ fun MainNavigation(
         }
     }
 
-    UpdateStatusDialog(
-        state = updateDialogState,
-        onDismiss = container.updateManager::dismissDialog,
-        onRetryCheck = container.updateManager::checkForUpdatesManual,
-        onStartUpdate = container.updateManager::startDownloadAndInstall,
-        onOpenInstallSettings = {
-            container.updateManager.openInstallUnknownAppsSettings(context)
-        },
-        onResumeFromInstallSettings = container.updateManager::onResumeFromPermissionSettings
-    )
+    if (container.updateManager.isSupported) {
+        UpdateStatusDialog(
+            state = updateDialogState,
+            onDismiss = container.updateManager::dismissDialog,
+            onRetryCheck = container.updateManager::checkForUpdatesManual,
+            onStartUpdate = container.updateManager::startDownloadAndInstall,
+            onOpenInstallSettings = {
+                container.updateManager.openInstallUnknownAppsSettings(context)
+            },
+            onResumeFromInstallSettings = container.updateManager::onResumeFromPermissionSettings
+        )
+    }
 
     CompositionLocalProvider(LocalFirstDayOfWeek provides appSettings.firstDayOfWeek) {
     NavDisplay(

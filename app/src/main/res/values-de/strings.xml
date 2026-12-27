@@ -758,7 +758,10 @@
 
     <!-- About & Updates Dialogs -->
     <string name="about_version_label">Version %s</string>
-    <string name="about_description">Ein nativer Android-Ernährungstracker, Fasten-Timer und OMAD-Begleiter mit KI (Gemini, Claude, ChatGPT), Jetpack Compose und einer Offline-Umrechnungs-Engine.</string>
+    <string name="about_description">Ein nativer Android-Ernährungstracker, Fasten-Timer und OMAD-Begleiter.</string>
+    <string name="about_privacy_policy">Datenschutzerklärung</string>
+    <string name="about_terms_of_use">Nutzungsbedingungen</string>
+    <string name="about_medical_ai_disclaimer">OMADometer dient ausschließlich der allgemeinen Information und persönlichen Nachverfolgung und stellt keine medizinische Beratung dar. KI-generierte Nährwertschätzungen und Tageszusammenfassungen können ungenau sein. Konsultiere qualifiziertes medizinisches Fachpersonal, bevor du Änderungen an deiner Ernährung oder medizinischen Versorgung vornimmst.</string>
     <string name="about_view_github">Auf GitHub ansehen</string>
     <string name="about_license_footer">Veröffentlicht unter der MIT-Lizenz \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">Suche nach Updates...</string>
@@ -787,6 +790,37 @@
     <string name="help_topic1_title">1. Erste Schritte &amp; KI-Zugang</string>
     <string name="help_topic1_summary">Nutze OMADometer AI (betrieben von Google Gemini) mit einem OMADometer-Konto oder füge deinen eigenen Gemini-, Claude- oder ChatGPT-Schlüssel hinzu.</string>
     <string name="help_topic1_body">OMADometer unterstützt sowohl OMADometer AI (betrieben von Google Gemini über ein OMADometer-Konto) als auch Bring Your Own Key (BYOK) unter Einstellungen \u2192 KI &amp; API-Schlüssel.\n\n\u2022 OMADometer AI (Google Gemini): Wähle OMADometer AI und melde dich mit deinem OMADometer-Konto an, um Mahlzeiten und Texteinträge zu analysieren, Tageszusammenfassungen zu erstellen, automatische Ziele zu berechnen und gespeicherte Lebensmittel mit Google Gemini über dein tägliches Fair-Use-Kontingent zu übersetzen, ohne einen API-Schlüssel einzurichten.\n\u2022 Bring Your Own Key (BYOK): Wähle BYOK, um deinen eigenen API-Schlüssel von Google Gemini, Anthropic Claude oder OpenAI (ChatGPT) zu verwenden. Tippe auf + Neuen Schlüssel hinzufügen, wähle deinen Anbieter, vergib optional einen Kurznamen (z. B. \"Free Tier\") und füge deinen Schlüssel ein. Tippe auf einen gespeicherten Schlüssel, um ihn zu aktivieren; die App prüft automatisch, ob er gültig, limitiert oder ungültig ist.\n\u2022 Gerätesicherheit: Sowohl deine gespeicherten API-Schlüssel als auch dein OMADometer-Kontopasswort werden lokal auf deinem Smartphone verschlüsselt.</string>
+    <string name="help_topic1_summary_play">Abonniere OMADometer AI (betrieben von Google Gemini) über Google Play oder füge deinen eigenen Gemini-, Claude- oder ChatGPT-Schlüssel hinzu.</string>
+    <string name="help_topic1_body_play">OMADometer unterstützt sowohl OMADometer AI (betrieben von Google Gemini über ein Google Play-Abo) als auch Bring Your Own Key (BYOK) unter Einstellungen \u2192 KI &amp; API-Schlüssel. Es ist kein Konto und keine Anmeldung erforderlich.\n\n\u2022 OMADometer AI (Google Gemini): Wähle OMADometer AI und schließe ein Abo über Google Play (Monatlich oder Jährlich) ab, um Mahlzeiten und Texteinträge zu analysieren, Tageszusammenfassungen zu erstellen, automatische Ziele zu berechnen und gespeicherte Lebensmittel mit einem täglichen Fair-Use-Kontingent ohne Einrichtung eines API-Schlüssels zu übersetzen.\n\u2022 Bring Your Own Key (BYOK): Wähle BYOK, um deinen eigenen API-Schlüssel von Google Gemini, Anthropic Claude oder OpenAI (ChatGPT) kostenlos zu verwenden. Tippe auf + Neuen Schlüssel hinzufügen, wähle deinen Anbieter, vergib optional einen Kurznamen (z. B. \"Free Tier\") und füge deinen Schlüssel ein. Tippe auf einen gespeicherten Schlüssel, um ihn zu aktivieren; die App prüft automatisch, ob er gültig, limitiert oder ungültig ist.\n\u2022 Gerätesicherheit: Deine gespeicherten API-Schlüssel werden lokal auf deinem Smartphone verschlüsselt.</string>
+
+    <!-- Play Billing Subscription UI -->
+    <string name="play_sub_summary_active">Aktiv</string>
+    <string name="play_sub_summary_inactive">Nicht abonniert</string>
+    <string name="play_sub_active_title">Aktives Abo</string>
+    <string name="play_sub_plan_monthly">Monatlich</string>
+    <string name="play_sub_plan_yearly">Jährlich</string>
+    <string name="play_sub_price_monthly">%s / Monat</string>
+    <string name="play_sub_price_yearly">%s / Jahr</string>
+    <string name="play_sub_free_trial_days">%d-tägige kostenlose Testphase</string>
+    <string name="play_sub_free_trial_generic">Kostenlose Testphase enthalten</string>
+    <string name="play_sub_intro">Schalte Foto-Mahlzeitenscan, Tageszusammenfassungen, automatische Ziele und Lebensmittelübersetzung mit Google Gemini ohne Einrichtung eines API-Schlüssels frei.</string>
+    <string name="play_sub_action_subscribe">Abonnieren</string>
+    <string name="play_sub_action_start_trial">Kostenlos testen</string>
+    <string name="play_sub_action_restore">Kauf wiederherstellen</string>
+    <string name="play_sub_action_manage">Abo verwalten</string>
+    <string name="play_sub_action_refresh">Status prüfen</string>
+    <string name="play_sub_action_retry">Erneut versuchen</string>
+    <string name="play_sub_loading_plans">Abos werden aus Google Play geladen...</string>
+    <string name="play_sub_plans_unavailable">Abo-Pläne sind derzeit nicht verfügbar. Stelle sicher, dass Google Play verbunden ist, und versuche es erneut.</string>
+    <string name="play_sub_pending_notice">Dein Kauf wartet auf die Bestätigung durch Google Play. Der Zugang wird nach der Bestätigung automatisch freigeschaltet.</string>
+    <string name="play_sub_renewal_disclosure">Abos verlängern sich automatisch über Google Play, sofern sie nicht mindestens 24 Stunden vor Ablauf des aktuellen Zeitraums gekündigt werden. Jederzeit in Google Play verwalten oder kündigen.</string>
+    <string name="play_sub_verifying">Abo wird überprüft...</string>
+    <string name="play_sub_restored">Abo wiederhergestellt!</string>
+    <string name="play_sub_activated">OMADometer AI-Abo aktiviert!</string>
+    <string name="play_sub_none_found">Für dieses Google Play-Konto wurde kein aktives Abo gefunden.</string>
+    <string name="play_sub_error_inactive">Dein OMADometer AI-Abo ist nicht aktiv. Prüfe dein Abo oder tippe in den Einstellungen auf \"Kauf wiederherstellen\".</string>
+    <string name="play_sub_error_billing_unavailable">Google Play-Abrechnung ist auf diesem Gerät nicht verfügbar.</string>
+    <string name="play_sub_error_generic">Die Abo-Anfrage konnte nicht abgeschlossen werden. Bitte versuche es erneut.</string>
 
     <string name="help_topic2_title">2. Mahlzeiten erfassen (Foto, Galerie &amp; Text)</string>
     <string name="help_topic2_summary">Scanne deinen Teller, wähle ein Foto oder gib mehrere Lebensmittel mit KI-freien gespeicherten Einträgen ein.</string>

@@ -1,4 +1,4 @@
-name: Build APK on Version Tag
+name: Build GitHub APK on Version Tag
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release tag to attach APK to (optional, e.g. v1.0.0)'
+        description: 'Release tag to attach APK to (optional, e.g. v1.15.0)'
         required: false
         default: ''
 
@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build-apk:
-    name: Build APK
+    name: Build GitHub APK
     runs-on: ubuntu-latest
 
     steps:
@@ -35,26 +35,27 @@ jobs:
       - name: Grant Execute Permission for Gradlew
         run: chmod +x gradlew
 
-      - name: Run Unit Tests
-        run: ./gradlew testDebugUnitTest --no-daemon
+      - name: Run Unit Tests (Both Flavors)
+        run: ./gradlew testGithubDebugUnitTest testPlayDebugUnitTest --no-daemon
 
       # 1. Decode your private keystore from GitHub Secrets into an uncommitted temp file
       - name: Decode Keystore from Secret
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > app/omadometer-release.jks
 
-      # 2. Build the Release APK signed with your secret key
-      - name: Build Signed Release APK
+      # 2. Build the signed GitHub flavor Release APK
+      - name: Build Signed GitHub Release APK
         env:
           SIGNING_KEYSTORE_PATH: "omadometer-release.jks"
           SIGNING_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           CLOUD_BACKEND_URL: ${{ secrets.CLOUD_BACKEND_URL }}
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew assembleGithubRelease --no-daemon
 
       # 3. Clean up the decoded keystore from the runner
       - name: Secure Cleanup Keystore
+        if: always()
         run: rm -f app/omadometer-release.jks
 
       - name: Determine Version Name & Package APK
@@ -67,7 +68,7 @@ jobs:
           echo "tag_name=$TAG" >> $GITHUB_OUTPUT
 
           mkdir -p build-artifacts
-          cp app/build/outputs/apk/release/*.apk build-artifacts/OMADometer-${TAG}.apk
+          cp app/build/outputs/apk/github/release/*.apk build-artifacts/OMADometer-${TAG}.apk
 
       - name: Save APK as Action Artifact
         uses: actions/upload-artifact@v4

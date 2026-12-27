@@ -784,7 +784,10 @@
 
     <!-- About & Updates Dialogs -->
     <string name="about_version_label">الإصدار %s</string>
-    <string name="about_description">تطبيق أندرويد أصلي لتتبع النظام الغذائي ومؤقت الصيام ومرافق OMAD يعمل بالذكاء الاصطناعي (Gemini وClaude وChatGPT) وJetpack Compose ومحرك نسب دون اتصال.</string>
+    <string name="about_description">تطبيق أندرويد أصلي لتتبع النظام الغذائي ومؤقت الصيام ومرافق OMAD.</string>
+    <string name="about_privacy_policy">سياسة الخصوصية</string>
+    <string name="about_terms_of_use">شروط الاستخدام</string>
+    <string name="about_medical_ai_disclaimer">OMADometer مخصص لأغراض المعلومات العامة والتتبع الشخصي فقط ولا يُعد نصيحة طبية. قد تكون التقديرات الغذائية والملخصات اليومية المُنشأة بالذكاء الاصطناعي غير دقيقة. استشر مختصًا مؤهلًا في الرعاية الصحية قبل إجراء تغييرات غذائية أو طبية.</string>
     <string name="about_view_github">العرض على GitHub</string>
     <string name="about_license_footer">صدر بموجب رخصة MIT \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">جاري التحقق من التحديثات...</string>
@@ -813,6 +816,37 @@
     <string name="help_topic1_title">1. البدء والوصول إلى الذكاء الاصطناعي</string>
     <string name="help_topic1_summary">استخدم OMADometer AI (المدعوم من Google Gemini) مع حساب OMADometer، أو أضف مفتاح Gemini أو Claude أو ChatGPT الخاص بك.</string>
     <string name="help_topic1_body">يدعم OMADometer كلًا من OMADometer AI (المدعوم من Google Gemini عبر حساب OMADometer) واستخدام مفتاحك الخاص (BYOK) في الإعدادات \u2190 الذكاء الاصطناعي ومفاتيح API.\n\n\u2022 OMADometer AI (Google Gemini): اختر OMADometer AI وسجّل الدخول بحساب OMADometer لتحليل الوجبات والإدخالات النصية وإنشاء الملخصات اليومية وحساب الأهداف التلقائية وترجمة الأطعمة المحفوظة باستخدام Google Gemini وحصة الاستخدام العادل اليومية دون إعداد مفتاح API.\n\u2022 استخدام مفتاحك الخاص (BYOK): اختر BYOK لاستخدام مفتاح API الخاص بك من Google Gemini أو Anthropic Claude أو OpenAI (ChatGPT). اضغط على + إضافة مفتاح جديد، واختر المزود، وأضف اسمًا وديًا اختياريًا (مثل: \"الفئة المجانية\")، ثم الصق مفتاحك. اضغط على أي مفتاح محفوظ لتفعيله؛ يتحقق التطبيق تلقائيًا مما إذا كان صالحًا أو مقيدًا أو غير صالح.\n\u2022 الأمان على الجهاز: يتم تشفير كل من مفاتيح API المحفوظة وكلمة مرور حساب OMADometer محليًا على هاتفك.</string>
+    <string name="help_topic1_summary_play">اشترك في OMADometer AI (المدعوم من Google Gemini) عبر Google Play، أو أضف مفتاح Gemini أو Claude أو ChatGPT الخاص بك.</string>
+    <string name="help_topic1_body_play">يدعم OMADometer كلًا من OMADometer AI (المدعوم من Google Gemini عبر اشتراك Google Play) واستخدام مفتاحك الخاص (BYOK) في الإعدادات \u2190 الذكاء الاصطناعي ومفاتيح API. لا يلزم وجود حساب أو تسجيل دخول.\n\n\u2022 OMADometer AI (Google Gemini): اختر OMADometer AI واشترك عبر Google Play (شهريًا أو سنويًا) لتحليل الوجبات والإدخالات النصية وإنشاء الملخصات اليومية وحساب الأهداف التلقائية وترجمة الأطعمة المحفوظة مع حصة استخدام عادل يومية دون إعداد مفتاح API.\n\u2022 استخدام مفتاحك الخاص (BYOK): اختر BYOK لاستخدام مفتاح API الخاص بك من Google Gemini أو Anthropic Claude أو OpenAI (ChatGPT) مجانًا. اضغط على + إضافة مفتاح جديد، واختر المزود، وأضف اسمًا وديًا اختياريًا (مثل: \"الفئة المجانية\")، ثم الصق مفتاحك. اضغط على أي مفتاح محفوظ لتفعيله؛ يتحقق التطبيق تلقائيًا مما إذا كان صالحًا أو مقيدًا أو غير صالح.\n\u2022 الأمان على الجهاز: يتم تشفير مفاتيح API المحفوظة محليًا على هاتفك.</string>
+
+    <!-- Play Billing Subscription UI -->
+    <string name="play_sub_summary_active">نشط</string>
+    <string name="play_sub_summary_inactive">غير مشترك</string>
+    <string name="play_sub_active_title">اشتراك نشط</string>
+    <string name="play_sub_plan_monthly">شهري</string>
+    <string name="play_sub_plan_yearly">سنوي</string>
+    <string name="play_sub_price_monthly">%s / شهر</string>
+    <string name="play_sub_price_yearly">%s / سنة</string>
+    <string name="play_sub_free_trial_days">تجربة مجانية لمدة %d يوم</string>
+    <string name="play_sub_free_trial_generic">يتضمن تجربة مجانية</string>
+    <string name="play_sub_intro">فعّل مسح الوجبات بالصور والملخصات اليومية والأهداف التلقائية وترجمة الأطعمة بدعم من Google Gemini دون إعداد مفتاح API.</string>
+    <string name="play_sub_action_subscribe">اشترك</string>
+    <string name="play_sub_action_start_trial">ابدأ التجربة المجانية</string>
+    <string name="play_sub_action_restore">استعادة الشراء</string>
+    <string name="play_sub_action_manage">إدارة الاشتراك</string>
+    <string name="play_sub_action_refresh">التحقق من الحالة</string>
+    <string name="play_sub_action_retry">إعادة المحاولة</string>
+    <string name="play_sub_loading_plans">جاري تحميل الخطط من Google Play...</string>
+    <string name="play_sub_plans_unavailable">خطط الاشتراك غير متوفرة حاليًا. تأكد من الاتصال بـ Google Play وحاول مرة أخرى.</string>
+    <string name="play_sub_pending_notice">عملية الشراء بانتظار التأكيد من Google Play. سيتم تفعيل الوصول تلقائيًا بمجرد التأكيد.</string>
+    <string name="play_sub_renewal_disclosure">تتجدد الاشتراكات تلقائيًا عبر Google Play ما لم يتم إلغاؤها قبل 24 ساعة على الأقل من نهاية الفترة الحالية. يمكنك الإدارة أو الإلغاء في أي وقت عبر Google Play.</string>
+    <string name="play_sub_verifying">جاري التحقق من الاشتراك...</string>
+    <string name="play_sub_restored">تمت استعادة الاشتراك!</string>
+    <string name="play_sub_activated">تم تفعيل اشتراك OMADometer AI!</string>
+    <string name="play_sub_none_found">لم يتم العثور على اشتراك نشط لحساب Google Play هذا.</string>
+    <string name="play_sub_error_inactive">اشتراك OMADometer AI الخاص بك غير نشط. تحقق من اشتراكك أو اضغط على استعادة الشراء في الإعدادات.</string>
+    <string name="play_sub_error_billing_unavailable">فوترة Google Play غير متوفرة على هذا الجهاز.</string>
+    <string name="play_sub_error_generic">تعذر إكمال طلب الاشتراك. يرجى المحاولة مرة أخرى.</string>
 
     <string name="help_topic2_title">2. تسجيل الوجبات (الصورة والمعرض والنص)</string>
     <string name="help_topic2_summary">امسح طبقك، أو اختر صورة، أو أدخل الأطعمة دفعة واحدة مع العناصر المحفوظة بدون AI.</string>

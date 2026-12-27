@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.omadometer.app.BuildConfig
 import com.omadometer.app.data.remote.CloudProxyFoodAiClient
 import com.omadometer.app.data.security.ApiKeyCrypto
 import com.omadometer.app.data.security.SecretCipher
@@ -176,6 +177,9 @@ class SettingsRepository(
         val BUILT_IN_USERNAME = stringPreferencesKey("built_in_username")
         val BUILT_IN_PASSWORD_ENC = stringPreferencesKey("built_in_password_enc")
         val BUILT_IN_PASSWORD_IV = stringPreferencesKey("built_in_password_iv")
+        val PLAY_SUB_TOKEN_ENC = stringPreferencesKey("play_sub_token_enc")
+        val PLAY_SUB_TOKEN_IV = stringPreferencesKey("play_sub_token_iv")
+        val PLAY_SUB_PLAN_ID = stringPreferencesKey("play_sub_plan_id")
         val BUILT_IN_STATUS = stringPreferencesKey("built_in_status")
         val BUILT_IN_STATUS_MSG = stringPreferencesKey("built_in_status_msg")
         val BUILT_IN_DAILY_USED = intPreferencesKey("built_in_daily_used")
@@ -376,6 +380,48 @@ class SettingsRepository(
         }
     }
 
+    suspend fun savePlaySubscriptionToken(purchaseToken: String, planId: String? = null) {
+        val cleanToken = purchaseToken.trim()
+        require(cleanToken.isNotEmpty()) { "Purchase token cannot be empty" }
+        val existingToken = getPlaySubscriptionRawToken()
+        val encrypted = cipher.encrypt(cleanToken)
+        dataStore.edit { prefs ->
+            prefs[Keys.PLAY_SUB_TOKEN_ENC] = encrypted.ciphertextBase64
+            prefs[Keys.PLAY_SUB_TOKEN_IV] = encrypted.ivBase64
+            if (!planId.isNullOrBlank()) {
+                prefs[Keys.PLAY_SUB_PLAN_ID] = planId.trim()
+            }
+            if (existingToken != cleanToken) {
+                prefs[Keys.BUILT_IN_STATUS] = ApiKeyValidationStatus.UNCHECKED.name
+                prefs.remove(Keys.BUILT_IN_STATUS_MSG)
+            }
+        }
+    }
+
+    suspend fun clearPlaySubscriptionToken() {
+        dataStore.edit { prefs ->
+            prefs.remove(Keys.PLAY_SUB_TOKEN_ENC)
+            prefs.remove(Keys.PLAY_SUB_TOKEN_IV)
+            prefs.remove(Keys.PLAY_SUB_PLAN_ID)
+            prefs.remove(Keys.BUILT_IN_STATUS)
+            prefs.remove(Keys.BUILT_IN_STATUS_MSG)
+            prefs.remove(Keys.BUILT_IN_DAILY_USED)
+            prefs.remove(Keys.BUILT_IN_DAILY_LIMIT)
+        }
+    }
+
+    private suspend fun getPlaySubscriptionRawToken(): String? {
+        val prefs = dataStore.data.first()
+        val enc = prefs[Keys.PLAY_SUB_TOKEN_ENC] ?: return null
+        val iv = prefs[Keys.PLAY_SUB_TOKEN_IV] ?: return null
+        return runCatching { cipher.decrypt(enc, iv) }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+    }
+
+    suspend fun getPlaySubscriptionEncodedToken(): String? {
+        val raw = getPlaySubscriptionRawToken() ?: return null
+        return CloudProxyFoodAiClient.encodePlayPurchaseToken(raw)
+    }
+
     suspend fun updateBuiltInAiStatus(
         status: ApiKeyValidationStatus,
         message: String?,
@@ -409,6 +455,9 @@ class SettingsRepository(
     }
 
     suspend fun getBuiltInEncodedCredentials(): String? {
+        if (BuildConfig.IS_PLAY_DISTRIBUTION) {
+            return getPlaySubscriptionEncodedToken()
+        }
         val prefs = dataStore.data.first()
         val username = prefs[Keys.BUILT_IN_USERNAME]?.trim()?.lowercase().orEmpty()
         val enc = prefs[Keys.BUILT_IN_PASSWORD_ENC] ?: return null
@@ -923,9 +972,13 @@ class SettingsRepository(
         val builtInStatus = prefs[Keys.BUILT_IN_STATUS]
             ?.let { raw -> runCatching { ApiKeyValidationStatus.valueOf(raw) }.getOrNull() }
             ?: ApiKeyValidationStatus.UNCHECKED
+        val hasPlaySubscription = !prefs[Keys.PLAY_SUB_TOKEN_ENC].isNullOrBlank() &&
+            !prefs[Keys.PLAY_SUB_TOKEN_IV].isNullOrBlank()
         val builtInConfig = BuiltInAiConfig(
             username = builtInUsername,
             hasPassword = hasBuiltInPassword,
+            hasPlaySubscription = hasPlaySubscription,
+            playSubscriptionPlanId = prefs[Keys.PLAY_SUB_PLAN_ID],
             validationStatus = builtInStatus,
             validationMessage = prefs[Keys.BUILT_IN_STATUS_MSG],
             dailyUsed = prefs[Keys.BUILT_IN_DAILY_USED],

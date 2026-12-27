@@ -421,4 +421,37 @@ class CloudProxyFoodAiClientTest {
         assertEquals(48, targets.carbsGrams)
         assertEquals(127, targets.fatGrams)
     }
+
+    @Test
+    fun buildAuthHeader_supportsBasicAndPlayPurchaseToken() {
+        val basicEncoded = CloudProxyFoodAiClient.encodeCredentials("alex", "secret123")
+        assertEquals("Basic $basicEncoded", CloudProxyFoodAiClient.buildAuthHeader(basicEncoded))
+
+        val playEncoded = CloudProxyFoodAiClient.encodePlayPurchaseToken("  tok_abc_123  ")
+        assertEquals("play:tok_abc_123", playEncoded)
+        assertEquals("Play tok_abc_123", CloudProxyFoodAiClient.buildAuthHeader(playEncoded))
+    }
+
+    @Test
+    fun validateApiKey_sendsPlayAuthHeaderForPlayToken() = runTest {
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"valid":true,"message":"Active OMADometer AI subscription","quota":{"used":2,"limit":30}}"""
+            )
+        )
+
+        var recordedQuota: Pair<Int, Int>? = null
+        val client = CloudProxyFoodAiClient(
+            baseUrl = server.url("/").toString(),
+            onQuotaUpdated = { used, limit -> recordedQuota = used to limit }
+        )
+        val encoded = CloudProxyFoodAiClient.encodePlayPurchaseToken("purchase-token-xyz")
+        val res = client.validateApiKey(encoded, AiProvider.BUILT_IN)
+
+        val recorded = server.takeRequest()
+        assertEquals("/ai/verify", recorded.path)
+        assertEquals("Play purchase-token-xyz", recorded.getHeader("Authorization"))
+        assertEquals(ApiKeyValidationStatus.VALID, res.status)
+        assertEquals(2 to 30, recordedQuota)
+    }
 }

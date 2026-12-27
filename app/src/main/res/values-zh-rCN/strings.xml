@@ -750,7 +750,10 @@
 
     <!-- About & Updates Dialogs -->
     <string name="about_version_label">版本 %s</string>
-    <string name="about_description">基于 AI（Gemini、Claude、ChatGPT）、Jetpack Compose 与离线换算引擎打造的原生 Android 饮食记录、断食计时与 OMAD 伴侣应用。</string>
+    <string name="about_description">原生 Android 饮食记录、断食计时与 OMAD 伴侣应用。</string>
+    <string name="about_privacy_policy">隐私政策</string>
+    <string name="about_terms_of_use">使用条款</string>
+    <string name="about_medical_ai_disclaimer">OMADometer 仅用于一般信息参考与个人记录，不构成医疗建议。AI 生成的营养估算和每日总结可能存在偏差。在调整饮食或医疗方案前，请咨询合格的医疗专业人员。</string>
     <string name="about_view_github">在 GitHub 上查看</string>
     <string name="about_license_footer">基于 MIT 许可证发布 \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">正在检查更新...</string>
@@ -779,6 +782,37 @@
     <string name="help_topic1_title">1. 快速上手与 AI 接入</string>
     <string name="help_topic1_summary">使用 OMADometer 账号的 OMADometer AI（由 Google Gemini 驱动），或添加您自己的 Gemini、Claude 或 ChatGPT 密钥。</string>
     <string name="help_topic1_body">OMADometer 在 设置 \u2192 AI 与 API 密钥 中同时支持 OMADometer AI（由 Google Gemini 驱动，通过 OMADometer 账号使用）与自带密钥（BYOK）。\n\n\u2022 OMADometer AI (Google Gemini)：选择 OMADometer AI 并登录您的 OMADometer 账号，即可通过 Google Gemini 使用每日公平使用额度分析餐食、文本输入、生成每日总结、计算自动目标并翻译已保存食物，无需配置 API 密钥。\n\u2022 自带密钥 (BYOK)：选择 BYOK 即可使用您自己的 Google Gemini、Anthropic Claude 或 OpenAI (ChatGPT) API 密钥。点击 + 添加新密钥，选择服务商，可选填一个昵称（如 \"Free Tier\"），然后粘贴密钥。点击任意已保存的密钥即可启用，应用会自动检测其是否有效、受限或无效。\n\u2022 本地安全：您保存的 API 密钥以及 OMADometer 账号密码均在手机本地加密存储。</string>
+    <string name="help_topic1_summary_play">通过 Google Play 订阅 OMADometer AI（由 Google Gemini 驱动），或添加您自己的 Gemini、Claude 或 ChatGPT 密钥。</string>
+    <string name="help_topic1_body_play">OMADometer 在 设置 \u2192 AI 与 API 密钥 中同时支持 OMADometer AI（由 Google Gemini 驱动，通过 Google Play 订阅）与自带密钥（BYOK）。无需账号或登录。\n\n\u2022 OMADometer AI (Google Gemini)：选择 OMADometer AI 并通过 Google Play 订阅（按月或按年），即可使用每日公平使用额度分析餐食、文本输入、生成每日总结、计算自动目标并翻译已保存食物，无需配置 API 密钥。\n\u2022 自带密钥 (BYOK)：选择 BYOK 即可免费使用您自己的 Google Gemini、Anthropic Claude 或 OpenAI (ChatGPT) API 密钥。点击 + 添加新密钥，选择服务商，可选填一个昵称（如 \"Free Tier\"），然后粘贴密钥。点击任意已保存的密钥即可启用，应用会自动检测其是否有效、受限或无效。\n\u2022 本地安全：您保存的 API 密钥均在手机本地加密存储。</string>
+
+    <!-- Play Billing Subscription UI -->
+    <string name="play_sub_summary_active">已激活</string>
+    <string name="play_sub_summary_inactive">未订阅</string>
+    <string name="play_sub_active_title">当前订阅</string>
+    <string name="play_sub_plan_monthly">按月</string>
+    <string name="play_sub_plan_yearly">按年</string>
+    <string name="play_sub_price_monthly">%s / 月</string>
+    <string name="play_sub_price_yearly">%s / 年</string>
+    <string name="play_sub_free_trial_days">%d 天免费试用</string>
+    <string name="play_sub_free_trial_generic">包含免费试用</string>
+    <string name="play_sub_intro">无需配置 API 密钥，即可解锁由 Google Gemini 驱动的拍照识餐、每日总结、自动目标和食物翻译功能。</string>
+    <string name="play_sub_action_subscribe">订阅</string>
+    <string name="play_sub_action_start_trial">开始免费试用</string>
+    <string name="play_sub_action_restore">恢复购买</string>
+    <string name="play_sub_action_manage">管理订阅</string>
+    <string name="play_sub_action_refresh">检查状态</string>
+    <string name="play_sub_action_retry">重试</string>
+    <string name="play_sub_loading_plans">正在从 Google Play 加载方案...</string>
+    <string name="play_sub_plans_unavailable">订阅方案当前不可用。请确保已连接 Google Play 后重试。</string>
+    <string name="play_sub_pending_notice">您的购买正在等待 Google Play 确认。确认后将自动解锁权限。</string>
+    <string name="play_sub_renewal_disclosure">除非在当前周期结束前至少 24 小时取消，否则订阅将通过 Google Play 自动续费。您可以随时在 Google Play 中管理或取消订阅。</string>
+    <string name="play_sub_verifying">正在验证订阅...</string>
+    <string name="play_sub_restored">订阅已恢复！</string>
+    <string name="play_sub_activated">OMADometer AI 订阅已激活！</string>
+    <string name="play_sub_none_found">未在此 Google Play 账号中找到有效订阅。</string>
+    <string name="play_sub_error_inactive">您的 OMADometer AI 订阅未激活。请在设置中检查订阅或点击恢复购买。</string>
+    <string name="play_sub_error_billing_unavailable">此设备上无法使用 Google Play 结算服务。</string>
+    <string name="play_sub_error_generic">无法完成订阅请求，请重试。</string>
 
     <string name="help_topic2_title">2. 记录餐食（拍照、相册与文本）</string>
     <string name="help_topic2_summary">扫描餐盘、挑选照片，或结合零 AI 消耗的已保存项目批量录入食物。</string>

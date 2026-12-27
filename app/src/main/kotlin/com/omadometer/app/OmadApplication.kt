@@ -10,11 +10,13 @@ import com.omadometer.app.data.backup.BackupManager
 import com.omadometer.app.data.backup.RestoreResult
 import com.omadometer.app.data.local.OmadDatabase
 import com.omadometer.app.data.preferences.SettingsRepository
+import com.omadometer.app.data.remote.AppUpdateManager
 import com.omadometer.app.data.remote.CloudProxyFoodAiClient
 import com.omadometer.app.data.remote.FeedbackClient
 import com.omadometer.app.data.remote.FoodAiClient
-import com.omadometer.app.data.remote.GitHubUpdateManager
 import com.omadometer.app.data.remote.RoutingFoodAiClient
+import com.omadometer.app.data.subscription.SubscriptionManager
+import com.omadometer.app.di.FlavorComponents
 import com.omadometer.app.data.repository.ActivityRepository
 import com.omadometer.app.data.repository.AutomaticTargetsManager
 import com.omadometer.app.data.repository.DailySummaryRepository
@@ -72,7 +74,12 @@ class AppContainer(application: Application) {
     val reminderScheduler: OmadReminderScheduler = OmadReminderScheduler(application)
     val backupManager: BackupManager = BackupManager(application, database, settingsRepository)
     val backupScheduler: BackupScheduler = BackupScheduler(application)
-    val updateManager: GitHubUpdateManager = GitHubUpdateManager(application)
+    val updateManager: AppUpdateManager = FlavorComponents.createUpdateManager(application)
+    val subscriptionManager: SubscriptionManager = FlavorComponents.createSubscriptionManager(
+        application = application,
+        settingsRepository = settingsRepository,
+        foodAiClient = foodAiClient
+    )
 }
 
 class OmadApplication : Application() {

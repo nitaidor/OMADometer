@@ -77,8 +77,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.omadometer.app.BuildConfig
 import com.omadometer.app.R
+import com.omadometer.app.data.remote.AppLinks
 import com.omadometer.app.data.remote.AvailableUpdateInfo
-import com.omadometer.app.data.remote.GitHubUpdateManager
 import com.omadometer.app.data.remote.ReleaseNotesItem
 import com.omadometer.app.data.remote.UpdateDialogState
 import com.omadometer.app.domain.model.AppLanguage
@@ -150,6 +150,7 @@ fun AboutOmadometerDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
                             .padding(top = 12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -183,7 +184,7 @@ fun AboutOmadometerDialog(
                             onClick = {
                                 val intent = Intent(
                                     Intent.ACTION_VIEW,
-                                    Uri.parse(GitHubUpdateManager.REPO_HTML_URL)
+                                    Uri.parse(AppLinks.REPO_HTML_URL)
                                 )
                                 runCatching { context.startActivity(intent) }
                             },
@@ -205,7 +206,63 @@ fun AboutOmadometerDialog(
                             )
                         }
 
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = englishContext.getString(R.string.about_privacy_policy),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable {
+                                        val intent = Intent(
+                                            Intent.ACTION_VIEW,
+                                            Uri.parse(AppLinks.PRIVACY_POLICY_URL)
+                                        )
+                                        runCatching { context.startActivity(intent) }
+                                    }
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                            Text(
+                                text = "\u00B7",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = englishContext.getString(R.string.about_terms_of_use),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable {
+                                        val intent = Intent(
+                                            Intent.ACTION_VIEW,
+                                            Uri.parse(AppLinks.TERMS_OF_USE_URL)
+                                        )
+                                        runCatching { context.startActivity(intent) }
+                                    }
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = englishContext.getString(R.string.about_medical_ai_disclaimer),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                            )
+                        }
+
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
                         Text(
                             text = englishContext.getString(R.string.about_license_footer),

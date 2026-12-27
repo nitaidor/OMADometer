@@ -1,5 +1,6 @@
 package com.omadometer.app.data.remote
 
+import com.omadometer.app.BuildConfig
 import com.omadometer.app.domain.model.ActivityLevel
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.ApiKeyValidationStatus
@@ -379,7 +380,11 @@ class CloudProxyFoodAiClient(
             401, 403 -> GeminiApiException(
                 kind = GeminiErrorKind.UNAUTHORIZED,
                 httpStatus = code,
-                message = msg ?: "Invalid OMADometer AI username or password."
+                message = msg ?: if (BuildConfig.IS_PLAY_DISTRIBUTION) {
+                    "Active OMADometer AI subscription required."
+                } else {
+                    "Invalid OMADometer AI username or password."
+                }
             )
             429 -> GeminiApiException(
                 kind = GeminiErrorKind.RATE_LIMITED,
@@ -414,13 +419,22 @@ class CloudProxyFoodAiClient(
 
     companion object {
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
+        const val PLAY_TOKEN_PREFIX = "play:"
 
         fun encodeCredentials(username: String, password: String): String {
             val raw = "${username.trim()}:$password"
             return Base64.getEncoder().encodeToString(raw.toByteArray(StandardCharsets.UTF_8))
         }
 
-        // Isolated auth-header builder so swapping to Google Play purchaseToken later only touches here.
-        fun buildAuthHeader(encodedCredentials: String): String = "Basic $encodedCredentials"
+        fun encodePlayPurchaseToken(purchaseToken: String): String =
+            "$PLAY_TOKEN_PREFIX${purchaseToken.trim()}"
+
+        // Isolated auth-header builder supports both GitHub Basic credentials and Play purchaseToken.
+        fun buildAuthHeader(encodedCredentials: String): String =
+            if (encodedCredentials.startsWith(PLAY_TOKEN_PREFIX)) {
+                "Play ${encodedCredentials.removePrefix(PLAY_TOKEN_PREFIX).trim()}"
+            } else {
+                "Basic $encodedCredentials"
+            }
     }
 }

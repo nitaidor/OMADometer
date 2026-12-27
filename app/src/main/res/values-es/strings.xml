@@ -758,7 +758,10 @@
 
     <!-- About & Updates Dialogs -->
     <string name="about_version_label">Versión %s</string>
-    <string name="about_description">Un rastreador de dieta nativo para Android, temporizador de ayuno y compañero OMAD impulsado por IA (Gemini, Claude, ChatGPT), Jetpack Compose y un motor de proporciones sin conexión.</string>
+    <string name="about_description">Un rastreador de dieta nativo para Android, temporizador de ayuno y compañero OMAD.</string>
+    <string name="about_privacy_policy">Política de privacidad</string>
+    <string name="about_terms_of_use">Términos de uso</string>
+    <string name="about_medical_ai_disclaimer">OMADometer es solo para fines informativos generales y de seguimiento personal, y no constituye asesoramiento médico. Las estimaciones nutricionales y los resúmenes diarios generados por IA pueden ser inexactos. Consulta a un profesional de la salud calificado antes de realizar cambios dietéticos o médicos.</string>
     <string name="about_view_github">Ver en GitHub</string>
     <string name="about_license_footer">Publicado bajo la licencia MIT \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">Buscando actualizaciones...</string>
@@ -787,6 +790,37 @@
     <string name="help_topic1_title">1. Primeros pasos y acceso a la IA</string>
     <string name="help_topic1_summary">Usa OMADometer AI (con tecnología de Google Gemini) con una cuenta de OMADometer o añade tu propia clave de Gemini, Claude o ChatGPT.</string>
     <string name="help_topic1_body">OMADometer admite tanto OMADometer AI (con tecnología de Google Gemini mediante una cuenta de OMADometer) como Trae tu propia clave (BYOK) en Ajustes \u2192 IA y claves API.\n\n\u2022 OMADometer AI (Google Gemini): Elige OMADometer AI e inicia sesión con tu cuenta de OMADometer para analizar comidas, entradas de texto, generar Resúmenes diarios, calcular Metas automáticas y traducir Alimentos guardados usando Google Gemini con tu cuota diaria de uso justo sin configurar una clave API.\n\u2022 Trae tu propia clave (BYOK): Elige BYOK para usar tu propia clave API de Google Gemini, Anthropic Claude u OpenAI (ChatGPT). Toca + Añadir nueva clave, elige tu proveedor, opcionalmente añade un apodo (ej., \"Nivel gratuito\") y pega tu clave. Toca cualquier clave guardada para activarla; la app verifica automáticamente si es válida, si alcanzó el límite o si es inválida.\n\u2022 Seguridad en el dispositivo: Tanto tus claves API guardadas como la contraseña de tu cuenta de OMADometer se cifran localmente en tu teléfono.</string>
+    <string name="help_topic1_summary_play">Suscríbete a OMADometer AI (con tecnología de Google Gemini) a través de Google Play o añade tu propia clave de Gemini, Claude o ChatGPT.</string>
+    <string name="help_topic1_body_play">OMADometer admite tanto OMADometer AI (con tecnología de Google Gemini mediante una suscripción de Google Play) como Trae tu propia clave (BYOK) en Ajustes \u2192 IA y claves API. No se requiere cuenta ni inicio de sesión.\n\n\u2022 OMADometer AI (Google Gemini): Elige OMADometer AI y suscríbete a través de Google Play (Mensual o Anual) para analizar comidas, entradas de texto, generar Resúmenes diarios, calcular Metas automáticas y traducir Alimentos guardados con una cuota diaria de uso justo y sin configurar una clave API.\n\u2022 Trae tu propia clave (BYOK): Elige BYOK para usar tu propia clave API de Google Gemini, Anthropic Claude u OpenAI (ChatGPT) de forma gratuita. Toca + Añadir nueva clave, elige tu proveedor, opcionalmente añade un apodo (ej., \"Nivel gratuito\") y pega tu clave. Toca cualquier clave guardada para activarla; la app verifica automáticamente si es válida, si alcanzó el límite o si es inválida.\n\u2022 Seguridad en el dispositivo: Tus claves API guardadas se cifran localmente en tu teléfono.</string>
+
+    <!-- Play Billing Subscription UI -->
+    <string name="play_sub_summary_active">Activa</string>
+    <string name="play_sub_summary_inactive">Sin suscripción</string>
+    <string name="play_sub_active_title">Suscripción activa</string>
+    <string name="play_sub_plan_monthly">Mensual</string>
+    <string name="play_sub_plan_yearly">Anual</string>
+    <string name="play_sub_price_monthly">%s / mes</string>
+    <string name="play_sub_price_yearly">%s / año</string>
+    <string name="play_sub_free_trial_days">Prueba gratuita de %d días</string>
+    <string name="play_sub_free_trial_generic">Prueba gratuita incluida</string>
+    <string name="play_sub_intro">Desbloquea el escaneo de comidas por foto, los Resúmenes diarios, las Metas automáticas y la traducción de alimentos con Google Gemini sin configurar ninguna clave API.</string>
+    <string name="play_sub_action_subscribe">Suscribirse</string>
+    <string name="play_sub_action_start_trial">Iniciar prueba gratuita</string>
+    <string name="play_sub_action_restore">Restaurar compra</string>
+    <string name="play_sub_action_manage">Gestionar suscripción</string>
+    <string name="play_sub_action_refresh">Comprobar estado</string>
+    <string name="play_sub_action_retry">Reintentar</string>
+    <string name="play_sub_loading_plans">Cargando planes desde Google Play...</string>
+    <string name="play_sub_plans_unavailable">Los planes de suscripción no están disponibles en este momento. Asegúrate de que Google Play esté conectado e inténtalo de nuevo.</string>
+    <string name="play_sub_pending_notice">Tu compra está pendiente de confirmación por parte de Google Play. El acceso se desbloqueará automáticamente una vez confirmada.</string>
+    <string name="play_sub_renewal_disclosure">Las suscripciones se renuevan automáticamente a través de Google Play a menos que se cancelen al menos 24 horas antes del final del período actual. Gestiona o cancela en cualquier momento desde Google Play.</string>
+    <string name="play_sub_verifying">Verificando suscripción...</string>
+    <string name="play_sub_restored">¡Suscripción restaurada!</string>
+    <string name="play_sub_activated">¡Suscripción a OMADometer AI activada!</string>
+    <string name="play_sub_none_found">No se encontró ninguna suscripción activa para esta cuenta de Google Play.</string>
+    <string name="play_sub_error_inactive">Tu suscripción a OMADometer AI no está activa. Revisa tu suscripción o toca Restaurar compra en Ajustes.</string>
+    <string name="play_sub_error_billing_unavailable">La facturación de Google Play no está disponible en este dispositivo.</string>
+    <string name="play_sub_error_generic">No se pudo completar la solicitud de suscripción. Inténtalo de nuevo.</string>
 
     <string name="help_topic2_title">2. Registro de comidas (foto, galería y texto)</string>
     <string name="help_topic2_summary">Escanea tu plato, elige una foto o ingresa alimentos por lotes con elementos guardados sin usar IA.</string>

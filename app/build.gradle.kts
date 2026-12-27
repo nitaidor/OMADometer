@@ -15,8 +15,8 @@ android {
     applicationId = "com.omadometer.app"
     minSdk = 26
     targetSdk = 36
-    versionCode = 15
-    versionName = "1.14.0"
+    versionCode = 16
+    versionName = "1.15.0"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
     val localPropsText = providers.fileContents(
@@ -60,6 +60,24 @@ android {
         // Safe fallback for local debug builds
         initWith(signingConfigs.getByName("debug"))
       }
+    }
+  }
+
+  flavorDimensions += "distribution"
+  productFlavors {
+    create("github") {
+      dimension = "distribution"
+      buildConfigField("boolean", "IS_PLAY_DISTRIBUTION", "false")
+    }
+    create("play") {
+      dimension = "distribution"
+      buildConfigField("boolean", "IS_PLAY_DISTRIBUTION", "true")
+    }
+  }
+
+  bundle {
+    language {
+      enableSplit = false
     }
   }
 
@@ -126,6 +144,7 @@ dependencies {
   implementation(libs.androidx.work.runtime.ktx)
   implementation(libs.kotlinx.serialization.json)
   implementation(libs.okhttp)
+  "playImplementation"(libs.play.billing.ktx)
 
   // CameraX & Coil 3
   implementation(libs.androidx.camera.core)

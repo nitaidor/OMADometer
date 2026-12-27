@@ -1,6 +1,6 @@
 <h1><img src="assets/icon.svg" alt="OMADometer" width="32" height="32" align="absmiddle"> OMADometer</h1>
 
-A native Android diet tracker, fasting timer, and OMAD companion powered by AI (Gemini, Claude, ChatGPT), Jetpack Compose, and an offline ratio engine.
+A native Android diet tracker, fasting timer, and OMAD companion.
 
 ## About The Project
 
@@ -48,37 +48,36 @@ Ensure you have **JDK 17+** and the **Android SDK** (API 37) installed on your s
    ```bash
    cd OMADometer
    ```
-3. Build the debug APK:
+3. Build the GitHub flavor debug APK:
    ```bash
-   .\gradlew.bat assembleDebug  # Windows
-   ./gradlew assembleDebug      # Linux / macOS
+   .\gradlew.bat assembleGithubDebug  # Windows
+   ./gradlew assembleGithubDebug      # Linux / macOS
    ```
-The compiled APK will be generated at `app/build/outputs/apk/debug/app-debug.apk`.
+The compiled APK will be generated at `app/build/outputs/apk/github/debug/app-github-debug.apk`.
 
 ## Usage (Development & Testing)
 
 * **Install and run on a connected device/emulator:**
   ```bash
-  ./gradlew installDebug
+  ./gradlew installGithubDebug
   adb shell am start -n com.omadometer.app/.MainActivity
   ```
-* **Run local unit tests:**
+* **Run local unit tests (both `github` and `play` flavors):**
   ```bash
-  ./gradlew testDebugUnitTest
+  ./gradlew testGithubDebugUnitTest testPlayDebugUnitTest
+  ```
+* **Build the Google Play flavor app bundle (`.aab`):**
+  ```bash
+  ./gradlew bundlePlayRelease
   ```
 * **Run instrumented UI & database tests:**
   ```bash
-  ./gradlew connectedDebugAndroidTest
+  ./gradlew connectedGithubDebugAndroidTest
   ```
 * **Notes for Building from Source:**
 
-  * **Debug Builds Only:** Building a release-signed APK requires the private `omadometer-release.jks` keystore file, which is excluded from Git for security. If you cloned this repository, use debug builds (`installDebug` or `./gradlew assembleDebug` above); running `./gradlew assembleRelease` without the release keystore falls back to debug signing.
+  * **Debug Builds Only:** Building a release-signed APK or AAB requires the private `omadometer-release.jks` keystore file, which is excluded from Git for security. If you cloned this repository, use debug builds (`installGithubDebug` or `./gradlew assembleGithubDebug` above); running release tasks without the release keystore falls back to debug signing.
   * **Offline & BYOK Ready:** Fresh open-source clones build and run cleanly with all offline tracking and Bring Your Own Key (BYOK) AI features working normally. The OMADometer AI service (powered by Google Gemini) and in-app Bug Reports / Feature Requests are only available in official pre-built releases.
-
-  * **Build and launch on the Windows `medium_phone` emulator:**
-    ```powershell
-    .\run-emulator.bat
-    ```
 
 ## Privacy & Legal
 
