@@ -82,6 +82,7 @@ import com.omadometer.app.data.remote.AvailableUpdateInfo
 import com.omadometer.app.data.remote.ReleaseNotesItem
 import com.omadometer.app.data.remote.UpdateDialogState
 import com.omadometer.app.domain.model.AppLanguage
+import com.omadometer.app.ui.components.AutoFitSingleLineText
 import com.omadometer.app.util.AppLocaleHelper
 
 private val BrandBlue = Color(0xFF3577F6)
@@ -188,7 +189,9 @@ fun AboutOmadometerDialog(
                                 )
                                 runCatching { context.startActivity(intent) }
                             },
-                            modifier = Modifier.heightIn(min = 44.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 44.dp),
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Icon(
@@ -207,45 +210,50 @@ fun AboutOmadometerDialog(
                         }
 
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(
-                                text = englishContext.getString(R.string.about_privacy_policy),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
+                            OutlinedButton(
+                                onClick = {
+                                    val intent = Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse(AppLinks.PRIVACY_POLICY_URL)
+                                    )
+                                    runCatching { context.startActivity(intent) }
+                                },
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .clickable {
-                                        val intent = Intent(
-                                            Intent.ACTION_VIEW,
-                                            Uri.parse(AppLinks.PRIVACY_POLICY_URL)
-                                        )
-                                        runCatching { context.startActivity(intent) }
-                                    }
-                                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                            )
-                            Text(
-                                text = "\u00B7",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = englishContext.getString(R.string.about_terms_of_use),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
+                                    .weight(1f)
+                                    .heightIn(min = 40.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                            ) {
+                                AutoFitSingleLineText(
+                                    text = englishContext.getString(R.string.about_privacy_policy),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    val intent = Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse(AppLinks.TERMS_OF_USE_URL)
+                                    )
+                                    runCatching { context.startActivity(intent) }
+                                },
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .clickable {
-                                        val intent = Intent(
-                                            Intent.ACTION_VIEW,
-                                            Uri.parse(AppLinks.TERMS_OF_USE_URL)
-                                        )
-                                        runCatching { context.startActivity(intent) }
-                                    }
-                                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                            )
+                                    .weight(1f)
+                                    .heightIn(min = 40.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                            ) {
+                                AutoFitSingleLineText(
+                                    text = englishContext.getString(R.string.about_terms_of_use),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
                         }
 
                         Surface(

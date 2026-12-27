@@ -6,7 +6,6 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -48,7 +48,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -66,6 +65,7 @@ import com.omadometer.app.data.subscription.SubscriptionUiState
 import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.AiProvider
 import com.omadometer.app.domain.model.BuiltInAiConfig
+import com.omadometer.app.ui.components.AutoFitSingleLineText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -699,31 +699,37 @@ private fun PlaySubscriptionCard(
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = stringResource(R.string.about_privacy_policy),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                    OutlinedButton(
+                        onClick = { onOpenUrl(AppLinks.PRIVACY_POLICY_URL) },
                         modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .clickable { onOpenUrl(AppLinks.PRIVACY_POLICY_URL) }
-                            .padding(vertical = 2.dp, horizontal = 2.dp)
-                    )
-                    Text(
-                        text = "\u00B7",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = stringResource(R.string.about_terms_of_use),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                            .weight(1f)
+                            .heightIn(min = 40.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                    ) {
+                        AutoFitSingleLineText(
+                            text = stringResource(R.string.about_privacy_policy),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = { onOpenUrl(AppLinks.TERMS_OF_USE_URL) },
                         modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .clickable { onOpenUrl(AppLinks.TERMS_OF_USE_URL) }
-                            .padding(vertical = 2.dp, horizontal = 2.dp)
-                    )
+                            .weight(1f)
+                            .heightIn(min = 40.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                    ) {
+                        AutoFitSingleLineText(
+                            text = stringResource(R.string.about_terms_of_use),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             }
         }
