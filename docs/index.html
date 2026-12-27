@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMADometer - Legal &amp; Support</title>
+  <meta name="description" content="Privacy Policy, Terms of Use, medical disclaimer, and support for OMADometer.">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f8f7;
+      --card: #ffffff;
+      --text: #171d1c;
+      --muted: #4b5755;
+      --border: #d8e1df;
+      --accent: #006a64;
+      --accent-soft: #e0f2f1;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1514;
+        --card: #17201e;
+        --text: #dfe4e2;
+        --muted: #a6b4b0;
+        --border: #2a3734;
+        --accent: #80d5ce;
+        --accent-soft: #1d3533;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+    }
+    .links {
+      display: grid;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .link-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .link-card:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .link-card strong {
+      display: block;
+      color: var(--accent);
+      font-size: 1.05rem;
+      margin-bottom: 2px;
+    }
+    .link-card span {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+    footer {
+      margin-top: 32px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card">
+      <h1>OMADometer</h1>
+      <p class="subtitle">Native Android diet tracker, fasting timer, and OMAD companion developed by Nitai Doron.</p>
+      <div class="links">
+        <a class="link-card" href="privacy.html">
+          <strong>Privacy Policy</strong>
+          <span>What stays on your device, what is sent when you use AI features, and how data is handled.</span>
+        </a>
+        <a class="link-card" href="terms.html">
+          <strong>Terms of Use &amp; Disclaimers</strong>
+          <span>Medical and nutrition disclaimer, AI accuracy notice, and Google Play subscription terms.</span>
+        </a>
+        <a class="link-card" href="mailto:omadometer@gmail.com">
+          <strong>Support &amp; Contact</strong>
+          <span>Questions, privacy requests, or help: omadometer@gmail.com</span>
+        </a>
+        <a class="link-card" href="https://github.com/nitaidor/OMADometer" rel="noopener">
+          <strong>GitHub Repository</strong>
+          <span>Source code, documentation, and release notes.</span>
+        </a>
+      </div>
+    </section>
+    <footer>
+      &copy; 2026 Nitai Doron &middot; <a href="mailto:omadometer@gmail.com">omadometer@gmail.com</a>
+    </footer>
+  </main>
+</body>
+</html>
