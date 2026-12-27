@@ -518,7 +518,9 @@
     <string name="settings_tap_add_key">タップして Gemini、Claude、または ChatGPT キーを追加</string>
     <string name="settings_action_check_key">キーを確認</string>
     <string name="settings_user_section">ユーザー設定</string>
-    <string name="settings_user_section_subtitle">断食スケジュール、リマインダー、目標、身体プロフィール</string>
+    <string name="settings_user_section_subtitle">身体プロフィールと1日の栄養目標</string>
+    <string name="settings_schedules_section">スケジュールとリマインダー</string>
+    <string name="settings_schedules_section_subtitle">断食スケジュール、体重測定・1日のまとめリマインダー</string>
     <string name="settings_weighin_reminder_section">体重測定リマインダー</string>
     <string name="settings_body_profile_section">身体プロフィール</string>
     <string name="settings_latest_weighin">最新の体重測定: %s</string>
@@ -585,12 +587,15 @@
     <string name="settings_window_starts">時間枠の開始</string>
     <string name="settings_window_closes">時間枠の終了</string>
     <string name="settings_window_numbered">時間枠 %d</string>
+    <string name="settings_window_edit_single">食事時間枠を編集</string>
+    <string name="settings_window_edit_numbered">時間枠 %d を編集</string>
+    <string name="settings_window_reminders_open_short">開始: %s</string>
+    <string name="settings_window_reminders_close_short">終了: %s</string>
     <string name="settings_add_eating_window">時間枠を追加</string>
     <string name="settings_remove_eating_window_desc">時間枠を削除</string>
     <string name="settings_window_end_after_start">終了時刻は同じ日の開始時刻より後である必要があります。</string>
     <string name="settings_window_overlap_error">食事時間枠は重複したり隣接したりできません。</string>
     <string name="settings_window_no_free_slot">別の時間枠を追加できる空き時間がこの日にありません。</string>
-    <string name="settings_window_close_lead_hint">時間枠の長さより長いリマインダーは、その時間枠ではスキップされます。</string>
     <string name="settings_notify_before_window_start">開始前に通知</string>
     <string name="settings_notify_before_window_close">終了前に通知</string>
     <string name="settings_omad_meal_picker">OMAD 食事時刻</string>
@@ -628,6 +633,7 @@
     <string name="settings_date_summary_month_day">月/日</string>
     <string name="settings_date_summary_year_month_day">年/月/日</string>
     <string name="settings_dashboard_visibility">ホームと日別表示の項目設定</string>
+    <string name="settings_items_visible_count">%1$d / %2$d 表示</string>
     <string name="settings_show_calories">摂取カロリーを表示</string>
     <string name="settings_show_baseline">基礎消費を表示</string>
     <string name="settings_show_activity">運動を表示</string>
@@ -639,6 +645,7 @@
     <string name="settings_show_fasting_schedule">断食スケジュールを表示</string>
     <string name="settings_show_daily_summary">1日のまとめを表示</string>
     <string name="settings_navigation_bar">ナビゲーションバー</string>
+    <string name="settings_nav_optional_hidden">オプションのタブは非表示</string>
     <string name="settings_show_today_tab">「今日」タブを表示</string>
     <string name="settings_show_weight_tab">「体重」タブを表示</string>
     <string name="settings_help">ヘルプ</string>
@@ -848,7 +855,7 @@
 
     <string name="help_topic8_title">8. OMAD タイマー、食事時間枠 &amp; リマインダー</string>
     <string name="help_topic8_summary">OMAD の食事時刻、食事時間枠、体重測定アラートを設定。</string>
-    <string name="help_topic8_body">設定 \u2192 ユーザー設定 \u2192 OMAD と断食スケジュール で断食スタイルを選択します:\n\n\u2022 OMAD 食事: 毎日の食事時刻を1つ設定すると、ホームにリアルタイムのカウントダウンが表示され、任意で事前リマインダー（5〜60分前）を受け取れます。\n\u2022 食事時間枠: 重複しない毎日の食事時間枠を最大5つ（同じ日内）まで設定し、開始前・終了前にそれぞれ独立したリマインダーを設定できます。\n\u2022 毎日の体重測定アラート: 体重測定リマインダー でお好みの時刻に毎日の通知を有効にできます。\n\u2022 正確なアラーム権限: Android 12 以降の端末で、ユーザー設定の上部に正確なアラームの警告バナーが表示された場合は「許可」をタップすると、画面ロック中でも定刻に通知が届きます。</string>
+    <string name="help_topic8_body">設定 \u2192 スケジュールとリマインダー \u2192 OMAD と断食スケジュール で断食スタイルを選択します:\n\n\u2022 OMAD 食事: 毎日の食事時刻を1つ設定すると、ホームにリアルタイムのカウントダウンが表示され、任意で事前リマインダー（5〜60分前）を受け取れます。\n\u2022 食事時間枠: 重複しない毎日の食事時間枠を最大5つ（同じ日内）まで設定し、開始前・終了前にそれぞれ独立したリマインダーを設定できます。\n\u2022 毎日の体重測定アラート: 体重測定リマインダー でお好みの時刻に毎日の通知を有効にできます。\n\u2022 正確なアラーム権限: Android 12 以降の端末で、スケジュールとリマインダーの上部に正確なアラームの警告バナーが表示された場合は「許可」をタップすると、画面ロック中でも定刻に通知が届きます。</string>
 
     <string name="help_topic9_title">9. カレンダー &amp; 24時間タイムライン</string>
     <string name="help_topic9_summary">過去や未来の日付を1時間単位で確認。</string>
@@ -905,7 +912,7 @@
     <string name="daily_summary_confirm_regenerate_clear_followups">このまとめに保存された追加の質問も削除されます。</string>
     <string name="help_topic11_title">11. 1日のまとめ</string>
     <string name="help_topic11_summary">今日や過去の日の AI 1日のまとめを作成して保存できます。</string>
-    <string name="help_topic11_body">1日のまとめは、指定した1日と直近の履歴をもとに実用的なフィードバックを提供します:\n\n\u2022 作成方法: ホームの「1日のまとめ」カード（体重の下）、またはカレンダーの任意の日（カレンダー内の今日を含み、スケジュールバナーの下）の「1日のまとめ」バナーを開きます。その日に食事、運動、または体重の記録が1件以上必要です。\n\u2022 その日付までのデータのみ使用: 1日のまとめを作成・再生成する際に送信されるのは、プロフィール（算出された年齢のみ、生年月日は送信されません。任意の AI 目標補足情報を含む）、その日と直前6日間のデータ（食事、メモを除く運動、スケジュール/目標）、その日付までの直近最大30件の体重記録（日時付き）、および継続的なアドバイスを目的とした直前6日間のみのコンパクトな過去の1日のまとめ（見出し、概要、「明日のフォーカス」のヒント、追加の質問と回答）に限られます（再生成時に対象日自身の古いまとめは送信されません）。\n\u2022 追加の質問: 保存済みの1日のまとめの下部から自由に質問できます。各質問は同じデータ、まとめ本文、およびその日のこれまでの質問と回答とともに送信され、まとめの下に別カードとして保存されます。各質問で AI リクエストを1回使用します（OMADometer AI の1日のフェアユース枠または有効な API キーから消費）。\n\u2022 ローカル保存 &amp; 再生成: 作成されたまとめは作成日時とともに端末内に保存されます。後から記録を追加した場合は、再生成できる旨のヒントが表示されます。「作成」または「再生成」を確定すると AI リクエストを1回使用します（再生成すると、このまとめに保存された追加の質問と回答は削除されます）。\n\u2022 任意のリマインダー通知: 設定 \u2192 ユーザー設定 \u2192 1日のまとめリマインダー から毎日の通知時刻を設定できます。通知をオフにしても、アプリ内の1日のまとめが非表示になることはありません。</string>
+    <string name="help_topic11_body">1日のまとめは、指定した1日と直近の履歴をもとに実用的なフィードバックを提供します:\n\n\u2022 作成方法: ホームの「1日のまとめ」カード（体重の下）、またはカレンダーの任意の日（カレンダー内の今日を含み、スケジュールバナーの下）の「1日のまとめ」バナーを開きます。その日に食事、運動、または体重の記録が1件以上必要です。\n\u2022 その日付までのデータのみ使用: 1日のまとめを作成・再生成する際に送信されるのは、プロフィール（算出された年齢のみ、生年月日は送信されません。任意の AI 目標補足情報を含む）、その日と直前6日間のデータ（食事、メモを除く運動、スケジュール/目標）、その日付までの直近最大30件の体重記録（日時付き）、および継続的なアドバイスを目的とした直前6日間のみのコンパクトな過去の1日のまとめ（見出し、概要、「明日のフォーカス」のヒント、追加の質問と回答）に限られます（再生成時に対象日自身の古いまとめは送信されません）。\n\u2022 追加の質問: 保存済みの1日のまとめの下部から自由に質問できます。各質問は同じデータ、まとめ本文、およびその日のこれまでの質問と回答とともに送信され、まとめの下に別カードとして保存されます。各質問で AI リクエストを1回使用します（OMADometer AI の1日のフェアユース枠または有効な API キーから消費）。\n\u2022 ローカル保存 &amp; 再生成: 作成されたまとめは作成日時とともに端末内に保存されます。後から記録を追加した場合は、再生成できる旨のヒントが表示されます。「作成」または「再生成」を確定すると AI リクエストを1回使用します（再生成すると、このまとめに保存された追加の質問と回答は削除されます）。\n\u2022 任意のリマインダー通知: 設定 \u2192 スケジュールとリマインダー \u2192 1日のまとめリマインダー から毎日の通知時刻を設定できます。通知をオフにしても、アプリ内の1日のまとめが非表示になることはありません。</string>
     <!-- Backup & Restore -->
     <string name="backup_screen_title">バックアップと復元</string>
     <string name="backup_folder_label">保存先フォルダ</string>

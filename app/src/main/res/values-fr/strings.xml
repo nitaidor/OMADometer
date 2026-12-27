@@ -523,7 +523,9 @@
     <string name="settings_tap_add_key">Appuyez pour ajouter une clé Gemini, Claude ou ChatGPT</string>
     <string name="settings_action_check_key">Vérifier la clé</string>
     <string name="settings_user_section">Paramètres utilisateur</string>
-    <string name="settings_user_section_subtitle">Planning de jeûne, rappels, objectifs et profil corporel</string>
+    <string name="settings_user_section_subtitle">Profil corporel et objectifs nutritionnels quotidiens</string>
+    <string name="settings_schedules_section">Programmes et rappels</string>
+    <string name="settings_schedules_section_subtitle">Programme de jeûne, pesée et rappels du résumé quotidien</string>
     <string name="settings_weighin_reminder_section">Rappel de pesée</string>
     <string name="settings_body_profile_section">Profil corporel</string>
     <string name="settings_latest_weighin">Dernière pesée : %s</string>
@@ -590,12 +592,15 @@
     <string name="settings_window_starts">La fenêtre ouvre</string>
     <string name="settings_window_closes">La fenêtre ferme</string>
     <string name="settings_window_numbered">Fenêtre %d</string>
+    <string name="settings_window_edit_single">Modifier la fenêtre alimentaire</string>
+    <string name="settings_window_edit_numbered">Modifier la fenêtre %d</string>
+    <string name="settings_window_reminders_open_short">Ouverture : %s</string>
+    <string name="settings_window_reminders_close_short">Fermeture : %s</string>
     <string name="settings_add_eating_window">Ajouter une fenêtre</string>
     <string name="settings_remove_eating_window_desc">Retirer la fenêtre</string>
     <string name="settings_window_end_after_start">L\'heure de fermeture doit être postérieure à l\'heure d\'ouverture le même jour.</string>
     <string name="settings_window_overlap_error">Les fenêtres alimentaires ne peuvent pas se chevaucher ni se toucher.</string>
     <string name="settings_window_no_free_slot">Aucun créneau libre ne reste dans la journée pour une autre fenêtre.</string>
-    <string name="settings_window_close_lead_hint">Les rappels plus longs que la durée d\'une fenêtre sont ignorés pour cette fenêtre.</string>
     <string name="settings_notify_before_window_start">Notifier avant l\'ouverture</string>
     <string name="settings_notify_before_window_close">Notifier avant la fermeture</string>
     <string name="settings_omad_meal_picker">Heure du repas OMAD</string>
@@ -634,6 +639,7 @@
     <string name="settings_date_summary_month_day">Mois/Jour</string>
     <string name="settings_date_summary_year_month_day">Année/Mois/Jour</string>
     <string name="settings_dashboard_visibility">Visibilité du tableau de bord Accueil et Jour</string>
+    <string name="settings_items_visible_count">%1$d sur %2$d visibles</string>
     <string name="settings_show_calories">Afficher les calories consommées</string>
     <string name="settings_show_baseline">Afficher la dépense de base</string>
     <string name="settings_show_activity">Afficher l\'activité</string>
@@ -645,6 +651,7 @@
     <string name="settings_show_fasting_schedule">Afficher le programme de jeûne</string>
     <string name="settings_show_daily_summary">Afficher le résumé quotidien</string>
     <string name="settings_navigation_bar">Barre de navigation</string>
+    <string name="settings_nav_optional_hidden">Onglets facultatifs masqués</string>
     <string name="settings_show_today_tab">Afficher l\'onglet Aujourd\'hui</string>
     <string name="settings_show_weight_tab">Afficher l\'onglet Poids</string>
     <string name="settings_help">Aide</string>
@@ -856,7 +863,7 @@
 
     <string name="help_topic8_title">8. Minuteur OMAD, fenêtres de jeûne et rappels</string>
     <string name="help_topic8_summary">Configurez l\'heure du repas OMAD, les fenêtres alimentaires et les alertes de pesée.</string>
-    <string name="help_topic8_body">Sous Paramètres \u2192 Paramètres utilisateur \u2192 OMAD et programme de jeûne, choisissez votre mode de jeûne :\n\n\u2022 Repas OMAD : Définissez une heure de repas quotidienne avec compte à rebours en direct sur Accueil et un rappel facultatif (de 5 à 60 minutes avant).\n\u2022 Fenêtre alimentaire : Définissez jusqu\'à 5 fenêtres alimentaires quotidiennes sans chevauchement (le même jour) avec des rappels indépendants avant l\'ouverture et la fermeture.\n\u2022 Alerte de pesée quotidienne : Activez un rappel quotidien à l\'heure de votre choix sous Rappel de pesée.\n\u2022 Autorisation d\'alarme exacte : Sur les appareils Android 12+, si vous voyez la bannière d\'avertissement Alarmes exactes en haut de Paramètres utilisateur, appuyez sur Autoriser afin que les notifications se déclenchent à l\'heure même lorsque le téléphone est verrouillé.</string>
+    <string name="help_topic8_body">Sous Paramètres \u2192 Programmes et rappels \u2192 OMAD et programme de jeûne, choisissez votre mode de jeûne :\n\n\u2022 Repas OMAD : Définissez une heure de repas quotidienne avec compte à rebours en direct sur Accueil et un rappel facultatif (de 5 à 60 minutes avant).\n\u2022 Fenêtre alimentaire : Définissez jusqu\'à 5 fenêtres alimentaires quotidiennes sans chevauchement (le même jour) avec des rappels indépendants avant l\'ouverture et la fermeture.\n\u2022 Alerte de pesée quotidienne : Activez un rappel quotidien à l\'heure de votre choix sous Rappel de pesée.\n\u2022 Autorisation d\'alarme exacte : Sur les appareils Android 12+, si vous voyez la bannière d\'avertissement Alarmes exactes en haut de Programmes et rappels, appuyez sur Autoriser afin que les notifications se déclenchent à l\'heure même lorsque le téléphone est verrouillé.</string>
 
     <string name="help_topic9_title">9. Calendrier et chronologie sur 24 heures</string>
     <string name="help_topic9_summary">Parcourez les jours passés et futurs heure par heure.</string>
@@ -913,7 +920,7 @@
     <string name="daily_summary_confirm_regenerate_clear_followups">Les questions de suivi enregistrées pour ce résumé seront également effacées.</string>
     <string name="help_topic11_title">11. Résumé quotidien</string>
     <string name="help_topic11_summary">Générez et enregistrez des Résumés quotidiens IA pour aujourd\'hui ou tout jour passé.</string>
-    <string name="help_topic11_body">Le Résumé quotidien analyse une journée choisie ainsi que votre historique récent pour vous donner des conseils pratiques :\n\n\u2022 Comment générer : Ouvrez la carte Résumé quotidien sur Accueil (sous Poids) ou la bannière Résumé quotidien dans n\'importe quel jour du Calendrier (y compris aujourd\'hui dans le Calendrier, sous la bannière du programme). Vous devez avoir au moins un repas, une activité ou une pesée enregistrés ce jour-là.\n\u2022 Strictement jusqu\'à cette date : Générer ou régénérer un Résumé quotidien envoie uniquement votre profil (âge calculé uniquement, jamais votre date de naissance, ainsi que vos éventuelles notes facultatives pour les objectifs IA), les données de cette journée et des 6 jours précédents (repas, activités sans notes, programmes/objectifs), jusqu\'à vos 30 dernières pesées jusqu\'à cette date avec dates et heures, ainsi que des Résumés quotidiens précédents compacts (titre, aperçu, conseils d\'Objectif de demain et questions-réponses de suivi) strictement issus des 6 jours précédents pour la continuité du suivi (jamais l\'ancien résumé du jour ciblé lors d\'une régénération).\n\u2022 Questions de suivi : Posez vos propres questions en bas de tout Résumé quotidien enregistré. Chaque question est envoyée avec les mêmes données, le résumé lui-même et les éventuelles questions-réponses précédentes de ce jour, puis enregistrée dans une carte distincte sous le résumé. Chaque question utilise 1 requête IA (depuis votre limite quotidienne d\'usage équitable avec OMADometer AI ou votre clé API active).\n\u2022 Enregistré localement &amp; régénération : Les résumés générés sont enregistrés sur votre appareil avec la date et l\'heure de création. Si vous ajoutez d\'autres entrées ensuite, un message vous rappelle que vous pouvez le régénérer. Confirmer Générer ou Régénérer utilise 1 requête IA (régénérer efface les questions-réponses de suivi enregistrées sur ce résumé).\n\u2022 Notification de rappel facultative : Sous Paramètres \u2192 Paramètres utilisateur \u2192 Rappel de résumé quotidien, définissez une heure de notification quotidienne. Désactiver la notification ne masque jamais le Résumé quotidien dans l\'application.</string>
+    <string name="help_topic11_body">Le Résumé quotidien analyse une journée choisie ainsi que votre historique récent pour vous donner des conseils pratiques :\n\n\u2022 Comment générer : Ouvrez la carte Résumé quotidien sur Accueil (sous Poids) ou la bannière Résumé quotidien dans n\'importe quel jour du Calendrier (y compris aujourd\'hui dans le Calendrier, sous la bannière du programme). Vous devez avoir au moins un repas, une activité ou une pesée enregistrés ce jour-là.\n\u2022 Strictement jusqu\'à cette date : Générer ou régénérer un Résumé quotidien envoie uniquement votre profil (âge calculé uniquement, jamais votre date de naissance, ainsi que vos éventuelles notes facultatives pour les objectifs IA), les données de cette journée et des 6 jours précédents (repas, activités sans notes, programmes/objectifs), jusqu\'à vos 30 dernières pesées jusqu\'à cette date avec dates et heures, ainsi que des Résumés quotidiens précédents compacts (titre, aperçu, conseils d\'Objectif de demain et questions-réponses de suivi) strictement issus des 6 jours précédents pour la continuité du suivi (jamais l\'ancien résumé du jour ciblé lors d\'une régénération).\n\u2022 Questions de suivi : Posez vos propres questions en bas de tout Résumé quotidien enregistré. Chaque question est envoyée avec les mêmes données, le résumé lui-même et les éventuelles questions-réponses précédentes de ce jour, puis enregistrée dans une carte distincte sous le résumé. Chaque question utilise 1 requête IA (depuis votre limite quotidienne d\'usage équitable avec OMADometer AI ou votre clé API active).\n\u2022 Enregistré localement &amp; régénération : Les résumés générés sont enregistrés sur votre appareil avec la date et l\'heure de création. Si vous ajoutez d\'autres entrées ensuite, un message vous rappelle que vous pouvez le régénérer. Confirmer Générer ou Régénérer utilise 1 requête IA (régénérer efface les questions-réponses de suivi enregistrées sur ce résumé).\n\u2022 Notification de rappel facultative : Sous Paramètres \u2192 Programmes et rappels \u2192 Rappel de résumé quotidien, définissez une heure de notification quotidienne. Désactiver la notification ne masque jamais le Résumé quotidien dans l\'application.</string>
 
     <!-- Backup & Restore -->
     <string name="backup_screen_title">Sauvegarde et restauration</string>

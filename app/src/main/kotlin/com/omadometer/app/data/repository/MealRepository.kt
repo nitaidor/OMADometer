@@ -28,6 +28,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
+private val snapshotJson = Json { ignoreUnknownKeys = true }
+
 class MealRepository(
     private val database: OmadDatabase,
     private val mealDao: MealDao = database.mealDao(),
@@ -210,7 +212,7 @@ fun DailyDaySnapshotEntity.toDomain(): DayScheduleAndTargets {
     val parsedWindows = eatingWindowsJson
         ?.takeIf { it.isNotBlank() }
         ?.let { raw ->
-            runCatching { Json { ignoreUnknownKeys = true }.decodeFromString<List<EatingWindow>>(raw) }
+            runCatching { snapshotJson.decodeFromString<List<EatingWindow>>(raw) }
                 .getOrDefault(emptyList())
         }
         .orEmpty()

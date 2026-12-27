@@ -518,7 +518,9 @@
     <string name="settings_tap_add_key">点击添加 Gemini、Claude 或 ChatGPT 密钥</string>
     <string name="settings_action_check_key">检查密钥</string>
     <string name="settings_user_section">用户设置</string>
-    <string name="settings_user_section_subtitle">断食计划、提醒、目标和身体档案</string>
+    <string name="settings_user_section_subtitle">身体档案与每日营养目标</string>
+    <string name="settings_schedules_section">计划与提醒</string>
+    <string name="settings_schedules_section_subtitle">断食计划、称重与每日总结提醒</string>
     <string name="settings_weighin_reminder_section">称重提醒</string>
     <string name="settings_body_profile_section">身体档案</string>
     <string name="settings_latest_weighin">最近称重：%s</string>
@@ -585,12 +587,15 @@
     <string name="settings_window_starts">窗口开启</string>
     <string name="settings_window_closes">窗口关闭</string>
     <string name="settings_window_numbered">窗口 %d</string>
+    <string name="settings_window_edit_single">编辑进食窗口</string>
+    <string name="settings_window_edit_numbered">编辑窗口 %d</string>
+    <string name="settings_window_reminders_open_short">开启：%s</string>
+    <string name="settings_window_reminders_close_short">关闭：%s</string>
     <string name="settings_add_eating_window">添加窗口</string>
     <string name="settings_remove_eating_window_desc">删除窗口</string>
     <string name="settings_window_end_after_start">关闭时间必须晚于同一天的开启时间。</string>
     <string name="settings_window_overlap_error">进食窗口不能重叠或相邻。</string>
     <string name="settings_window_no_free_slot">当天已没有可供添加其他窗口的空闲时间段。</string>
-    <string name="settings_window_close_lead_hint">提前时长超过窗口持续时间的提醒将在该窗口中跳过。</string>
     <string name="settings_notify_before_window_start">窗口开启前提醒</string>
     <string name="settings_notify_before_window_close">窗口关闭前提醒</string>
     <string name="settings_omad_meal_picker">OMAD 用餐时间</string>
@@ -628,6 +633,7 @@
     <string name="settings_date_summary_month_day">月/日</string>
     <string name="settings_date_summary_year_month_day">年/月/日</string>
     <string name="settings_dashboard_visibility">首页与单日仪表盘显示项</string>
+    <string name="settings_items_visible_count">已显示 %1$d/%2$d 项</string>
     <string name="settings_show_calories">显示摄入热量</string>
     <string name="settings_show_baseline">显示基础消耗</string>
     <string name="settings_show_activity">显示活动</string>
@@ -639,6 +645,7 @@
     <string name="settings_show_fasting_schedule">显示断食计划</string>
     <string name="settings_show_daily_summary">显示每日总结</string>
     <string name="settings_navigation_bar">导航栏</string>
+    <string name="settings_nav_optional_hidden">可选标签页已隐藏</string>
     <string name="settings_show_today_tab">显示今日标签页</string>
     <string name="settings_show_weight_tab">显示体重标签页</string>
     <string name="settings_help">帮助</string>
@@ -848,7 +855,7 @@
 
     <string name="help_topic8_title">8. OMAD 计时器、进食窗口与提醒</string>
     <string name="help_topic8_summary">配置 OMAD 用餐时间、进食窗口与称重提醒。</string>
-    <string name="help_topic8_body">在 设置 \u2192 用户设置 \u2192 OMAD 与断食计划 中选择您的断食方式：\n\n\u2022 OMAD 用餐：设置每日固定一餐的时间，首页将显示实时倒计时，并可开启餐前提醒（提前 5 到 60 分钟）。\n\u2022 进食窗口：最多可设置 5 个互不重叠的每日进食窗口（在同一天内），并可分别为开启前与关闭前设置独立提醒。\n\u2022 每日称重提醒：在称重提醒下为您偏好的时间开启每日提醒。\n\u2022 精确闹钟权限：在 Android 12 及以上设备上，如果您在用户设置顶部看到精确闹钟警告横幅，请点击允许，以确保锁屏时提醒也能准时触发。</string>
+    <string name="help_topic8_body">在 设置 \u2192 计划与提醒 \u2192 OMAD 与断食计划 中选择您的断食方式：\n\n\u2022 OMAD 用餐：设置每日固定一餐的时间，首页将显示实时倒计时，并可开启餐前提醒（提前 5 到 60 分钟）。\n\u2022 进食窗口：最多可设置 5 个互不重叠的每日进食窗口（在同一天内），并可分别为开启前与关闭前设置独立提醒。\n\u2022 每日称重提醒：在称重提醒下为您偏好的时间开启每日提醒。\n\u2022 精确闹钟权限：在 Android 12 及以上设备上，如果您在计划与提醒顶部看到精确闹钟警告横幅，请点击允许，以确保锁屏时提醒也能准时触发。</string>
 
     <string name="help_topic9_title">9. 日历与 24 小时时间线</string>
     <string name="help_topic9_summary">按小时浏览过去和未来的每一天。</string>
@@ -905,7 +912,7 @@
     <string name="daily_summary_confirm_regenerate_clear_followups">此总结下已保存的追问记录也将被清除。</string>
     <string name="help_topic11_title">11. 每日总结</string>
     <string name="help_topic11_summary">为今天或任意过去日期生成并保存 AI 每日总结。</string>
-    <string name="help_topic11_body">每日总结会结合所选日期和您近期的历史记录，提供实用的改进建议：\n\n\u2022 如何生成：打开首页上的每日总结卡片（位于体重下方），或打开日历中任意日期的每日总结横幅（包括日历中的今天，位于计划横幅下方）。当天需要至少有一条餐食、活动或称重记录。\n\u2022 严格截止至该日期：生成或重新生成每日总结时，仅会发送您的个人资料（仅包含计算得出的年龄，绝不会发送出生日期，外加可选的 AI 目标补充说明）、当天及前 6 天的数据（餐食、不含备注的活动、计划/目标）、截至该日期的最近最多 30 条带日期和时间的称重记录，以及严格来自前 6 天的精简过往每日总结（标题、概览、明日重点建议以及追问问答）以保持指导连贯性（重新生成时绝不会包含目标日期自身的旧总结）。\n\u2022 追问：在任意已保存的每日总结底部提出您自己的问题。每个问题都会连同相同的数据、总结本身以及当天先前的问答一并发送，并作为单独卡片保存在总结下方。每个问题消耗 1 次 AI 请求（来自 OMADometer AI 的每日公平使用额度或您当前的 API 密钥）。\n\u2022 本地保存 &amp; 重新生成：生成的总结会连同创建日期和时间一起保存在您的设备本地。如果您之后添加了更多记录，系统会提示您可以重新生成。确认生成或重新生成将消耗 1 次 AI 请求（重新生成会清除此总结下已保存的追问问答）。\n\u2022 可选提醒通知：在 设置 \u2192 用户设置 \u2192 每日总结提醒 中设置每日通知时间。关闭通知不会在应用内隐藏每日总结功能。</string>
+    <string name="help_topic11_body">每日总结会结合所选日期和您近期的历史记录，提供实用的改进建议：\n\n\u2022 如何生成：打开首页上的每日总结卡片（位于体重下方），或打开日历中任意日期的每日总结横幅（包括日历中的今天，位于计划横幅下方）。当天需要至少有一条餐食、活动或称重记录。\n\u2022 严格截止至该日期：生成或重新生成每日总结时，仅会发送您的个人资料（仅包含计算得出的年龄，绝不会发送出生日期，外加可选的 AI 目标补充说明）、当天及前 6 天的数据（餐食、不含备注的活动、计划/目标）、截至该日期的最近最多 30 条带日期和时间的称重记录，以及严格来自前 6 天的精简过往每日总结（标题、概览、明日重点建议以及追问问答）以保持指导连贯性（重新生成时绝不会包含目标日期自身的旧总结）。\n\u2022 追问：在任意已保存的每日总结底部提出您自己的问题。每个问题都会连同相同的数据、总结本身以及当天先前的问答一并发送，并作为单独卡片保存在总结下方。每个问题消耗 1 次 AI 请求（来自 OMADometer AI 的每日公平使用额度或您当前的 API 密钥）。\n\u2022 本地保存 &amp; 重新生成：生成的总结会连同创建日期和时间一起保存在您的设备本地。如果您之后添加了更多记录，系统会提示您可以重新生成。确认生成或重新生成将消耗 1 次 AI 请求（重新生成会清除此总结下已保存的追问问答）。\n\u2022 可选提醒通知：在 设置 \u2192 计划与提醒 \u2192 每日总结提醒 中设置每日通知时间。关闭通知不会在应用内隐藏每日总结功能。</string>
     <!-- Backup & Restore -->
     <string name="backup_screen_title">备份与恢复</string>
     <string name="backup_folder_label">目标文件夹</string>

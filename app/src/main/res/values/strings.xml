@@ -525,7 +525,9 @@
     <string name="settings_tap_add_key">Tap to add a Gemini, Claude, or ChatGPT key</string>
     <string name="settings_action_check_key">Check Key</string>
     <string name="settings_user_section">User Settings</string>
-    <string name="settings_user_section_subtitle">Fasting schedule, reminders, targets &amp; body profile</string>
+    <string name="settings_user_section_subtitle">Body profile &amp; daily nutrition targets</string>
+    <string name="settings_schedules_section">Schedules &amp; Reminders</string>
+    <string name="settings_schedules_section_subtitle">Fasting schedule, weigh-in &amp; daily summary reminders</string>
     <string name="settings_weighin_reminder_section">Weigh-In Reminder</string>
     <string name="settings_body_profile_section">Body Profile</string>
     <string name="settings_latest_weighin">Latest weigh-in: %s</string>
@@ -592,12 +594,15 @@
     <string name="settings_window_starts">Window Starts</string>
     <string name="settings_window_closes">Window Closes</string>
     <string name="settings_window_numbered">Window %d</string>
+    <string name="settings_window_edit_single">Edit Eating Window</string>
+    <string name="settings_window_edit_numbered">Edit Window %d</string>
+    <string name="settings_window_reminders_open_short">Open: %s</string>
+    <string name="settings_window_reminders_close_short">Close: %s</string>
     <string name="settings_add_eating_window">Add Window</string>
     <string name="settings_remove_eating_window_desc">Remove window</string>
     <string name="settings_window_end_after_start">Closing time must be later than opening time on the same day.</string>
     <string name="settings_window_overlap_error">Eating windows cannot overlap or touch.</string>
     <string name="settings_window_no_free_slot">No free time slot is left in the day for another window.</string>
-    <string name="settings_window_close_lead_hint">Reminders longer than a window\'s duration are skipped for that window.</string>
     <string name="settings_notify_before_window_start">Notify before window starts</string>
     <string name="settings_notify_before_window_close">Notify before window closes</string>
     <string name="settings_omad_meal_picker">OMAD Meal Time</string>
@@ -636,6 +641,7 @@
     <string name="settings_date_summary_month_day">Month/Day</string>
     <string name="settings_date_summary_year_month_day">Year/Month/Day</string>
     <string name="settings_dashboard_visibility">Home &amp; Day Dashboard Visibility</string>
+    <string name="settings_items_visible_count">%1$d of %2$d visible</string>
     <string name="settings_show_calories">Show Calories Eaten</string>
     <string name="settings_show_baseline">Show Baseline</string>
     <string name="settings_show_activity">Show Activity</string>
@@ -647,6 +653,7 @@
     <string name="settings_show_fasting_schedule">Show Fasting Schedule</string>
     <string name="settings_show_daily_summary">Show Daily Summary</string>
     <string name="settings_navigation_bar">Navigation Bar</string>
+    <string name="settings_nav_optional_hidden">Optional tabs hidden</string>
     <string name="settings_show_today_tab">Show Today Tab</string>
     <string name="settings_show_weight_tab">Show Weight Tab</string>
     <string name="settings_help">Help</string>
@@ -858,7 +865,7 @@
 
     <string name="help_topic8_title">8. OMAD Timer, Fasting Windows &amp; Reminders</string>
     <string name="help_topic8_summary">Configure OMAD meal time, eating windows, and weigh-in alerts.</string>
-    <string name="help_topic8_body">Under Settings \u2192 User Settings \u2192 OMAD &amp; Fasting Schedule, choose how you fast:\n\n\u2022 OMAD Meal: Set one daily meal time with a live countdown on Home and an optional reminder (5 to 60 minutes before).\n\u2022 Eating Window: Set up to 5 non-overlapping daily eating windows (within the same day) with independent reminders before opening and closing.\n\u2022 Daily Weigh-In Alert: Enable a daily reminder at your preferred time under Weigh-In Reminder.\n\u2022 Exact Alarm Permission: On Android 12+ devices, if you see the Exact Alarms warning banner at the top of User Settings, tap Allow so notifications fire on time even when the phone is locked.</string>
+    <string name="help_topic8_body">Under Settings \u2192 Schedules &amp; Reminders \u2192 OMAD &amp; Fasting Schedule, choose how you fast:\n\n\u2022 OMAD Meal: Set one daily meal time with a live countdown on Home and an optional reminder (5 to 60 minutes before).\n\u2022 Eating Window: Set up to 5 non-overlapping daily eating windows (within the same day) with independent reminders before opening and closing.\n\u2022 Daily Weigh-In Alert: Enable a daily reminder at your preferred time under Weigh-In Reminder.\n\u2022 Exact Alarm Permission: On Android 12+ devices, if you see the Exact Alarms warning banner at the top of Schedules &amp; Reminders, tap Allow so notifications fire on time even when the phone is locked.</string>
 
     <string name="help_topic9_title">9. Calendar &amp; 24-Hour Timeline</string>
     <string name="help_topic9_summary">Browse past and future days hour by hour.</string>
@@ -915,7 +922,7 @@
     <string name="daily_summary_confirm_regenerate_clear_followups">Saved follow-up questions on this summary will also be cleared.</string>
     <string name="help_topic11_title">11. Daily Summary</string>
     <string name="help_topic11_summary">Generate and save AI Daily Summaries for today or any past day.</string>
-    <string name="help_topic11_body">Daily Summary reviews a chosen day together with your recent history to give practical feedback:\n\n\u2022 How to Generate: Open the Daily Summary card on Home (below Weight) or the Daily Summary banner on any Calendar day (including today in Calendar, below the schedule banner). You need at least one meal, activity, or weigh-in logged on that day.\n\u2022 Strictly Up to That Date: Generating or regenerating a Daily Summary only sends your profile (computed age only, never your date of birth, plus any optional AI target notes), data from that day and the 6 days before it (meals, activities without notes, schedules/targets), up to your last 30 weigh-ins up to that date with dates and times, and compact prior Daily Summaries (headline, overview, Tomorrow\'s Focus tips, and follow-up Q&amp;As) strictly from the previous 6 days for coaching continuity (never the target day\'s own old summary when regenerating).\n\u2022 Follow-Up Questions: Ask your own questions at the bottom of any saved Daily Summary. Each question is sent with the same data, the summary itself, and any prior Q&amp;As on that day, and saved as a separate card below the summary. Each question uses 1 AI request (from your daily fair-use limit with OMADometer AI or your active API key).\n\u2022 Saved Locally &amp; Regenerate: Generated summaries are saved on your device along with the date and time they were created. If you log more entries afterward, a hint reminds you that you can regenerate it. Confirming Generate or Regenerate uses 1 AI request (regenerating clears saved follow-up Q&amp;As on that summary).\n\u2022 Optional Reminder Notification: Under Settings \u2192 User Settings \u2192 Daily Summary Reminder, set a daily notification time. Turning the notification off never hides Daily Summary inside the app.</string>
+    <string name="help_topic11_body">Daily Summary reviews a chosen day together with your recent history to give practical feedback:\n\n\u2022 How to Generate: Open the Daily Summary card on Home (below Weight) or the Daily Summary banner on any Calendar day (including today in Calendar, below the schedule banner). You need at least one meal, activity, or weigh-in logged on that day.\n\u2022 Strictly Up to That Date: Generating or regenerating a Daily Summary only sends your profile (computed age only, never your date of birth, plus any optional AI target notes), data from that day and the 6 days before it (meals, activities without notes, schedules/targets), up to your last 30 weigh-ins up to that date with dates and times, and compact prior Daily Summaries (headline, overview, Tomorrow\'s Focus tips, and follow-up Q&amp;As) strictly from the previous 6 days for coaching continuity (never the target day\'s own old summary when regenerating).\n\u2022 Follow-Up Questions: Ask your own questions at the bottom of any saved Daily Summary. Each question is sent with the same data, the summary itself, and any prior Q&amp;As on that day, and saved as a separate card below the summary. Each question uses 1 AI request (from your daily fair-use limit with OMADometer AI or your active API key).\n\u2022 Saved Locally &amp; Regenerate: Generated summaries are saved on your device along with the date and time they were created. If you log more entries afterward, a hint reminds you that you can regenerate it. Confirming Generate or Regenerate uses 1 AI request (regenerating clears saved follow-up Q&amp;As on that summary).\n\u2022 Optional Reminder Notification: Under Settings \u2192 Schedules &amp; Reminders \u2192 Daily Summary Reminder, set a daily notification time. Turning the notification off never hides Daily Summary inside the app.</string>
 
     <!-- Backup & Restore -->
     <string name="backup_screen_title">Backup &amp; Restore</string>

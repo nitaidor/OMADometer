@@ -261,7 +261,11 @@ data class UserProfileConfig(
 @Serializable
 data class EatingWindow(
     val startMinutesOfDay: Int,
-    val endMinutesOfDay: Int
+    val endMinutesOfDay: Int,
+    val notifyBeforeStartEnabled: Boolean = false,
+    val startLeadMinutes: List<Int> = listOf(15),
+    val notifyBeforeCloseEnabled: Boolean = false,
+    val closeLeadMinutes: List<Int> = listOf(15)
 ) {
     val isOvernight: Boolean
         get() = endMinutesOfDay < startMinutesOfDay
@@ -351,6 +355,73 @@ data class EatingWindow(
             }
             return null
         }
+
+        fun minFastingGapBefore(
+            window: EatingWindow,
+            allWindows: List<EatingWindow>
+        ): Int {
+            var minGap = 1440
+            for (other in allWindows) {
+                val gap = if (
+                    other === window ||
+                    (other.startMinutesOfDay == window.startMinutesOfDay &&
+                        other.endMinutesOfDay == window.endMinutesOfDay)
+                ) {
+                    (1440 - window.durationMinutes).coerceAtLeast(0)
+                } else if (windowsOverlap(window, other)) {
+                    continue
+                } else {
+                    ((window.startMinutesOfDay - other.endMinutesOfDay) % 1440 + 1440) % 1440
+                }
+                if (gap < minGap) {
+                    minGap = gap
+                }
+            }
+            return minGap
+        }
+
+        fun disabledStartLeads(
+            window: EatingWindow,
+            otherWindows: List<EatingWindow>,
+            options: List<Int>
+        ): Set<Int> {
+            if (window.durationMinutes <= 0 || otherWindows.any { windowsOverlap(window, it) }) {
+                return emptySet()
+            }
+            val minGap = minFastingGapBefore(window, otherWindows + window)
+            return options.filter { lead -> lead > 0 && lead >= minGap }.toSet()
+        }
+
+        fun disabledCloseLeads(
+            window: EatingWindow,
+            options: List<Int>
+        ): Set<Int> {
+            if (window.durationMinutes <= 0) {
+                return options.filter { it > 0 }.toSet()
+            }
+            return options.filter { lead -> lead > 0 && lead >= window.durationMinutes }.toSet()
+        }
+
+        fun sanitizeReminders(windows: List<EatingWindow>): List<EatingWindow> {
+            val sorted = windows.sortedBy { it.startMinutesOfDay }
+            return sorted.map { w ->
+                val minGap = minFastingGapBefore(w, sorted)
+                val validStartLeads = w.startLeadMinutes
+                    .distinct()
+                    .sorted()
+                    .filter { lead -> lead >= 0 && (lead == 0 || lead < minGap) }
+                val validCloseLeads = w.closeLeadMinutes
+                    .distinct()
+                    .sorted()
+                    .filter { lead -> lead >= 0 && (lead == 0 || lead < w.durationMinutes) }
+                w.copy(
+                    startLeadMinutes = validStartLeads,
+                    notifyBeforeStartEnabled = w.notifyBeforeStartEnabled && validStartLeads.isNotEmpty(),
+                    closeLeadMinutes = validCloseLeads,
+                    notifyBeforeCloseEnabled = w.notifyBeforeCloseEnabled && validCloseLeads.isNotEmpty()
+                )
+            }
+        }
     }
 }
 
@@ -377,7 +448,18 @@ data class OmadScheduleConfig(
         }
         val start = startMinutesOfDay.coerceIn(0, 1439)
         val end = (endMinutesOfDay ?: ((start + 120) % 1440)).coerceIn(0, 1439)
-        return listOf(EatingWindow(start, end))
+        return EatingWindow.sanitizeReminders(
+            listOf(
+                EatingWindow(
+                    startMinutesOfDay = start,
+                    endMinutesOfDay = end,
+                    notifyBeforeStartEnabled = notifyBeforeWindowStartEnabled,
+                    startLeadMinutes = windowStartLeadMinutes,
+                    notifyBeforeCloseEnabled = notifyBeforeWindowCloseEnabled,
+                    closeLeadMinutes = windowCloseLeadMinutes
+                )
+            )
+        )
     }
 }
 

@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.Build
 import com.omadometer.app.R
 import com.omadometer.app.domain.logic.OmadTimerCalculator
+import com.omadometer.app.domain.model.EatingWindow
 import com.omadometer.app.domain.model.OmadMode
 import com.omadometer.app.domain.model.OmadScheduleConfig
 import com.omadometer.app.domain.model.TimeFormatPreference
@@ -207,22 +208,13 @@ class OmadReminderScheduler(private val context: Context) {
                 }
 
                 OmadMode.EATING_WINDOW -> {
-                    val windows = config.resolvedEatingWindows()
+                    val windows = EatingWindow.sanitizeReminders(config.resolvedEatingWindows())
                     windows.forEachIndexed { windowIndex, window ->
                         val startMin = window.startMinutesOfDay.coerceIn(0, 1439)
                         val endMin = window.endMinutesOfDay.coerceIn(0, 1439)
-                        val duration = window.durationMinutes
-                        if (config.notifyBeforeWindowStartEnabled) {
+                        if (window.notifyBeforeStartEnabled) {
                             val startLabel = DateTimeFormatters.formatTime(startMin, timeFormat, isSystem24Hour, locale)
-                            for (lead in config.windowStartLeadMinutes.distinct().sorted()) {
-                                if (lead < 0) continue
-                                if (lead > 0) {
-                                    val triggerMin = ((startMin - lead) % 1440 + 1440) % 1440
-                                    val insideAnotherWindow = windows.withIndex().any { (otherIdx, other) ->
-                                        otherIdx != windowIndex && other.containsMinute(triggerMin)
-                                    }
-                                    if (insideAnotherWindow) continue
-                                }
+                            for (lead in window.startLeadMinutes) {
                                 val triggerAt = nextOccurrence(startMin, lead, now)
                                 val body = if (lead == 0) {
                                     String.format(locale, strings.windowOpenNowPattern, startLabel)
@@ -239,11 +231,9 @@ class OmadReminderScheduler(private val context: Context) {
                                 )
                             }
                         }
-                        if (config.notifyBeforeWindowCloseEnabled) {
+                        if (window.notifyBeforeCloseEnabled) {
                             val endLabel = DateTimeFormatters.formatTime(endMin, timeFormat, isSystem24Hour, locale)
-                            for (lead in config.windowCloseLeadMinutes.distinct().sorted()) {
-                                if (lead < 0) continue
-                                if (lead > 0 && lead >= duration) continue
+                            for (lead in window.closeLeadMinutes) {
                                 val triggerAt = nextOccurrence(endMin, lead, now)
                                 val body = if (lead == 0) {
                                     String.format(locale, strings.windowCloseNowPattern, endLabel)

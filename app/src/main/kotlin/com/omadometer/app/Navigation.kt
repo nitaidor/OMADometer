@@ -58,6 +58,7 @@ import com.omadometer.app.ui.meal.TextBatchEntryScreen
 import com.omadometer.app.ui.settings.AiSettingsScreen
 import com.omadometer.app.ui.settings.AppearanceSettingsScreen
 import com.omadometer.app.ui.settings.BackupSettingsScreen
+import com.omadometer.app.ui.settings.SchedulesSettingsScreen
 import com.omadometer.app.ui.settings.HelpScreen
 import com.omadometer.app.ui.settings.SavedChartScreen
 import com.omadometer.app.ui.settings.SettingsScreen
@@ -212,6 +213,9 @@ fun MainNavigation(
                         },
                         onOpenAiSettings = {
                             backStack.add(AiSettingsRoute)
+                        },
+                        onOpenSchedulesSettings = {
+                            backStack.add(SchedulesSettingsRoute)
                         },
                         onOpenDailySummary = { dateIso, autoGenerate ->
                             backStack.add(DailySummaryRoute(dateIso = dateIso, autoGenerate = autoGenerate))
@@ -683,6 +687,7 @@ fun MainNavigation(
                         viewModel = vm,
                         onOpenAiSettings = { backStack.add(AiSettingsRoute) },
                         onOpenUserSettings = { backStack.add(UserSettingsRoute) },
+                        onOpenSchedulesSettings = { backStack.add(SchedulesSettingsRoute) },
                         onOpenAppearanceSettings = { backStack.add(AppearanceSettingsRoute) },
                         onOpenSavedChart = { backStack.add(SavedChartRoute) },
                         onOpenBackupSettings = { backStack.add(BackupSettingsRoute) },
@@ -746,6 +751,27 @@ fun MainNavigation(
                         )
                     )
                     UserSettingsScreen(
+                        viewModel = vm,
+                        onBack = { backStack.removeLastOrNull() }
+                    )
+                }
+            }
+
+            entry<SchedulesSettingsRoute> {
+                SubRouteScaffold {
+                    val vm: SettingsViewModel = viewModel(
+                        factory = SettingsViewModel.Factory(
+                            settingsRepository = container.settingsRepository,
+                            mealRepository = container.mealRepository,
+                            foodConversionRepository = container.foodConversionRepository,
+                            foodTranslationRepository = container.foodTranslationRepository,
+                            weighInRepository = container.weighInRepository,
+                            foodAiClient = container.foodAiClient,
+                            automaticTargetsManager = container.automaticTargetsManager,
+                            reminderScheduler = container.reminderScheduler
+                        )
+                    )
+                    SchedulesSettingsScreen(
                         viewModel = vm,
                         onBack = { backStack.removeLastOrNull() }
                     )

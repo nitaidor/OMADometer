@@ -121,6 +121,7 @@ fun TodayScreen(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenAiSettings: () -> Unit = onOpenSettings,
+    onOpenSchedulesSettings: () -> Unit = onOpenSettings,
     onOpenDailySummary: (dateIso: String, autoGenerate: Boolean) -> Unit = { _, _ -> }
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -209,6 +210,7 @@ fun TodayScreen(
             onActivityClick = { activityId -> onActivityClick(state.todayDate.toString(), activityId) },
             onOpenSettings = onOpenSettings,
             onOpenAiSettings = onOpenAiSettings,
+            onOpenSchedulesSettings = onOpenSchedulesSettings,
             onDailySummaryClick = {
                 when {
                     state.todayDailySummary != null -> onOpenDailySummary(todayDateIso, false)
@@ -244,6 +246,7 @@ fun TodayContent(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenAiSettings: () -> Unit = onOpenSettings,
+    onOpenSchedulesSettings: () -> Unit = onOpenSettings,
     onDailySummaryClick: () -> Unit = {}
 ) {
     var now by remember { mutableStateOf(LocalDateTime.now()) }
@@ -489,7 +492,7 @@ fun TodayContent(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),
                     color = cardColor,
-                    onClick = onOpenSettings
+                    onClick = onOpenSchedulesSettings
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),

@@ -83,6 +83,8 @@ fun AppearanceSettingsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     var showLanguageDialog by remember { mutableStateOf(false) }
+    var showDashboardVisibilityDialog by remember { mutableStateOf(false) }
+    var showNavigationBarDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.statusMessage) {
         val msg = state.statusMessage
@@ -146,6 +148,91 @@ fun AppearanceSettingsScreen(
             confirmButton = {
                 OutlinedButton(
                     onClick = { showLanguageDialog = false },
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text(stringResource(R.string.action_close))
+                }
+            }
+        )
+    }
+
+    if (showDashboardVisibilityDialog) {
+        AlertDialog(
+            onDismissRequest = { showDashboardVisibilityDialog = false },
+            title = { Text(stringResource(R.string.settings_dashboard_visibility)) },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 420.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_calories), vis.showCalories) {
+                        viewModel.updateDashboardVisibility(vis.copy(showCalories = it))
+                    }
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_baseline), vis.showBaseline) {
+                        viewModel.updateDashboardVisibility(vis.copy(showBaseline = it))
+                    }
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_activity), vis.showActivity) {
+                        viewModel.updateDashboardVisibility(vis.copy(showActivity = it))
+                    }
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_daily_deficit), vis.showDailyDeficit) {
+                        viewModel.updateDashboardVisibility(vis.copy(showDailyDeficit = it))
+                    }
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_protein), vis.showProtein) {
+                        viewModel.updateDashboardVisibility(vis.copy(showProtein = it))
+                    }
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_carbs), vis.showCarbs) {
+                        viewModel.updateDashboardVisibility(vis.copy(showCarbs = it))
+                    }
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_fat), vis.showFat) {
+                        viewModel.updateDashboardVisibility(vis.copy(showFat = it))
+                    }
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_weight_goal), vis.showWeightGoal) {
+                        viewModel.updateDashboardVisibility(vis.copy(showWeightGoal = it))
+                    }
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_fasting_schedule), vis.showFastingSchedule) {
+                        viewModel.updateDashboardVisibility(vis.copy(showFastingSchedule = it))
+                    }
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_daily_summary), vis.showDailySummary) {
+                        viewModel.updateDashboardVisibility(vis.copy(showDailySummary = it))
+                    }
+                }
+            },
+            confirmButton = {
+                OutlinedButton(
+                    onClick = { showDashboardVisibilityDialog = false },
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text(stringResource(R.string.action_close))
+                }
+            }
+        )
+    }
+
+    if (showNavigationBarDialog) {
+        AlertDialog(
+            onDismissRequest = { showNavigationBarDialog = false },
+            title = { Text(stringResource(R.string.settings_navigation_bar)) },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_today_tab), vis.showTodayTab) {
+                        viewModel.updateDashboardVisibility(vis.copy(showTodayTab = it))
+                    }
+                    VisibilitySwitchRow(stringResource(R.string.settings_show_weight_tab), vis.showWeightTab) {
+                        viewModel.updateDashboardVisibility(vis.copy(showWeightTab = it))
+                    }
+                }
+            },
+            confirmButton = {
+                OutlinedButton(
+                    onClick = { showNavigationBarDialog = false },
                     shape = RoundedCornerShape(12.dp),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
                 ) {
@@ -325,7 +412,55 @@ fun AppearanceSettingsScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // 1. Language, Theme, Units, Clock & Date Formats
+            // 1. Language (Standalone Card)
+            item {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    tonalElevation = 2.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showLanguageDialog = true }
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Language,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column {
+                                Text(
+                                    stringResource(R.string.settings_language_label),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    text = AppLocaleHelper.languageDisplayName(context, settings.languagePreference),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            // 2. Theme, Units, Clock & Date Formats
             item {
                 Surface(
                     shape = RoundedCornerShape(20.dp),
@@ -336,51 +471,6 @@ fun AppearanceSettingsScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { showLanguageDialog = true }
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 12.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Language,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                    Spacer(modifier = Modifier.width(12.dp))
-                                    Column {
-                                        Text(
-                                            stringResource(R.string.settings_language_label),
-                                            style = MaterialTheme.typography.labelLarge
-                                        )
-                                        Text(
-                                            text = AppLocaleHelper.languageDisplayName(context, settings.languagePreference),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(4.dp))
                         Text(stringResource(R.string.settings_theme_label), style = MaterialTheme.typography.labelLarge)
                         val themeOptions = listOf(
                             ThemePreference.MATCH_SYSTEM to stringResource(R.string.settings_option_system),
@@ -498,50 +588,97 @@ fun AppearanceSettingsScreen(
                 }
             }
 
-            // 2. Home & Day Dashboard Visibility
+            // 3. Home & Day Dashboard Visibility (Compact Card -> Dialog)
             item {
-                SettingsSectionCard(title = stringResource(R.string.settings_dashboard_visibility)) {
-                    VisibilitySwitchRow(stringResource(R.string.settings_show_calories), vis.showCalories) {
-                        viewModel.updateDashboardVisibility(vis.copy(showCalories = it))
-                    }
-                    VisibilitySwitchRow(stringResource(R.string.settings_show_baseline), vis.showBaseline) {
-                        viewModel.updateDashboardVisibility(vis.copy(showBaseline = it))
-                    }
-                    VisibilitySwitchRow(stringResource(R.string.settings_show_activity), vis.showActivity) {
-                        viewModel.updateDashboardVisibility(vis.copy(showActivity = it))
-                    }
-                    VisibilitySwitchRow(stringResource(R.string.settings_show_daily_deficit), vis.showDailyDeficit) {
-                        viewModel.updateDashboardVisibility(vis.copy(showDailyDeficit = it))
-                    }
-                    VisibilitySwitchRow(stringResource(R.string.settings_show_protein), vis.showProtein) {
-                        viewModel.updateDashboardVisibility(vis.copy(showProtein = it))
-                    }
-                    VisibilitySwitchRow(stringResource(R.string.settings_show_carbs), vis.showCarbs) {
-                        viewModel.updateDashboardVisibility(vis.copy(showCarbs = it))
-                    }
-                    VisibilitySwitchRow(stringResource(R.string.settings_show_fat), vis.showFat) {
-                        viewModel.updateDashboardVisibility(vis.copy(showFat = it))
-                    }
-                    VisibilitySwitchRow(stringResource(R.string.settings_show_weight_goal), vis.showWeightGoal) {
-                        viewModel.updateDashboardVisibility(vis.copy(showWeightGoal = it))
-                    }
-                    VisibilitySwitchRow(stringResource(R.string.settings_show_fasting_schedule), vis.showFastingSchedule) {
-                        viewModel.updateDashboardVisibility(vis.copy(showFastingSchedule = it))
-                    }
-                    VisibilitySwitchRow(stringResource(R.string.settings_show_daily_summary), vis.showDailySummary) {
-                        viewModel.updateDashboardVisibility(vis.copy(showDailySummary = it))
+                val visibleCount = listOf(
+                    vis.showCalories,
+                    vis.showBaseline,
+                    vis.showActivity,
+                    vis.showDailyDeficit,
+                    vis.showProtein,
+                    vis.showCarbs,
+                    vis.showFat,
+                    vis.showWeightGoal,
+                    vis.showFastingSchedule,
+                    vis.showDailySummary
+                ).count { it }
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    tonalElevation = 2.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showDashboardVisibilityDialog = true }
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.settings_dashboard_visibility),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_items_visible_count, visibleCount, 10),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
 
-            // 3. Navigation Bar Tabs
+            // 4. Navigation Bar Tabs (Compact Card -> Dialog)
             item {
-                SettingsSectionCard(title = stringResource(R.string.settings_navigation_bar)) {
-                    VisibilitySwitchRow(stringResource(R.string.settings_show_today_tab), vis.showTodayTab) {
-                        viewModel.updateDashboardVisibility(vis.copy(showTodayTab = it))
-                    }
-                    VisibilitySwitchRow(stringResource(R.string.settings_show_weight_tab), vis.showWeightTab) {
-                        viewModel.updateDashboardVisibility(vis.copy(showWeightTab = it))
+                val activeTabs = buildList {
+                    if (vis.showTodayTab) add(stringResource(R.string.nav_today))
+                    if (vis.showWeightTab) add(stringResource(R.string.nav_weight))
+                }
+                val navSummary = if (activeTabs.isEmpty()) {
+                    stringResource(R.string.settings_nav_optional_hidden)
+                } else {
+                    activeTabs.joinToString(" \u00B7 ")
+                }
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    tonalElevation = 2.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showNavigationBarDialog = true }
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.settings_navigation_bar),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = navSummary,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }

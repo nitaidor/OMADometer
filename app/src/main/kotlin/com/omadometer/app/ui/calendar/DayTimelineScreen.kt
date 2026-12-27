@@ -857,8 +857,15 @@ private fun Vertical24HourTimeline(
             when (schedule?.mode) {
                 OmadMode.EATING_WINDOW -> {
                     val windows = schedule.resolvedEatingWindows()
-                    val segments = windows.flatMap { EatingWindow.toSameDayIntervals(it) }
-                    segments.forEach { (segStart, segEnd) ->
+                    val labeledSegments = windows.flatMapIndexed { index, w ->
+                        val bandLabel = if (windows.size == 1) {
+                            stringResource(R.string.timeline_band_eating_window)
+                        } else {
+                            stringResource(R.string.settings_window_numbered, index + 1)
+                        }
+                        EatingWindow.toSameDayIntervals(w).map { (s, e) -> Triple(s, e, bandLabel) }
+                    }
+                    labeledSegments.forEach { (segStart, segEnd, bandLabel) ->
                         val topDp = layout.minuteToY(segStart)
                         val bottomDp = layout.minuteToY(segEnd)
                         val heightDp = (bottomDp - topDp).coerceAtLeast(8.dp)
@@ -876,7 +883,7 @@ private fun Vertical24HourTimeline(
                                 .testTag("timeline_window_band")
                         ) {
                             Text(
-                                text = stringResource(R.string.timeline_band_eating_window),
+                                text = bandLabel,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = WindowBandBorder,
                                 fontWeight = FontWeight.SemiBold,

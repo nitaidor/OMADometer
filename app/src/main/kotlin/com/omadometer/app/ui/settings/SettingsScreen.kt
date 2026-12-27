@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -74,6 +75,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel,
     onOpenAiSettings: () -> Unit,
     onOpenUserSettings: () -> Unit,
+    onOpenSchedulesSettings: () -> Unit,
     onOpenAppearanceSettings: () -> Unit,
     onOpenSavedChart: () -> Unit,
     onOpenBackupSettings: () -> Unit = {},
@@ -206,6 +208,16 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_user_section),
                     subtitle = stringResource(R.string.settings_user_section_subtitle),
                     onClick = onOpenUserSettings
+                )
+            }
+
+            // 3. Schedules & Reminders
+            item {
+                SettingsNavigationRowCard(
+                    icon = Icons.Default.Schedule,
+                    title = stringResource(R.string.settings_schedules_section),
+                    subtitle = stringResource(R.string.settings_schedules_section_subtitle),
+                    onClick = onOpenSchedulesSettings
                 )
             }
 

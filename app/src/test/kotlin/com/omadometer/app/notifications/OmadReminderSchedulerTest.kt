@@ -157,13 +157,23 @@ class OmadReminderSchedulerTest {
         val config = OmadScheduleConfig(
             mode = OmadMode.EATING_WINDOW,
             eatingWindows = listOf(
-                EatingWindow(10 * 60, 10 * 60 + 30), // 30-min window: 45m close must skip
-                EatingWindow(11 * 60, 13 * 60)       // 120-min window: 45m start falls inside window 0 -> skip
-            ),
-            notifyBeforeWindowStartEnabled = true,
-            windowStartLeadMinutes = listOf(15, 45),
-            notifyBeforeWindowCloseEnabled = true,
-            windowCloseLeadMinutes = listOf(15, 45)
+                EatingWindow(
+                    startMinutesOfDay = 10 * 60,
+                    endMinutesOfDay = 10 * 60 + 30, // 30-min window: 45m close must skip
+                    notifyBeforeStartEnabled = true,
+                    startLeadMinutes = listOf(15, 45),
+                    notifyBeforeCloseEnabled = true,
+                    closeLeadMinutes = listOf(15, 45)
+                ),
+                EatingWindow(
+                    startMinutesOfDay = 11 * 60,
+                    endMinutesOfDay = 13 * 60, // 120-min window: 45m start falls inside window 0 -> skip
+                    notifyBeforeStartEnabled = true,
+                    startLeadMinutes = listOf(15, 45),
+                    notifyBeforeCloseEnabled = true,
+                    closeLeadMinutes = listOf(15, 45)
+                )
+            )
         )
 
         val triggers = OmadReminderScheduler.computeNextTriggers(
@@ -181,5 +191,107 @@ class OmadReminderSchedulerTest {
         assertEquals(6, triggers.map { it.requestCode }.distinct().size)
         assertTrue(triggers.none { it.kind == ReminderKind.WINDOW_CLOSE && it.leadMinutes == 45 && it.body.contains("10:30") })
         assertTrue(triggers.none { it.kind == ReminderKind.WINDOW_START && it.leadMinutes == 45 && it.body.contains("11:00") })
+    }
+
+    @Test
+    fun perWindowReminders_scheduleIndependentlyPerWindow() {
+        val now = ZonedDateTime.of(2026, 12, 27, 6, 0, 0, 0, ZoneId.of("UTC"))
+        val config = OmadScheduleConfig(
+            mode = OmadMode.EATING_WINDOW,
+            eatingWindows = listOf(
+                EatingWindow(
+                    startMinutesOfDay = 9 * 60,
+                    endMinutesOfDay = 11 * 60,
+                    notifyBeforeStartEnabled = true,
+                    startLeadMinutes = listOf(15),
+                    notifyBeforeCloseEnabled = false
+                ),
+                EatingWindow(
+                    startMinutesOfDay = 17 * 60,
+                    endMinutesOfDay = 19 * 60,
+                    notifyBeforeStartEnabled = false,
+                    notifyBeforeCloseEnabled = true,
+                    closeLeadMinutes = listOf(30)
+                )
+            )
+        )
+
+        val triggers = OmadReminderScheduler.computeNextTriggers(
+            config = config,
+            now = now,
+            timeFormat = TimeFormatPreference.HOUR_24,
+            isSystem24Hour = true
+        )
+
+        assertEquals(2, triggers.size)
+        val open = triggers.first { it.kind == ReminderKind.WINDOW_START }
+        assertEquals(8, open.triggerAt.hour)
+        assertEquals(45, open.triggerAt.minute)
+        assertTrue(open.body.contains("09:00"))
+
+        val close = triggers.first { it.kind == ReminderKind.WINDOW_CLOSE }
+        assertEquals(18, close.triggerAt.hour)
+        assertEquals(30, close.triggerAt.minute)
+        assertTrue(close.body.contains("19:00"))
+    }
+
+    @Test
+    fun sanitizeReminders_prunesStartLeadWhenNewWindowEndsTooClose() {
+        val window1 = EatingWindow(
+            startMinutesOfDay = 12 * 60,
+            endMinutesOfDay = 14 * 60,
+            notifyBeforeStartEnabled = true,
+            startLeadMinutes = listOf(30),
+            notifyBeforeCloseEnabled = false
+        )
+        // Added 30 minutes before window1 (ends at 11:30, gap is exactly 30m)
+        val window2 = EatingWindow(
+            startMinutesOfDay = 10 * 60,
+            endMinutesOfDay = 11 * 60 + 30
+        )
+
+        val sanitized = EatingWindow.sanitizeReminders(listOf(window1, window2))
+        val updatedW1 = sanitized.first { it.startMinutesOfDay == 12 * 60 }
+        assertTrue(updatedW1.startLeadMinutes.isEmpty())
+        assertTrue(!updatedW1.notifyBeforeStartEnabled)
+    }
+
+    @Test
+    fun sanitizeReminders_keepsValidLeadsAndDropsInvalidOnes() {
+        val window1 = EatingWindow(
+            startMinutesOfDay = 12 * 60,
+            endMinutesOfDay = 12 * 60 + 30, // 30m duration -> close lead 30 & 60 invalid, 15 valid
+            notifyBeforeStartEnabled = true,
+            startLeadMinutes = listOf(15, 30, 60),
+            notifyBeforeCloseEnabled = true,
+            closeLeadMinutes = listOf(15, 30, 60)
+        )
+        val window2 = EatingWindow(
+            startMinutesOfDay = 10 * 60,
+            endMinutesOfDay = 11 * 60 + 30 // gap before window1 is 30m -> start lead 30 & 60 invalid, 15 valid
+        )
+
+        val sanitized = EatingWindow.sanitizeReminders(listOf(window1, window2))
+        val updatedW1 = sanitized.first { it.startMinutesOfDay == 12 * 60 }
+        assertEquals(listOf(15), updatedW1.startLeadMinutes)
+        assertTrue(updatedW1.notifyBeforeStartEnabled)
+        assertEquals(listOf(15), updatedW1.closeLeadMinutes)
+        assertTrue(updatedW1.notifyBeforeCloseEnabled)
+    }
+
+    @Test
+    fun disabledLeadsHelpers_matchGapAndDurationConstraints() {
+        val options = listOf(5, 10, 15, 30, 45, 60)
+        val window1 = EatingWindow(12 * 60, 12 * 60 + 30)
+        val window2 = EatingWindow(10 * 60, 11 * 60 + 30) // 30m gap before window1
+
+        assertEquals(
+            setOf(30, 45, 60),
+            EatingWindow.disabledStartLeads(window1, listOf(window2), options)
+        )
+        assertEquals(
+            setOf(30, 45, 60),
+            EatingWindow.disabledCloseLeads(window1, options)
+        )
     }
 }

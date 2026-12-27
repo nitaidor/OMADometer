@@ -82,6 +82,9 @@ data object AiSettingsRoute : NavKey
 data object UserSettingsRoute : NavKey
 
 @Serializable
+data object SchedulesSettingsRoute : NavKey
+
+@Serializable
 data object AppearanceSettingsRoute : NavKey
 
 @Serializable

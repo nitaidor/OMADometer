@@ -523,7 +523,9 @@
     <string name="settings_tap_add_key">Toque para adicionar uma chave Gemini, Claude ou ChatGPT</string>
     <string name="settings_action_check_key">Verificar chave</string>
     <string name="settings_user_section">Configurações do usuário</string>
-    <string name="settings_user_section_subtitle">Horário de jejum, lembretes, metas e perfil corporal</string>
+    <string name="settings_user_section_subtitle">Perfil corporal e metas nutricionais diárias</string>
+    <string name="settings_schedules_section">Horários e lembretes</string>
+    <string name="settings_schedules_section_subtitle">Cronograma de jejum, pesagem e lembretes do resumo diário</string>
     <string name="settings_weighin_reminder_section">Lembrete de pesagem</string>
     <string name="settings_body_profile_section">Perfil corporal</string>
     <string name="settings_latest_weighin">Última pesagem: %s</string>
@@ -590,12 +592,15 @@
     <string name="settings_window_starts">A janela abre</string>
     <string name="settings_window_closes">A janela fecha</string>
     <string name="settings_window_numbered">Janela %d</string>
+    <string name="settings_window_edit_single">Editar janela alimentar</string>
+    <string name="settings_window_edit_numbered">Editar janela %d</string>
+    <string name="settings_window_reminders_open_short">Abertura: %s</string>
+    <string name="settings_window_reminders_close_short">Fechamento: %s</string>
     <string name="settings_add_eating_window">Adicionar janela</string>
     <string name="settings_remove_eating_window_desc">Remover janela</string>
     <string name="settings_window_end_after_start">O horário de fechamento deve ser posterior ao horário de abertura no mesmo dia.</string>
     <string name="settings_window_overlap_error">As janelas alimentares não podem se sobrepor nem se tocar.</string>
     <string name="settings_window_no_free_slot">Não há mais espaço livre no dia para outra janela.</string>
-    <string name="settings_window_close_lead_hint">Lembretes mais longos que a duração de uma janela são ignorados para essa janela.</string>
     <string name="settings_notify_before_window_start">Notificar antes de abrir a janela</string>
     <string name="settings_notify_before_window_close">Notificar antes de fechar a janela</string>
     <string name="settings_omad_meal_picker">Horário da refeição OMAD</string>
@@ -634,6 +639,7 @@
     <string name="settings_date_summary_month_day">Mês/Dia</string>
     <string name="settings_date_summary_year_month_day">Ano/Mês/Dia</string>
     <string name="settings_dashboard_visibility">Visibilidade do painel de Início e Dia</string>
+    <string name="settings_items_visible_count">%1$d de %2$d visíveis</string>
     <string name="settings_show_calories">Mostrar calorias ingeridas</string>
     <string name="settings_show_baseline">Mostrar gasto basal</string>
     <string name="settings_show_activity">Mostrar atividade</string>
@@ -645,6 +651,7 @@
     <string name="settings_show_fasting_schedule">Mostrar cronograma de jejum</string>
     <string name="settings_show_daily_summary">Mostrar resumo diário</string>
     <string name="settings_navigation_bar">Barra de navegação</string>
+    <string name="settings_nav_optional_hidden">Abas opcionais ocultas</string>
     <string name="settings_show_today_tab">Mostrar aba Hoje</string>
     <string name="settings_show_weight_tab">Mostrar aba Peso</string>
     <string name="settings_help">Ajuda</string>
@@ -856,7 +863,7 @@
 
     <string name="help_topic8_title">8. Timer OMAD, janelas de jejum e lembretes</string>
     <string name="help_topic8_summary">Configure o horário da refeição OMAD, janelas alimentares e alertas de pesagem.</string>
-    <string name="help_topic8_body">Em Ajustes \u2192 Configurações do usuário \u2192 OMAD e cronograma de jejum, escolha como você jejua:\n\n\u2022 Refeição OMAD: Defina um horário diário de refeição com contagem regressiva ao vivo em Início e um lembrete opcional (5 a 60 minutos antes).\n\u2022 Janela alimentar: Defina até 5 janelas alimentares diárias sem sobreposição (no mesmo dia) com lembretes independentes antes de abrir e fechar.\n\u2022 Alerta diário de pesagem: Ative um lembrete diário no seu horário preferido em Lembrete de pesagem.\n\u2022 Permissão de alarme exato: Em dispositivos Android 12+, se você vir o banner de aviso de Alarmes exatos na parte superior de Configurações do usuário, toque em Permitir para que as notificações toquem na hora certa mesmo com o celular bloqueado.</string>
+    <string name="help_topic8_body">Em Ajustes \u2192 Horários e lembretes \u2192 OMAD e cronograma de jejum, escolha como você jejua:\n\n\u2022 Refeição OMAD: Defina um horário diário de refeição com contagem regressiva ao vivo em Início e um lembrete opcional (5 a 60 minutos antes).\n\u2022 Janela alimentar: Defina até 5 janelas alimentares diárias sem sobreposição (no mesmo dia) com lembretes independentes antes de abrir e fechar.\n\u2022 Alerta diário de pesagem: Ative um lembrete diário no seu horário preferido em Lembrete de pesagem.\n\u2022 Permissão de alarme exato: Em dispositivos Android 12+, se você vir o banner de aviso de Alarmes exatos na parte superior de Horários e lembretes, toque em Permitir para que as notificações toquem na hora certa mesmo com o celular bloqueado.</string>
 
     <string name="help_topic9_title">9. Calendário e linha do tempo de 24 horas</string>
     <string name="help_topic9_summary">Navegue por dias passados e futuros hora a hora.</string>
@@ -913,7 +920,7 @@
     <string name="daily_summary_confirm_regenerate_clear_followups">As perguntas de acompanhamento salvas neste resumo também serão apagadas.</string>
     <string name="help_topic11_title">11. Resumo diário</string>
     <string name="help_topic11_summary">Gere e salve Resumos diários com IA para hoje ou qualquer dia passado.</string>
-    <string name="help_topic11_body">O Resumo diário analisa um dia escolhido junto com seu histórico recente para oferecer feedback prático:\n\n\u2022 Como gerar: Abra o cartão Resumo diário em Início (abaixo de Peso) ou o banner Resumo diário em qualquer dia do Calendário (incluindo hoje no Calendário, abaixo do banner do cronograma). Você precisa ter pelo menos uma refeição, atividade ou pesagem registrada naquele dia.\n\u2022 Estritamente até essa data: Gerar ou regenerar um Resumo diário envia apenas seu perfil (apenas sua idade calculada, nunca sua data de nascimento, além de eventuais observações opcionais de metas com IA), dados daquele dia e dos 6 dias anteriores (refeições, atividades sem observações, cronogramas/metas), até suas últimas 30 pesagens até essa data com datas e horários, e Resumos diários anteriores em formato compacto (título, visão geral, dicas de Foco para amanhã e perguntas e respostas de acompanhamento) estritamente dos 6 dias anteriores para continuidade da orientação (nunca o resumo antigo do próprio dia escolhido ao regenerar).\n\u2022 Perguntas de acompanhamento: Faça suas próprias perguntas na parte inferior de qualquer Resumo diário salvo. Cada pergunta é enviada com os mesmos dados, o próprio resumo e quaisquer perguntas e respostas anteriores daquele dia, e salva como um cartão separado abaixo do resumo. Cada pergunta usa 1 solicitação de IA (do seu limite diário de uso justo com OMADometer AI ou da sua chave API ativa).\n\u2022 Salvo localmente &amp; regenerar: Os resumos gerados são salvos no seu dispositivo junto com a data e a hora em que foram criados. Se você registrar mais entradas depois, um aviso lembra que você pode regenerá-lo. Confirmar Gerar ou Regenerar usa 1 solicitação de IA (regenerar apaga as perguntas e respostas de acompanhamento salvas nesse resumo).\n\u2022 Notificação de lembrete opcional: Em Ajustes \u2192 Configurações do usuário \u2192 Lembrete de resumo diário, defina um horário diário de notificação. Desativar a notificação nunca oculta o Resumo diário dentro do app.</string>
+    <string name="help_topic11_body">O Resumo diário analisa um dia escolhido junto com seu histórico recente para oferecer feedback prático:\n\n\u2022 Como gerar: Abra o cartão Resumo diário em Início (abaixo de Peso) ou o banner Resumo diário em qualquer dia do Calendário (incluindo hoje no Calendário, abaixo do banner do cronograma). Você precisa ter pelo menos uma refeição, atividade ou pesagem registrada naquele dia.\n\u2022 Estritamente até essa data: Gerar ou regenerar um Resumo diário envia apenas seu perfil (apenas sua idade calculada, nunca sua data de nascimento, além de eventuais observações opcionais de metas com IA), dados daquele dia e dos 6 dias anteriores (refeições, atividades sem observações, cronogramas/metas), até suas últimas 30 pesagens até essa data com datas e horários, e Resumos diários anteriores em formato compacto (título, visão geral, dicas de Foco para amanhã e perguntas e respostas de acompanhamento) estritamente dos 6 dias anteriores para continuidade da orientação (nunca o resumo antigo do próprio dia escolhido ao regenerar).\n\u2022 Perguntas de acompanhamento: Faça suas próprias perguntas na parte inferior de qualquer Resumo diário salvo. Cada pergunta é enviada com os mesmos dados, o próprio resumo e quaisquer perguntas e respostas anteriores daquele dia, e salva como um cartão separado abaixo do resumo. Cada pergunta usa 1 solicitação de IA (do seu limite diário de uso justo com OMADometer AI ou da sua chave API ativa).\n\u2022 Salvo localmente &amp; regenerar: Os resumos gerados são salvos no seu dispositivo junto com a data e a hora em que foram criados. Se você registrar mais entradas depois, um aviso lembra que você pode regenerá-lo. Confirmar Gerar ou Regenerar usa 1 solicitação de IA (regenerar apaga as perguntas e respostas de acompanhamento salvas nesse resumo).\n\u2022 Notificação de lembrete opcional: Em Ajustes \u2192 Horários e lembretes \u2192 Lembrete de resumo diário, defina um horário diário de notificação. Desativar a notificação nunca oculta o Resumo diário dentro do app.</string>
 
     <!-- Backup & Restore -->
     <string name="backup_screen_title">Backup e restauração</string>

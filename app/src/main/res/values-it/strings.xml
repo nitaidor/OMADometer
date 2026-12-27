@@ -523,7 +523,9 @@
     <string name="settings_tap_add_key">Tocca per aggiungere una chiave Gemini, Claude o ChatGPT</string>
     <string name="settings_action_check_key">Verifica chiave</string>
     <string name="settings_user_section">Impostazioni utente</string>
-    <string name="settings_user_section_subtitle">Programma di digiuno, promemoria, obiettivi e profilo corporeo</string>
+    <string name="settings_user_section_subtitle">Profilo corporeo e obiettivi nutrizionali giornalieri</string>
+    <string name="settings_schedules_section">Programmi e promemoria</string>
+    <string name="settings_schedules_section_subtitle">Programma di digiuno, pesata e promemoria del riepilogo giornaliero</string>
     <string name="settings_weighin_reminder_section">Promemoria pesata</string>
     <string name="settings_body_profile_section">Profilo corporeo</string>
     <string name="settings_latest_weighin">Ultima pesata: %s</string>
@@ -590,12 +592,15 @@
     <string name="settings_window_starts">La finestra apre</string>
     <string name="settings_window_closes">La finestra chiude</string>
     <string name="settings_window_numbered">Finestra %d</string>
+    <string name="settings_window_edit_single">Modifica finestra alimentare</string>
+    <string name="settings_window_edit_numbered">Modifica finestra %d</string>
+    <string name="settings_window_reminders_open_short">Apertura: %s</string>
+    <string name="settings_window_reminders_close_short">Chiusura: %s</string>
     <string name="settings_add_eating_window">Aggiungi finestra</string>
     <string name="settings_remove_eating_window_desc">Rimuovi finestra</string>
     <string name="settings_window_end_after_start">L\'orario di chiusura deve essere successivo all\'orario di apertura nello stesso giorno.</string>
     <string name="settings_window_overlap_error">Le finestre alimentari non possono sovrapporsi né toccarsi.</string>
     <string name="settings_window_no_free_slot">Non ci sono altri spazi liberi nella giornata per un\'altra finestra.</string>
-    <string name="settings_window_close_lead_hint">I promemoria più lunghi della durata di una finestra vengono saltati per quella finestra.</string>
     <string name="settings_notify_before_window_start">Avvisa prima che la finestra apra</string>
     <string name="settings_notify_before_window_close">Avvisa prima che la finestra chiuda</string>
     <string name="settings_omad_meal_picker">Ora pasto OMAD</string>
@@ -634,6 +639,7 @@
     <string name="settings_date_summary_month_day">Mese/Giorno</string>
     <string name="settings_date_summary_year_month_day">Anno/Mese/Giorno</string>
     <string name="settings_dashboard_visibility">Visibilità dashboard Home e Giorno</string>
+    <string name="settings_items_visible_count">%1$d di %2$d visibili</string>
     <string name="settings_show_calories">Mostra calorie assunte</string>
     <string name="settings_show_baseline">Mostra consumo basale</string>
     <string name="settings_show_activity">Mostra attività</string>
@@ -645,6 +651,7 @@
     <string name="settings_show_fasting_schedule">Mostra programma di digiuno</string>
     <string name="settings_show_daily_summary">Mostra riepilogo giornaliero</string>
     <string name="settings_navigation_bar">Barra di navigazione</string>
+    <string name="settings_nav_optional_hidden">Schede facoltative nascoste</string>
     <string name="settings_show_today_tab">Mostra scheda Oggi</string>
     <string name="settings_show_weight_tab">Mostra scheda Peso</string>
     <string name="settings_help">Guida</string>
@@ -856,7 +863,7 @@
 
     <string name="help_topic8_title">8. Timer OMAD, finestre di digiuno e promemoria</string>
     <string name="help_topic8_summary">Configura orario del pasto OMAD, finestre alimentari e avvisi di pesata.</string>
-    <string name="help_topic8_body">In Impostazioni \u2192 Impostazioni utente \u2192 OMAD e programma di digiuno, scegli come digiunare:\n\n\u2022 Pasto OMAD: Imposta un orario giornaliero per il pasto con conto alla rovescia in tempo reale su Home e promemoria facoltativo (da 5 a 60 minuti prima).\n\u2022 Finestra alimentare: Imposta fino a 5 finestre alimentari giornaliere non sovrapposte (nello stesso giorno) con promemoria indipendenti prima dell\'apertura e della chiusura.\n\u2022 Avviso pesata giornaliera: Attiva un promemoria quotidiano all\'orario preferito in Promemoria pesata.\n\u2022 Autorizzazione allarmi esatti: Sui dispositivi Android 12+, se vedi il banner di avviso Allarmi esatti nella parte superiore di Impostazioni utente, tocca Consenti così le notifiche suonano puntuali anche con il telefono bloccato.</string>
+    <string name="help_topic8_body">In Impostazioni \u2192 Programmi e promemoria \u2192 OMAD e programma di digiuno, scegli come digiunare:\n\n\u2022 Pasto OMAD: Imposta un orario giornaliero per il pasto con conto alla rovescia in tempo reale su Home e promemoria facoltativo (da 5 a 60 minuti prima).\n\u2022 Finestra alimentare: Imposta fino a 5 finestre alimentari giornaliere non sovrapposte (nello stesso giorno) con promemoria indipendenti prima dell\'apertura e della chiusura.\n\u2022 Avviso pesata giornaliera: Attiva un promemoria quotidiano all\'orario preferito in Promemoria pesata.\n\u2022 Autorizzazione allarmi esatti: Sui dispositivi Android 12+, se vedi il banner di avviso Allarmi esatti nella parte superiore di Programmi e promemoria, tocca Consenti così le notifiche suonano puntuali anche con il telefono bloccato.</string>
 
     <string name="help_topic9_title">9. Calendario e timeline di 24 ore</string>
     <string name="help_topic9_summary">Esplora i giorni passati e futuri ora per ora.</string>
@@ -913,7 +920,7 @@
     <string name="daily_summary_confirm_regenerate_clear_followups">Anche le domande di approfondimento salvate su questo riepilogo verranno cancellate.</string>
     <string name="help_topic11_title">11. Riepilogo giornaliero</string>
     <string name="help_topic11_summary">Genera e salva Riepiloghi giornalieri AI per oggi o qualsiasi giorno passato.</string>
-    <string name="help_topic11_body">Il Riepilogo giornaliero esamina il giorno scelto insieme alla cronologia recente per offrirti suggerimenti pratici:\n\n\u2022 Come generarlo: Apri la scheda Riepilogo giornaliero su Home (sotto Peso) oppure il banner Riepilogo giornaliero in qualsiasi giorno del Calendario (incluso oggi nel Calendario, sotto il banner del programma). Devi avere almeno un pasto, un\'attività o una pesata registrati in quel giorno.\n\u2022 Rigorosamente fino a quella data: Generare o rigenerare un Riepilogo giornaliero invia solo il tuo profilo (solo la tua età calcolata, mai la tua data di nascita, più eventuali note facoltative per gli obiettivi AI), i dati di quel giorno e dei 6 giorni precedenti (pasti, attività senza note, programmi/obiettivi), fino alle tue ultime 30 pesate fino a quella data con date e orari, e i Riepiloghi giornalieri precedenti in forma compatta (titolo, panoramica, consigli di Focus di domani e domande e risposte di approfondimento) rigorosamente dai 6 giorni precedenti per continuità di coaching (mai il vecchio riepilogo del giorno stesso quando rigeneri).\n\u2022 Domande di approfondimento: Fai le tue domande in fondo a qualsiasi Riepilogo giornaliero salvato. Ogni domanda viene inviata con gli stessi dati, il riepilogo stesso ed eventuali domande e risposte precedenti di quel giorno, e viene salvata come scheda separata sotto il riepilogo. Ogni domanda utilizza 1 richiesta AI (dal tuo limite giornaliero di uso equo con OMADometer AI o dalla tua chiave API attiva).\n\u2022 Salvataggio locale &amp; rigenerazione: I riepiloghi generati vengono salvati sul dispositivo insieme alla data e all\'ora di creazione. Se registri altre voci in seguito, un avviso ti ricorda che puoi rigenerarlo. Confermando Genera o Rigenera viene utilizzata 1 richiesta AI (rigenerare cancella le domande e risposte di approfondimento salvate su quel riepilogo).\n\u2022 Notifica promemoria facoltativa: In Impostazioni \u2192 Impostazioni utente \u2192 Promemoria riepilogo giornaliero, imposta un orario di notifica quotidiano. Disattivare la notifica non nasconde mai il Riepilogo giornaliero nell\'app.</string>
+    <string name="help_topic11_body">Il Riepilogo giornaliero esamina il giorno scelto insieme alla cronologia recente per offrirti suggerimenti pratici:\n\n\u2022 Come generarlo: Apri la scheda Riepilogo giornaliero su Home (sotto Peso) oppure il banner Riepilogo giornaliero in qualsiasi giorno del Calendario (incluso oggi nel Calendario, sotto il banner del programma). Devi avere almeno un pasto, un\'attività o una pesata registrati in quel giorno.\n\u2022 Rigorosamente fino a quella data: Generare o rigenerare un Riepilogo giornaliero invia solo il tuo profilo (solo la tua età calcolata, mai la tua data di nascita, più eventuali note facoltative per gli obiettivi AI), i dati di quel giorno e dei 6 giorni precedenti (pasti, attività senza note, programmi/obiettivi), fino alle tue ultime 30 pesate fino a quella data con date e orari, e i Riepiloghi giornalieri precedenti in forma compatta (titolo, panoramica, consigli di Focus di domani e domande e risposte di approfondimento) rigorosamente dai 6 giorni precedenti per continuità di coaching (mai il vecchio riepilogo del giorno stesso quando rigeneri).\n\u2022 Domande di approfondimento: Fai le tue domande in fondo a qualsiasi Riepilogo giornaliero salvato. Ogni domanda viene inviata con gli stessi dati, il riepilogo stesso ed eventuali domande e risposte precedenti di quel giorno, e viene salvata come scheda separata sotto il riepilogo. Ogni domanda utilizza 1 richiesta AI (dal tuo limite giornaliero di uso equo con OMADometer AI o dalla tua chiave API attiva).\n\u2022 Salvataggio locale &amp; rigenerazione: I riepiloghi generati vengono salvati sul dispositivo insieme alla data e all\'ora di creazione. Se registri altre voci in seguito, un avviso ti ricorda che puoi rigenerarlo. Confermando Genera o Rigenera viene utilizzata 1 richiesta AI (rigenerare cancella le domande e risposte di approfondimento salvate su quel riepilogo).\n\u2022 Notifica promemoria facoltativa: In Impostazioni \u2192 Programmi e promemoria \u2192 Promemoria riepilogo giornaliero, imposta un orario di notifica quotidiano. Disattivare la notifica non nasconde mai il Riepilogo giornaliero nell\'app.</string>
 
     <!-- Backup & Restore -->
     <string name="backup_screen_title">Backup e ripristino</string>
