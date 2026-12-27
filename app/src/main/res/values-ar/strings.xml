@@ -922,7 +922,6 @@
     <string name="backup_restore_btn">الاستعادة من نسخة احتياطية</string>
     <string name="backup_manual_success">تم حفظ النسخة الاحتياطية: %s</string>
     <string name="backup_restore_confirm_title">الاستعادة من نسخة احتياطية؟</string>
-    <string name="backup_restore_file_label">الملف: %s</string>
     <string name="backup_restore_confirm_body">ستؤدي الاستعادة إلى استبدال وجباتك وصورك وأنشطتك وتسجيلات وزنك والأطعمة المحفوظة والملخصات اليومية والإعدادات الحالية بالنسخة الاحتياطية المختارة (سيتم الاحتفاظ بمفاتيح API وتسجيل دخولك إلى OMADometer AI). سيتم إعادة تشغيل التطبيق تلقائيًا بعد ذلك.</string>
     <string name="backup_restore_action">استعادة</string>
     <string name="backup_restore_success_title">تمت الاستعادة بنجاح</string>

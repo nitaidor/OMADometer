@@ -887,7 +887,6 @@
     <string name="backup_restore_btn">バックアップから復元</string>
     <string name="backup_manual_success">バックアップを保存しました: %s</string>
     <string name="backup_restore_confirm_title">バックアップから復元しますか？</string>
-    <string name="backup_restore_file_label">ファイル: %s</string>
     <string name="backup_restore_confirm_body">復元すると、現在の食事、写真、活動、体重記録、保存済み食品、1日のまとめ、設定が選択したバックアップで置き換えられます（API キーと OMADometer AI のログイン情報は保持されます）。完了後、アプリは自動的に再起動します。</string>
     <string name="backup_restore_action">復元</string>
     <string name="backup_restore_success_title">復元が完了しました</string>

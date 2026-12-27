@@ -896,7 +896,6 @@
     <string name="backup_restore_btn">Ripristina da backup</string>
     <string name="backup_manual_success">Backup salvato: %s</string>
     <string name="backup_restore_confirm_title">Ripristinare da backup?</string>
-    <string name="backup_restore_file_label">File: %s</string>
     <string name="backup_restore_confirm_body">Il ripristino sostituirà i pasti, le foto, le attività, le pesate, gli Alimenti salvati, i Riepiloghi giornalieri e le impostazioni attuali con il backup selezionato (le tue chiavi API e l\'accesso a OMADometer AI verranno mantenuti). L\'app si riavvierà automaticamente al termine.</string>
     <string name="backup_restore_action">Ripristina</string>
     <string name="backup_restore_success_title">Ripristino riuscito</string>

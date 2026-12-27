@@ -896,7 +896,6 @@
     <string name="backup_restore_btn">Restaurar de backup</string>
     <string name="backup_manual_success">Backup salvo: %s</string>
     <string name="backup_restore_confirm_title">Restaurar de backup?</string>
-    <string name="backup_restore_file_label">Arquivo: %s</string>
     <string name="backup_restore_confirm_body">Restaurar substituirá suas refeições, fotos, atividades, pesagens, Alimentos salvos, Resumos diários e configurações atuais pelo backup selecionado (suas chaves API e seu login do OMADometer AI serão mantidos). O app será reiniciado automaticamente em seguida.</string>
     <string name="backup_restore_action">Restaurar</string>
     <string name="backup_restore_success_title">Restauração concluída</string>

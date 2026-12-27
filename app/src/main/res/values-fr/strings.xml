@@ -896,7 +896,6 @@
     <string name="backup_restore_btn">Restaurer depuis une sauvegarde</string>
     <string name="backup_manual_success">Sauvegarde enregistrée : %s</string>
     <string name="backup_restore_confirm_title">Restaurer depuis une sauvegarde ?</string>
-    <string name="backup_restore_file_label">Fichier : %s</string>
     <string name="backup_restore_confirm_body">La restauration remplacera vos repas, photos, activités, pesées, Aliments enregistrés, Résumés quotidiens et paramètres actuels par la sauvegarde sélectionnée (vos clés API et votre connexion OMADometer AI seront conservées). L\'application redémarrera automatiquement ensuite.</string>
     <string name="backup_restore_action">Restaurer</string>
     <string name="backup_restore_success_title">Restauration réussie</string>

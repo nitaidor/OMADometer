@@ -231,10 +231,7 @@ class MainActivity : ComponentActivity() {
                                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                             if (!restoredFileName.isNullOrBlank()) {
                                                 AutoFitSingleLineText(
-                                                    text = stringResource(
-                                                        R.string.backup_restore_file_label,
-                                                        restoredFileName.orEmpty()
-                                                    ),
+                                                    text = restoredFileName.orEmpty(),
                                                     style = MaterialTheme.typography.bodyMedium,
                                                     fontWeight = FontWeight.SemiBold,
                                                     color = MaterialTheme.colorScheme.primary

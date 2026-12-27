@@ -896,7 +896,6 @@
     <string name="backup_restore_btn">Restaurar desde copia</string>
     <string name="backup_manual_success">Copia guardada: %s</string>
     <string name="backup_restore_confirm_title">¿Restaurar desde copia?</string>
-    <string name="backup_restore_file_label">Archivo: %s</string>
     <string name="backup_restore_confirm_body">Restaurar reemplazará tus comidas, fotos, actividades, pesajes, Alimentos guardados, Resúmenes diarios y ajustes actuales con la copia seleccionada (se conservarán tus claves API y tu inicio de sesión de OMADometer AI). La app se reiniciará automáticamente después.</string>
     <string name="backup_restore_action">Restaurar</string>
     <string name="backup_restore_success_title">Restauración completada</string>

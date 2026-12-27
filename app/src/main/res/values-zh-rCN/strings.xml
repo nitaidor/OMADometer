@@ -887,7 +887,6 @@
     <string name="backup_restore_btn">从备份恢复</string>
     <string name="backup_manual_success">备份已保存：%s</string>
     <string name="backup_restore_confirm_title">确定从备份恢复？</string>
-    <string name="backup_restore_file_label">文件：%s</string>
     <string name="backup_restore_confirm_body">恢复操作将使用所选备份替换您当前的餐食、照片、活动、称重记录、已保存食物、每日总结和设置（您的 API 密钥和 OMADometer AI 登录状态将保留）。完成后应用将自动重启。</string>
     <string name="backup_restore_action">恢复</string>
     <string name="backup_restore_success_title">恢复成功</string>

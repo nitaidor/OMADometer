@@ -898,7 +898,6 @@
     <string name="backup_restore_btn">Restore from Backup</string>
     <string name="backup_manual_success">Backup saved: %s</string>
     <string name="backup_restore_confirm_title">Restore from Backup?</string>
-    <string name="backup_restore_file_label">File: %s</string>
     <string name="backup_restore_confirm_body">Restoring will replace your current meals, photos, activities, weigh-ins, Saved Foods, Daily Summaries, and settings with the selected backup (your API keys and OMADometer AI login will be kept). The app will restart automatically afterward.</string>
     <string name="backup_restore_action">Restore</string>
     <string name="backup_restore_success_title">Restore Successful</string>

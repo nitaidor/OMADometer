@@ -895,7 +895,6 @@
     <string name="backup_restore_btn">Aus Sicherung wiederherstellen</string>
     <string name="backup_manual_success">Sicherung gespeichert: %s</string>
     <string name="backup_restore_confirm_title">Aus Sicherung wiederherstellen?</string>
-    <string name="backup_restore_file_label">Datei: %s</string>
     <string name="backup_restore_confirm_body">Durch die Wiederherstellung werden deine aktuellen Mahlzeiten, Fotos, Aktivitäten, Wiegeeinträge, Gespeicherte Lebensmittel, Tageszusammenfassungen und Einstellungen durch die ausgewählte Sicherung ersetzt (deine API-Schlüssel und dein OMADometer AI-Login bleiben erhalten). Die App wird danach automatisch neu gestartet.</string>
     <string name="backup_restore_action">Wiederherstellen</string>
     <string name="backup_restore_success_title">Wiederherstellung erfolgreich</string>

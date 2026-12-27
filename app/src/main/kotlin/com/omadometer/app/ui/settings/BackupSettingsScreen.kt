@@ -289,7 +289,7 @@ fun BackupSettingsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     pendingRestoreFileName?.let { fileName ->
                         AutoFitSingleLineText(
-                            text = stringResource(R.string.backup_restore_file_label, fileName),
+                            text = fileName,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary

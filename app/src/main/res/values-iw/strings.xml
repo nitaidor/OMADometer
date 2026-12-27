@@ -898,7 +898,6 @@
     <string name="backup_restore_btn">שחזר מגיבוי</string>
     <string name="backup_manual_success">הגיבוי נשמר: %s</string>
     <string name="backup_restore_confirm_title">לשחזר מגיבוי?</string>
-    <string name="backup_restore_file_label">קובץ: %s</string>
     <string name="backup_restore_confirm_body">השחזור יחליף את הארוחות, התמונות, הפעילויות, השקילות, מזונות שמורים, הסיכומים היומיים וההגדרות הנוכחיים שלך בגיבוי שנבחר (מפתחות ה-API ופרטי ההתחברות ל-OMADometer AI יישמרו). האפליקציה תופעל מחדש אוטומטית לאחר מכן.</string>
     <string name="backup_restore_action">שחזר</string>
     <string name="backup_restore_success_title">השחזור הצליח</string>
