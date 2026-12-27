@@ -129,25 +129,6 @@ fun AboutOmadometerDialog(
                     .heightIn(max = maxDialogHeight)
             ) {
                 Box(modifier = Modifier.padding(horizontal = 18.dp, vertical = 20.dp)) {
-                    IconButton(
-                        onClick = onDismiss,
-                        modifier = Modifier
-                            .align(
-                                if (parentLayoutDirection == LayoutDirection.Rtl) {
-                                    Alignment.TopStart
-                                } else {
-                                    Alignment.TopEnd
-                                }
-                            )
-                            .size(32.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = englishContext.getString(R.string.action_close),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -284,6 +265,25 @@ fun AboutOmadometerDialog(
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier
+                            .align(
+                                if (parentLayoutDirection == LayoutDirection.Rtl) {
+                                    Alignment.TopStart
+                                } else {
+                                    Alignment.TopEnd
+                                }
+                            )
+                            .size(32.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = englishContext.getString(R.string.action_close),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
