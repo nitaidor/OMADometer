@@ -159,7 +159,7 @@
     <string name="sheet_choose_gallery_desc">Scegli una foto esistente del pasto da scansionare</string>
     <string name="sheet_log_without_photo">Registra senza foto</string>
     <string name="sheet_log_without_photo_desc">Inserisci alimenti o scegli quelli salvati in blocco</string>
-    <string name="sheet_log_activity">Registra attività (calorie bruciate)</string>
+    <string name="sheet_log_activity">Registra attività</string>
     <string name="sheet_log_activity_desc">Registra manualmente esercizio fisico o calorie attive bruciate</string>
     <string name="error_future_time_select">Impossibile selezionare un orario nel futuro.</string>
 
@@ -182,7 +182,7 @@
     <string name="home_log_section_title">Registra un pasto o attività</string>
     <string name="action_camera">Fotocamera</string>
     <string name="action_gallery">Galleria</string>
-    <string name="home_log_without_photo_btn">Registra senza foto (inserisci alimenti)</string>
+    <string name="home_log_without_photo_btn">Registra senza foto</string>
     <string name="home_todays_entries">Voci di oggi</string>
     <string name="home_entries_logged_count">%d registrate</string>
     <string name="home_no_entries_today">Nessun pasto o attività registrata oggi. Scatta una foto, inserisci alimenti o registra calorie bruciate sopra.</string>
@@ -802,7 +802,7 @@
 
     <string name="help_topic5_title">5. Bilancio energetico dinamico e attività</string>
     <string name="help_topic5_summary">Scopri come leggere la barra calorica a colori, il basale, l\'attività e il deficit reale.</string>
-    <string name="help_topic5_body">OMADometer calcola il tuo bilancio energetico giornaliero in modo dinamico con due semplici formule:\n\n\u2022 Budget calorico giornaliero = Consumo basale + Attività registrate - Obiettivo deficit giornaliero\n\u2022 Deficit giornaliero reale = Consumo basale + Attività registrate - Calorie assunte\n\n\u2022 Registrare attività: Tocca Registra attività (calorie bruciate) su Home, Oggi o qualsiasi giorno del Calendario per aggiungere allenamenti. Ogni attività registrata aumenta il Consumo giornaliero totale e ti offre automaticamente più spazio nel budget calorico.\n\u2022 Leggere la barra a colori: La larghezza intera corrisponde al Consumo giornaliero totale (Basale + Attività). Il Blu indica le calorie assunte, il Grigio le calorie rimaste nel budget, il Verde la tua zona di deficit obiettivo e l\'Arancione compare quando superi il budget restando comunque in deficit. Se superi il Consumo giornaliero totale, l\'intera barra diventa Rossa.\n\u2022 Scheda Deficit: Mostra in tempo reale il tuo deficit effettivo durante la giornata come Persi X kcal (deficit), Mantenuto (pareggio) o Guadagnati X kcal (surplus). In mantenimento del peso (Obiettivo deficit = 0), non c\'è alcuna zona verde o arancione: il Blu riempie verso il Consumo giornaliero totale e diventa Rosso se lo superi.</string>
+    <string name="help_topic5_body">OMADometer calcola il tuo bilancio energetico giornaliero in modo dinamico con due semplici formule:\n\n\u2022 Budget calorico giornaliero = Consumo basale + Attività registrate - Obiettivo deficit giornaliero\n\u2022 Deficit giornaliero reale = Consumo basale + Attività registrate - Calorie assunte\n\n\u2022 Registrare attività: Tocca Registra attività su Home, Oggi o qualsiasi giorno del Calendario per aggiungere allenamenti. Ogni attività registrata aumenta il Consumo giornaliero totale e ti offre automaticamente più spazio nel budget calorico.\n\u2022 Leggere la barra a colori: La larghezza intera corrisponde al Consumo giornaliero totale (Basale + Attività). Il Blu indica le calorie assunte, il Grigio le calorie rimaste nel budget, il Verde la tua zona di deficit obiettivo e l\'Arancione compare quando superi il budget restando comunque in deficit. Se superi il Consumo giornaliero totale, l\'intera barra diventa Rossa.\n\u2022 Scheda Deficit: Mostra in tempo reale il tuo deficit effettivo durante la giornata come Persi X kcal (deficit), Mantenuto (pareggio) o Guadagnati X kcal (surplus). In mantenimento del peso (Obiettivo deficit = 0), non c\'è alcuna zona verde o arancione: il Blu riempie verso il Consumo giornaliero totale e diventa Rosso se lo superi.</string>
 
     <string name="help_topic6_title">6. Pesate, profilo e monitoraggio perdita di peso</string>
     <string name="help_topic6_summary">Segui l\'andamento del peso per settimana, mese e anno, le statistiche di progresso e il peso rimanente all\'obiettivo.</string>
@@ -896,7 +896,7 @@
     <string name="backup_restore_btn">Ripristina da backup</string>
     <string name="backup_manual_success">Backup salvato: %s</string>
     <string name="backup_restore_confirm_title">Ripristinare da backup?</string>
-    <string name="backup_restore_confirm_body">Il ripristino sostituirà i pasti, le foto, le attività, le pesate, gli Alimenti salvati, i Riepiloghi giornalieri e le impostazioni attuali con il backup selezionato (le tue chiavi API e l\'accesso a OMADometer AI verranno mantenuti). L\'app si riavvierà automaticamente al termine.</string>
+    <string name="backup_restore_confirm_body">Il ripristino sostituirà i pasti, le foto, le attività, le pesate, gli Alimenti salvati, i Riepiloghi giornalieri e le impostazioni attuali con il backup selezionato (le tue chiavi API e l\'accesso a OMADometer AI verranno mantenuti).</string>
     <string name="backup_restore_action">Ripristina</string>
     <string name="backup_restore_success_title">Ripristino riuscito</string>
     <string name="backup_restore_success_body">I tuoi dati e le tue impostazioni sono stati ripristinati dal backup.</string>

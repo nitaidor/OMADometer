@@ -159,7 +159,7 @@
     <string name="sheet_choose_gallery_desc">Pick an existing meal photo to scan</string>
     <string name="sheet_log_without_photo">Log Without Photo</string>
     <string name="sheet_log_without_photo_desc">Enter foods or pick saved foods for a batch lookup</string>
-    <string name="sheet_log_activity">Log Activity (Calories Burned)</string>
+    <string name="sheet_log_activity">Log Activity</string>
     <string name="sheet_log_activity_desc">Manually record exercise or active calories burned</string>
     <string name="error_future_time_select">Cannot select a time in the future.</string>
 
@@ -182,7 +182,7 @@
     <string name="home_log_section_title">Log a Meal or Activity</string>
     <string name="action_camera">Camera</string>
     <string name="action_gallery">Gallery</string>
-    <string name="home_log_without_photo_btn">Log Without Photo (Enter Foods)</string>
+    <string name="home_log_without_photo_btn">Log Without Photo</string>
     <string name="home_todays_entries">Today\'s Entries</string>
     <string name="home_entries_logged_count">%d logged</string>
     <string name="home_no_entries_today">No meals or activities logged today yet. Snap a photo, enter foods, or log burned calories above.</string>
@@ -804,7 +804,7 @@
 
     <string name="help_topic5_title">5. Dynamic Energy Balance &amp; Activities</string>
     <string name="help_topic5_summary">Understand your color-coded calorie bar, Baseline, Activity, and actual Deficit.</string>
-    <string name="help_topic5_body">OMADometer calculates your daily energy balance dynamically using two simple formulas:\n\n\u2022 Daily Calorie Budget = Baseline Burn + Logged Activities - Daily Deficit Target\n\u2022 Actual Daily Deficit = Baseline Burn + Logged Activities - Calories Eaten\n\n\u2022 Logging Activities: Tap Log Activity (Calories Burned) on Home, Today, or any Calendar day to add workouts. Every logged activity raises your Total Daily Burn and gives you more room in your calorie budget automatically.\n\u2022 Reading the Color Bar: The full width equals your Total Daily Burn (Baseline + Activity). Blue is calories eaten, Gray is calories left within your budget, Green is your target deficit zone, and Orange appears when you eat past your budget while still staying in a deficit. If you eat above your Total Daily Burn, the entire bar turns Red.\n\u2022 Deficit Card: Shows your live actual deficit throughout the day as Lost X kcal (deficit), Maintained (break-even), or Gained X kcal (surplus). For weight maintenance (Deficit Target = 0), there is no green or orange deficit zone: Blue fills toward Total Daily Burn and turns Red if you go over.</string>
+    <string name="help_topic5_body">OMADometer calculates your daily energy balance dynamically using two simple formulas:\n\n\u2022 Daily Calorie Budget = Baseline Burn + Logged Activities - Daily Deficit Target\n\u2022 Actual Daily Deficit = Baseline Burn + Logged Activities - Calories Eaten\n\n\u2022 Logging Activities: Tap Log Activity on Home, Today, or any Calendar day to add workouts. Every logged activity raises your Total Daily Burn and gives you more room in your calorie budget automatically.\n\u2022 Reading the Color Bar: The full width equals your Total Daily Burn (Baseline + Activity). Blue is calories eaten, Gray is calories left within your budget, Green is your target deficit zone, and Orange appears when you eat past your budget while still staying in a deficit. If you eat above your Total Daily Burn, the entire bar turns Red.\n\u2022 Deficit Card: Shows your live actual deficit throughout the day as Lost X kcal (deficit), Maintained (break-even), or Gained X kcal (surplus). For weight maintenance (Deficit Target = 0), there is no green or orange deficit zone: Blue fills toward Total Daily Burn and turns Red if you go over.</string>
 
     <string name="help_topic6_title">6. Weigh-Ins, Profile &amp; Weight Loss Tracker</string>
     <string name="help_topic6_summary">Track Week, Month, and Year weight trends, progress stats, and remaining weight to goal.</string>
@@ -898,7 +898,7 @@
     <string name="backup_restore_btn">Restore from Backup</string>
     <string name="backup_manual_success">Backup saved: %s</string>
     <string name="backup_restore_confirm_title">Restore from Backup?</string>
-    <string name="backup_restore_confirm_body">Restoring will replace your current meals, photos, activities, weigh-ins, Saved Foods, Daily Summaries, and settings with the selected backup (your API keys and OMADometer AI login will be kept). The app will restart automatically afterward.</string>
+    <string name="backup_restore_confirm_body">Restoring will replace your current meals, photos, activities, weigh-ins, Saved Foods, Daily Summaries, and settings with the selected backup (your API keys and OMADometer AI login will be kept).</string>
     <string name="backup_restore_action">Restore</string>
     <string name="backup_restore_success_title">Restore Successful</string>
     <string name="backup_restore_success_body">Your data and settings have been restored from the backup.</string>

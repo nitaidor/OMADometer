@@ -159,7 +159,7 @@
     <string name="sheet_choose_gallery_desc">Choisissez une photo de repas existante à analyser</string>
     <string name="sheet_log_without_photo">Enregistrer sans photo</string>
     <string name="sheet_log_without_photo_desc">Saisissez des aliments ou choisissez des aliments enregistrés en lot</string>
-    <string name="sheet_log_activity">Enregistrer une activité (calories brûlées)</string>
+    <string name="sheet_log_activity">Enregistrer une activité</string>
     <string name="sheet_log_activity_desc">Enregistrez manuellement un exercice ou des calories actives brûlées</string>
     <string name="error_future_time_select">Impossible de sélectionner une heure dans le futur.</string>
 
@@ -182,7 +182,7 @@
     <string name="home_log_section_title">Enregistrer un repas ou une activité</string>
     <string name="action_camera">Appareil photo</string>
     <string name="action_gallery">Galerie</string>
-    <string name="home_log_without_photo_btn">Enregistrer sans photo (saisir des aliments)</string>
+    <string name="home_log_without_photo_btn">Enregistrer sans photo</string>
     <string name="home_todays_entries">Entrées d\'aujourd\'hui</string>
     <string name="home_entries_logged_count">%d enregistrées</string>
     <string name="home_no_entries_today">Aucun repas ni activité enregistré aujourd\'hui. Prenez une photo, saisissez des aliments ou enregistrez des calories brûlées ci-dessus.</string>
@@ -802,7 +802,7 @@
 
     <string name="help_topic5_title">5. Balance énergétique dynamique et activités</string>
     <string name="help_topic5_summary">Comprenez votre barre calorique en couleurs, la dépense de base, l\'activité et le déficit réel.</string>
-    <string name="help_topic5_body">OMADometer calcule votre balance énergétique quotidienne de façon dynamique à l\'aide de deux formules simples :\n\n\u2022 Budget calorique quotidien = Dépense de base + Activités enregistrées - Objectif de déficit quotidien\n\u2022 Déficit quotidien réel = Dépense de base + Activités enregistrées - Calories consommées\n\n\u2022 Enregistrer des activités : Appuyez sur Enregistrer une activité (calories brûlées) sur Accueil, Aujourd\'hui ou n\'importe quel jour du Calendrier pour ajouter des séances. Chaque activité enregistrée augmente votre Dépense quotidienne totale et élargit automatiquement votre budget calorique.\n\u2022 Lire la barre de couleurs : La largeur totale correspond à votre Dépense quotidienne totale (Base + Activité). Le Bleu représente les calories consommées, le Gris les calories restantes dans votre budget, le Vert votre zone de déficit cible et l\'Orange apparaît lorsque vous dépassez votre budget tout en restant en déficit. Si vous dépassez votre Dépense quotidienne totale, toute la barre devient Rouge.\n\u2022 Carte Déficit : Affiche votre déficit réel en direct au fil de la journée sous la forme Perdu X kcal (déficit), Maintenu (équilibre) ou Gagné X kcal (surplus). En maintien du poids (Objectif de déficit = 0), il n\'y a pas de zone verte ni orange : le Bleu se remplit vers la Dépense quotidienne totale et devient Rouge si vous la dépassez.</string>
+    <string name="help_topic5_body">OMADometer calcule votre balance énergétique quotidienne de façon dynamique à l\'aide de deux formules simples :\n\n\u2022 Budget calorique quotidien = Dépense de base + Activités enregistrées - Objectif de déficit quotidien\n\u2022 Déficit quotidien réel = Dépense de base + Activités enregistrées - Calories consommées\n\n\u2022 Enregistrer des activités : Appuyez sur Enregistrer une activité sur Accueil, Aujourd\'hui ou n\'importe quel jour du Calendrier pour ajouter des séances. Chaque activité enregistrée augmente votre Dépense quotidienne totale et élargit automatiquement votre budget calorique.\n\u2022 Lire la barre de couleurs : La largeur totale correspond à votre Dépense quotidienne totale (Base + Activité). Le Bleu représente les calories consommées, le Gris les calories restantes dans votre budget, le Vert votre zone de déficit cible et l\'Orange apparaît lorsque vous dépassez votre budget tout en restant en déficit. Si vous dépassez votre Dépense quotidienne totale, toute la barre devient Rouge.\n\u2022 Carte Déficit : Affiche votre déficit réel en direct au fil de la journée sous la forme Perdu X kcal (déficit), Maintenu (équilibre) ou Gagné X kcal (surplus). En maintien du poids (Objectif de déficit = 0), il n\'y a pas de zone verte ni orange : le Bleu se remplit vers la Dépense quotidienne totale et devient Rouge si vous la dépassez.</string>
 
     <string name="help_topic6_title">6. Pesées, profil et suivi de perte de poids</string>
     <string name="help_topic6_summary">Suivez l\'évolution du poids par semaine, mois et année, vos stats de progression et le poids restant jusqu\'à l\'objectif.</string>
@@ -896,7 +896,7 @@
     <string name="backup_restore_btn">Restaurer depuis une sauvegarde</string>
     <string name="backup_manual_success">Sauvegarde enregistrée : %s</string>
     <string name="backup_restore_confirm_title">Restaurer depuis une sauvegarde ?</string>
-    <string name="backup_restore_confirm_body">La restauration remplacera vos repas, photos, activités, pesées, Aliments enregistrés, Résumés quotidiens et paramètres actuels par la sauvegarde sélectionnée (vos clés API et votre connexion OMADometer AI seront conservées). L\'application redémarrera automatiquement ensuite.</string>
+    <string name="backup_restore_confirm_body">La restauration remplacera vos repas, photos, activités, pesées, Aliments enregistrés, Résumés quotidiens et paramètres actuels par la sauvegarde sélectionnée (vos clés API et votre connexion OMADometer AI seront conservées).</string>
     <string name="backup_restore_action">Restaurer</string>
     <string name="backup_restore_success_title">Restauration réussie</string>
     <string name="backup_restore_success_body">Vos données et paramètres ont été restaurés depuis la sauvegarde.</string>

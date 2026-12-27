@@ -158,7 +158,7 @@
     <string name="sheet_choose_gallery_desc">保存済みの食事写真を選んでスキャン</string>
     <string name="sheet_log_without_photo">写真なしで記録</string>
     <string name="sheet_log_without_photo_desc">食品を入力するか、保存済み食品を選んで一括取得</string>
-    <string name="sheet_log_activity">運動を記録（消費カロリー）</string>
+    <string name="sheet_log_activity">運動を記録</string>
     <string name="sheet_log_activity_desc">運動や消費カロリーを手動で記録</string>
     <string name="error_future_time_select">未来の時刻は選択できません。</string>
 
@@ -181,7 +181,7 @@
     <string name="home_log_section_title">食事または運動を記録</string>
     <string name="action_camera">カメラ</string>
     <string name="action_gallery">ギャラリー</string>
-    <string name="home_log_without_photo_btn">写真なしで記録（食品を入力）</string>
+    <string name="home_log_without_photo_btn">写真なしで記録</string>
     <string name="home_todays_entries">今日の記録</string>
     <string name="home_entries_logged_count">%d 件記録</string>
     <string name="home_no_entries_today">今日の食事や運動はまだ記録されていません。上のボタンから写真を撮影、食品を入力、または消費カロリーを記録してください。</string>
@@ -794,7 +794,7 @@
 
     <string name="help_topic5_title">5. 動的エネルギー収支 &amp; アクティビティ</string>
     <string name="help_topic5_summary">色分けされたカロリーバー、基礎消費、運動、実際の収支差の見方。</string>
-    <string name="help_topic5_body">OMADometer は次の2つのシンプルな計算式で1日のエネルギー収支を動的に算出します:\n\n\u2022 1日の摂取目安 = 基礎消費 + 記録した運動 - 1日の減量幅目標\n\u2022 実際の収支差 = 基礎消費 + 記録した運動 - 摂取カロリー\n\n\u2022 運動を記録: ホーム、今日、またはカレンダーの任意の日付で「運動を記録（消費カロリー）」をタップしてワークアウトを追加します。記録するたびに1日の総消費量が増え、摂取目安が自動で広がります。\n\u2022 カラーバーの見方: バー全体の幅が総消費量（基礎消費 + 運動）を表します。青は摂取カロリー、グレーは目安までの残り、緑は目標の不足ゾーン、オレンジは目安を超えても不足状態を保っている状態です。総消費量を超えて摂取するとバー全体が赤くなります。\n\u2022 収支差カード: 1日を通して現在の収支を「-X kcal 不足」「維持」「+X kcal 超過」と表示します。体重維持（目標 = 0）では緑やオレンジのゾーンはなく、青が総消費量まで伸びて超過時に赤くなります。</string>
+    <string name="help_topic5_body">OMADometer は次の2つのシンプルな計算式で1日のエネルギー収支を動的に算出します:\n\n\u2022 1日の摂取目安 = 基礎消費 + 記録した運動 - 1日の減量幅目標\n\u2022 実際の収支差 = 基礎消費 + 記録した運動 - 摂取カロリー\n\n\u2022 運動を記録: ホーム、今日、またはカレンダーの任意の日付で「運動を記録」をタップしてワークアウトを追加します。記録するたびに1日の総消費量が増え、摂取目安が自動で広がります。\n\u2022 カラーバーの見方: バー全体の幅が総消費量（基礎消費 + 運動）を表します。青は摂取カロリー、グレーは目安までの残り、緑は目標の不足ゾーン、オレンジは目安を超えても不足状態を保っている状態です。総消費量を超えて摂取するとバー全体が赤くなります。\n\u2022 収支差カード: 1日を通して現在の収支を「-X kcal 不足」「維持」「+X kcal 超過」と表示します。体重維持（目標 = 0）では緑やオレンジのゾーンはなく、青が総消費量まで伸びて超過時に赤くなります。</string>
 
     <string name="help_topic6_title">6. 体重測定、プロフィール &amp; 減量トラッカー</string>
     <string name="help_topic6_summary">週・月・年の体重推移、進捗データ、目標体重までの残りを追跡。</string>
@@ -887,7 +887,7 @@
     <string name="backup_restore_btn">バックアップから復元</string>
     <string name="backup_manual_success">バックアップを保存しました: %s</string>
     <string name="backup_restore_confirm_title">バックアップから復元しますか？</string>
-    <string name="backup_restore_confirm_body">復元すると、現在の食事、写真、活動、体重記録、保存済み食品、1日のまとめ、設定が選択したバックアップで置き換えられます（API キーと OMADometer AI のログイン情報は保持されます）。完了後、アプリは自動的に再起動します。</string>
+    <string name="backup_restore_confirm_body">復元すると、現在の食事、写真、活動、体重記録、保存済み食品、1日のまとめ、設定が選択したバックアップで置き換えられます（API キーと OMADometer AI のログイン情報は保持されます）。</string>
     <string name="backup_restore_action">復元</string>
     <string name="backup_restore_success_title">復元が完了しました</string>
     <string name="backup_restore_success_body">バックアップからデータと設定が復元されました。</string>

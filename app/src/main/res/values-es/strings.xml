@@ -159,7 +159,7 @@
     <string name="sheet_choose_gallery_desc">Elige una foto de comida existente para escanear</string>
     <string name="sheet_log_without_photo">Registrar sin foto</string>
     <string name="sheet_log_without_photo_desc">Ingresa alimentos o elige guardados para consulta por lotes</string>
-    <string name="sheet_log_activity">Registrar actividad (calorías quemadas)</string>
+    <string name="sheet_log_activity">Registrar actividad</string>
     <string name="sheet_log_activity_desc">Registra manualmente ejercicio o calorías activas quemadas</string>
     <string name="error_future_time_select">No se puede seleccionar una hora futura.</string>
 
@@ -182,7 +182,7 @@
     <string name="home_log_section_title">Registrar comida o actividad</string>
     <string name="action_camera">Cámara</string>
     <string name="action_gallery">Galería</string>
-    <string name="home_log_without_photo_btn">Registrar sin foto (ingresar alimentos)</string>
+    <string name="home_log_without_photo_btn">Registrar sin foto</string>
     <string name="home_todays_entries">Registros de hoy</string>
     <string name="home_entries_logged_count">%d registrados</string>
     <string name="home_no_entries_today">Aún no hay comidas ni actividades registradas hoy. Toma una foto, ingresa alimentos o registra calorías quemadas arriba.</string>
@@ -802,7 +802,7 @@
 
     <string name="help_topic5_title">5. Balance energético dinámico y actividades</string>
     <string name="help_topic5_summary">Entiende tu barra de calorías por colores, gasto base, actividad y déficit real.</string>
-    <string name="help_topic5_body">OMADometer calcula tu balance energético diario de forma dinámica con dos fórmulas simples:\n\n\u2022 Presupuesto calórico diario = Gasto base + Actividades registradas - Meta diaria de déficit\n\u2022 Déficit diario real = Gasto base + Actividades registradas - Calorías consumidas\n\n\u2022 Registrar actividades: Toca Registrar actividad (calorías quemadas) en Inicio, Hoy o cualquier día del Calendario para añadir entrenamientos. Cada actividad registrada aumenta tu Gasto diario total y te da más margen en tu presupuesto calórico automáticamente.\n\u2022 Leer la barra de colores: El ancho completo equivale a tu Gasto diario total (Gasto base + Actividad). Azul representa las calorías consumidas, Gris las calorías restantes dentro de tu presupuesto, Verde tu zona objetivo de déficit y Naranja aparece cuando comes por encima de tu presupuesto pero sigues en déficit. Si comes por encima de tu Gasto diario total, toda la barra se vuelve Roja.\n\u2022 Tarjeta de déficit: Muestra tu déficit real en vivo durante el día como Perdiste X kcal (déficit), Mantenido (equilibrio) o Ganaste X kcal (superávit). En mantenimiento de peso (Meta de déficit = 0), no hay zona verde ni naranja: el Azul se llena hacia el Gasto diario total y se vuelve Rojo si lo superas.</string>
+    <string name="help_topic5_body">OMADometer calcula tu balance energético diario de forma dinámica con dos fórmulas simples:\n\n\u2022 Presupuesto calórico diario = Gasto base + Actividades registradas - Meta diaria de déficit\n\u2022 Déficit diario real = Gasto base + Actividades registradas - Calorías consumidas\n\n\u2022 Registrar actividades: Toca Registrar actividad en Inicio, Hoy o cualquier día del Calendario para añadir entrenamientos. Cada actividad registrada aumenta tu Gasto diario total y te da más margen en tu presupuesto calórico automáticamente.\n\u2022 Leer la barra de colores: El ancho completo equivale a tu Gasto diario total (Gasto base + Actividad). Azul representa las calorías consumidas, Gris las calorías restantes dentro de tu presupuesto, Verde tu zona objetivo de déficit y Naranja aparece cuando comes por encima de tu presupuesto pero sigues en déficit. Si comes por encima de tu Gasto diario total, toda la barra se vuelve Roja.\n\u2022 Tarjeta de déficit: Muestra tu déficit real en vivo durante el día como Perdiste X kcal (déficit), Mantenido (equilibrio) o Ganaste X kcal (superávit). En mantenimiento de peso (Meta de déficit = 0), no hay zona verde ni naranja: el Azul se llena hacia el Gasto diario total y se vuelve Rojo si lo superas.</string>
 
     <string name="help_topic6_title">6. Pesajes, perfil y seguimiento de pérdida de peso</string>
     <string name="help_topic6_summary">Sigue tendencias de peso por semana, mes y año, estadísticas de progreso y el peso restante hasta tu meta.</string>
@@ -896,7 +896,7 @@
     <string name="backup_restore_btn">Restaurar desde copia</string>
     <string name="backup_manual_success">Copia guardada: %s</string>
     <string name="backup_restore_confirm_title">¿Restaurar desde copia?</string>
-    <string name="backup_restore_confirm_body">Restaurar reemplazará tus comidas, fotos, actividades, pesajes, Alimentos guardados, Resúmenes diarios y ajustes actuales con la copia seleccionada (se conservarán tus claves API y tu inicio de sesión de OMADometer AI). La app se reiniciará automáticamente después.</string>
+    <string name="backup_restore_confirm_body">Restaurar reemplazará tus comidas, fotos, actividades, pesajes, Alimentos guardados, Resúmenes diarios y ajustes actuales con la copia seleccionada (se conservarán tus claves API y tu inicio de sesión de OMADometer AI).</string>
     <string name="backup_restore_action">Restaurar</string>
     <string name="backup_restore_success_title">Restauración completada</string>
     <string name="backup_restore_success_body">Tus datos y ajustes se han restaurado desde la copia de seguridad.</string>

@@ -158,7 +158,7 @@
     <string name="sheet_choose_gallery_desc">选择已有餐食照片进行识别</string>
     <string name="sheet_log_without_photo">无图记录</string>
     <string name="sheet_log_without_photo_desc">输入食物或选择已保存食物进行批量查询</string>
-    <string name="sheet_log_activity">记录活动（消耗热量）</string>
+    <string name="sheet_log_activity">记录活动</string>
     <string name="sheet_log_activity_desc">手动记录运动或日常活动消耗的热量</string>
     <string name="error_future_time_select">无法选择未来的时间。</string>
 
@@ -181,7 +181,7 @@
     <string name="home_log_section_title">记录餐食或活动</string>
     <string name="action_camera">拍照</string>
     <string name="action_gallery">相册</string>
-    <string name="home_log_without_photo_btn">无图记录（输入食物）</string>
+    <string name="home_log_without_photo_btn">无图记录</string>
     <string name="home_todays_entries">今日记录</string>
     <string name="home_entries_logged_count">已记录 %d 项</string>
     <string name="home_no_entries_today">今天尚未记录餐食或活动。您可以在上方拍照、输入食物或记录消耗热量。</string>
@@ -794,7 +794,7 @@
 
     <string name="help_topic5_title">5. 动态能量平衡与活动</string>
     <string name="help_topic5_summary">了解彩色热量条、基础消耗、活动和实际热量缺口。</string>
-    <string name="help_topic5_body">OMADometer 通过两个简单的公式动态计算您的每日能量平衡：\n\n\u2022 每日热量预算 = 基础消耗 + 已记录活动 - 每日缺口目标\n\u2022 实际每日缺口 = 基础消耗 + 已记录活动 - 摄入热量\n\n\u2022 记录活动：在首页、今日或日历任意日期点击记录活动（消耗热量）即可添加运动。每记录一次活动，每日总消耗都会增加，热量预算也会自动放宽。\n\u2022 看懂彩色热量条：总宽度等于每日总消耗（基础 + 活动）。蓝色代表摄入热量，灰色代表剩余预算，绿色代表目标缺口区，橙色表示超出预算但仍处于缺口。若摄入超过每日总消耗，整个进度条会变为红色。\n\u2022 缺口卡片：全天实时显示当前实际缺口，如缺口 X 千卡、已维持（收支平衡）或盈余 X 千卡。在体重维持（缺口目标 = 0）下没有绿色或橙色区：蓝色向总消耗填充，超出后变为红色。</string>
+    <string name="help_topic5_body">OMADometer 通过两个简单的公式动态计算您的每日能量平衡：\n\n\u2022 每日热量预算 = 基础消耗 + 已记录活动 - 每日缺口目标\n\u2022 实际每日缺口 = 基础消耗 + 已记录活动 - 摄入热量\n\n\u2022 记录活动：在首页、今日或日历任意日期点击记录活动即可添加运动。每记录一次活动，每日总消耗都会增加，热量预算也会自动放宽。\n\u2022 看懂彩色热量条：总宽度等于每日总消耗（基础 + 活动）。蓝色代表摄入热量，灰色代表剩余预算，绿色代表目标缺口区，橙色表示超出预算但仍处于缺口。若摄入超过每日总消耗，整个进度条会变为红色。\n\u2022 缺口卡片：全天实时显示当前实际缺口，如缺口 X 千卡、已维持（收支平衡）或盈余 X 千卡。在体重维持（缺口目标 = 0）下没有绿色或橙色区：蓝色向总消耗填充，超出后变为红色。</string>
 
     <string name="help_topic6_title">6. 称重、档案与减重追踪</string>
     <string name="help_topic6_summary">追踪周、月、年体重趋势、进度统计及距离目标的剩余重量。</string>
@@ -887,7 +887,7 @@
     <string name="backup_restore_btn">从备份恢复</string>
     <string name="backup_manual_success">备份已保存：%s</string>
     <string name="backup_restore_confirm_title">确定从备份恢复？</string>
-    <string name="backup_restore_confirm_body">恢复操作将使用所选备份替换您当前的餐食、照片、活动、称重记录、已保存食物、每日总结和设置（您的 API 密钥和 OMADometer AI 登录状态将保留）。完成后应用将自动重启。</string>
+    <string name="backup_restore_confirm_body">恢复操作将使用所选备份替换您当前的餐食、照片、活动、称重记录、已保存食物、每日总结和设置（您的 API 密钥和 OMADometer AI 登录状态将保留）。</string>
     <string name="backup_restore_action">恢复</string>
     <string name="backup_restore_success_title">恢复成功</string>
     <string name="backup_restore_success_body">您的数据和设置已从备份恢复。</string>

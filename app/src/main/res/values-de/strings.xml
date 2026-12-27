@@ -159,7 +159,7 @@
     <string name="sheet_choose_gallery_desc">Vorhandenes Mahlzeitfoto zum Scannen wählen</string>
     <string name="sheet_log_without_photo">Ohne Foto erfassen</string>
     <string name="sheet_log_without_photo_desc">Lebensmittel eingeben oder gespeicherte für Sammel-Abfrage wählen</string>
-    <string name="sheet_log_activity">Aktivität erfassen (Verbrannte Kalorien)</string>
+    <string name="sheet_log_activity">Aktivität erfassen</string>
     <string name="sheet_log_activity_desc">Training oder aktiv verbrannte Kalorien manuell eintragen</string>
     <string name="error_future_time_select">Es kann keine zukünftige Uhrzeit gewählt werden.</string>
 
@@ -182,7 +182,7 @@
     <string name="home_log_section_title">Mahlzeit oder Aktivität erfassen</string>
     <string name="action_camera">Kamera</string>
     <string name="action_gallery">Galerie</string>
-    <string name="home_log_without_photo_btn">Ohne Foto erfassen (Lebensmittel eingeben)</string>
+    <string name="home_log_without_photo_btn">Ohne Foto erfassen</string>
     <string name="home_todays_entries">Heutige Einträge</string>
     <string name="home_entries_logged_count">%d erfasst</string>
     <string name="home_no_entries_today">Heute noch keine Mahlzeiten oder Aktivitäten erfasst. Mache ein Foto, gib Lebensmittel ein oder trage oben verbrannte Kalorien ein.</string>
@@ -802,7 +802,7 @@
 
     <string name="help_topic5_title">5. Dynamische Energiebilanz &amp; Aktivitäten</string>
     <string name="help_topic5_summary">Verstehe deinen farbcodierten Kalorienbalken, Grundverbrauch, Aktivität und dein tatsächliches Defizit.</string>
-    <string name="help_topic5_body">OMADometer berechnet deine tägliche Energiebilanz dynamisch mit zwei einfachen Formeln:\n\n\u2022 Tägliches Kalorienbudget = Grundverbrauch + Erfasste Aktivitäten - Tägliches Defizitziel\n\u2022 Tatsächliches Tagesdefizit = Grundverbrauch + Erfasste Aktivitäten - Aufgenommene Kalorien\n\n\u2022 Aktivitäten erfassen: Tippe auf Start, Heute oder einem beliebigen Kalendertag auf Aktivität erfassen (Verbrannte Kalorien), um Workouts hinzuzufügen. Jede erfasste Aktivität erhöht deinen Gesamtverbrauch und erweitert automatisch dein Kalorienbudget.\n\u2022 Farbbalken lesen: Die volle Breite entspricht deinem Gesamtverbrauch (Grundverbrauch + Aktivität). Blau sind aufgenommene Kalorien, Grau das verbleibende Budget, Grün deine Ziel-Defizitzone und Orange erscheint, wenn du über dein Budget isst, aber noch im Defizit bleibst. Isst du über deinen Gesamtverbrauch, färbt sich der gesamte Balken Rot.\n\u2022 Defizitkarte: Zeigt dein aktuelles Defizit den Tag über als X kcal Defizit, Gehalten (Ausgleich) oder X kcal Plus (Überschuss). Bei Gewichtserhaltung (Defizitziel = 0) gibt es keine grüne oder orange Zone: Blau füllt sich bis zum Gesamtverbrauch und wird bei Überschreitung Rot.</string>
+    <string name="help_topic5_body">OMADometer berechnet deine tägliche Energiebilanz dynamisch mit zwei einfachen Formeln:\n\n\u2022 Tägliches Kalorienbudget = Grundverbrauch + Erfasste Aktivitäten - Tägliches Defizitziel\n\u2022 Tatsächliches Tagesdefizit = Grundverbrauch + Erfasste Aktivitäten - Aufgenommene Kalorien\n\n\u2022 Aktivitäten erfassen: Tippe auf Start, Heute oder einem beliebigen Kalendertag auf Aktivität erfassen, um Workouts hinzuzufügen. Jede erfasste Aktivität erhöht deinen Gesamtverbrauch und erweitert automatisch dein Kalorienbudget.\n\u2022 Farbbalken lesen: Die volle Breite entspricht deinem Gesamtverbrauch (Grundverbrauch + Aktivität). Blau sind aufgenommene Kalorien, Grau das verbleibende Budget, Grün deine Ziel-Defizitzone und Orange erscheint, wenn du über dein Budget isst, aber noch im Defizit bleibst. Isst du über deinen Gesamtverbrauch, färbt sich der gesamte Balken Rot.\n\u2022 Defizitkarte: Zeigt dein aktuelles Defizit den Tag über als X kcal Defizit, Gehalten (Ausgleich) oder X kcal Plus (Überschuss). Bei Gewichtserhaltung (Defizitziel = 0) gibt es keine grüne oder orange Zone: Blau füllt sich bis zum Gesamtverbrauch und wird bei Überschreitung Rot.</string>
 
     <string name="help_topic6_title">6. Wiegen, Profil &amp; Gewichtsverlauf</string>
     <string name="help_topic6_summary">Verfolge Wochen-, Monats- und Jahrestrends, Fortschrittswerte und das verbleibende Zielgewicht.</string>
@@ -895,7 +895,7 @@
     <string name="backup_restore_btn">Aus Sicherung wiederherstellen</string>
     <string name="backup_manual_success">Sicherung gespeichert: %s</string>
     <string name="backup_restore_confirm_title">Aus Sicherung wiederherstellen?</string>
-    <string name="backup_restore_confirm_body">Durch die Wiederherstellung werden deine aktuellen Mahlzeiten, Fotos, Aktivitäten, Wiegeeinträge, Gespeicherte Lebensmittel, Tageszusammenfassungen und Einstellungen durch die ausgewählte Sicherung ersetzt (deine API-Schlüssel und dein OMADometer AI-Login bleiben erhalten). Die App wird danach automatisch neu gestartet.</string>
+    <string name="backup_restore_confirm_body">Durch die Wiederherstellung werden deine aktuellen Mahlzeiten, Fotos, Aktivitäten, Wiegeeinträge, Gespeicherte Lebensmittel, Tageszusammenfassungen und Einstellungen durch die ausgewählte Sicherung ersetzt (deine API-Schlüssel und dein OMADometer AI-Login bleiben erhalten).</string>
     <string name="backup_restore_action">Wiederherstellen</string>
     <string name="backup_restore_success_title">Wiederherstellung erfolgreich</string>
     <string name="backup_restore_success_body">Deine Daten und Einstellungen wurden aus der Sicherung wiederhergestellt.</string>
