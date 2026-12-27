@@ -383,15 +383,14 @@ fun MealEditorScreen(
                                 isImperial = state.isImperial
                             )
                             Surface(
+                                onClick = {
+                                    showSavedFoodsSheet = false
+                                    viewModel.onAddFoodInputChanged(food.displayName)
+                                    viewModel.submitAddFood()
+                                },
                                 shape = RoundedCornerShape(10.dp),
                                 tonalElevation = 1.dp,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        showSavedFoodsSheet = false
-                                        viewModel.onAddFoodInputChanged(food.displayName)
-                                        viewModel.submitAddFood()
-                                    }
+                                modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
                                     modifier = Modifier

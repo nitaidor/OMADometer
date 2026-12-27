@@ -756,7 +756,7 @@ private fun ScheduleSnapshotBanner(
                         isSystem24Hour,
                         context
                     )
-                    "$start \u2013 $end"
+                    "\u2066$start \u2013 $end\u2069"
                 }
                 stringResource(R.string.timeline_eating_windows_at, formattedRanges)
             }

@@ -574,11 +574,10 @@ fun BackupSettingsScreen(
                         }
 
                         Surface(
+                            onClick = { showTimePicker = true },
                             shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { showTimePicker = true }
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
                                 modifier = Modifier

@@ -415,11 +415,10 @@ fun AppearanceSettingsScreen(
             // 1. Language (Standalone Card)
             item {
                 Surface(
+                    onClick = { showLanguageDialog = true },
                     shape = RoundedCornerShape(20.dp),
                     tonalElevation = 2.dp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { showLanguageDialog = true }
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
                         modifier = Modifier
@@ -603,11 +602,10 @@ fun AppearanceSettingsScreen(
                     vis.showDailySummary
                 ).count { it }
                 Surface(
+                    onClick = { showDashboardVisibilityDialog = true },
                     shape = RoundedCornerShape(20.dp),
                     tonalElevation = 2.dp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { showDashboardVisibilityDialog = true }
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
                         modifier = Modifier
@@ -649,11 +647,10 @@ fun AppearanceSettingsScreen(
                     activeTabs.joinToString(" \u00B7 ")
                 }
                 Surface(
+                    onClick = { showNavigationBarDialog = true },
                     shape = RoundedCornerShape(20.dp),
                     tonalElevation = 2.dp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { showNavigationBarDialog = true }
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
                         modifier = Modifier

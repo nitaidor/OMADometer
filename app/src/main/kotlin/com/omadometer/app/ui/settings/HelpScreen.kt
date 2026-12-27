@@ -235,11 +235,10 @@ fun HelpScreen(
             itemsIndexed(helpTopics) { index, topic ->
                 val isExpanded = expandedStates[index] == true
                 Surface(
+                    onClick = { expandedStates[index] = !isExpanded },
                     shape = RoundedCornerShape(18.dp),
                     tonalElevation = 2.dp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { expandedStates[index] = !isExpanded }
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),

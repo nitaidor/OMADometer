@@ -596,13 +596,15 @@
     <string name="settings_window_end_after_start">종료 시간은 같은 날 시작 시간보다 늦어야 합니다.</string>
     <string name="settings_window_overlap_error">식사 가능 시간은 겹치거나 맞닿을 수 없습니다.</string>
     <string name="settings_window_no_free_slot">하루 중 추가 식사 시간을 넣을 수 있는 빈 시간이 없습니다.</string>
+    <string name="settings_window_start_leads_unavailable">다른 식사 가능 시간이 이 시간 직전에 끝나기 때문에 일부 옵션은 사용할 수 없습니다.</string>
+    <string name="settings_window_close_leads_unavailable">이 식사 가능 시간이 해당 기간보다 짧기 때문에 일부 옵션은 사용할 수 없습니다.</string>
     <string name="settings_notify_before_window_start">식사 시작 전 알림</string>
     <string name="settings_notify_before_window_close">식사 종료 전 알림</string>
     <string name="settings_omad_meal_picker">OMAD 식사 시간</string>
     <string name="settings_window_start_picker">식사 가능 시간 시작</string>
     <string name="settings_window_close_picker">식사 가능 시간 종료</string>
     <string name="settings_weighin_picker">매일 체중 측정 알림</string>
-    <string name="settings_lead_minutes_chip">%d분 전</string>
+    <string name="settings_lead_minutes_chip">%d분</string>
     <string name="settings_unset">미설정</string>
     <string name="settings_exact_alarm_notice">정확한 알람 권한이 꺼져 있습니다 (알림 시간이 몇 분 정도 차이 날 수 있습니다).</string>
     <plurals name="saved_foods_ratio_count">

@@ -611,13 +611,15 @@
     <string name="settings_window_end_after_start">Время закрытия должно быть позже времени открытия в тот же день.</string>
     <string name="settings_window_overlap_error">Окна питания не могут пересекаться или соприкасаться.</string>
     <string name="settings_window_no_free_slot">В этот день не осталось свободного времени для ещё одного окна.</string>
+    <string name="settings_window_start_leads_unavailable">Некоторые варианты недоступны, так как другое окно питания заканчивается слишком близко к этому.</string>
+    <string name="settings_window_close_leads_unavailable">Некоторые варианты недоступны, так как это окно питания короче указанных интервалов.</string>
     <string name="settings_notify_before_window_start">Напомнить до открытия окна</string>
     <string name="settings_notify_before_window_close">Напомнить до закрытия окна</string>
     <string name="settings_omad_meal_picker">Время приёма пищи OMAD</string>
     <string name="settings_window_start_picker">Открытие окна питания</string>
     <string name="settings_window_close_picker">Закрытие окна питания</string>
     <string name="settings_weighin_picker">Ежедневное напоминание о взвешивании</string>
-    <string name="settings_lead_minutes_chip">за %d мин</string>
+    <string name="settings_lead_minutes_chip">%d мин</string>
     <string name="settings_unset">Не задано</string>
     <string name="settings_exact_alarm_notice">Разрешение на точные будильники выключено (уведомления могут приходить с задержкой в несколько минут).</string>
     <plurals name="saved_foods_ratio_count">

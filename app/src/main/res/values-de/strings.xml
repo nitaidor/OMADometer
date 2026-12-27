@@ -601,13 +601,15 @@
     <string name="settings_window_end_after_start">Die Schließzeit muss am selben Tag später als die Öffnungszeit liegen.</string>
     <string name="settings_window_overlap_error">Essensfenster dürfen sich nicht überschneiden oder berühren.</string>
     <string name="settings_window_no_free_slot">Für ein weiteres Fenster ist an diesem Tag kein freies Zeitfenster mehr verfügbar.</string>
+    <string name="settings_window_start_leads_unavailable">Einige Optionen sind nicht verfügbar, weil ein anderes Essensfenster zu kurz davor endet.</string>
+    <string name="settings_window_close_leads_unavailable">Einige Optionen sind nicht verfügbar, weil dieses Essensfenster kürzer als diese Zeiträume ist.</string>
     <string name="settings_notify_before_window_start">Vor Fensteröffnung erinnern</string>
     <string name="settings_notify_before_window_close">Vor Fensterschließung erinnern</string>
     <string name="settings_omad_meal_picker">OMAD-Mahlzeit-Uhrzeit</string>
     <string name="settings_window_start_picker">Essensfenster öffnet</string>
     <string name="settings_window_close_picker">Essensfenster schließt</string>
     <string name="settings_weighin_picker">Tägliche Wiege-Erinnerung</string>
-    <string name="settings_lead_minutes_chip">%d Min. vorher</string>
+    <string name="settings_lead_minutes_chip">%dm</string>
     <string name="settings_unset">Nicht gesetzt</string>
     <string name="settings_exact_alarm_notice">Berechtigung für exakte Alarme ist deaktiviert (Erinnerungen können um einige Minuten abweichen).</string>
     <plurals name="saved_foods_ratio_count">

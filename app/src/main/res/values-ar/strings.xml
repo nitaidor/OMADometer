@@ -618,13 +618,15 @@
     <string name="settings_window_end_after_start">يجب أن يكون وقت الإغلاق بعد وقت الفتح في اليوم نفسه.</string>
     <string name="settings_window_overlap_error">لا يمكن أن تتداخل نوافذ الأكل أو تتلامس.</string>
     <string name="settings_window_no_free_slot">لا توجد فترة زمنية متاحة في اليوم لنافذة أخرى.</string>
+    <string name="settings_window_start_leads_unavailable">بعض الخيارات غير متاحة لأن نافذة أكل أخرى تنتهي قبل هذه النافذة بوقت قصير جدًا.</string>
+    <string name="settings_window_close_leads_unavailable">بعض الخيارات غير متاحة لأن نافذة الأكل هذه أقصر من تلك المدد.</string>
     <string name="settings_notify_before_window_start">إشعار قبل فتح النافذة</string>
     <string name="settings_notify_before_window_close">إشعار قبل إغلاق النافذة</string>
     <string name="settings_omad_meal_picker">وقت وجبة OMAD</string>
     <string name="settings_window_start_picker">بداية نافذة الأكل</string>
     <string name="settings_window_close_picker">إغلاق نافذة الأكل</string>
     <string name="settings_weighin_picker">تذكير الوزن اليومي</string>
-    <string name="settings_lead_minutes_chip">قبل %d د</string>
+    <string name="settings_lead_minutes_chip">%d د</string>
     <string name="settings_unset">غير معين</string>
     <string name="settings_exact_alarm_notice">إذن المنبهات الدقيقة متوقف (قد تختلف التنبيهات ببضع دقائق).</string>
     <plurals name="saved_foods_ratio_count">

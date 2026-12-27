@@ -603,13 +603,15 @@
     <string name="settings_window_end_after_start">שעת הסגירה חייבת להיות מאוחרת משעת הפתיחה באותו יום.</string>
     <string name="settings_window_overlap_error">חלונות אכילה אינם יכולים לחפוף או לגעת זה בזה.</string>
     <string name="settings_window_no_free_slot">לא נותר פרק זמן פנוי ביום עבור חלון נוסף.</string>
+    <string name="settings_window_start_leads_unavailable">חלק מהאפשרויות אינן זמינות מכיוון שחלון אכילה אחר מסתיים קרוב מדי לפני חלון זה.</string>
+    <string name="settings_window_close_leads_unavailable">חלק מהאפשרויות אינן זמינות מכיוון שחלון האכילה הזה קצר יותר ממשכי הזמן הללו.</string>
     <string name="settings_notify_before_window_start">התראה לפני פתיחת החלון</string>
     <string name="settings_notify_before_window_close">התראה לפני סגירת החלון</string>
     <string name="settings_omad_meal_picker">שעת ארוחת OMAD</string>
     <string name="settings_window_start_picker">פתיחת חלון האכילה</string>
     <string name="settings_window_close_picker">סגירת חלון האכילה</string>
     <string name="settings_weighin_picker">תזכורת שקילה יומית</string>
-    <string name="settings_lead_minutes_chip">%d ד׳ לפני</string>
+    <string name="settings_lead_minutes_chip">%d דק\'</string>
     <string name="settings_unset">לא הוגדר</string>
     <string name="settings_exact_alarm_notice">הרשאת התראות מדויקות כבויה (התראות עשויות לסטות במספר דקות).</string>
     <plurals name="saved_foods_ratio_count">

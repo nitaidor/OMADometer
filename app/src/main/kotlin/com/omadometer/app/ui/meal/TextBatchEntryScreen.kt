@@ -184,18 +184,17 @@ fun TextBatchEntryScreen(
                                 isImperial = isImperial
                             )
                             Surface(
+                                onClick = {
+                                    if (isSelected) {
+                                        selectedSaved.removeAll { it.normalizedName == food.normalizedName }
+                                    } else {
+                                        selectedSaved.add(food)
+                                    }
+                                },
                                 shape = RoundedCornerShape(10.dp),
                                 tonalElevation = if (isSelected) 3.dp else 1.dp,
                                 color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surface,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        if (isSelected) {
-                                            selectedSaved.removeAll { it.normalizedName == food.normalizedName }
-                                        } else {
-                                            selectedSaved.add(food)
-                                        }
-                                    }
+                                modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
                                     modifier = Modifier

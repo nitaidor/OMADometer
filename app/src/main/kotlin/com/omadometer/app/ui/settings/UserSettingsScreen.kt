@@ -1353,15 +1353,14 @@ fun UserSettingsScreen(
                             ActivityLevel.entries.forEach { level ->
                                 val isSelected = selectedActivityLevel == level
                                 Surface(
+                                    onClick = { selectedActivityLevel = level },
                                     shape = RoundedCornerShape(12.dp),
                                     color = if (isSelected) {
                                         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
                                     } else {
                                         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
                                     },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable { selectedActivityLevel = level }
+                                    modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Row(
                                         modifier = Modifier

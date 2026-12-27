@@ -596,13 +596,15 @@
     <string name="settings_window_end_after_start">关闭时间必须晚于同一天的开启时间。</string>
     <string name="settings_window_overlap_error">进食窗口不能重叠或相邻。</string>
     <string name="settings_window_no_free_slot">当天已没有可供添加其他窗口的空闲时间段。</string>
+    <string name="settings_window_start_leads_unavailable">由于另一个进食窗口在此之前结束得太近，部分选项不可用。</string>
+    <string name="settings_window_close_leads_unavailable">由于此进食窗口的时长短于这些时间，部分选项不可用。</string>
     <string name="settings_notify_before_window_start">窗口开启前提醒</string>
     <string name="settings_notify_before_window_close">窗口关闭前提醒</string>
     <string name="settings_omad_meal_picker">OMAD 用餐时间</string>
     <string name="settings_window_start_picker">进食窗口开启</string>
     <string name="settings_window_close_picker">进食窗口关闭</string>
     <string name="settings_weighin_picker">每日称重提醒</string>
-    <string name="settings_lead_minutes_chip">提前 %d 分钟</string>
+    <string name="settings_lead_minutes_chip">%d分钟</string>
     <string name="settings_unset">未设置</string>
     <string name="settings_exact_alarm_notice">精确闹钟权限已关闭（提醒时间可能会有几分钟偏差）。</string>
     <plurals name="saved_foods_ratio_count">

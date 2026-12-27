@@ -18,12 +18,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -51,7 +49,6 @@ fun AutoFitSingleLineText(
     minScale: Float = 0.55f
 ) {
     var scale by remember(text, style) { mutableFloatStateOf(1f) }
-    var readyToDraw by remember(text, style) { mutableStateOf(false) }
     Text(
         text = text,
         style = style.copy(
@@ -63,14 +60,10 @@ fun AutoFitSingleLineText(
         maxLines = 1,
         softWrap = false,
         overflow = TextOverflow.Ellipsis,
-        modifier = modifier.drawWithContent {
-            if (readyToDraw) drawContent()
-        },
+        modifier = modifier,
         onTextLayout = { result ->
             if ((result.didOverflowWidth || result.hasVisualOverflow) && scale > minScale) {
                 scale = (scale * 0.9f).coerceAtLeast(minScale)
-            } else {
-                readyToDraw = true
             }
         }
     )

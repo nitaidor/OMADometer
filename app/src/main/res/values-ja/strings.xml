@@ -596,13 +596,15 @@
     <string name="settings_window_end_after_start">終了時刻は同じ日の開始時刻より後である必要があります。</string>
     <string name="settings_window_overlap_error">食事時間枠は重複したり隣接したりできません。</string>
     <string name="settings_window_no_free_slot">別の時間枠を追加できる空き時間がこの日にありません。</string>
+    <string name="settings_window_start_leads_unavailable">別の食事時間枠がこの直前に終了するため、一部のオプションは利用できません。</string>
+    <string name="settings_window_close_leads_unavailable">この食事時間枠がそれらの時間より短いため、一部のオプションは利用できません。</string>
     <string name="settings_notify_before_window_start">開始前に通知</string>
     <string name="settings_notify_before_window_close">終了前に通知</string>
     <string name="settings_omad_meal_picker">OMAD 食事時刻</string>
     <string name="settings_window_start_picker">食事時間枠の開始</string>
     <string name="settings_window_close_picker">食事時間枠の終了</string>
     <string name="settings_weighin_picker">毎日の体重測定リマインダー</string>
-    <string name="settings_lead_minutes_chip">%d分前</string>
+    <string name="settings_lead_minutes_chip">%d分</string>
     <string name="settings_unset">未設定</string>
     <string name="settings_exact_alarm_notice">正確なアラームの権限がオフです（通知が数分前後する場合があります）。</string>
     <plurals name="saved_foods_ratio_count">

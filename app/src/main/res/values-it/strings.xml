@@ -601,13 +601,15 @@
     <string name="settings_window_end_after_start">L\'orario di chiusura deve essere successivo all\'orario di apertura nello stesso giorno.</string>
     <string name="settings_window_overlap_error">Le finestre alimentari non possono sovrapporsi né toccarsi.</string>
     <string name="settings_window_no_free_slot">Non ci sono altri spazi liberi nella giornata per un\'altra finestra.</string>
+    <string name="settings_window_start_leads_unavailable">Alcune opzioni non sono disponibili perché un\'altra finestra alimentare termina troppo vicino prima di questa.</string>
+    <string name="settings_window_close_leads_unavailable">Alcune opzioni non sono disponibili perché questa finestra alimentare è più breve di quelle durate.</string>
     <string name="settings_notify_before_window_start">Avvisa prima che la finestra apra</string>
     <string name="settings_notify_before_window_close">Avvisa prima che la finestra chiuda</string>
     <string name="settings_omad_meal_picker">Ora pasto OMAD</string>
     <string name="settings_window_start_picker">Apertura finestra alimentare</string>
     <string name="settings_window_close_picker">Chiusura finestra alimentare</string>
     <string name="settings_weighin_picker">Promemoria pesata giornaliera</string>
-    <string name="settings_lead_minutes_chip">%dm prima</string>
+    <string name="settings_lead_minutes_chip">%dm</string>
     <string name="settings_unset">Non impostato</string>
     <string name="settings_exact_alarm_notice">L\'autorizzazione per gli allarmi esatti è disattivata (gli avvisi possono variare di qualche minuto).</string>
     <plurals name="saved_foods_ratio_count">

@@ -179,6 +179,7 @@ fun ByokApiKeysCard(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     keys.forEach { keyItem ->
                         Surface(
+                            onClick = { onSelectActive(keyItem.id) },
                             shape = RoundedCornerShape(12.dp),
                             tonalElevation = if (keyItem.isActive) 3.dp else 0.dp,
                             color = if (keyItem.isActive) {
@@ -186,9 +187,7 @@ fun ByokApiKeysCard(
                             } else {
                                 MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
                             },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onSelectActive(keyItem.id) }
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
                                 modifier = Modifier
@@ -397,6 +396,7 @@ fun ApiKeysDialog(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         keys.forEach { keyItem ->
                             Surface(
+                                onClick = { onSelectActive(keyItem.id) },
                                 shape = RoundedCornerShape(12.dp),
                                 tonalElevation = if (keyItem.isActive) 3.dp else 0.dp,
                                 color = if (keyItem.isActive) {
@@ -404,9 +404,7 @@ fun ApiKeysDialog(
                                 } else {
                                     MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
                                 },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { onSelectActive(keyItem.id) }
+                                modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(
                                     modifier = Modifier

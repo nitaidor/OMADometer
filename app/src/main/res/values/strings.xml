@@ -603,13 +603,15 @@
     <string name="settings_window_end_after_start">Closing time must be later than opening time on the same day.</string>
     <string name="settings_window_overlap_error">Eating windows cannot overlap or touch.</string>
     <string name="settings_window_no_free_slot">No free time slot is left in the day for another window.</string>
+    <string name="settings_window_start_leads_unavailable">Some options are unavailable because another eating window ends too close before this one.</string>
+    <string name="settings_window_close_leads_unavailable">Some options are unavailable because this eating window is shorter than those durations.</string>
     <string name="settings_notify_before_window_start">Notify before window starts</string>
     <string name="settings_notify_before_window_close">Notify before window closes</string>
     <string name="settings_omad_meal_picker">OMAD Meal Time</string>
     <string name="settings_window_start_picker">Eating Window Starts</string>
     <string name="settings_window_close_picker">Eating Window Closes</string>
     <string name="settings_weighin_picker">Daily Weigh-In Reminder</string>
-    <string name="settings_lead_minutes_chip">%dm before</string>
+    <string name="settings_lead_minutes_chip">%dm</string>
     <string name="settings_unset">Unset</string>
     <string name="settings_exact_alarm_notice">Exact alarms permission is off (alerts may vary by a few minutes).</string>
     <plurals name="saved_foods_ratio_count">

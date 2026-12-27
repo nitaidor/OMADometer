@@ -72,6 +72,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -222,14 +223,13 @@ fun SavedChartScreen(
                     fontWeight = FontWeight.Bold
                 )
                 Surface(
+                    onClick = {
+                        showAddChooserSheet = false
+                        showAddDialog = true
+                    },
                     shape = RoundedCornerShape(16.dp),
                     tonalElevation = 2.dp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            showAddChooserSheet = false
-                            showAddDialog = true
-                        }
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
                         modifier = Modifier
@@ -258,22 +258,21 @@ fun SavedChartScreen(
                     }
                 }
                 Surface(
+                    onClick = {
+                        showAddChooserSheet = false
+                        val hasCameraPerm = ContextCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.CAMERA
+                        ) == PackageManager.PERMISSION_GRANTED
+                        if (hasCameraPerm) {
+                            launchCameraCapture()
+                        } else {
+                            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                        }
+                    },
                     shape = RoundedCornerShape(16.dp),
                     tonalElevation = 2.dp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            showAddChooserSheet = false
-                            val hasCameraPerm = ContextCompat.checkSelfPermission(
-                                context,
-                                Manifest.permission.CAMERA
-                            ) == PackageManager.PERMISSION_GRANTED
-                            if (hasCameraPerm) {
-                                launchCameraCapture()
-                            } else {
-                                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                            }
-                        }
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
                         modifier = Modifier
@@ -302,16 +301,15 @@ fun SavedChartScreen(
                     }
                 }
                 Surface(
+                    onClick = {
+                        showAddChooserSheet = false
+                        galleryPickerLauncher.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    },
                     shape = RoundedCornerShape(16.dp),
                     tonalElevation = 2.dp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            showAddChooserSheet = false
-                            galleryPickerLauncher.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                            )
-                        }
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
                         modifier = Modifier
@@ -710,6 +708,7 @@ private fun SavedConversionRow(
         },
         modifier = Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
             .then(
                 if (isSelectionMode) {
                     Modifier.clickable(onClick = onToggleSelect)

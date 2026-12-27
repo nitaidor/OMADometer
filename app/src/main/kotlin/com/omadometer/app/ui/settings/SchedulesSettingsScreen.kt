@@ -11,7 +11,6 @@ import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,7 +29,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Schedule
@@ -55,7 +52,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -68,6 +64,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -84,7 +81,6 @@ import com.omadometer.app.R
 import com.omadometer.app.domain.model.EatingWindow
 import com.omadometer.app.domain.model.OmadMode
 import com.omadometer.app.domain.model.TimeFormatPreference
-import com.omadometer.app.ui.components.AutoFitSingleLineText
 import com.omadometer.app.ui.components.OmadTimePickerDialog
 import com.omadometer.app.util.DateTimeFormatters
 
@@ -263,7 +259,7 @@ fun SchedulesSettingsScreen(
                 )
                 windowEditorState = null
             },
-            onDelete = if (canDelete && editingIndex != null) {
+            onDelete = if (editingIndex != null && windows.size > 1) {
                 {
                     val rawNext = windows.filterIndexed { idx, _ -> idx != editingIndex }
                     val sanitized = EatingWindow.sanitizeReminders(rawNext)
@@ -429,76 +425,63 @@ fun SchedulesSettingsScreen(
                                 }
 
                                 Surface(
+                                    onClick = {
+                                        windowEditorState = WindowEditorState(
+                                            editingIndex = index,
+                                            initialWindow = window
+                                        )
+                                    },
                                     shape = RoundedCornerShape(14.dp),
                                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
                                     border = BorderStroke(
                                         1.dp,
                                         MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
                                     ),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable {
-                                            windowEditorState = WindowEditorState(
-                                                editingIndex = index,
-                                                initialWindow = window
-                                            )
-                                        }
+                                    modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Row(
+                                    Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(horizontal = 14.dp, vertical = 12.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.SpaceBetween
+                                        verticalArrangement = Arrangement.spacedBy(2.dp)
                                     ) {
-                                        Column(
-                                            modifier = Modifier.weight(1f),
-                                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Default.Schedule,
-                                                    contentDescription = null,
-                                                    modifier = Modifier.size(18.dp),
-                                                    tint = MaterialTheme.colorScheme.primary
-                                                )
-                                                Text(
-                                                    text = title,
-                                                    style = MaterialTheme.typography.titleSmall,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    color = MaterialTheme.colorScheme.onSurface,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis,
-                                                    modifier = Modifier.weight(1f)
-                                                )
-                                                Text(
-                                                    text = "$startLabel \u2013 $closeLabel",
-                                                    style = MaterialTheme.typography.titleSmall,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                    maxLines = 1,
-                                                    softWrap = false
-                                                )
-                                            }
-                                            if (reminderParts.isNotEmpty()) {
-                                                Text(
-                                                    text = reminderParts.joinToString(" \u00B7 "),
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    modifier = Modifier.padding(start = 26.dp)
-                                                )
-                                            }
+                                            Icon(
+                                                imageVector = Icons.Default.Schedule,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(18.dp),
+                                                tint = MaterialTheme.colorScheme.primary
+                                            )
+                                            Text(
+                                                text = title,
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            Text(
+                                                text = "\u2066$startLabel \u2013 $closeLabel\u2069",
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                maxLines = 1,
+                                                softWrap = false
+                                            )
                                         }
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Icon(
-                                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
+                                        if (reminderParts.isNotEmpty()) {
+                                            Text(
+                                                text = reminderParts.joinToString(" \u00B7 "),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.padding(start = 26.dp)
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -727,7 +710,6 @@ private fun EatingWindowEditorDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 460.dp)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -761,6 +743,12 @@ private fun EatingWindowEditorDialog(
                     checked = draftStartEnabled,
                     selectedLeads = draftStartLeads,
                     disabledLeads = disabledStartLeads,
+                    helperNote = if (draftStartEnabled && disabledStartLeads.isNotEmpty()) {
+                        stringResource(R.string.settings_window_start_leads_unavailable)
+                    } else {
+                        null
+                    },
+                    helperNoteColor = MaterialTheme.colorScheme.error,
                     onCheckedChange = { enable ->
                         if (enable) {
                             val validExisting = draftStartLeads.filterNot { it in disabledStartLeads }
@@ -786,6 +774,12 @@ private fun EatingWindowEditorDialog(
                     checked = draftCloseEnabled,
                     selectedLeads = draftCloseLeads,
                     disabledLeads = disabledCloseLeads,
+                    helperNote = if (draftCloseEnabled && disabledCloseLeads.isNotEmpty()) {
+                        stringResource(R.string.settings_window_close_leads_unavailable)
+                    } else {
+                        null
+                    },
+                    helperNoteColor = MaterialTheme.colorScheme.error,
                     onCheckedChange = { enable ->
                         if (enable) {
                             val validExisting = draftCloseLeads.filterNot { it in disabledCloseLeads }
@@ -814,11 +808,14 @@ private fun EatingWindowEditorDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 if (canDelete && onDelete != null) {
-                    TextButton(
+                    OutlinedButton(
                         onClick = onDelete,
-                        colors = ButtonDefaults.textButtonColors(
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.6f)),
+                        colors = ButtonDefaults.outlinedButtonColors(
                             contentColor = MaterialTheme.colorScheme.error
-                        )
+                        ),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Delete,
@@ -856,11 +853,10 @@ private fun ScheduleTimeRow(
     onClick: () -> Unit
 ) {
     Surface(
+        onClick = onClick,
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
+        modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
@@ -895,7 +891,8 @@ private fun ReminderToggleWithChips(
     onCheckedChange: (Boolean) -> Unit,
     onToggleLead: (Int) -> Unit,
     disabledLeads: Set<Int> = emptySet(),
-    helperNote: String? = null
+    helperNote: String? = null,
+    helperNoteColor: Color = MaterialTheme.colorScheme.onSurfaceVariant
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(
@@ -925,10 +922,12 @@ private fun ReminderToggleWithChips(
                                 onClick = { onToggleLead(lead) },
                                 modifier = Modifier.weight(1f),
                                 label = {
-                                    AutoFitSingleLineText(
+                                    Text(
                                         text = stringResource(R.string.settings_lead_minutes_chip, lead),
-                                        style = MaterialTheme.typography.labelMedium,
+                                        style = MaterialTheme.typography.labelLarge,
                                         color = LocalContentColor.current,
+                                        maxLines = 1,
+                                        softWrap = false,
                                         modifier = Modifier.fillMaxWidth(),
                                         textAlign = TextAlign.Center
                                     )
@@ -942,7 +941,7 @@ private fun ReminderToggleWithChips(
                 Text(
                     text = helperNote,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = helperNoteColor
                 )
             }
         }

@@ -322,11 +322,10 @@ fun WeightLossScreen(
                     val heightCm = state.settings.userProfile.heightCm
 
                     Surface(
+                        onClick = onOpenBmiOverview,
                         shape = RoundedCornerShape(20.dp),
                         tonalElevation = 2.dp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = onOpenBmiOverview)
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
@@ -584,11 +583,10 @@ fun WeightLossScreen(
                             context
                         )
                         Surface(
+                            onClick = { weighInBeingEdited = item },
                             shape = RoundedCornerShape(14.dp),
                             tonalElevation = 1.dp,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { weighInBeingEdited = item }
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
                                 modifier = Modifier
