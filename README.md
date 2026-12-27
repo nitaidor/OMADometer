@@ -80,6 +80,12 @@ The compiled APK will be generated at `app/build/outputs/apk/debug/app-debug.apk
     .\run-emulator.bat
     ```
 
+## Privacy & Legal
+
+* [Privacy Policy](https://nitaidor.github.io/OMADometer/privacy.html)
+* [Terms of Use & Disclaimers](https://nitaidor.github.io/OMADometer/terms.html)
+* Support: omadometer@gmail.com
+
 ## License
 Distributed under the MIT License. See `LICENSE` for more information.
 
