@@ -590,6 +590,8 @@
     <string name="settings_omad_window">Window</string>
     <string name="settings_omad_off_desc">Fasting timer and meal/window reminders are turned off.</string>
     <string name="settings_daily_omad_time">Daily OMAD Meal Time</string>
+    <string name="settings_omad_edit_title">Edit OMAD Meal Time</string>
+    <string name="settings_omad_reminders_short">Reminder: %s</string>
     <string name="settings_notify_before_meal">Notify before meal</string>
     <string name="settings_window_starts">Window Starts</string>
     <string name="settings_window_closes">Window Closes</string>
@@ -613,6 +615,7 @@
     <string name="settings_weighin_picker">Daily Weigh-In Reminder</string>
     <string name="settings_lead_minutes_chip">%dm</string>
     <string name="settings_unset">Unset</string>
+    <string name="settings_notifications_off_notice">Notifications are turned off (scheduled reminders won\'t appear).</string>
     <string name="settings_exact_alarm_notice">Exact alarms permission is off (alerts may vary by a few minutes).</string>
     <plurals name="saved_foods_ratio_count">
         <item quantity="one">%d food ratio cached for instant + Add</item>
@@ -937,6 +940,7 @@
     <string name="backup_freq_daily">Daily</string>
     <string name="backup_freq_weekly">Weekly</string>
     <string name="backup_need_folder_warning">Choose a destination folder above so automatic backups can run.</string>
+    <string name="backup_exact_alarm_notice">Exact alarms permission is off (automatic backups may run a few minutes late).</string>
     <string name="backup_day_of_week_label">Day of Week</string>
     <string name="backup_time_label">Backup Time</string>
     <string name="backup_time_picker_title">Select Backup Time</string>
@@ -949,7 +953,7 @@
     <string name="backup_manual_desc">Backups include all meals, photos, activities, weigh-ins, Saved Foods, Daily Summaries, past day snapshots, and settings, excluding encrypted API keys and your OMADometer AI access.</string>
     <string name="backup_now_btn">Back Up Now</string>
     <string name="backup_restore_section">Restore</string>
-    <string name="backup_restore_desc">Choose an OMADometer backup file (.omadometer) to restore your meals, photos, activities, weigh-ins, Saved Foods, Daily Summaries, and settings.</string>
+    <string name="backup_restore_desc">Choose an OMADometer backup file to restore your meals, photos, activities, weigh-ins, Saved Foods, Daily Summaries, and settings.</string>
     <string name="backup_restore_btn">Restore from Backup</string>
     <string name="backup_manual_success">Backup saved: %s</string>
     <string name="backup_restore_confirm_title">Restore from Backup?</string>

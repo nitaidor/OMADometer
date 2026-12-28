@@ -583,6 +583,8 @@
     <string name="settings_omad_window">식사 시간</string>
     <string name="settings_omad_off_desc">단식 타이머와 식사/식사 가능 시간 알림이 꺼져 있습니다.</string>
     <string name="settings_daily_omad_time">매일 OMAD 식사 시간</string>
+    <string name="settings_omad_edit_title">OMAD 식사 시간 편집</string>
+    <string name="settings_omad_reminders_short">알림: %s</string>
     <string name="settings_notify_before_meal">식사 전 알림</string>
     <string name="settings_window_starts">식사 시작 시간</string>
     <string name="settings_window_closes">식사 종료 시간</string>
@@ -606,6 +608,7 @@
     <string name="settings_weighin_picker">매일 체중 측정 알림</string>
     <string name="settings_lead_minutes_chip">%d분</string>
     <string name="settings_unset">미설정</string>
+    <string name="settings_notifications_off_notice">알림이 꺼져 있습니다 (예정된 알림이 표시되지 않습니다).</string>
     <string name="settings_exact_alarm_notice">정확한 알람 권한이 꺼져 있습니다 (알림 시간이 몇 분 정도 차이 날 수 있습니다).</string>
     <plurals name="saved_foods_ratio_count">
         <item quantity="other">즉시 + 추가용 음식 비율 %d개 캐시됨</item>
@@ -926,6 +929,7 @@
     <string name="backup_freq_daily">매일</string>
     <string name="backup_freq_weekly">매주</string>
     <string name="backup_need_folder_warning">자동 백업을 실행하려면 위에서 대상 폴더를 선택하세요.</string>
+    <string name="backup_exact_alarm_notice">정확한 알람 권한이 꺼져 있습니다 (자동 백업이 몇 분 늦게 실행될 수 있습니다).</string>
     <string name="backup_day_of_week_label">요일</string>
     <string name="backup_time_label">백업 시간</string>
     <string name="backup_time_picker_title">백업 시간 선택</string>
@@ -938,7 +942,7 @@
     <string name="backup_manual_desc">백업에는 모든 식사, 사진, 활동, 체중 기록, 저장된 음식, 일일 요약, 과거 날짜 스냅샷 및 설정이 포함되며, 암호화된 API 키와 OMADometer AI 액세스는 제외됩니다.</string>
     <string name="backup_now_btn">지금 백업</string>
     <string name="backup_restore_section">복원</string>
-    <string name="backup_restore_desc">OMADometer 백업 파일(.omadometer)을 선택해 식사, 사진, 활동, 체중 기록, 저장된 음식, 일일 요약 및 설정을 복원하세요.</string>
+    <string name="backup_restore_desc">OMADometer 백업 파일을 선택해 식사, 사진, 활동, 체중 기록, 저장된 음식, 일일 요약 및 설정을 복원하세요.</string>
     <string name="backup_restore_btn">백업에서 복원</string>
     <string name="backup_manual_success">백업 저장됨: %s</string>
     <string name="backup_restore_confirm_title">백업에서 복원할까요?</string>

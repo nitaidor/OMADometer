@@ -71,6 +71,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -87,7 +88,6 @@ import com.omadometer.app.util.DateTimeFormatters
 private val LEAD_MINUTE_OPTIONS = listOf(5, 10, 15, 30, 45, 60)
 
 private sealed interface ScheduleTimePickerTarget {
-    data object OmadMeal : ScheduleTimePickerTarget
     data object WeighInReminder : ScheduleTimePickerTarget
     data object DailySummaryReminder : ScheduleTimePickerTarget
 }
@@ -116,6 +116,7 @@ fun SchedulesSettingsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     var timePickerTarget by remember { mutableStateOf<ScheduleTimePickerTarget?>(null) }
+    var showOmadMealEditor by remember { mutableStateOf(false) }
     var windowEditorState by remember { mutableStateOf<WindowEditorState?>(null) }
     var pendingNotificationAction by remember { mutableStateOf<(() -> Unit)?>(null) }
 
@@ -128,21 +129,27 @@ fun SchedulesSettingsScreen(
             }
         )
     }
+    var areNotificationsEnabled by remember {
+        mutableStateOf(NotificationManagerCompat.from(context).areNotificationsEnabled())
+    }
 
     val latestSettings by rememberUpdatedState(settings)
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val nowAllowed =
-                    context.getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() ?: true
-                if (nowAllowed != canScheduleExactAlarms) {
-                    canScheduleExactAlarms = nowAllowed
-                    if (nowAllowed) {
-                        app.container.reminderScheduler.rescheduleAll(
-                            config = latestSettings.omadSchedule,
-                            timeFormat = latestSettings.timeFormat
-                        )
+            if (event == Lifecycle.Event.ON_RESUME) {
+                areNotificationsEnabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val nowAllowed =
+                        context.getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() ?: true
+                    if (nowAllowed != canScheduleExactAlarms) {
+                        canScheduleExactAlarms = nowAllowed
+                        if (nowAllowed) {
+                            app.container.reminderScheduler.rescheduleAll(
+                                config = latestSettings.omadSchedule,
+                                timeFormat = latestSettings.timeFormat
+                            )
+                        }
                     }
                 }
             }
@@ -156,6 +163,7 @@ fun SchedulesSettingsScreen(
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
+        areNotificationsEnabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
         if (granted) {
             pendingNotificationAction?.invoke()
         }
@@ -193,12 +201,10 @@ fun SchedulesSettingsScreen(
 
     timePickerTarget?.let { target ->
         val initialMinutes = when (target) {
-            ScheduleTimePickerTarget.OmadMeal -> schedule.startMinutesOfDay
             ScheduleTimePickerTarget.WeighInReminder -> schedule.weighInReminderMinutesOfDay
             ScheduleTimePickerTarget.DailySummaryReminder -> schedule.dailySummaryReminderMinutesOfDay
         }
         val dialogTitle = when (target) {
-            ScheduleTimePickerTarget.OmadMeal -> stringResource(R.string.settings_omad_meal_picker)
             ScheduleTimePickerTarget.WeighInReminder -> stringResource(R.string.settings_weighin_picker)
             ScheduleTimePickerTarget.DailySummaryReminder -> stringResource(R.string.settings_daily_summary_picker)
         }
@@ -210,13 +216,32 @@ fun SchedulesSettingsScreen(
             onConfirm = { pickedMinutes ->
                 timePickerTarget = null
                 when (target) {
-                    ScheduleTimePickerTarget.OmadMeal ->
-                        viewModel.updateOmadSchedule(schedule.copy(startMinutesOfDay = pickedMinutes))
                     ScheduleTimePickerTarget.WeighInReminder ->
                         viewModel.updateOmadSchedule(schedule.copy(weighInReminderMinutesOfDay = pickedMinutes))
                     ScheduleTimePickerTarget.DailySummaryReminder ->
                         viewModel.updateOmadSchedule(schedule.copy(dailySummaryReminderMinutesOfDay = pickedMinutes))
                 }
+            }
+        )
+    }
+
+    if (showOmadMealEditor) {
+        OmadMealEditorDialog(
+            initialMinutes = schedule.startMinutesOfDay,
+            initialNotifyEnabled = schedule.notifyBeforeMealEnabled,
+            initialLeads = schedule.mealLeadMinutes,
+            is24HourDisplay = is24HourDisplay,
+            onRequestNotificationPermission = ::runWithNotificationPermission,
+            onDismiss = { showOmadMealEditor = false },
+            onSave = { minutes, notifyEnabled, leads ->
+                viewModel.updateOmadSchedule(
+                    schedule.copy(
+                        startMinutesOfDay = minutes,
+                        notifyBeforeMealEnabled = notifyEnabled && leads.isNotEmpty(),
+                        mealLeadMinutes = leads
+                    )
+                )
+                showOmadMealEditor = false
             }
         )
     }
@@ -302,6 +327,11 @@ fun SchedulesSettingsScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            if (!areNotificationsEnabled) {
+                item {
+                    NotificationsPermissionBanner()
+                }
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !canScheduleExactAlarms) {
                 item {
                     ExactAlarmsPermissionBanner()
@@ -350,43 +380,72 @@ fun SchedulesSettingsScreen(
                                 isSystem24Hour,
                                 context
                             )
-                            ScheduleTimeRow(
-                                label = stringResource(R.string.settings_daily_omad_time),
-                                value = timeLabel,
-                                onClick = { timePickerTarget = ScheduleTimePickerTarget.OmadMeal }
-                            )
+                            val reminderSummary = if (
+                                schedule.notifyBeforeMealEnabled && schedule.mealLeadMinutes.isNotEmpty()
+                            ) {
+                                val leadsText = schedule.mealLeadMinutes.sorted().joinToString(", ") { lead ->
+                                    context.getString(R.string.settings_lead_minutes_chip, lead)
+                                }
+                                stringResource(R.string.settings_omad_reminders_short, leadsText)
+                            } else {
+                                null
+                            }
 
-                            ReminderToggleWithChips(
-                                title = stringResource(R.string.settings_notify_before_meal),
-                                checked = schedule.notifyBeforeMealEnabled,
-                                selectedLeads = schedule.mealLeadMinutes,
-                                onCheckedChange = { enable ->
-                                    if (enable) {
-                                        runWithNotificationPermission {
-                                            val leads = schedule.mealLeadMinutes.ifEmpty { listOf(15) }
-                                            viewModel.updateOmadSchedule(
-                                                schedule.copy(
-                                                    notifyBeforeMealEnabled = true,
-                                                    mealLeadMinutes = leads
-                                                )
-                                            )
-                                        }
-                                    } else {
-                                        viewModel.updateOmadSchedule(
-                                            schedule.copy(notifyBeforeMealEnabled = false)
+                            Surface(
+                                onClick = { showOmadMealEditor = true },
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                                border = BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+                                ),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Schedule,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp),
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.settings_daily_omad_time),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        Text(
+                                            text = timeLabel,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            maxLines = 1,
+                                            softWrap = false
                                         )
                                     }
-                                },
-                                onToggleLead = { lead ->
-                                    val updated = toggleLeadMinute(schedule.mealLeadMinutes, lead)
-                                    viewModel.updateOmadSchedule(
-                                        schedule.copy(
-                                            mealLeadMinutes = updated,
-                                            notifyBeforeMealEnabled = updated.isNotEmpty()
+                                    if (!reminderSummary.isNullOrBlank()) {
+                                        Text(
+                                            text = reminderSummary,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(start = 26.dp)
                                         )
-                                    )
+                                    }
                                 }
-                            )
+                            }
                         }
 
                         OmadMode.EATING_WINDOW -> {
@@ -611,6 +670,105 @@ fun SchedulesSettingsScreen(
             }
         }
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OmadMealEditorDialog(
+    initialMinutes: Int,
+    initialNotifyEnabled: Boolean,
+    initialLeads: List<Int>,
+    is24HourDisplay: Boolean,
+    onRequestNotificationPermission: (() -> Unit) -> Unit,
+    onDismiss: () -> Unit,
+    onSave: (minutes: Int, notifyEnabled: Boolean, leads: List<Int>) -> Unit
+) {
+    val context = LocalContext.current
+    var draftMinutes by remember(initialMinutes) { mutableIntStateOf(initialMinutes) }
+    var draftNotifyEnabled by remember(initialNotifyEnabled) { mutableStateOf(initialNotifyEnabled) }
+    var draftLeads by remember(initialLeads) { mutableStateOf(initialLeads) }
+    var showTimePicker by remember { mutableStateOf(false) }
+
+    if (showTimePicker) {
+        OmadTimePickerDialog(
+            initialMinutesOfDay = draftMinutes,
+            is24Hour = is24HourDisplay,
+            title = stringResource(R.string.settings_omad_meal_picker),
+            onDismiss = { showTimePicker = false },
+            onConfirm = { picked ->
+                draftMinutes = picked
+                showTimePicker = false
+            }
+        )
+    }
+
+    val draftTimeLabel = DateTimeFormatters.formatTime(
+        draftMinutes,
+        TimeFormatPreference.MATCH_SYSTEM,
+        is24HourDisplay,
+        context
+    )
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_omad_edit_title)) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                ScheduleTimeRow(
+                    label = stringResource(R.string.settings_daily_omad_time),
+                    value = draftTimeLabel,
+                    onClick = { showTimePicker = true }
+                )
+                ReminderToggleWithChips(
+                    title = stringResource(R.string.settings_notify_before_meal),
+                    checked = draftNotifyEnabled,
+                    selectedLeads = draftLeads,
+                    onCheckedChange = { enable ->
+                        if (enable) {
+                            onRequestNotificationPermission {
+                                draftLeads = draftLeads.ifEmpty { listOf(15) }
+                                draftNotifyEnabled = true
+                            }
+                        } else {
+                            draftNotifyEnabled = false
+                        }
+                    },
+                    onToggleLead = { lead ->
+                        val updated = toggleLeadMinute(draftLeads, lead)
+                        draftLeads = updated
+                        draftNotifyEnabled = updated.isNotEmpty()
+                    }
+                )
+            }
+        },
+        confirmButton = {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedButton(
+                    onClick = onDismiss,
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+                Button(
+                    onClick = { onSave(draftMinutes, draftNotifyEnabled, draftLeads) },
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text(stringResource(R.string.action_save))
+                }
+            }
+        }
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -854,30 +1012,43 @@ private fun ScheduleTimeRow(
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        border = BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+        ),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
+            Icon(
+                imageVector = Icons.Default.Schedule,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
-            ) {
-                Icon(Icons.Default.Schedule, contentDescription = null)
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(label, style = MaterialTheme.typography.bodyMedium)
-            }
+            )
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                softWrap = false
             )
         }
     }
@@ -943,6 +1114,63 @@ private fun ReminderToggleWithChips(
                     style = MaterialTheme.typography.bodySmall,
                     color = helperNoteColor
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NotificationsPermissionBanner() {
+    val context = LocalContext.current
+    val contentTint = MaterialTheme.colorScheme.onErrorContainer
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.errorContainer,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Warning,
+                    contentDescription = null,
+                    tint = contentTint
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = stringResource(R.string.settings_notifications_off_notice),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = contentTint
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            OutlinedButton(
+                onClick = {
+                    val notifIntent = Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                        putExtra(AndroidSettings.EXTRA_APP_PACKAGE, context.packageName)
+                    }
+                    runCatching { context.startActivity(notifIntent) }.onFailure {
+                        val appDetailsIntent = Intent(
+                            AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:${context.packageName}")
+                        )
+                        runCatching { context.startActivity(appDetailsIntent) }
+                    }
+                },
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                border = BorderStroke(1.dp, contentTint.copy(alpha = 0.55f)),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = contentTint)
+            ) {
+                Text(stringResource(R.string.action_allow))
             }
         }
     }

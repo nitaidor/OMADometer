@@ -588,6 +588,8 @@
     <string name="settings_omad_window">Ventana</string>
     <string name="settings_omad_off_desc">El temporizador de ayuno y los recordatorios de comida/ventana están desactivados.</string>
     <string name="settings_daily_omad_time">Hora diaria de comida OMAD</string>
+    <string name="settings_omad_edit_title">Editar hora de comida OMAD</string>
+    <string name="settings_omad_reminders_short">Recordatorio: %s</string>
     <string name="settings_notify_before_meal">Notificar antes de la comida</string>
     <string name="settings_window_starts">La ventana abre</string>
     <string name="settings_window_closes">La ventana cierra</string>
@@ -611,6 +613,7 @@
     <string name="settings_weighin_picker">Recordatorio diario de pesaje</string>
     <string name="settings_lead_minutes_chip">%dm</string>
     <string name="settings_unset">Sin definir</string>
+    <string name="settings_notifications_off_notice">Las notificaciones están desactivadas (los recordatorios programados no aparecerán).</string>
     <string name="settings_exact_alarm_notice">El permiso de alarmas exactas está desactivado (las alertas pueden variar unos minutos).</string>
     <plurals name="saved_foods_ratio_count">
         <item quantity="one">%d proporción de alimento en caché para + Añadir al instante</item>
@@ -935,6 +938,7 @@
     <string name="backup_freq_daily">Diaria</string>
     <string name="backup_freq_weekly">Semanal</string>
     <string name="backup_need_folder_warning">Elige una carpeta de destino arriba para que puedan ejecutarse las copias automáticas.</string>
+    <string name="backup_exact_alarm_notice">El permiso de alarmas exactas está desactivado (las copias automáticas pueden retrasarse unos minutos).</string>
     <string name="backup_day_of_week_label">Día de la semana</string>
     <string name="backup_time_label">Hora de la copia</string>
     <string name="backup_time_picker_title">Seleccionar hora de la copia</string>
@@ -947,7 +951,7 @@
     <string name="backup_manual_desc">Las copias incluyen todas las comidas, fotos, actividades, pesajes, Alimentos guardados, Resúmenes diarios, instantáneas de días pasados y ajustes, excluyendo las claves API cifradas y tu acceso a OMADometer AI.</string>
     <string name="backup_now_btn">Hacer copia ahora</string>
     <string name="backup_restore_section">Restaurar</string>
-    <string name="backup_restore_desc">Elige un archivo de copia de OMADometer (.omadometer) para restaurar tus comidas, fotos, actividades, pesajes, Alimentos guardados, Resúmenes diarios y ajustes.</string>
+    <string name="backup_restore_desc">Elige un archivo de copia de OMADometer para restaurar tus comidas, fotos, actividades, pesajes, Alimentos guardados, Resúmenes diarios y ajustes.</string>
     <string name="backup_restore_btn">Restaurar desde copia</string>
     <string name="backup_manual_success">Copia guardada: %s</string>
     <string name="backup_restore_confirm_title">¿Restaurar desde copia?</string>

@@ -583,6 +583,8 @@
     <string name="settings_omad_window">時間枠</string>
     <string name="settings_omad_off_desc">断食タイマーと食事・時間枠のリマインダーはオフになっています。</string>
     <string name="settings_daily_omad_time">毎日の OMAD 食事時刻</string>
+    <string name="settings_omad_edit_title">OMAD 食事時刻を編集</string>
+    <string name="settings_omad_reminders_short">リマインダー: %s</string>
     <string name="settings_notify_before_meal">食事前に通知</string>
     <string name="settings_window_starts">時間枠の開始</string>
     <string name="settings_window_closes">時間枠の終了</string>
@@ -606,6 +608,7 @@
     <string name="settings_weighin_picker">毎日の体重測定リマインダー</string>
     <string name="settings_lead_minutes_chip">%d分</string>
     <string name="settings_unset">未設定</string>
+    <string name="settings_notifications_off_notice">通知がオフになっています（予定されたリマインダーは表示されません）。</string>
     <string name="settings_exact_alarm_notice">正確なアラームの権限がオフです（通知が数分前後する場合があります）。</string>
     <plurals name="saved_foods_ratio_count">
         <item quantity="other">即時「+ 追加」用に %d 件の食品換算比をキャッシュ済み</item>
@@ -926,6 +929,7 @@
     <string name="backup_freq_daily">毎日</string>
     <string name="backup_freq_weekly">毎週</string>
     <string name="backup_need_folder_warning">自動バックアップを実行するには、上で保存先フォルダを選択してください。</string>
+    <string name="backup_exact_alarm_notice">正確なアラームの権限がオフです（自動バックアップが数分遅れて実行される場合があります）。</string>
     <string name="backup_day_of_week_label">曜日</string>
     <string name="backup_time_label">バックアップ時刻</string>
     <string name="backup_time_picker_title">バックアップ時刻を選択</string>
@@ -938,7 +942,7 @@
     <string name="backup_manual_desc">バックアップにはすべての食事、写真、活動、体重記録、保存済み食品、1日のまとめ、過去日のスナップショット、設定が含まれます。暗号化された API キーと OMADometer AI へのアクセスは除外されます。</string>
     <string name="backup_now_btn">今すぐバックアップ</string>
     <string name="backup_restore_section">復元</string>
-    <string name="backup_restore_desc">OMADometer バックアップファイル（.omadometer）を選択して、食事、写真、活動、体重記録、保存済み食品、1日のまとめ、設定を復元します。</string>
+    <string name="backup_restore_desc">OMADometer バックアップファイルを選択して、食事、写真、活動、体重記録、保存済み食品、1日のまとめ、設定を復元します。</string>
     <string name="backup_restore_btn">バックアップから復元</string>
     <string name="backup_manual_success">バックアップを保存しました: %s</string>
     <string name="backup_restore_confirm_title">バックアップから復元しますか？</string>

@@ -588,6 +588,8 @@
     <string name="settings_omad_window">Janela</string>
     <string name="settings_omad_off_desc">O timer de jejum e os lembretes de refeição/janela estão desativados.</string>
     <string name="settings_daily_omad_time">Horário diário da refeição OMAD</string>
+    <string name="settings_omad_edit_title">Editar horário da refeição OMAD</string>
+    <string name="settings_omad_reminders_short">Lembrete: %s</string>
     <string name="settings_notify_before_meal">Notificar antes da refeição</string>
     <string name="settings_window_starts">A janela abre</string>
     <string name="settings_window_closes">A janela fecha</string>
@@ -611,6 +613,7 @@
     <string name="settings_weighin_picker">Lembrete diário de pesagem</string>
     <string name="settings_lead_minutes_chip">%dm</string>
     <string name="settings_unset">Não definido</string>
+    <string name="settings_notifications_off_notice">As notificações estão desativadas (os lembretes agendados não aparecerão).</string>
     <string name="settings_exact_alarm_notice">A permissão de alarmes exatos está desativada (os alertas podem variar alguns minutos).</string>
     <plurals name="saved_foods_ratio_count">
         <item quantity="one">%d proporção de alimento em cache para + Adicionar instantâneo</item>
@@ -935,6 +938,7 @@
     <string name="backup_freq_daily">Diário</string>
     <string name="backup_freq_weekly">Semanal</string>
     <string name="backup_need_folder_warning">Escolha uma pasta de destino acima para que os backups automáticos possam ser executados.</string>
+    <string name="backup_exact_alarm_notice">A permissão de alarmes exatos está desativada (os backups automáticos podem atrasar alguns minutos).</string>
     <string name="backup_day_of_week_label">Dia da semana</string>
     <string name="backup_time_label">Horário do backup</string>
     <string name="backup_time_picker_title">Selecionar horário do backup</string>
@@ -947,7 +951,7 @@
     <string name="backup_manual_desc">Os backups incluem todas as refeições, fotos, atividades, pesagens, Alimentos salvos, Resumos diários, registros de dias anteriores e configurações, excluindo chaves API criptografadas e seu acesso ao OMADometer AI.</string>
     <string name="backup_now_btn">Fazer backup agora</string>
     <string name="backup_restore_section">Restaurar</string>
-    <string name="backup_restore_desc">Escolha um arquivo de backup do OMADometer (.omadometer) para restaurar suas refeições, fotos, atividades, pesagens, Alimentos salvos, Resumos diários e configurações.</string>
+    <string name="backup_restore_desc">Escolha um arquivo de backup do OMADometer para restaurar suas refeições, fotos, atividades, pesagens, Alimentos salvos, Resumos diários e configurações.</string>
     <string name="backup_restore_btn">Restaurar de backup</string>
     <string name="backup_manual_success">Backup salvo: %s</string>
     <string name="backup_restore_confirm_title">Restaurar de backup?</string>

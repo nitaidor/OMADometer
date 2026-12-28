@@ -588,6 +588,8 @@
     <string name="settings_omad_window">Fenêtre</string>
     <string name="settings_omad_off_desc">Le minuteur de jeûne et les rappels de repas/fenêtre sont désactivés.</string>
     <string name="settings_daily_omad_time">Heure quotidienne du repas OMAD</string>
+    <string name="settings_omad_edit_title">Modifier l\'heure du repas OMAD</string>
+    <string name="settings_omad_reminders_short">Rappel : %s</string>
     <string name="settings_notify_before_meal">Notifier avant le repas</string>
     <string name="settings_window_starts">La fenêtre ouvre</string>
     <string name="settings_window_closes">La fenêtre ferme</string>
@@ -611,6 +613,7 @@
     <string name="settings_weighin_picker">Rappel quotidien de pesée</string>
     <string name="settings_lead_minutes_chip">%dm</string>
     <string name="settings_unset">Non défini</string>
+    <string name="settings_notifications_off_notice">Les notifications sont désactivées (les rappels programmés n\'apparaîtront pas).</string>
     <string name="settings_exact_alarm_notice">L\'autorisation des alarmes exactes est désactivée (les alertes peuvent varier de quelques minutes).</string>
     <plurals name="saved_foods_ratio_count">
         <item quantity="one">%d ratio d\'aliment en cache pour + Ajouter instantané</item>
@@ -935,6 +938,7 @@
     <string name="backup_freq_daily">Quotidienne</string>
     <string name="backup_freq_weekly">Hebdomadaire</string>
     <string name="backup_need_folder_warning">Choisissez un dossier de destination ci-dessus pour permettre l\'exécution des sauvegardes automatiques.</string>
+    <string name="backup_exact_alarm_notice">L\'autorisation des alarmes exactes est désactivée (les sauvegardes automatiques peuvent avoir quelques minutes de retard).</string>
     <string name="backup_day_of_week_label">Jour de la semaine</string>
     <string name="backup_time_label">Heure de sauvegarde</string>
     <string name="backup_time_picker_title">Choisir l\'heure de sauvegarde</string>
@@ -947,7 +951,7 @@
     <string name="backup_manual_desc">Les sauvegardes incluent tous les repas, photos, activités, pesées, Aliments enregistrés, Résumés quotidiens, instantanés des jours passés et paramètres, à l\'exclusion des clés API chiffrées et de votre accès à OMADometer AI.</string>
     <string name="backup_now_btn">Sauvegarder maintenant</string>
     <string name="backup_restore_section">Restaurer</string>
-    <string name="backup_restore_desc">Choisissez un fichier de sauvegarde OMADometer (.omadometer) pour restaurer vos repas, photos, activités, pesées, Aliments enregistrés, Résumés quotidiens et paramètres.</string>
+    <string name="backup_restore_desc">Choisissez un fichier de sauvegarde OMADometer pour restaurer vos repas, photos, activités, pesées, Aliments enregistrés, Résumés quotidiens et paramètres.</string>
     <string name="backup_restore_btn">Restaurer depuis une sauvegarde</string>
     <string name="backup_manual_success">Sauvegarde enregistrée : %s</string>
     <string name="backup_restore_confirm_title">Restaurer depuis une sauvegarde ?</string>

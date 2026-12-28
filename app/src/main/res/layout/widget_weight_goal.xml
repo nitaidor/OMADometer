@@ -101,18 +101,33 @@
             android:paddingVertical="4dp">
 
             <TextView
-                android:id="@+id/widget_weight_remaining_text"
-                android:layout_width="0dp"
+                android:id="@+id/widget_weight_remaining_text_centered"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:ellipsize="end"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="2 kg to lose"
+                android:textAlignment="center"
                 android:textColor="@color/widget_accent_chip"
                 android:textSize="10sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/widget_weight_remaining_text_start"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="2 kg to lose"
+                android:textAlignment="viewStart"
+                android:textColor="@color/widget_accent_chip"
+                android:textSize="9.5sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/widget_weight_desired_inline"

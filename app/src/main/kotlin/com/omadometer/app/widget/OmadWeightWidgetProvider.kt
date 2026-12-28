@@ -10,7 +10,6 @@ import android.graphics.Color
 import android.os.Bundle
 import android.text.format.DateFormat
 import android.util.TypedValue
-import android.view.Gravity
 import android.view.View
 import android.widget.RemoteViews
 import com.omadometer.app.MainActivity
@@ -299,14 +298,16 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                 views.setTextViewTextSize(R.id.widget_weight_goal_label, TypedValue.COMPLEX_UNIT_SP, labelSizeSp)
                 views.setTextViewTextSize(R.id.widget_weight_current_value, TypedValue.COMPLEX_UNIT_SP, valueSizeSp)
                 views.setTextViewTextSize(R.id.widget_weight_timestamp, TypedValue.COMPLEX_UNIT_SP, timestampSizeSp)
-                views.setTextViewTextSize(R.id.widget_weight_remaining_text, TypedValue.COMPLEX_UNIT_SP, chipSizeSp)
+                views.setTextViewTextSize(R.id.widget_weight_remaining_text_centered, TypedValue.COMPLEX_UNIT_SP, chipSizeSp)
+                views.setTextViewTextSize(R.id.widget_weight_remaining_text_start, TypedValue.COMPLEX_UNIT_SP, chipSizeSp)
                 views.setTextViewTextSize(R.id.widget_weight_desired_inline, TypedValue.COMPLEX_UNIT_SP, chipInlineSizeSp)
 
                 views.setTextColor(R.id.widget_weight_current_label, secondaryText)
                 views.setTextColor(R.id.widget_weight_goal_label, secondaryText)
                 views.setTextColor(R.id.widget_weight_current_value, primaryText)
                 views.setTextColor(R.id.widget_weight_timestamp, secondaryText)
-                views.setTextColor(R.id.widget_weight_remaining_text, chipText)
+                views.setTextColor(R.id.widget_weight_remaining_text_centered, chipText)
+                views.setTextColor(R.id.widget_weight_remaining_text_start, chipText)
                 views.setTextColor(R.id.widget_weight_desired_inline, chipInlineColor)
 
                 views.setTextViewText(R.id.widget_weight_current_label, currentWeightLabel)
@@ -327,16 +328,16 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
 
                 if (chipPrimaryText != null) {
                     views.setViewVisibility(R.id.widget_weight_remaining_chip, View.VISIBLE)
-                    views.setTextViewText(R.id.widget_weight_remaining_text, chipPrimaryText)
-                    views.setInt(
-                        R.id.widget_weight_remaining_text,
-                        "setGravity",
-                        if (showDesiredInBottomBar) (Gravity.START or Gravity.CENTER_VERTICAL) else Gravity.CENTER
-                    )
                     if (showDesiredInBottomBar) {
+                        views.setViewVisibility(R.id.widget_weight_remaining_text_centered, View.GONE)
+                        views.setViewVisibility(R.id.widget_weight_remaining_text_start, View.VISIBLE)
+                        views.setTextViewText(R.id.widget_weight_remaining_text_start, chipPrimaryText)
                         views.setViewVisibility(R.id.widget_weight_desired_inline, View.VISIBLE)
                         views.setTextViewText(R.id.widget_weight_desired_inline, chipDesiredInlineText)
                     } else {
+                        views.setViewVisibility(R.id.widget_weight_remaining_text_centered, View.VISIBLE)
+                        views.setTextViewText(R.id.widget_weight_remaining_text_centered, chipPrimaryText)
+                        views.setViewVisibility(R.id.widget_weight_remaining_text_start, View.GONE)
                         views.setViewVisibility(R.id.widget_weight_desired_inline, View.GONE)
                     }
                 } else {

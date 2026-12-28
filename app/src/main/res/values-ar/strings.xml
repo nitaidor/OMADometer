@@ -605,6 +605,8 @@
     <string name="settings_omad_window">نافذة</string>
     <string name="settings_omad_off_desc">تم إيقاف مؤقت الصيام وتنبيهات الوجبة أو النافذة.</string>
     <string name="settings_daily_omad_time">وقت وجبة OMAD اليومي</string>
+    <string name="settings_omad_edit_title">تعديل وقت وجبة OMAD</string>
+    <string name="settings_omad_reminders_short">التذكير: %s</string>
     <string name="settings_notify_before_meal">إشعار قبل الوجبة</string>
     <string name="settings_window_starts">بداية النافذة</string>
     <string name="settings_window_closes">إغلاق النافذة</string>
@@ -628,6 +630,7 @@
     <string name="settings_weighin_picker">تذكير الوزن اليومي</string>
     <string name="settings_lead_minutes_chip">%d د</string>
     <string name="settings_unset">غير معين</string>
+    <string name="settings_notifications_off_notice">الإشعارات متوقفة (لن تظهر التذكيرات المجدولة).</string>
     <string name="settings_exact_alarm_notice">إذن المنبهات الدقيقة متوقف (قد تختلف التنبيهات ببضع دقائق).</string>
     <plurals name="saved_foods_ratio_count">
         <item quantity="one">نسبة طعام واحدة (%d) مخزنة للإضافة الفورية</item>
@@ -961,6 +964,7 @@
     <string name="backup_freq_daily">يومي</string>
     <string name="backup_freq_weekly">أسبوعي</string>
     <string name="backup_need_folder_warning">اختر مجلد وجهة أعلاه لتتمكن النسخ الاحتياطية التلقائية من العمل.</string>
+    <string name="backup_exact_alarm_notice">إذن المنبهات الدقيقة متوقف (قد تعمل النسخ الاحتياطية التلقائية متأخرة بضع دقائق).</string>
     <string name="backup_day_of_week_label">يوم الأسبوع</string>
     <string name="backup_time_label">وقت النسخ الاحتياطي</string>
     <string name="backup_time_picker_title">اختر وقت النسخ الاحتياطي</string>
@@ -973,7 +977,7 @@
     <string name="backup_manual_desc">تشمل النسخ الاحتياطية جميع الوجبات والصور والأنشطة وتسجيلات الوزن والأطعمة المحفوظة والملخصات اليومية ولقطات الأيام السابقة والإعدادات، باستثناء مفاتيح API المشفرة ووصولك إلى OMADometer AI.</string>
     <string name="backup_now_btn">نسخ احتياطي الآن</string>
     <string name="backup_restore_section">الاستعادة</string>
-    <string name="backup_restore_desc">اختر ملف نسخ احتياطي لـ OMADometer (.omadometer) لاستعادة وجباتك وصورك وأنشطتك وتسجيلات وزنك والأطعمة المحفوظة والملخصات اليومية والإعدادات.</string>
+    <string name="backup_restore_desc">اختر ملف نسخ احتياطي لـ OMADometer لاستعادة وجباتك وصورك وأنشطتك وتسجيلات وزنك والأطعمة المحفوظة والملخصات اليومية والإعدادات.</string>
     <string name="backup_restore_btn">الاستعادة من نسخة احتياطية</string>
     <string name="backup_manual_success">تم حفظ النسخة الاحتياطية: %s</string>
     <string name="backup_restore_confirm_title">الاستعادة من نسخة احتياطية؟</string>

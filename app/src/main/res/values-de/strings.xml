@@ -588,6 +588,8 @@
     <string name="settings_omad_window">Fenster</string>
     <string name="settings_omad_off_desc">Fasten-Timer und Mahlzeit-/Fenster-Erinnerungen sind ausgeschaltet.</string>
     <string name="settings_daily_omad_time">Tägliche OMAD-Mahlzeit</string>
+    <string name="settings_omad_edit_title">OMAD-Mahlzeit-Uhrzeit bearbeiten</string>
+    <string name="settings_omad_reminders_short">Erinnerung: %s</string>
     <string name="settings_notify_before_meal">Vor der Mahlzeit erinnern</string>
     <string name="settings_window_starts">Fenster öffnet</string>
     <string name="settings_window_closes">Fenster schließt</string>
@@ -611,6 +613,7 @@
     <string name="settings_weighin_picker">Tägliche Wiege-Erinnerung</string>
     <string name="settings_lead_minutes_chip">%dm</string>
     <string name="settings_unset">Nicht gesetzt</string>
+    <string name="settings_notifications_off_notice">Benachrichtigungen sind deaktiviert (geplante Erinnerungen werden nicht angezeigt).</string>
     <string name="settings_exact_alarm_notice">Berechtigung für exakte Alarme ist deaktiviert (Erinnerungen können um einige Minuten abweichen).</string>
     <plurals name="saved_foods_ratio_count">
         <item quantity="one">%d Lebensmittelverhältnis für sofortiges + Hinzufügen zwischengespeichert</item>
@@ -934,6 +937,7 @@
     <string name="backup_freq_daily">Täglich</string>
     <string name="backup_freq_weekly">Wöchentlich</string>
     <string name="backup_need_folder_warning">Wähle oben einen Zielordner aus, damit automatische Sicherungen ausgeführt werden können.</string>
+    <string name="backup_exact_alarm_notice">Berechtigung für exakte Alarme ist deaktiviert (automatische Sicherungen können einige Minuten verspätet ausgeführt werden).</string>
     <string name="backup_day_of_week_label">Wochentag</string>
     <string name="backup_time_label">Sicherungszeit</string>
     <string name="backup_time_picker_title">Sicherungszeit wählen</string>
@@ -946,7 +950,7 @@
     <string name="backup_manual_desc">Sicherungen enthalten alle Mahlzeiten, Fotos, Aktivitäten, Wiegeeinträge, Gespeicherte Lebensmittel, Tageszusammenfassungen, vergangene Tages-Snapshots und Einstellungen, jedoch keine verschlüsselten API-Schlüssel und deinen OMADometer AI-Zugang.</string>
     <string name="backup_now_btn">Jetzt sichern</string>
     <string name="backup_restore_section">Wiederherstellen</string>
-    <string name="backup_restore_desc">Wähle eine OMADometer-Sicherungsdatei (.omadometer), um deine Mahlzeiten, Fotos, Aktivitäten, Wiegeeinträge, Gespeicherte Lebensmittel, Tageszusammenfassungen und Einstellungen wiederherzustellen.</string>
+    <string name="backup_restore_desc">Wähle eine OMADometer-Sicherungsdatei, um deine Mahlzeiten, Fotos, Aktivitäten, Wiegeeinträge, Gespeicherte Lebensmittel, Tageszusammenfassungen und Einstellungen wiederherzustellen.</string>
     <string name="backup_restore_btn">Aus Sicherung wiederherstellen</string>
     <string name="backup_manual_success">Sicherung gespeichert: %s</string>
     <string name="backup_restore_confirm_title">Aus Sicherung wiederherstellen?</string>

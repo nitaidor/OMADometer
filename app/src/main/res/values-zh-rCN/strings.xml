@@ -583,6 +583,8 @@
     <string name="settings_omad_window">时间窗口</string>
     <string name="settings_omad_off_desc">断食计时器及用餐/窗口提醒已关闭。</string>
     <string name="settings_daily_omad_time">每日 OMAD 用餐时间</string>
+    <string name="settings_omad_edit_title">编辑 OMAD 用餐时间</string>
+    <string name="settings_omad_reminders_short">提醒：%s</string>
     <string name="settings_notify_before_meal">餐前提醒</string>
     <string name="settings_window_starts">窗口开启</string>
     <string name="settings_window_closes">窗口关闭</string>
@@ -606,6 +608,7 @@
     <string name="settings_weighin_picker">每日称重提醒</string>
     <string name="settings_lead_minutes_chip">%d分钟</string>
     <string name="settings_unset">未设置</string>
+    <string name="settings_notifications_off_notice">通知已关闭（计划的提醒将不会显示）。</string>
     <string name="settings_exact_alarm_notice">精确闹钟权限已关闭（提醒时间可能会有几分钟偏差）。</string>
     <plurals name="saved_foods_ratio_count">
         <item quantity="other">已缓存 %d 条食物比例，用于即时 + 添加</item>
@@ -926,6 +929,7 @@
     <string name="backup_freq_daily">每天</string>
     <string name="backup_freq_weekly">每周</string>
     <string name="backup_need_folder_warning">请先在上方选择目标文件夹，以便运行自动备份。</string>
+    <string name="backup_exact_alarm_notice">精确闹钟权限已关闭（自动备份可能会延迟几分钟运行）。</string>
     <string name="backup_day_of_week_label">星期</string>
     <string name="backup_time_label">备份时间</string>
     <string name="backup_time_picker_title">选择备份时间</string>
@@ -938,7 +942,7 @@
     <string name="backup_manual_desc">备份包含所有餐食、照片、活动、称重记录、已保存食物、每日总结、过往日期快照和设置，但不包含加密的 API 密钥和您的 OMADometer AI 访问权限。</string>
     <string name="backup_now_btn">立即备份</string>
     <string name="backup_restore_section">恢复</string>
-    <string name="backup_restore_desc">选择一个 OMADometer 备份文件（.omadometer）以恢复您的餐食、照片、活动、称重记录、已保存食物、每日总结和设置。</string>
+    <string name="backup_restore_desc">选择一个 OMADometer 备份文件以恢复您的餐食、照片、活动、称重记录、已保存食物、每日总结和设置。</string>
     <string name="backup_restore_btn">从备份恢复</string>
     <string name="backup_manual_success">备份已保存：%s</string>
     <string name="backup_restore_confirm_title">确定从备份恢复？</string>

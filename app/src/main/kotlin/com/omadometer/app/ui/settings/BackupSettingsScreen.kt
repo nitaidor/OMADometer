@@ -401,7 +401,7 @@ fun BackupSettingsScreen(
                                 Icon(Icons.Default.Warning, contentDescription = null, tint = contentTint)
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
-                                    text = stringResource(R.string.settings_exact_alarm_notice),
+                                    text = stringResource(R.string.backup_exact_alarm_notice),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = contentTint
                                 )

@@ -590,6 +590,8 @@
     <string name="settings_omad_window">חלון</string>
     <string name="settings_omad_off_desc">טיימר הצום והתזכורות לארוחה או לחלון כבויים.</string>
     <string name="settings_daily_omad_time">שעת ארוחת OMAD יומית</string>
+    <string name="settings_omad_edit_title">עריכת שעת ארוחת OMAD</string>
+    <string name="settings_omad_reminders_short">תזכורת: %s</string>
     <string name="settings_notify_before_meal">התראה לפני הארוחה</string>
     <string name="settings_window_starts">פתיחת החלון</string>
     <string name="settings_window_closes">סגירת החלון</string>
@@ -613,6 +615,7 @@
     <string name="settings_weighin_picker">תזכורת שקילה יומית</string>
     <string name="settings_lead_minutes_chip">%d דק\'</string>
     <string name="settings_unset">לא הוגדר</string>
+    <string name="settings_notifications_off_notice">ההתראות כבויות (תזכורות מתוזמנות לא יופיעו).</string>
     <string name="settings_exact_alarm_notice">הרשאת התראות מדויקות כבויה (התראות עשויות לסטות במספר דקות).</string>
     <plurals name="saved_foods_ratio_count">
         <item quantity="one">יחס מזון %d שמור במטמון להוספה מיידית</item>
@@ -937,6 +940,7 @@
     <string name="backup_freq_daily">יומי</string>
     <string name="backup_freq_weekly">שבועי</string>
     <string name="backup_need_folder_warning">בחר תיקיית יעד למעלה כדי שהגיבויים האוטומטיים יוכלו לפעול.</string>
+    <string name="backup_exact_alarm_notice">הרשאת התראות מדויקות כבויה (גיבויים אוטומטיים עשויים לפעול באיחור של מספר דקות).</string>
     <string name="backup_day_of_week_label">יום בשבוע</string>
     <string name="backup_time_label">שעת גיבוי</string>
     <string name="backup_time_picker_title">בחר שעת גיבוי</string>
@@ -949,7 +953,7 @@
     <string name="backup_manual_desc">הגיבויים כוללים את כל הארוחות, התמונות, הפעילויות, השקילות, מזונות שמורים, סיכומים יומיים, תמונות מצב של ימים קודמים והגדרות, ללא מפתחות API מוצפנים והגישה שלך ל-OMADometer AI.</string>
     <string name="backup_now_btn">גבה עכשיו</string>
     <string name="backup_restore_section">שחזור</string>
-    <string name="backup_restore_desc">בחר קובץ גיבוי של OMADometer (.omadometer) כדי לשחזר את הארוחות, התמונות, הפעילויות, השקילות, מזונות שמורים, הסיכומים היומיים וההגדרות שלך.</string>
+    <string name="backup_restore_desc">בחר קובץ גיבוי של OMADometer כדי לשחזר את הארוחות, התמונות, הפעילויות, השקילות, מזונות שמורים, הסיכומים היומיים וההגדרות שלך.</string>
     <string name="backup_restore_btn">שחזר מגיבוי</string>
     <string name="backup_manual_success">הגיבוי נשמר: %s</string>
     <string name="backup_restore_confirm_title">לשחזר מגיבוי?</string>

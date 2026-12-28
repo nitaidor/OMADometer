@@ -598,6 +598,8 @@
     <string name="settings_omad_window">Окно</string>
     <string name="settings_omad_off_desc">Таймер голодания и уведомления о приёме пищи или окне питания отключены.</string>
     <string name="settings_daily_omad_time">Ежедневное время приёма пищи OMAD</string>
+    <string name="settings_omad_edit_title">Изменить время приёма пищи OMAD</string>
+    <string name="settings_omad_reminders_short">Напоминание: %s</string>
     <string name="settings_notify_before_meal">Напомнить до еды</string>
     <string name="settings_window_starts">Начало окна</string>
     <string name="settings_window_closes">Закрытие окна</string>
@@ -621,6 +623,7 @@
     <string name="settings_weighin_picker">Ежедневное напоминание о взвешивании</string>
     <string name="settings_lead_minutes_chip">%d мин</string>
     <string name="settings_unset">Не задано</string>
+    <string name="settings_notifications_off_notice">Уведомления выключены (запланированные напоминания не будут появляться).</string>
     <string name="settings_exact_alarm_notice">Разрешение на точные будильники выключено (уведомления могут приходить с задержкой в несколько минут).</string>
     <plurals name="saved_foods_ratio_count">
         <item quantity="one">Кэширована %d пропорция для мгновенного + Добавить</item>
@@ -950,6 +953,7 @@
     <string name="backup_freq_daily">Ежедневно</string>
     <string name="backup_freq_weekly">Еженедельно</string>
     <string name="backup_need_folder_warning">Выберите папку назначения выше, чтобы автоматическое резервное копирование могло запускаться.</string>
+    <string name="backup_exact_alarm_notice">Разрешение на точные будильники выключено (автоматическое резервное копирование может запускаться с задержкой в несколько минут).</string>
     <string name="backup_day_of_week_label">День недели</string>
     <string name="backup_time_label">Время копирования</string>
     <string name="backup_time_picker_title">Выберите время копирования</string>
@@ -962,7 +966,7 @@
     <string name="backup_manual_desc">Резервные копии включают все приёмы пищи, фото, активности, взвешивания, Сохранённые продукты, Дневные сводки, снимки прошлых дней и настройки, за исключением зашифрованных API-ключей и вашего доступа к OMADometer AI.</string>
     <string name="backup_now_btn">Создать копию сейчас</string>
     <string name="backup_restore_section">Восстановление</string>
-    <string name="backup_restore_desc">Выберите файл резервной копии OMADometer (.omadometer), чтобы восстановить приёмы пищи, фото, активности, взвешивания, Сохранённые продукты, Дневные сводки и настройки.</string>
+    <string name="backup_restore_desc">Выберите файл резервной копии OMADometer, чтобы восстановить приёмы пищи, фото, активности, взвешивания, Сохранённые продукты, Дневные сводки и настройки.</string>
     <string name="backup_restore_btn">Восстановить из копии</string>
     <string name="backup_manual_success">Копия сохранена: %s</string>
     <string name="backup_restore_confirm_title">Восстановить из резервной копии?</string>
