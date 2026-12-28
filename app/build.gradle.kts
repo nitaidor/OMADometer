@@ -15,8 +15,8 @@ android {
     applicationId = "com.omadometer.app"
     minSdk = 26
     targetSdk = 36
-    versionCode = 17
-    versionName = "1.15.1"
+    versionCode = 18
+    versionName = "1.15.2"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
     val localPropsText = providers.fileContents(

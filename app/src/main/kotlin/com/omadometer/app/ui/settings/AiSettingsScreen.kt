@@ -298,6 +298,9 @@ fun AiSettingsScreen(
                         onDeleteKey = viewModel::deleteApiKey
                     )
                 }
+                item {
+                    ByokFreeGeminiGuideCard()
+                }
             }
         }
     }
@@ -636,6 +639,36 @@ private fun PlaySubscriptionCard(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ByokFreeGeminiGuideCard() {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        tonalElevation = 1.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.settings_byok_gemini_guide_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = stringResource(R.string.settings_byok_gemini_guide_steps),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = stringResource(R.string.settings_byok_gemini_guide_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

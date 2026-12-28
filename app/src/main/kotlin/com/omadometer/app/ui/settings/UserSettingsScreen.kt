@@ -1263,7 +1263,6 @@ fun UserSettingsScreen(
                                 value = heightCmText,
                                 onValueChange = { heightCmText = it },
                                 label = stringResource(R.string.profile_height_cm_label),
-                                suffix = { Text(stringResource(R.string.unit_cm)) },
                                 keyboardType = KeyboardType.Decimal,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -1276,7 +1275,6 @@ fun UserSettingsScreen(
                                     value = heightFeetText,
                                     onValueChange = { heightFeetText = it.filter(Char::isDigit) },
                                     label = stringResource(R.string.profile_height_ft_label),
-                                    suffix = { Text(stringResource(R.string.unit_ft)) },
                                     keyboardType = KeyboardType.Number,
                                     compact = true,
                                     modifier = Modifier.weight(1f)
@@ -1285,7 +1283,6 @@ fun UserSettingsScreen(
                                     value = heightInchesText,
                                     onValueChange = { heightInchesText = it.filter(Char::isDigit) },
                                     label = stringResource(R.string.profile_height_inches_label),
-                                    suffix = { Text(stringResource(R.string.unit_in)) },
                                     keyboardType = KeyboardType.Number,
                                     compact = true,
                                     modifier = Modifier.weight(1f)
@@ -1422,7 +1419,6 @@ fun UserSettingsScreen(
                             value = desiredWeightText,
                             onValueChange = { desiredWeightText = it },
                             label = stringResource(R.string.settings_desired_weight_field, weightUnitStr),
-                            suffix = { Text(weightUnitStr) },
                             keyboardType = KeyboardType.Decimal,
                             modifier = Modifier.fillMaxWidth()
                         )
