@@ -10,6 +10,7 @@ import android.graphics.Color
 import android.os.Bundle
 import android.text.format.DateFormat
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import android.widget.RemoteViews
 import com.omadometer.app.MainActivity
@@ -148,6 +149,14 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                 )
                 else -> null
             }
+            val topGoalText = if (latestWeight != null && desiredKg != null) {
+                localizedCtx.getString(
+                    R.string.home_goal_format,
+                    UnitConverter.formatWeight(localizedCtx, desiredKg, isImperial)
+                )
+            } else {
+                null
+            }
             val chipDesiredInlineText = if (latestWeight != null && desiredKg != null && !isGoalReached) {
                 localizedCtx.getString(
                     R.string.weight_desired_inline,
@@ -181,19 +190,36 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                     defaultHeightDp = 76
                 )
                 val isWide = bounds.widthDp >= 210
+                val showDesiredInBottomBar = isWide && chipPrimaryText != null && chipDesiredInlineText != null
+                val showTopGoal = !isWide && topGoalText != null
                 val heightScale = ((bounds.heightDp / 76f) / fontScale).coerceIn(0.8f, 1.35f)
 
                 val availRowPx = (bounds.widthDp - (if (isWide) 22f else 18f)).coerceAtLeast(80f) * dm.density
                 val chipAvailPx = (availRowPx - 16f * dm.density).coerceAtLeast(60f)
 
-                var labelSizeSp = WidgetLayoutSizing.fitSingleLineSp(
-                    text = currentWeightLabel,
-                    maxSp = (11.5f * heightScale).coerceAtMost(14f),
-                    minSp = 7f,
-                    isBold = false,
-                    dm = dm,
-                    availWidthPx = availRowPx
-                )
+                var labelSizeSp = if (showTopGoal) {
+                    WidgetLayoutSizing.fitRowFontSizeSp(
+                        leftText = currentWeightLabel,
+                        rightText = topGoalText,
+                        maxSp = (11.5f * heightScale).coerceAtMost(14f),
+                        minSp = 7.5f,
+                        isBold = false,
+                        dm = dm,
+                        availWidthPx = availRowPx,
+                        gapPx = 6f * dm.density,
+                        leftBold = false,
+                        rightBold = false
+                    )
+                } else {
+                    WidgetLayoutSizing.fitSingleLineSp(
+                        text = currentWeightLabel,
+                        maxSp = (11.5f * heightScale).coerceAtMost(14f),
+                        minSp = 7.5f,
+                        isBold = false,
+                        dm = dm,
+                        availWidthPx = availRowPx
+                    )
+                }
                 var valueSizeSp = WidgetLayoutSizing.fitSingleLineSp(
                     text = combinedCurrentText,
                     maxSp = (16.5f * heightScale).coerceAtMost(21f),
@@ -215,12 +241,12 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                     10f
                 }
                 var chipSizeSp = when {
-                    chipPrimaryText != null && chipDesiredInlineText != null -> {
+                    showDesiredInBottomBar -> {
                         WidgetLayoutSizing.fitRowFontSizeSp(
                             leftText = chipPrimaryText,
                             rightText = chipDesiredInlineText,
-                            maxSp = ((if (isWide) 12f else 11f) * heightScale).coerceAtMost(15f),
-                            minSp = 6.5f,
+                            maxSp = (12.5f * heightScale).coerceAtMost(15f),
+                            minSp = 7.5f,
                             isBold = true,
                             dm = dm,
                             availWidthPx = chipAvailPx,
@@ -232,8 +258,8 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                     chipPrimaryText != null -> {
                         WidgetLayoutSizing.fitSingleLineSp(
                             text = chipPrimaryText,
-                            maxSp = ((if (isWide) 12f else 11f) * heightScale).coerceAtMost(15f),
-                            minSp = 8f,
+                            maxSp = (12f * heightScale).coerceAtMost(15f),
+                            minSp = 8.5f,
                             isBold = true,
                             dm = dm,
                             availWidthPx = chipAvailPx
@@ -254,10 +280,10 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                     labelSizeSp = (labelSizeSp * vScale).coerceAtLeast(7f)
                     valueSizeSp = (valueSizeSp * vScale).coerceAtLeast(8.5f)
                     timestampSizeSp = (timestampSizeSp * vScale).coerceAtLeast(7f)
-                    chipSizeSp = (chipSizeSp * vScale).coerceAtLeast(6.5f)
+                    chipSizeSp = (chipSizeSp * vScale).coerceAtLeast(if (showDesiredInBottomBar) 7.5f else 8.5f)
                 }
 
-                val chipInlineSizeSp = (chipSizeSp * 0.92f).coerceAtLeast(6f)
+                val chipInlineSizeSp = (chipSizeSp * 0.92f).coerceAtLeast(7f)
                 val padHPx = ((if (isWide) 10f else 8f) * dm.density).toInt()
                 val padVPx = (6f * dm.density).toInt()
 
@@ -270,18 +296,26 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                 views.setViewPadding(R.id.widget_weight_content, padHPx, padVPx, padHPx, padVPx)
 
                 views.setTextViewTextSize(R.id.widget_weight_current_label, TypedValue.COMPLEX_UNIT_SP, labelSizeSp)
+                views.setTextViewTextSize(R.id.widget_weight_goal_label, TypedValue.COMPLEX_UNIT_SP, labelSizeSp)
                 views.setTextViewTextSize(R.id.widget_weight_current_value, TypedValue.COMPLEX_UNIT_SP, valueSizeSp)
                 views.setTextViewTextSize(R.id.widget_weight_timestamp, TypedValue.COMPLEX_UNIT_SP, timestampSizeSp)
                 views.setTextViewTextSize(R.id.widget_weight_remaining_text, TypedValue.COMPLEX_UNIT_SP, chipSizeSp)
                 views.setTextViewTextSize(R.id.widget_weight_desired_inline, TypedValue.COMPLEX_UNIT_SP, chipInlineSizeSp)
 
                 views.setTextColor(R.id.widget_weight_current_label, secondaryText)
+                views.setTextColor(R.id.widget_weight_goal_label, secondaryText)
                 views.setTextColor(R.id.widget_weight_current_value, primaryText)
                 views.setTextColor(R.id.widget_weight_timestamp, secondaryText)
                 views.setTextColor(R.id.widget_weight_remaining_text, chipText)
                 views.setTextColor(R.id.widget_weight_desired_inline, chipInlineColor)
 
                 views.setTextViewText(R.id.widget_weight_current_label, currentWeightLabel)
+                if (showTopGoal) {
+                    views.setViewVisibility(R.id.widget_weight_goal_label, View.VISIBLE)
+                    views.setTextViewText(R.id.widget_weight_goal_label, topGoalText)
+                } else {
+                    views.setViewVisibility(R.id.widget_weight_goal_label, View.GONE)
+                }
                 views.setTextViewText(R.id.widget_weight_current_value, combinedCurrentText)
 
                 if (timestampText != null) {
@@ -294,7 +328,12 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
                 if (chipPrimaryText != null) {
                     views.setViewVisibility(R.id.widget_weight_remaining_chip, View.VISIBLE)
                     views.setTextViewText(R.id.widget_weight_remaining_text, chipPrimaryText)
-                    if (chipDesiredInlineText != null) {
+                    views.setInt(
+                        R.id.widget_weight_remaining_text,
+                        "setGravity",
+                        if (showDesiredInBottomBar) (Gravity.START or Gravity.CENTER_VERTICAL) else Gravity.CENTER
+                    )
+                    if (showDesiredInBottomBar) {
                         views.setViewVisibility(R.id.widget_weight_desired_inline, View.VISIBLE)
                         views.setTextViewText(R.id.widget_weight_desired_inline, chipDesiredInlineText)
                     } else {
