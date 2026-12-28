@@ -1259,46 +1259,36 @@ fun UserSettingsScreen(
                         }
                     } else {
                         if (!isImperial) {
-                            NumericOutlinedTextField(
+                            TargetNumberField(
                                 value = heightCmText,
                                 onValueChange = { heightCmText = it },
-                                label = { Text(stringResource(R.string.profile_height_cm_label)) },
-                                placeholder = { Text(stringResource(R.string.profile_height_cm_placeholder)) },
+                                label = stringResource(R.string.profile_height_cm_label),
                                 suffix = { Text(stringResource(R.string.unit_cm)) },
                                 keyboardType = KeyboardType.Decimal,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .bringIntoViewAboveIme(),
-                                shape = RoundedCornerShape(12.dp)
+                                modifier = Modifier.fillMaxWidth()
                             )
                         } else {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                NumericOutlinedTextField(
+                                TargetNumberField(
                                     value = heightFeetText,
                                     onValueChange = { heightFeetText = it.filter(Char::isDigit) },
-                                    label = { Text(stringResource(R.string.profile_height_ft_label)) },
-                                    placeholder = { Text("5") },
+                                    label = stringResource(R.string.profile_height_ft_label),
                                     suffix = { Text(stringResource(R.string.unit_ft)) },
                                     keyboardType = KeyboardType.Number,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .bringIntoViewAboveIme(),
-                                    shape = RoundedCornerShape(12.dp)
+                                    compact = true,
+                                    modifier = Modifier.weight(1f)
                                 )
-                                NumericOutlinedTextField(
+                                TargetNumberField(
                                     value = heightInchesText,
                                     onValueChange = { heightInchesText = it.filter(Char::isDigit) },
-                                    label = { Text(stringResource(R.string.profile_height_inches_label)) },
-                                    placeholder = { Text("9") },
+                                    label = stringResource(R.string.profile_height_inches_label),
                                     suffix = { Text(stringResource(R.string.unit_in)) },
                                     keyboardType = KeyboardType.Number,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .bringIntoViewAboveIme(),
-                                    shape = RoundedCornerShape(12.dp)
+                                    compact = true,
+                                    modifier = Modifier.weight(1f)
                                 )
                             }
                         }
@@ -1428,17 +1418,13 @@ fun UserSettingsScreen(
                         }
 
                         val weightUnitStr = UnitConverter.weightUnitLabel(context, isImperial)
-                        NumericOutlinedTextField(
+                        TargetNumberField(
                             value = desiredWeightText,
                             onValueChange = { desiredWeightText = it },
-                            label = { Text(stringResource(R.string.settings_desired_weight_field, weightUnitStr)) },
-                            placeholder = { Text(stringResource(R.string.settings_desired_weight_hint)) },
+                            label = stringResource(R.string.settings_desired_weight_field, weightUnitStr),
                             suffix = { Text(weightUnitStr) },
                             keyboardType = KeyboardType.Decimal,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .bringIntoViewAboveIme(),
-                            shape = RoundedCornerShape(12.dp)
+                            modifier = Modifier.fillMaxWidth()
                         )
 
                         Row(
@@ -1550,7 +1536,9 @@ private fun TargetNumberField(
     label: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    compact: Boolean = false
+    compact: Boolean = false,
+    keyboardType: KeyboardType = KeyboardType.Number,
+    suffix: (@Composable () -> Unit)? = null
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     NumericOutlinedTextField(
@@ -1574,8 +1562,9 @@ private fun TargetNumberField(
                 modifier = Modifier.fillMaxWidth()
             )
         },
+        suffix = suffix,
         enabled = enabled,
-        keyboardType = KeyboardType.Number,
+        keyboardType = keyboardType,
         alwaysShowTopLabel = true,
         contentPadding = if (compact) {
             PaddingValues(horizontal = 8.dp, vertical = 14.dp)

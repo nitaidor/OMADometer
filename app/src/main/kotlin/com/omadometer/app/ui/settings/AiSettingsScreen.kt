@@ -252,9 +252,6 @@ fun AiSettingsScreen(
                                                     overflow = TextOverflow.Ellipsis,
                                                     modifier = Modifier.weight(1f, fill = false)
                                                 )
-                                                if (builtIn.isConfigured) {
-                                                    ProviderBadge(provider = AiProvider.BUILT_IN)
-                                                }
                                             }
                                             if (builtIn.isConfigured) {
                                                 val used = builtIn.dailyUsed
@@ -364,9 +361,6 @@ private fun PlaySubscriptionCard(
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f)
                 )
-                if (isSubscribed) {
-                    ProviderBadge(provider = AiProvider.BUILT_IN)
-                }
             }
 
             if (isSubscribed) {

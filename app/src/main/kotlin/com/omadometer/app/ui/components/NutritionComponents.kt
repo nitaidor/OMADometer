@@ -259,7 +259,8 @@ fun NumericOutlinedTextField(
                     innerTextField = {
                         Box(
                             modifier = Modifier.fillMaxWidth(),
-                            contentAlignment = if (isRtl) Alignment.CenterEnd else Alignment.CenterStart
+                            propagateMinConstraints = true,
+                            contentAlignment = Alignment.CenterStart
                         ) {
                             if (effectiveValue.text.isEmpty() && placeholder != null) {
                                 placeholder()
@@ -270,7 +271,7 @@ fun NumericOutlinedTextField(
                     label = label,
                     placeholder = null,
                     leadingIcon = leadingIcon,
-                    suffix = suffix,
+                    suffix = if (effectiveValue.text.isNotEmpty()) suffix else null,
                     singleLine = true,
                     enabled = enabled,
                     isError = false,

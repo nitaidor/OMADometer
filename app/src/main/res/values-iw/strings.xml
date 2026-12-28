@@ -645,7 +645,7 @@
     <string name="settings_date_summary_day_month">יום/חודש</string>
     <string name="settings_date_summary_month_day">חודש/יום</string>
     <string name="settings_date_summary_year_month_day">שנה/חודש/יום</string>
-    <string name="settings_dashboard_visibility">תצוגת מדדים בבית ובהיום</string>
+    <string name="settings_dashboard_visibility">תצוגת מדדים בבית ובלוח השנה</string>
     <string name="settings_items_visible_count">%1$d מתוך %2$d מוצגים</string>
     <string name="settings_show_calories">הצג קלוריות שנאכלו</string>
     <string name="settings_show_baseline">הצג בסיס</string>
