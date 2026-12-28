@@ -87,8 +87,8 @@
     <string name="timer_window_opens_in">시작까지 %s</string>
 
     <!-- Notifications -->
-    <string name="notif_channel_name">OMAD 및 체중 측정 알림</string>
-    <string name="notif_channel_desc">OMAD 식사 전, 식사 가능 시간 시작/종료, 매일 체중 측정 알림을 보냅니다</string>
+    <string name="notif_channel_name">OMADometer 알림</string>
+    <string name="notif_channel_desc">OMAD 식사, 식사 가능 시간, 체중 측정 및 일일 요약 알림</string>
     <string name="notif_default_body">일정 알림</string>
     <string name="notif_omad_title">OMAD 식사 알림</string>
     <string name="notif_omad_now">OMAD 식사 시간(%s)입니다.</string>

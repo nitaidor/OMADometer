@@ -87,8 +87,8 @@
     <string name="timer_window_opens_in">開始まで %s</string>
 
     <!-- Notifications -->
-    <string name="notif_channel_name">OMAD と体重測定のリマインダー</string>
-    <string name="notif_channel_desc">OMAD の食事前、食事時間枠の開始・終了、毎日の体重測定をお知らせします</string>
+    <string name="notif_channel_name">OMADometer リマインダー</string>
+    <string name="notif_channel_desc">OMAD の食事、食事時間枠、体重測定、1日のまとめの通知</string>
     <string name="notif_default_body">スケジュール通知</string>
     <string name="notif_omad_title">OMAD 食事リマインダー</string>
     <string name="notif_omad_now">OMAD の食事時間（%s）になりました。</string>

@@ -87,8 +87,8 @@
     <string name="timer_window_opens_in">تفتح النافذة خلال %s</string>
 
     <!-- Notifications -->
-    <string name="notif_channel_name">تذكيرات OMAD والوزن</string>
-    <string name="notif_channel_desc">تنبيهات قبل وجبة OMAD وفتح/إغلاق نافذة الأكل والوزن اليومي</string>
+    <string name="notif_channel_name">تذكيرات OMADometer</string>
+    <string name="notif_channel_desc">تنبيهات لوجبات OMAD ونوافذ الأكل وتسجيلات الوزن والملخصات اليومية</string>
     <string name="notif_default_body">تذكير بالجدول</string>
     <string name="notif_omad_title">تذكير وجبة OMAD</string>
     <string name="notif_omad_now">حان وقت وجبة OMAD (%s).</string>

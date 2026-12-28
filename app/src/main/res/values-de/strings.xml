@@ -87,8 +87,8 @@
     <string name="timer_window_opens_in">Fenster öffnet in %s</string>
 
     <!-- Notifications -->
-    <string name="notif_channel_name">OMAD- &amp; Wiege-Erinnerungen</string>
-    <string name="notif_channel_desc">Hinweise vor deiner OMAD-Mahlzeit, beim Öffnen/Schließen des Essensfensters und zum täglichen Wiegen</string>
+    <string name="notif_channel_name">OMADometer-Erinnerungen</string>
+    <string name="notif_channel_desc">Hinweise für OMAD-Mahlzeiten, Essensfenster, Wiegen und Tageszusammenfassungen</string>
     <string name="notif_default_body">Zeitplan-Erinnerung</string>
     <string name="notif_omad_title">OMAD-Mahlzeit-Erinnerung</string>
     <string name="notif_omad_now">Es ist Zeit für deine OMAD-Mahlzeit (%s).</string>

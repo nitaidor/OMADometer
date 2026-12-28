@@ -87,8 +87,8 @@
     <string name="timer_window_opens_in">Откроется через %s</string>
 
     <!-- Notifications -->
-    <string name="notif_channel_name">Напоминания об OMAD и взвешивании</string>
-    <string name="notif_channel_desc">Уведомления перед приёмом пищи OMAD, открытием и закрытием окна питания и ежедневным взвешиванием</string>
+    <string name="notif_channel_name">Напоминания OMADometer</string>
+    <string name="notif_channel_desc">Уведомления о приёмах пищи OMAD, окнах питания, взвешиваниях и дневных сводках</string>
     <string name="notif_default_body">Напоминание по расписанию</string>
     <string name="notif_omad_title">Напоминание об OMAD</string>
     <string name="notif_omad_now">Наступило время приёма пищи OMAD (%s).</string>

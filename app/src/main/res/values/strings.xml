@@ -87,8 +87,8 @@
     <string name="timer_window_opens_in">Window opens in %s</string>
 
     <!-- Notifications -->
-    <string name="notif_channel_name">OMAD &amp; Weigh-In Reminders</string>
-    <string name="notif_channel_desc">Alerts before your OMAD meal, eating window opens/closes, and daily weigh-ins</string>
+    <string name="notif_channel_name">OMADometer Reminders</string>
+    <string name="notif_channel_desc">Alerts for OMAD meals, eating windows, weigh-ins, and Daily Summaries</string>
     <string name="notif_default_body">Schedule reminder</string>
     <string name="notif_omad_title">OMAD Meal Reminder</string>
     <string name="notif_omad_now">It\'s your OMAD meal time (%s).</string>

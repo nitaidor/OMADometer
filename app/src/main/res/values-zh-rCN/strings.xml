@@ -87,8 +87,8 @@
     <string name="timer_window_opens_in">距开启还有 %s</string>
 
     <!-- Notifications -->
-    <string name="notif_channel_name">OMAD 与称重提醒</string>
-    <string name="notif_channel_desc">在 OMAD 用餐前、进食窗口开启/关闭前以及每日称重时发送提醒</string>
+    <string name="notif_channel_name">OMADometer 提醒</string>
+    <string name="notif_channel_desc">OMAD 用餐、进食窗口、称重和每日总结的通知</string>
     <string name="notif_default_body">日程提醒</string>
     <string name="notif_omad_title">OMAD 用餐提醒</string>
     <string name="notif_omad_now">到您的 OMAD 用餐时间了（%s）。</string>

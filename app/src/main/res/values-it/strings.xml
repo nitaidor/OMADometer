@@ -87,8 +87,8 @@
     <string name="timer_window_opens_in">La finestra apre tra %s</string>
 
     <!-- Notifications -->
-    <string name="notif_channel_name">Promemoria OMAD e peso</string>
-    <string name="notif_channel_desc">Avvisi prima del pasto OMAD, apertura/chiusura della finestra alimentare e pesate giornaliere</string>
+    <string name="notif_channel_name">Promemoria OMADometer</string>
+    <string name="notif_channel_desc">Avvisi per pasti OMAD, finestre alimentari, pesate e Riepiloghi giornalieri</string>
     <string name="notif_default_body">Promemoria programma</string>
     <string name="notif_omad_title">Promemoria pasto OMAD</string>
     <string name="notif_omad_now">È l\'ora del tuo pasto OMAD (%s).</string>

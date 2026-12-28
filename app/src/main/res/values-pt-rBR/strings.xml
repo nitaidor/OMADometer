@@ -87,8 +87,8 @@
     <string name="timer_window_opens_in">A janela abre em %s</string>
 
     <!-- Notifications -->
-    <string name="notif_channel_name">Lembretes de OMAD e pesagem</string>
-    <string name="notif_channel_desc">Alertas antes da sua refeição OMAD, abertura/fechamento da janela alimentar e pesagens diárias</string>
+    <string name="notif_channel_name">Lembretes do OMADometer</string>
+    <string name="notif_channel_desc">Alertas para refeições OMAD, janelas alimentares, pesagens e Resumos diários</string>
     <string name="notif_default_body">Lembrete de horário</string>
     <string name="notif_omad_title">Lembrete da refeição OMAD</string>
     <string name="notif_omad_now">Está na hora da sua refeição OMAD (%s).</string>

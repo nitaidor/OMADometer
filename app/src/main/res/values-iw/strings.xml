@@ -87,8 +87,8 @@
     <string name="timer_window_opens_in">החלון נפתח בעוד %s</string>
 
     <!-- Notifications -->
-    <string name="notif_channel_name">תזכורות OMAD ושקילה</string>
-    <string name="notif_channel_desc">התראות לפני ארוחת ה-OMAD, פתיחת/סגירת חלון האכילה ושקילה יומית</string>
+    <string name="notif_channel_name">תזכורות OMADometer</string>
+    <string name="notif_channel_desc">התראות לארוחות OMAD, חלונות אכילה, שקילות וסיכומים יומיים</string>
     <string name="notif_default_body">תזכורת לוח זמנים</string>
     <string name="notif_omad_title">תזכורת ארוחת OMAD</string>
     <string name="notif_omad_now">הגיע זמן ארוחת ה-OMAD שלך (%s).</string>
