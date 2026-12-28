@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
@@ -73,7 +76,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -134,6 +139,7 @@ val LocalFirstDayOfWeek = compositionLocalOf { FirstDayOfWeekPreference.MATCH_SY
  * the cursor at the end of the number when entering the field in RTL even if the user taps the
  * empty area to the left of the right-aligned digits.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NumericOutlinedTextField(
     value: String,
@@ -146,6 +152,8 @@ fun NumericOutlinedTextField(
     suffix: (@Composable () -> Unit)? = null,
     keyboardType: KeyboardType = KeyboardType.Decimal,
     shape: Shape = OutlinedTextFieldDefaults.shape,
+    alwaysShowTopLabel: Boolean = false,
+    contentPadding: PaddingValues = OutlinedTextFieldDefaults.contentPadding(),
     onFocusChanged: ((Boolean) -> Unit)? = null
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -167,51 +175,121 @@ fun NumericOutlinedTextField(
         }
     }
 
-    OutlinedTextField(
-        value = effectiveValue,
-        onValueChange = { incoming ->
-            val resolved = if (
-                isRtl &&
-                pendingEndSnapOnFocus &&
-                incoming.text == textFieldValue.text &&
-                incoming.selection.collapsed
-            ) {
+    val handleValueChange: (TextFieldValue) -> Unit = { incoming ->
+        val resolved = if (
+            isRtl &&
+            pendingEndSnapOnFocus &&
+            incoming.text == textFieldValue.text &&
+            incoming.selection.collapsed
+        ) {
+            pendingEndSnapOnFocus = false
+            incoming.copy(selection = TextRange(incoming.text.length))
+        } else {
+            if (incoming.text != textFieldValue.text) {
                 pendingEndSnapOnFocus = false
-                incoming.copy(selection = TextRange(incoming.text.length))
-            } else {
-                if (incoming.text != textFieldValue.text) {
-                    pendingEndSnapOnFocus = false
-                }
-                incoming
             }
-            textFieldValue = resolved
-            if (resolved.text != value) {
-                onValueChange(resolved.text)
-            }
-        },
-        enabled = enabled,
-        label = label,
-        placeholder = placeholder,
-        leadingIcon = leadingIcon,
-        suffix = suffix,
-        textStyle = LocalTextStyle.current.copy(
+            incoming
+        }
+        textFieldValue = resolved
+        if (resolved.text != value) {
+            onValueChange(resolved.text)
+        }
+    }
+
+    val focusModifier = Modifier.onFocusChanged { state ->
+        if (state.isFocused && !isFocused && isRtl) {
+            pendingEndSnapOnFocus = true
+            textFieldValue = textFieldValue.copy(selection = TextRange(textFieldValue.text.length))
+        } else if (!state.isFocused) {
+            pendingEndSnapOnFocus = false
+        }
+        isFocused = state.isFocused
+        onFocusChanged?.invoke(state.isFocused)
+    }
+
+    if (!alwaysShowTopLabel) {
+        OutlinedTextField(
+            value = effectiveValue,
+            onValueChange = handleValueChange,
+            enabled = enabled,
+            label = label,
+            placeholder = placeholder,
+            leadingIcon = leadingIcon,
+            suffix = suffix,
+            textStyle = LocalTextStyle.current.copy(
+                textDirection = TextDirection.Ltr,
+                textAlign = if (isRtl) TextAlign.Right else TextAlign.Left
+            ),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+            shape = shape,
+            modifier = modifier.then(focusModifier)
+        )
+    } else {
+        val interactionSource = remember { MutableInteractionSource() }
+        val colors = OutlinedTextFieldDefaults.colors()
+        val textColor = if (enabled) {
+            MaterialTheme.colorScheme.onSurface
+        } else {
+            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        }
+        val mergedTextStyle = LocalTextStyle.current.merge(MaterialTheme.typography.bodyLarge).copy(
+            color = textColor,
             textDirection = TextDirection.Ltr,
             textAlign = if (isRtl) TextAlign.Right else TextAlign.Left
-        ),
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        shape = shape,
-        modifier = modifier.onFocusChanged { state ->
-            if (state.isFocused && !isFocused && isRtl) {
-                pendingEndSnapOnFocus = true
-                textFieldValue = textFieldValue.copy(selection = TextRange(textFieldValue.text.length))
-            } else if (!state.isFocused) {
-                pendingEndSnapOnFocus = false
+        )
+        BasicTextField(
+            value = effectiveValue,
+            onValueChange = handleValueChange,
+            enabled = enabled,
+            singleLine = true,
+            textStyle = mergedTextStyle,
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+            interactionSource = interactionSource,
+            modifier = modifier
+                .then(if (label != null) Modifier.padding(top = 8.dp) else Modifier)
+                .defaultMinSize(minHeight = OutlinedTextFieldDefaults.MinHeight)
+                .then(focusModifier),
+            decorationBox = { innerTextField ->
+                OutlinedTextFieldDefaults.DecorationBox(
+                    // Keep the notched top label floating even when the field is empty and unfocused.
+                    value = effectiveValue.text.ifEmpty { "\u200B" },
+                    visualTransformation = VisualTransformation.None,
+                    innerTextField = {
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = if (isRtl) Alignment.CenterEnd else Alignment.CenterStart
+                        ) {
+                            if (effectiveValue.text.isEmpty() && placeholder != null) {
+                                placeholder()
+                            }
+                            innerTextField()
+                        }
+                    },
+                    label = label,
+                    placeholder = null,
+                    leadingIcon = leadingIcon,
+                    suffix = suffix,
+                    singleLine = true,
+                    enabled = enabled,
+                    isError = false,
+                    interactionSource = interactionSource,
+                    colors = colors,
+                    contentPadding = contentPadding,
+                    container = {
+                        OutlinedTextFieldDefaults.Container(
+                            enabled = enabled,
+                            isError = false,
+                            interactionSource = interactionSource,
+                            colors = colors,
+                            shape = shape
+                        )
+                    }
+                )
             }
-            isFocused = state.isFocused
-            onFocusChanged?.invoke(state.isFocused)
-        }
-    )
+        )
+    }
 }
 
 fun deficitStatusColor(status: DeficitStatus): Color = when (status) {

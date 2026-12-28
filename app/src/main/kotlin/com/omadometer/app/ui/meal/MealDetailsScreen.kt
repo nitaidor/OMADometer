@@ -34,6 +34,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -78,6 +80,7 @@ import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.DateFormatPreference
 import com.omadometer.app.domain.model.PortionViewMode
 import com.omadometer.app.domain.model.TimeFormatPreference
+import com.omadometer.app.ui.components.AutoFitSingleLineText
 import com.omadometer.app.ui.theme.CarbsAccent
 import com.omadometer.app.ui.theme.FatAccent
 import com.omadometer.app.ui.theme.ProteinAccent
@@ -362,11 +365,11 @@ fun MealDetailsScreen(
                                     icon = {},
                                     shape = SegmentedButtonDefaults.itemShape(index, options.size)
                                 ) {
-                                    Text(
+                                    AutoFitSingleLineText(
                                         text = label,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        overflow = TextOverflow.Ellipsis
+                                        style = LocalTextStyle.current,
+                                        color = LocalContentColor.current,
+                                        minScale = 0.55f
                                     )
                                 }
                             }

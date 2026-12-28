@@ -39,10 +39,13 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -69,6 +72,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -76,6 +80,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omadometer.app.R
@@ -694,13 +699,14 @@ fun UserSettingsScreen(
                             val fG = fatText.toIntOrNull() ?: 0
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     TargetNumberField(
                                         value = proteinText,
                                         onValueChange = { proteinText = it.filter(Char::isDigit) },
                                         label = stringResource(R.string.saved_chart_protein_label),
+                                        compact = true,
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                     if (restDayBudget != null && hasAnyMacroInput) {
@@ -718,6 +724,7 @@ fun UserSettingsScreen(
                                         value = carbsText,
                                         onValueChange = { carbsText = it.filter(Char::isDigit) },
                                         label = stringResource(R.string.saved_chart_carbs_label),
+                                        compact = true,
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                     if (restDayBudget != null && hasAnyMacroInput) {
@@ -735,6 +742,7 @@ fun UserSettingsScreen(
                                         value = fatText,
                                         onValueChange = { fatText = it.filter(Char::isDigit) },
                                         label = stringResource(R.string.saved_chart_fat_label),
+                                        compact = true,
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                     if (restDayBudget != null && hasAnyMacroInput) {
@@ -754,13 +762,14 @@ fun UserSettingsScreen(
                             val fP = fatPctText.toIntOrNull() ?: 0
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     TargetNumberField(
                                         value = proteinPctText,
                                         onValueChange = { proteinPctText = it.filter(Char::isDigit).take(3) },
                                         label = stringResource(R.string.settings_protein_pct_label),
+                                        compact = true,
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                     if (restDayBudget != null && hasAnyMacroInput) {
@@ -778,6 +787,7 @@ fun UserSettingsScreen(
                                         value = carbsPctText,
                                         onValueChange = { carbsPctText = it.filter(Char::isDigit).take(3) },
                                         label = stringResource(R.string.settings_carbs_pct_label),
+                                        compact = true,
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                     if (restDayBudget != null && hasAnyMacroInput) {
@@ -795,6 +805,7 @@ fun UserSettingsScreen(
                                         value = fatPctText,
                                         onValueChange = { fatPctText = it.filter(Char::isDigit).take(3) },
                                         label = stringResource(R.string.settings_fat_pct_label),
+                                        compact = true,
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                     if (restDayBudget != null && hasAnyMacroInput) {
@@ -986,24 +997,27 @@ fun UserSettingsScreen(
                                         if (useCustomActivitySplit) {
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
                                             ) {
                                                 TargetNumberField(
                                                     value = actProteinPctText,
                                                     onValueChange = { actProteinPctText = it.filter(Char::isDigit).take(3) },
                                                     label = stringResource(R.string.settings_p_pct_short),
+                                                    compact = true,
                                                     modifier = Modifier.weight(1f)
                                                 )
                                                 TargetNumberField(
                                                     value = actCarbsPctText,
                                                     onValueChange = { actCarbsPctText = it.filter(Char::isDigit).take(3) },
                                                     label = stringResource(R.string.settings_c_pct_short),
+                                                    compact = true,
                                                     modifier = Modifier.weight(1f)
                                                 )
                                                 TargetNumberField(
                                                     value = actFatPctText,
                                                     onValueChange = { actFatPctText = it.filter(Char::isDigit).take(3) },
                                                     label = stringResource(R.string.settings_f_pct_short),
+                                                    compact = true,
                                                     modifier = Modifier.weight(1f)
                                                 )
                                             }
@@ -1535,15 +1549,39 @@ private fun TargetNumberField(
     onValueChange: (String) -> Unit,
     label: String,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    compact: Boolean = false
 ) {
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     NumericOutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        placeholder = { Text(stringResource(R.string.settings_unset)) },
+        label = {
+            AutoFitSingleLineText(
+                text = label,
+                style = LocalTextStyle.current,
+                color = LocalContentColor.current,
+                minScale = 0.5f
+            )
+        },
+        placeholder = {
+            AutoFitSingleLineText(
+                text = stringResource(R.string.settings_unset),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = if (isRtl) TextAlign.Right else TextAlign.Left,
+                minScale = 0.45f,
+                modifier = Modifier.fillMaxWidth()
+            )
+        },
         enabled = enabled,
         keyboardType = KeyboardType.Number,
+        alwaysShowTopLabel = true,
+        contentPadding = if (compact) {
+            PaddingValues(horizontal = 8.dp, vertical = 14.dp)
+        } else {
+            OutlinedTextFieldDefaults.contentPadding()
+        },
         modifier = modifier.bringIntoViewAboveIme(),
         shape = RoundedCornerShape(12.dp)
     )

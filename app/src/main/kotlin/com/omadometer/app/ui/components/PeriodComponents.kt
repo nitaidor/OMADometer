@@ -9,20 +9,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -30,7 +31,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.omadometer.app.R
 import com.omadometer.app.domain.logic.EnergyBalanceCalculator
@@ -41,31 +44,35 @@ import kotlin.math.roundToInt
 @Composable
 fun AutoFitSingleLineText(
     text: String,
-    style: TextStyle,
-    color: Color,
+    style: TextStyle = LocalTextStyle.current,
+    color: Color = Color.Unspecified,
     modifier: Modifier = Modifier,
     fontWeight: FontWeight? = null,
     textAlign: TextAlign? = null,
     minScale: Float = 0.55f
 ) {
-    var scale by remember(text, style) { mutableFloatStateOf(1f) }
-    Text(
+    val resolvedColor = color.takeOrElse {
+        style.color.takeOrElse { LocalContentColor.current }
+    }
+    val maxFontSize = if (style.fontSize.isSpecified) style.fontSize else 14.sp
+    val minFontSize = (maxFontSize.value * minScale).coerceAtLeast(6f).coerceAtMost(maxFontSize.value).sp
+    BasicText(
         text = text,
         style = style.copy(
-            fontSize = style.fontSize * scale,
-            fontWeight = fontWeight ?: style.fontWeight
+            color = resolvedColor,
+            fontWeight = fontWeight ?: style.fontWeight,
+            textAlign = textAlign ?: style.textAlign,
+            lineHeight = TextUnit.Unspecified
         ),
-        color = color,
-        textAlign = textAlign,
         maxLines = 1,
         softWrap = false,
         overflow = TextOverflow.Ellipsis,
-        modifier = modifier,
-        onTextLayout = { result ->
-            if ((result.didOverflowWidth || result.hasVisualOverflow) && scale > minScale) {
-                scale = (scale * 0.9f).coerceAtLeast(minScale)
-            }
-        }
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = minFontSize,
+            maxFontSize = maxFontSize,
+            stepSize = 0.5.sp
+        ),
+        modifier = modifier
     )
 }
 

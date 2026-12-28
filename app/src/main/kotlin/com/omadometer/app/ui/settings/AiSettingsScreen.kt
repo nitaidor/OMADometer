@@ -29,6 +29,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -408,23 +409,27 @@ private fun PlaySubscriptionCard(
                         onClick = onRefresh,
                         enabled = !subState.isLoading,
                         shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text(
+                        AutoFitSingleLineText(
                             text = stringResource(R.string.play_sub_action_refresh),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            style = MaterialTheme.typography.labelLarge,
+                            color = LocalContentColor.current,
+                            minScale = 0.6f
                         )
                     }
                     Button(
                         onClick = onManage,
                         shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text(
+                        AutoFitSingleLineText(
                             text = stringResource(R.string.play_sub_action_manage),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            style = MaterialTheme.typography.labelLarge,
+                            color = LocalContentColor.current,
+                            minScale = 0.6f
                         )
                     }
                 }
@@ -525,22 +530,22 @@ private fun PlaySubscriptionCard(
                                         modifier = Modifier.padding(12.dp),
                                         verticalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
-                                        Text(
+                                        AutoFitSingleLineText(
                                             text = title,
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.SemiBold,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
+                                            color = LocalContentColor.current,
+                                            minScale = 0.6f
                                         )
-                                        Text(
+                                        AutoFitSingleLineText(
                                             text = priceText,
                                             style = MaterialTheme.typography.bodySmall,
                                             fontWeight = FontWeight.Medium,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
+                                            color = LocalContentColor.current,
+                                            minScale = 0.6f
                                         )
                                         if (offer.freeTrialPeriodIso != null) {
-                                            Text(
+                                            AutoFitSingleLineText(
                                                 text = if (offer.freeTrialDays != null && offer.freeTrialDays > 0) {
                                                     stringResource(R.string.play_sub_free_trial_days, offer.freeTrialDays)
                                                 } else {
@@ -549,8 +554,7 @@ private fun PlaySubscriptionCard(
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.primary,
                                                 fontWeight = FontWeight.SemiBold,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
+                                                minScale = 0.6f
                                             )
                                         }
                                     }

@@ -121,8 +121,15 @@ private data class OmadSchedulePayload(
     }
 }
 
+fun defaultAiAccessMode(hasSavedByokKeys: Boolean = false): AiAccessMode =
+    if (BuildConfig.IS_PLAY_DISTRIBUTION && !hasSavedByokKeys) {
+        AiAccessMode.BUILT_IN
+    } else {
+        AiAccessMode.BYOK
+    }
+
 data class AppSettings(
-    val aiAccessMode: AiAccessMode = AiAccessMode.BYOK,
+    val aiAccessMode: AiAccessMode = defaultAiAccessMode(),
     val builtInAi: BuiltInAiConfig = BuiltInAiConfig(),
     val apiKeys: List<SavedApiKeyUi> = emptyList(),
     val activeApiKeyId: String? = null,
@@ -473,14 +480,14 @@ class SettingsRepository(
 
     suspend fun getActiveApiKeyWithProvider(): Pair<AiProvider, String>? {
         val prefs = dataStore.data.first()
+        val records = decodeKeyRecords(prefs[Keys.API_KEYS_JSON])
         val mode = prefs[Keys.AI_ACCESS_MODE]
             ?.let { raw -> runCatching { AiAccessMode.valueOf(raw) }.getOrNull() }
-            ?: AiAccessMode.BYOK
+            ?: defaultAiAccessMode(hasSavedByokKeys = records.isNotEmpty())
         if (mode == AiAccessMode.BUILT_IN) {
             val encoded = getBuiltInEncodedCredentials() ?: return null
             return AiProvider.BUILT_IN to encoded
         }
-        val records = decodeKeyRecords(prefs[Keys.API_KEYS_JSON])
         if (records.isEmpty()) return null
         val activeId = prefs[Keys.ACTIVE_KEY_ID]
         val activeRecord = records.firstOrNull { it.id == activeId } ?: records.first()
@@ -968,7 +975,7 @@ class SettingsRepository(
 
         val aiAccessMode = prefs[Keys.AI_ACCESS_MODE]
             ?.let { raw -> runCatching { AiAccessMode.valueOf(raw) }.getOrNull() }
-            ?: AiAccessMode.BYOK
+            ?: defaultAiAccessMode(hasSavedByokKeys = records.isNotEmpty())
 
         val builtInUsername = prefs[Keys.BUILT_IN_USERNAME]?.trim()?.lowercase().orEmpty()
         val hasBuiltInPassword = !prefs[Keys.BUILT_IN_PASSWORD_ENC].isNullOrBlank() &&

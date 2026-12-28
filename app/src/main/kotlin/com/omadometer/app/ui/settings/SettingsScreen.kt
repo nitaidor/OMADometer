@@ -29,6 +29,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -63,6 +64,7 @@ import com.omadometer.app.domain.logic.UnitConverter
 import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.BackupFrequency
 import com.omadometer.app.domain.model.ThemePreference
+import com.omadometer.app.ui.components.AutoFitSingleLineText
 import com.omadometer.app.ui.theme.isDeviceSystemInDarkTheme
 import com.omadometer.app.util.AppLocaleHelper
 import com.omadometer.app.util.DateTimeFormatters
@@ -498,17 +500,10 @@ internal fun DirectionalSingleChoiceSegmentedButtonRow(
 
 @Composable
 internal fun AutoFitSegmentedLabel(text: String) {
-    var scale by remember(text) { mutableFloatStateOf(1f) }
-    val baseSize = MaterialTheme.typography.labelLarge.fontSize
-    Text(
+    AutoFitSingleLineText(
         text = text,
-        maxLines = 1,
-        softWrap = false,
-        fontSize = baseSize * scale,
-        onTextLayout = { result ->
-            if (result.didOverflowWidth && scale > 0.72f) {
-                scale = (scale * 0.92f).coerceAtLeast(0.72f)
-            }
-        }
+        style = MaterialTheme.typography.labelLarge,
+        color = LocalContentColor.current,
+        minScale = 0.55f
     )
 }

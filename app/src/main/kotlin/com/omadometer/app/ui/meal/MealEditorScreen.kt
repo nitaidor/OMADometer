@@ -48,6 +48,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -101,6 +103,7 @@ import com.omadometer.app.domain.model.EditableFoodItem
 import com.omadometer.app.domain.model.ItemLoadState
 import com.omadometer.app.domain.model.PortionViewMode
 import com.omadometer.app.util.AppLocaleHelper
+import com.omadometer.app.ui.components.AutoFitSingleLineText
 import com.omadometer.app.ui.components.DiscardConfirmationDialog
 import com.omadometer.app.ui.components.NumericOutlinedTextField
 import com.omadometer.app.ui.components.OmadDatePickerDialog
@@ -662,11 +665,11 @@ fun MealEditorScreen(
                                                 count = options.size
                                             )
                                         ) {
-                                            Text(
+                                            AutoFitSingleLineText(
                                                 text = label,
-                                                maxLines = 1,
-                                                softWrap = false,
-                                                overflow = TextOverflow.Ellipsis
+                                                style = LocalTextStyle.current,
+                                                color = LocalContentColor.current,
+                                                minScale = 0.55f
                                             )
                                         }
                                     }
@@ -784,11 +787,11 @@ fun MealEditorScreen(
                                                     count = options.size
                                                 )
                                             ) {
-                                                Text(
+                                                AutoFitSingleLineText(
                                                     text = label,
-                                                    maxLines = 1,
-                                                    softWrap = false,
-                                                    overflow = TextOverflow.Ellipsis
+                                                    style = LocalTextStyle.current,
+                                                    color = LocalContentColor.current,
+                                                    minScale = 0.55f
                                                 )
                                             }
                                         }
