@@ -128,6 +128,15 @@ fun defaultAiAccessMode(hasSavedByokKeys: Boolean = false): AiAccessMode =
         AiAccessMode.BYOK
     }
 
+fun shouldPersistAiModeSelection(
+    targetMode: AiAccessMode,
+    hasBuiltInConfigured: Boolean,
+    hasByokKeys: Boolean
+): Boolean = when (targetMode) {
+    AiAccessMode.BUILT_IN -> hasBuiltInConfigured || !hasByokKeys
+    AiAccessMode.BYOK -> hasByokKeys || !hasBuiltInConfigured
+}
+
 data class AppSettings(
     val aiAccessMode: AiAccessMode = defaultAiAccessMode(),
     val builtInAi: BuiltInAiConfig = BuiltInAiConfig(),

@@ -9,6 +9,7 @@ import com.omadometer.app.BuildConfig
 import com.omadometer.app.R
 import com.omadometer.app.data.local.OmadDatabase
 import com.omadometer.app.data.preferences.SettingsRepository
+import com.omadometer.app.util.ImageStorageHelper
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
@@ -145,7 +146,7 @@ class BackupManager(
             var keepStagingDir = false
             try {
                 stagingDir.mkdirs()
-                val photosStaging = File(stagingDir, "meal_photos").apply { mkdirs() }
+                val photosStaging = File(stagingDir, THUMBS_DIR_NAME).apply { mkdirs() }
                 var manifestFile: File? = null
                 var dbFile: File? = null
                 var settingsFile: File? = null
@@ -157,6 +158,7 @@ class BackupManager(
                             while (entry != null) {
                                 val name = entry.name
                                 if (!entry.isDirectory && !name.contains("..")) {
+                                    val thumbFileName = extractThumbnailZipFileName(name)
                                     when {
                                         name == MANIFEST_ENTRY -> {
                                             val f = File(stagingDir, MANIFEST_ENTRY)
@@ -173,12 +175,9 @@ class BackupManager(
                                             FileOutputStream(f).use { zis.copyTo(it) }
                                             settingsFile = f
                                         }
-                                        name.startsWith(PHOTOS_DIR_PREFIX) -> {
-                                            val rel = name.removePrefix(PHOTOS_DIR_PREFIX)
-                                            if (rel.isNotEmpty() && !rel.contains("/") && !rel.contains("\\")) {
-                                                val outFile = File(photosStaging, rel)
-                                                FileOutputStream(outFile).use { zis.copyTo(it) }
-                                            }
+                                        thumbFileName != null -> {
+                                            val outFile = File(photosStaging, thumbFileName)
+                                            FileOutputStream(outFile).use { zis.copyTo(it) }
                                         }
                                     }
                                 }
@@ -276,9 +275,9 @@ class BackupManager(
                 zos.closeEntry()
             }
 
-            val photosDir = File(appContext.filesDir, "meal_photos")
-            photosDir.listFiles()?.filter { it.isFile }?.forEach { photo ->
-                zos.putNextEntry(ZipEntry("$PHOTOS_DIR_PREFIX${photo.name}"))
+            val thumbsDir = File(appContext.filesDir, THUMBS_DIR_NAME)
+            thumbsDir.listFiles()?.filter { it.isFile }?.forEach { photo ->
+                zos.putNextEntry(ZipEntry("$THUMBS_DIR_PREFIX${photo.name}"))
                 FileInputStream(photo).use { it.copyTo(zos) }
                 zos.closeEntry()
             }
@@ -296,7 +295,7 @@ class BackupManager(
     }
 
     companion object {
-        const val CURRENT_DB_VERSION = 7
+        const val CURRENT_DB_VERSION = OmadDatabase.DATABASE_VERSION
         const val DB_NAME = "omadometer.db"
         const val MAX_AUTO_BACKUPS = 7
         const val BACKUP_MIME_TYPE = "application/octet-stream"
@@ -305,9 +304,28 @@ class BackupManager(
         const val MANIFEST_ENTRY = "manifest.json"
         const val DB_ENTRY = "omadometer.db"
         const val SETTINGS_ENTRY = "settings.json"
-        const val PHOTOS_DIR_PREFIX = "meal_photos/"
+        const val THUMBS_DIR_NAME = ImageStorageHelper.THUMBS_DIR_NAME
+        const val THUMBS_DIR_PREFIX = "$THUMBS_DIR_NAME/"
         const val AUTO_PREFIX = "auto-"
         const val MANUAL_PREFIX = "manual-"
+
+        fun extractThumbnailZipFileName(entryName: String): String? {
+            if (entryName.contains("..")) return null
+            if (!entryName.startsWith(THUMBS_DIR_PREFIX)) return null
+            val rel = entryName.removePrefix(THUMBS_DIR_PREFIX)
+            if (rel.isBlank() || rel.contains("/") || rel.contains("\\")) return null
+            return rel
+        }
+
+        fun remapThumbnailPath(oldPath: String?, liveThumbsDir: File): String? {
+            if (oldPath.isNullOrBlank()) return null
+            val fileName = oldPath
+                .substringAfterLast('/')
+                .substringAfterLast('\\')
+                .trim()
+            if (fileName.isEmpty() || fileName == "." || fileName == "..") return null
+            return File(liveThumbsDir, fileName).absolutePath
+        }
 
         private val FILE_TS_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss")
             .withZone(ZoneId.systemDefault())

@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
+import android.database.sqlite.SQLiteDatabase
 import com.omadometer.app.data.backup.BackupManager
 import com.omadometer.app.data.backup.RestoreResult
 import com.omadometer.app.data.local.OmadDatabase
@@ -101,7 +102,7 @@ class OmadApplication : Application() {
 
                 val dbLocal = File(stagingDir, BackupManager.DB_ENTRY)
                 val settingsLocal = File(stagingDir, BackupManager.SETTINGS_ENTRY)
-                val photosStaging = File(stagingDir, "meal_photos")
+                val thumbsStaging = File(stagingDir, BackupManager.THUMBS_DIR_NAME)
                 if (!dbLocal.isFile || !settingsLocal.isFile) {
                     return@withContext RestoreResult.Error(ctx.getString(R.string.backup_error_invalid_file))
                 }
@@ -114,14 +115,53 @@ class OmadApplication : Application() {
                 File("${liveDbFile.absolutePath}-shm").delete()
                 dbLocal.copyTo(liveDbFile, overwrite = true)
 
-                val livePhotosDir = File(filesDir, "meal_photos")
-                if (livePhotosDir.exists()) {
-                    livePhotosDir.deleteRecursively()
+                val liveThumbsDir = File(filesDir, BackupManager.THUMBS_DIR_NAME)
+                if (liveThumbsDir.exists()) {
+                    liveThumbsDir.deleteRecursively()
                 }
-                livePhotosDir.mkdirs()
-                photosStaging.listFiles()?.forEach { src ->
+                liveThumbsDir.mkdirs()
+                thumbsStaging.listFiles()?.forEach { src ->
                     if (src.isFile) {
-                        src.copyTo(File(livePhotosDir, src.name), overwrite = true)
+                        src.copyTo(File(liveThumbsDir, src.name), overwrite = true)
+                    }
+                }
+
+                // Remap stored thumbnailPath values to this install's filesDir/meal_thumbs
+                // so restored thumbnails load across different devices or Android user profiles.
+                runCatching {
+                    SQLiteDatabase.openDatabase(
+                        liveDbFile.absolutePath,
+                        null,
+                        SQLiteDatabase.OPEN_READWRITE
+                    ).use { sqlDb ->
+                        val updates = mutableListOf<Pair<String, String>>()
+                        sqlDb.rawQuery(
+                            "SELECT id, thumbnailPath FROM meals WHERE thumbnailPath IS NOT NULL AND thumbnailPath != ''",
+                            null
+                        ).use { cursor ->
+                            while (cursor.moveToNext()) {
+                                val id = cursor.getString(0)
+                                val oldPath = cursor.getString(1)
+                                val newPath = BackupManager.remapThumbnailPath(oldPath, liveThumbsDir)
+                                if (newPath != null && newPath != oldPath) {
+                                    updates += id to newPath
+                                }
+                            }
+                        }
+                        if (updates.isNotEmpty()) {
+                            sqlDb.beginTransaction()
+                            try {
+                                updates.forEach { (id, newPath) ->
+                                    sqlDb.execSQL(
+                                        "UPDATE meals SET thumbnailPath = ? WHERE id = ?",
+                                        arrayOf(newPath, id)
+                                    )
+                                }
+                                sqlDb.setTransactionSuccessful()
+                            } finally {
+                                sqlDb.endTransaction()
+                            }
+                        }
                     }
                 }
 

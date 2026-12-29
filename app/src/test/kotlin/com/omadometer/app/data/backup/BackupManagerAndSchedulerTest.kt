@@ -1,8 +1,11 @@
 package com.omadometer.app.data.backup
 
+import com.omadometer.app.data.local.OmadDatabase
 import com.omadometer.app.domain.model.BackupConfig
 import com.omadometer.app.domain.model.BackupFrequency
 import com.omadometer.app.notifications.BackupScheduler
+import com.omadometer.app.util.ImageStorageHelper
+import java.io.File
 import java.time.DayOfWeek
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -112,5 +115,33 @@ class BackupManagerAndSchedulerTest {
             now
         )
         assertEquals(ZonedDateTime.of(2027, 1, 1, 3, 0, 0, 0, zone), weeklySameDayPassed)
+    }
+
+    @Test
+    fun backupConstants_matchDatabaseVersionAndThumbsDirectory() {
+        assertEquals(OmadDatabase.DATABASE_VERSION, BackupManager.CURRENT_DB_VERSION)
+        assertEquals("meal_thumbs", ImageStorageHelper.THUMBS_DIR_NAME)
+        assertEquals(ImageStorageHelper.THUMBS_DIR_NAME, BackupManager.THUMBS_DIR_NAME)
+    }
+
+    @Test
+    fun extractThumbnailZipFileName_supportsThumbsDirOnlyAndBlocksTraversal() {
+        assertEquals("abc.jpg", BackupManager.extractThumbnailZipFileName("meal_thumbs/abc.jpg"))
+        assertNull(BackupManager.extractThumbnailZipFileName("meal_photos/legacy.jpg"))
+        assertNull(BackupManager.extractThumbnailZipFileName("meal_thumbs/sub/abc.jpg"))
+        assertNull(BackupManager.extractThumbnailZipFileName("meal_thumbs/../abc.jpg"))
+        assertNull(BackupManager.extractThumbnailZipFileName("meal_thumbs/"))
+        assertNull(BackupManager.extractThumbnailZipFileName("other/abc.jpg"))
+    }
+
+    @Test
+    fun remapThumbnailPath_remapsCrossDeviceAndHandlesBlankOrNull() {
+        val liveDir = File("/data/user/0/com.omadometer.app/files/meal_thumbs")
+        assertEquals(
+            File(liveDir, "abc.jpg").absolutePath,
+            BackupManager.remapThumbnailPath("/data/user/10/com.omadometer.app/files/meal_thumbs/abc.jpg", liveDir)
+        )
+        assertNull(BackupManager.remapThumbnailPath(null, liveDir))
+        assertNull(BackupManager.remapThumbnailPath("   ", liveDir))
     }
 }

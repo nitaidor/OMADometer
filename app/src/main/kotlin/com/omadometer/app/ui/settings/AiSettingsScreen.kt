@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omadometer.app.BuildConfig
 import com.omadometer.app.OmadApplication
 import com.omadometer.app.R
+import com.omadometer.app.data.preferences.shouldPersistAiModeSelection
 import com.omadometer.app.data.remote.AppLinks
 import com.omadometer.app.data.subscription.SubscriptionBillingPeriod
 import com.omadometer.app.data.subscription.SubscriptionConstants
@@ -83,6 +84,14 @@ fun AiSettingsScreen(
     val subscriptionState by subscriptionManager.uiState.collectAsStateWithLifecycle()
 
     var showBuiltInAiDialog by remember { mutableStateOf(false) }
+    var selectedTab by remember { mutableStateOf(settings.aiAccessMode) }
+    var userPickedTab by remember { mutableStateOf(false) }
+
+    LaunchedEffect(settings.aiAccessMode) {
+        if (!userPickedTab) {
+            selectedTab = settings.aiAccessMode
+        }
+    }
 
     LaunchedEffect(Unit) {
         if (BuildConfig.IS_PLAY_DISTRIBUTION) {
@@ -148,7 +157,7 @@ fun AiSettingsScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            val isBuiltInActive = settings.aiAccessMode == AiAccessMode.BUILT_IN
+            val isBuiltInTabSelected = selectedTab == AiAccessMode.BUILT_IN
 
             // 1. Mode Switch Card
             item {
@@ -168,8 +177,21 @@ fun AiSettingsScreen(
                     ) {
                         aiModeOptions.forEachIndexed { idx, (mode, label) ->
                             SegmentedButton(
-                                selected = settings.aiAccessMode == mode,
-                                onClick = { viewModel.updateAiAccessMode(mode) },
+                                selected = selectedTab == mode,
+                                onClick = {
+                                    userPickedTab = true
+                                    selectedTab = mode
+                                    val hasBuiltInConfigured = settings.builtInAi.isConfigured ||
+                                        subscriptionState.isSubscribed
+                                    if (shouldPersistAiModeSelection(
+                                            targetMode = mode,
+                                            hasBuiltInConfigured = hasBuiltInConfigured,
+                                            hasByokKeys = settings.apiKeys.isNotEmpty()
+                                        )
+                                    ) {
+                                        viewModel.updateAiAccessMode(mode)
+                                    }
+                                },
                                 icon = {},
                                 shape = SegmentedButtonDefaults.itemShape(idx, aiModeOptions.size)
                             ) {
@@ -180,8 +202,8 @@ fun AiSettingsScreen(
                 }
             }
 
-            // 2. Active Mode Content (only the selected mode's card is shown)
-            if (isBuiltInActive) {
+            // 2. Selected Tab Content (only the selected tab's cards are shown)
+            if (isBuiltInTabSelected) {
                 item {
                     val builtIn = settings.builtInAi
                     if (BuildConfig.IS_PLAY_DISTRIBUTION) {
@@ -198,12 +220,7 @@ fun AiSettingsScreen(
                                     subscriptionManager.launchPurchase(activity, offer.offerToken)
                                 }
                             },
-                            onManage = { subscriptionManager.openManageSubscriptions(context) },
-                            onOpenUrl = { url ->
-                                runCatching {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                                }
-                            }
+                            onManage = { subscriptionManager.openManageSubscriptions(context) }
                         )
                     } else {
                         Surface(
@@ -287,6 +304,17 @@ fun AiSettingsScreen(
                         }
                     }
                 }
+                if (BuildConfig.IS_PLAY_DISTRIBUTION) {
+                    item {
+                        PlaySubscriptionInfoCard(
+                            onOpenUrl = { url ->
+                                runCatching {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                }
+                            }
+                        )
+                    }
+                }
             } else {
                 item {
                     ByokApiKeysCard(
@@ -321,8 +349,7 @@ private fun PlaySubscriptionCard(
     onRefresh: () -> Unit,
     onRestore: () -> Unit,
     onSubscribe: (SubscriptionPlanOffer) -> Unit,
-    onManage: () -> Unit,
-    onOpenUrl: (String) -> Unit
+    onManage: () -> Unit
 ) {
     val isSubscribed = subState.isSubscribed || builtIn.hasPlaySubscription
     val offers = subState.offers
@@ -597,46 +624,62 @@ private fun PlaySubscriptionCard(
                 ) {
                     Text(stringResource(R.string.play_sub_action_restore))
                 }
+            }
+        }
+    }
+}
 
-                Text(
-                    text = stringResource(R.string.play_sub_renewal_disclosure),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+@Composable
+private fun PlaySubscriptionInfoCard(
+    onOpenUrl: (String) -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        tonalElevation = 1.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.play_sub_renewal_disclosure),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                OutlinedButton(
+                    onClick = { onOpenUrl(AppLinks.PRIVACY_POLICY_URL) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 40.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
                 ) {
-                    OutlinedButton(
-                        onClick = { onOpenUrl(AppLinks.PRIVACY_POLICY_URL) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 40.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
-                    ) {
-                        AutoFitSingleLineText(
-                            text = stringResource(R.string.about_privacy_policy),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    OutlinedButton(
-                        onClick = { onOpenUrl(AppLinks.TERMS_OF_USE_URL) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 40.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
-                    ) {
-                        AutoFitSingleLineText(
-                            text = stringResource(R.string.about_terms_of_use),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
+                    AutoFitSingleLineText(
+                        text = stringResource(R.string.about_privacy_policy),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                OutlinedButton(
+                    onClick = { onOpenUrl(AppLinks.TERMS_OF_USE_URL) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 40.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                ) {
+                    AutoFitSingleLineText(
+                        text = stringResource(R.string.about_terms_of_use),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
         }

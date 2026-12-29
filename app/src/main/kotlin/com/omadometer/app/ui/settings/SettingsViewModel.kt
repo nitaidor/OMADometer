@@ -240,6 +240,7 @@ class SettingsViewModel(
                         status = result.status,
                         message = result.message
                     )
+                    settingsRepository.updateAiAccessMode(AiAccessMode.BUILT_IN)
                 }.onSuccess {
                     builtInSigningInFlow.value = false
                     builtInSignInErrorFlow.value = null
@@ -279,6 +280,10 @@ class SettingsViewModel(
     fun signOutBuiltInAi() {
         viewModelScope.launch {
             settingsRepository.clearBuiltInCredentials()
+            val updated = settingsRepository.getCurrentSettings()
+            if (updated.aiAccessMode == AiAccessMode.BUILT_IN && updated.apiKeys.isNotEmpty()) {
+                settingsRepository.updateAiAccessMode(AiAccessMode.BYOK)
+            }
             builtInSignInErrorFlow.value = null
             emitStatus(str(R.string.vm_signed_out))
         }
@@ -326,7 +331,9 @@ class SettingsViewModel(
         }
         viewModelScope.launch {
             runCatching {
-                settingsRepository.addApiKey(trimmed, friendlyName, provider)
+                val created = settingsRepository.addApiKey(trimmed, friendlyName, provider)
+                settingsRepository.updateAiAccessMode(AiAccessMode.BYOK)
+                created
             }.onSuccess { created ->
                 emitStatus(str(R.string.vm_saved_checking_key, created.friendlyName))
                 verifyKeyById(created.id)
@@ -387,6 +394,13 @@ class SettingsViewModel(
     fun deleteApiKey(id: String) {
         viewModelScope.launch {
             settingsRepository.deleteApiKey(id)
+            val updated = settingsRepository.getCurrentSettings()
+            if (updated.aiAccessMode == AiAccessMode.BYOK &&
+                updated.apiKeys.isEmpty() &&
+                updated.builtInAi.isConfigured
+            ) {
+                settingsRepository.updateAiAccessMode(AiAccessMode.BUILT_IN)
+            }
         }
     }
 

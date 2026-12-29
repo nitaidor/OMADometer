@@ -18,7 +18,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         TextTranslationEntity::class,
         DailySummaryEntity::class
     ],
-    version = 8,
+    version = OmadDatabase.DATABASE_VERSION,
     exportSchema = false
 )
 abstract class OmadDatabase : RoomDatabase() {
@@ -31,6 +31,8 @@ abstract class OmadDatabase : RoomDatabase() {
     abstract fun dailySummaryDao(): DailySummaryDao
 
     companion object {
+        const val DATABASE_VERSION = 8
+
         val MIGRATION_1_2: Migration = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(

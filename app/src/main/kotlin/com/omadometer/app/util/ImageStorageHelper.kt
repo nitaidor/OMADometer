@@ -24,7 +24,7 @@ data class ProcessedMealImage(
 class ImageStorageHelper(private val context: Context) {
 
     private val thumbsDir: File
-        get() = File(context.filesDir, "meal_thumbs").apply { mkdirs() }
+        get() = File(context.filesDir, THUMBS_DIR_NAME).apply { mkdirs() }
 
     suspend fun processImageUri(uri: Uri): ProcessedMealImage = withContext(Dispatchers.IO) {
         val aiBitmap = decodeScaledBitmap(uri, maxDimension = 1280)
@@ -123,5 +123,9 @@ class ImageStorageHelper(private val context: Context) {
             (bitmap.height * ratio).roundToInt().coerceAtLeast(1),
             true
         )
+    }
+
+    companion object {
+        const val THUMBS_DIR_NAME = "meal_thumbs"
     }
 }

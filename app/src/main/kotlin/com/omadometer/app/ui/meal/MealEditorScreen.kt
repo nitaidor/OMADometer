@@ -321,6 +321,10 @@ fun MealEditorScreen(
             onDismissRequest = { showSavedFoodsSheet = false }
         ) {
             var search by remember { mutableStateOf("") }
+            val savedListState = rememberLazyListState()
+            LaunchedEffect(search) {
+                savedListState.scrollToItem(0)
+            }
             val activeLocale = settings.languagePreference.toJavaLocale(AppLocaleHelper.systemLocale())
             val filtered = remember(savedFoods, search, translations, activeLocale) {
                 val matched = if (search.isBlank()) savedFoods else savedFoods.filter {
@@ -373,6 +377,7 @@ fun MealEditorScreen(
                 } else {
                     val sheetListMaxHeight = (screenHeightDp * 0.42f).dp.coerceIn(180.dp, 340.dp)
                     LazyColumn(
+                        state = savedListState,
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f, fill = false)

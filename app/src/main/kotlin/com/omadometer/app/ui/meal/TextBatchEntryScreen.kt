@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
@@ -118,6 +119,10 @@ fun TextBatchEntryScreen(
             onDismissRequest = { showSavedMenuSheet = false }
         ) {
             var search by remember { mutableStateOf("") }
+            val savedListState = rememberLazyListState()
+            LaunchedEffect(search) {
+                savedListState.scrollToItem(0)
+            }
             val activeLocale = settings.languagePreference.toJavaLocale(AppLocaleHelper.systemLocale())
             val filtered = remember(savedFoods, search, translations, activeLocale) {
                 val matched = if (search.isBlank()) savedFoods else savedFoods.filter {
@@ -170,6 +175,7 @@ fun TextBatchEntryScreen(
                 } else {
                     val sheetListMaxHeight = (screenHeightDp * 0.42f).dp.coerceIn(180.dp, 340.dp)
                     LazyColumn(
+                        state = savedListState,
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f, fill = false)

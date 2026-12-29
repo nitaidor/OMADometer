@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -64,6 +65,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
@@ -72,7 +74,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -123,11 +124,17 @@ fun SavedChartScreen(
     val systemLocale = AppLocaleHelper.systemLocale()
     val effectiveLang = state.settings.languagePreference.resolveEffective(systemLocale)
     val activeLocale = state.settings.languagePreference.toJavaLocale(systemLocale)
-    val translations by app.container.foodTranslationRepository
+    val translationsOrNull by app.container.foodTranslationRepository
         .observeTranslationsMap(state.settings.languagePreference)
-        .collectAsStateWithLifecycle(emptyMap())
+        .collectAsStateWithLifecycle(initialValue = null)
+    val translations = translationsOrNull.orEmpty()
+    val translationsReady = effectiveLang == AppLanguage.EN || translationsOrNull != null
 
     var searchQuery by remember { mutableStateOf("") }
+    val listState = rememberLazyListState()
+    LaunchedEffect(searchQuery) {
+        listState.scrollToItem(0)
+    }
     var showAddChooserSheet by remember { mutableStateOf(false) }
     var showAddDialog by remember { mutableStateOf(false) }
     var itemToEdit by remember { mutableStateOf<SavedFoodConversionEntity?>(null) }
@@ -651,8 +658,9 @@ fun SavedChartScreen(
                         modifier = Modifier.padding(16.dp)
                     )
                 }
-            } else {
+            } else if (translationsReady) {
                 LazyColumn(
+                    state = listState,
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 88.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
