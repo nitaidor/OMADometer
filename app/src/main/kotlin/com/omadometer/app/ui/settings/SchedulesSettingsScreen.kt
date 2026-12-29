@@ -71,7 +71,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -82,6 +81,7 @@ import com.omadometer.app.R
 import com.omadometer.app.domain.model.EatingWindow
 import com.omadometer.app.domain.model.OmadMode
 import com.omadometer.app.domain.model.TimeFormatPreference
+import com.omadometer.app.notifications.OmadReminderScheduler
 import com.omadometer.app.ui.components.OmadTimePickerDialog
 import com.omadometer.app.util.DateTimeFormatters
 
@@ -130,7 +130,7 @@ fun SchedulesSettingsScreen(
         )
     }
     var areNotificationsEnabled by remember {
-        mutableStateOf(NotificationManagerCompat.from(context).areNotificationsEnabled())
+        mutableStateOf(OmadReminderScheduler.areReminderNotificationsEnabled(context))
     }
 
     val latestSettings by rememberUpdatedState(settings)
@@ -138,7 +138,7 @@ fun SchedulesSettingsScreen(
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                areNotificationsEnabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
+                areNotificationsEnabled = OmadReminderScheduler.areReminderNotificationsEnabled(context)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     val nowAllowed =
                         context.getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() ?: true
@@ -163,7 +163,7 @@ fun SchedulesSettingsScreen(
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
-        areNotificationsEnabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
+        areNotificationsEnabled = OmadReminderScheduler.areReminderNotificationsEnabled(context)
         if (granted) {
             pendingNotificationAction?.invoke()
         }

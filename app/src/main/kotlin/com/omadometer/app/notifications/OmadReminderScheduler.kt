@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import androidx.core.app.NotificationManagerCompat
 import com.omadometer.app.R
 import com.omadometer.app.domain.logic.OmadTimerCalculator
 import com.omadometer.app.domain.model.EatingWindow
@@ -167,6 +168,20 @@ class OmadReminderScheduler(private val context: Context) {
         const val EXTRA_BODY = "extra_body"
         private const val PREFS_NAME = "omadometer_alarm_registry"
         private const val KEY_SCHEDULED_CODES = "scheduled_codes"
+
+        fun areReminderNotificationsEnabled(context: Context): Boolean {
+            if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
+            val manager = context.getSystemService(NotificationManager::class.java) ?: return true
+            val channel = manager.getNotificationChannel(CHANNEL_ID) ?: return true
+            if (channel.importance == NotificationManager.IMPORTANCE_NONE) return false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val groupId = channel.group
+                if (groupId != null && manager.getNotificationChannelGroup(groupId)?.isBlocked == true) {
+                    return false
+                }
+            }
+            return true
+        }
 
         fun computeNextTriggers(
             config: OmadScheduleConfig,
