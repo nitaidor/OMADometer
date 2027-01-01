@@ -177,116 +177,155 @@ class OmadCompactRowWidgetProvider : AppWidgetProvider() {
                 localizedCtx.getString(R.string.metric_tap_to_configure)
             }
             val dm = context.resources.displayMetrics
-            val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
 
             for (widgetId in appWidgetIds) {
                 val options = appWidgetManager.getAppWidgetOptions(widgetId)
-                val bounds = WidgetLayoutSizing.resolveBoundsDp(
+                val views = WidgetLayoutSizing.buildResponsiveRemoteViews(
                     context = context,
                     options = options,
                     defaultWidthDp = 300,
                     defaultHeightDp = 76
-                )
-                val heightScale = ((bounds.heightDp / 76f) / fontScale).coerceIn(0.85f, 1.38f)
-                val innerPx = (bounds.widthDp - 36f).coerceAtLeast(120f) * dm.density
-                val leftWidthPx = innerPx * (1.15f / 2.0f)
-                val rightWidthPx = innerPx * (0.85f / 2.0f)
-                val gapPx = 6f * dm.density
+                ) { bounds ->
+                    val heightScale = (bounds.heightDp / 80f).coerceIn(0.65f, 1.25f)
+                    val innerPx = (bounds.widthDp - 36f).coerceAtLeast(120f) * dm.density
+                    val leftWidthPx = innerPx * (1.15f / 2.0f)
+                    val rightWidthPx = innerPx * (0.85f / 2.0f)
+                    val gapPx = 6f * dm.density
 
-                val (calValueSp, netBadgeSp) = WidgetLayoutSizing.fitPairedRowSp(
-                    leftText = calText,
-                    rightText = deficitText,
-                    leftMaxSp = (15f * heightScale).coerceIn(10.5f, 19.5f),
-                    leftPreferredMinSp = 10f,
-                    leftMinSp = 8f,
-                    rightMaxSp = (10f * heightScale).coerceIn(8f, 12.5f),
-                    rightMinSp = 6.5f,
-                    leftBold = true,
-                    rightBold = true,
-                    dm = dm,
-                    availWidthPx = leftWidthPx,
-                    gapPx = gapPx,
-                    rightExtraPx = 12f * dm.density
-                )
-                val bottomSizeSp = WidgetLayoutSizing.fitRowFontSizeSp(
-                    leftText = remainingLabel,
-                    rightText = targetLabel,
-                    maxSp = (10f * heightScale).coerceAtMost(12.5f),
-                    minSp = 5.5f,
-                    isBold = false,
-                    dm = dm,
-                    availWidthPx = leftWidthPx,
-                    gapPx = 8f * dm.density,
-                    leftBold = true,
-                    rightBold = false
-                )
-                val headlineSp = WidgetLayoutSizing.fitSingleLineSp(
-                    text = timerStatus.headline,
-                    maxSp = (10.5f * heightScale).coerceAtMost(13f),
-                    minSp = 7f,
-                    isBold = false,
-                    dm = dm,
-                    availWidthPx = rightWidthPx
-                )
-                val countdownSp = WidgetLayoutSizing.fitSingleLineSp(
-                    text = timerStatus.countdownText,
-                    maxSp = (14f * heightScale).coerceAtMost(18.5f),
-                    minSp = 7.5f,
-                    isBold = true,
-                    dm = dm,
-                    availWidthPx = rightWidthPx
-                )
-                val subtitleSp = WidgetLayoutSizing.fitSingleLineSp(
-                    text = timerStatus.scheduleSubtitle,
-                    maxSp = (10f * heightScale).coerceAtMost(12.5f),
-                    minSp = 6.5f,
-                    isBold = false,
-                    dm = dm,
-                    availWidthPx = rightWidthPx
-                )
+                    var (calValueDp, netBadgeDp) = WidgetLayoutSizing.fitPairedRowDp(
+                        leftText = calText,
+                        rightText = deficitText,
+                        leftMaxDp = (15f * heightScale).coerceIn(10.5f, 19.5f),
+                        leftPreferredMinDp = 10f,
+                        leftMinDp = 8f,
+                        rightMaxDp = (10f * heightScale).coerceIn(8f, 12.5f),
+                        rightMinDp = 6.5f,
+                        leftBold = true,
+                        rightBold = true,
+                        dm = dm,
+                        availWidthPx = leftWidthPx,
+                        gapPx = gapPx,
+                        rightExtraPx = 12f * dm.density
+                    )
+                    var bottomSizeDp = WidgetLayoutSizing.fitRowFontSizeDp(
+                        leftText = remainingLabel,
+                        rightText = targetLabel,
+                        maxDp = (10f * heightScale).coerceAtMost(12.5f),
+                        minDp = 5.5f,
+                        isBold = false,
+                        dm = dm,
+                        availWidthPx = leftWidthPx,
+                        gapPx = 8f * dm.density,
+                        leftBold = true,
+                        rightBold = false
+                    )
 
-                val layoutRes = if (isRtl) R.layout.widget_compact_row_rtl else R.layout.widget_compact_row
-                val views = RemoteViews(context.packageName, layoutRes)
-                views.setOnClickPendingIntent(R.id.widget_compact_root, pendingIntent)
+                    val leftAvailTextH = (bounds.heightDp - 31f).coerceAtLeast(24f)
+                    val leftTopH = maxOf(
+                        WidgetLayoutSizing.measureLineHeightDp(calValueDp, true, dm),
+                        WidgetLayoutSizing.measureLineHeightDp(netBadgeDp, true, dm) + 4f
+                    )
+                    val leftBottomH = WidgetLayoutSizing.measureLineHeightDp(bottomSizeDp, true, dm)
+                    val leftVScale = WidgetLayoutSizing.computeVerticalScaleToFit(
+                        lineHeightsDp = listOf(leftTopH, leftBottomH),
+                        availHeightDp = leftAvailTextH,
+                        minScale = 0.55f
+                    )
+                    if (leftVScale < 1f) {
+                        calValueDp = (calValueDp * leftVScale).coerceAtLeast(8f)
+                        netBadgeDp = (netBadgeDp * leftVScale).coerceAtLeast(6.5f)
+                        bottomSizeDp = (bottomSizeDp * leftVScale).coerceAtLeast(5.5f)
+                    }
 
-                views.setInt(R.id.widget_compact_bg, "setBackgroundResource", cardBg)
-                views.setInt(R.id.widget_compact_net_badge, "setBackgroundResource", chipBg)
+                    val rightAvailH = (bounds.heightDp - 16f).coerceAtLeast(32f)
+                    val headlineDp = WidgetLayoutSizing.capSizeToFitHeightDp(
+                        sizeDp = WidgetLayoutSizing.fitSingleLineDp(
+                            text = timerStatus.headline,
+                            maxDp = (10.5f * heightScale).coerceAtMost(13f),
+                            minDp = 6.5f,
+                            isBold = false,
+                            dm = dm,
+                            availWidthPx = rightWidthPx
+                        ),
+                        minDp = 6.5f,
+                        isBold = false,
+                        maxLineHeightDp = rightAvailH * (1.0f / 3.35f),
+                        dm = dm
+                    )
+                    val countdownDp = WidgetLayoutSizing.capSizeToFitHeightDp(
+                        sizeDp = WidgetLayoutSizing.fitSingleLineDp(
+                            text = timerStatus.countdownText,
+                            maxDp = (14f * heightScale).coerceAtMost(18.5f),
+                            minDp = 7.5f,
+                            isBold = true,
+                            dm = dm,
+                            availWidthPx = rightWidthPx
+                        ),
+                        minDp = 7.5f,
+                        isBold = true,
+                        maxLineHeightDp = rightAvailH * (1.35f / 3.35f),
+                        dm = dm
+                    )
+                    val subtitleDp = WidgetLayoutSizing.capSizeToFitHeightDp(
+                        sizeDp = WidgetLayoutSizing.fitSingleLineDp(
+                            text = timerStatus.scheduleSubtitle,
+                            maxDp = (10f * heightScale).coerceAtMost(12.5f),
+                            minDp = 6.5f,
+                            isBold = false,
+                            dm = dm,
+                            availWidthPx = rightWidthPx
+                        ),
+                        minDp = 6.5f,
+                        isBold = false,
+                        maxLineHeightDp = rightAvailH * (1.0f / 3.35f),
+                        dm = dm
+                    )
 
-                views.setTextViewTextSize(R.id.widget_compact_cal_value, TypedValue.COMPLEX_UNIT_SP, calValueSp)
-                views.setTextViewTextSize(R.id.widget_compact_net_badge, TypedValue.COMPLEX_UNIT_SP, netBadgeSp)
-                views.setTextViewTextSize(R.id.widget_compact_cal_remaining, TypedValue.COMPLEX_UNIT_SP, bottomSizeSp)
-                views.setTextViewTextSize(R.id.widget_compact_cal_target, TypedValue.COMPLEX_UNIT_SP, bottomSizeSp)
-                views.setTextViewTextSize(R.id.widget_compact_timer_headline, TypedValue.COMPLEX_UNIT_SP, headlineSp)
-                views.setTextViewTextSize(R.id.widget_compact_timer_countdown, TypedValue.COMPLEX_UNIT_SP, countdownSp)
-                views.setTextViewTextSize(R.id.widget_compact_timer_subtitle, TypedValue.COMPLEX_UNIT_SP, subtitleSp)
+                    val layoutRes = if (isRtl) R.layout.widget_compact_row_rtl else R.layout.widget_compact_row
+                    val rv = RemoteViews(context.packageName, layoutRes)
+                    rv.setOnClickPendingIntent(R.id.widget_compact_root, pendingIntent)
 
-                views.setTextColor(R.id.widget_compact_cal_value, primaryText)
-                views.setTextColor(R.id.widget_compact_net_badge, deficitBadgeColor)
-                views.setTextColor(R.id.widget_compact_cal_target, secondaryText)
-                views.setTextColor(R.id.widget_compact_timer_headline, secondaryText)
-                views.setTextColor(R.id.widget_compact_timer_countdown, primaryText)
-                views.setTextColor(R.id.widget_compact_timer_subtitle, secondaryText)
+                    rv.setInt(R.id.widget_compact_bg, "setBackgroundResource", cardBg)
+                    rv.setInt(R.id.widget_compact_net_badge, "setBackgroundResource", chipBg)
 
-                // Left: Calories & Deficit
-                views.setTextViewText(R.id.widget_compact_cal_value, calText)
-                views.setTextViewText(R.id.widget_compact_net_badge, deficitText)
-                views.setTextViewText(R.id.widget_compact_cal_remaining, remainingLabel)
-                views.setTextColor(R.id.widget_compact_cal_remaining, remainingColor)
-                views.setTextViewText(R.id.widget_compact_cal_target, targetLabel)
+                    rv.setTextViewTextSize(R.id.widget_compact_cal_value, TypedValue.COMPLEX_UNIT_DIP, calValueDp)
+                    rv.setTextViewTextSize(R.id.widget_compact_net_badge, TypedValue.COMPLEX_UNIT_DIP, netBadgeDp)
+                    rv.setTextViewTextSize(R.id.widget_compact_cal_remaining, TypedValue.COMPLEX_UNIT_DIP, bottomSizeDp)
+                    rv.setTextViewTextSize(R.id.widget_compact_cal_target, TypedValue.COMPLEX_UNIT_DIP, bottomSizeDp)
+                    rv.setTextViewTextSize(R.id.widget_compact_timer_headline, TypedValue.COMPLEX_UNIT_DIP, headlineDp)
+                    rv.setTextViewTextSize(R.id.widget_compact_timer_countdown, TypedValue.COMPLEX_UNIT_DIP, countdownDp)
+                    rv.setTextViewTextSize(R.id.widget_compact_timer_subtitle, TypedValue.COMPLEX_UNIT_DIP, subtitleDp)
 
-                val barBmp = WidgetEnergyBarRenderer.render(
-                    segments = energy?.barSegments,
-                    widthPx = leftWidthPx.roundToInt(),
-                    heightPx = (7f * dm.density).roundToInt(),
-                    isDark = isDark,
-                    isRtl = isRtl
-                )
-                views.setImageViewBitmap(R.id.widget_compact_cal_progress, barBmp)
+                    rv.setTextColor(R.id.widget_compact_cal_value, primaryText)
+                    rv.setTextColor(R.id.widget_compact_net_badge, deficitBadgeColor)
+                    rv.setTextColor(R.id.widget_compact_cal_target, secondaryText)
+                    rv.setTextColor(R.id.widget_compact_timer_headline, secondaryText)
+                    rv.setTextColor(R.id.widget_compact_timer_countdown, primaryText)
+                    rv.setTextColor(R.id.widget_compact_timer_subtitle, secondaryText)
 
-                // Right: Fasting Timer
-                views.setTextViewText(R.id.widget_compact_timer_headline, timerStatus.headline)
-                views.setTextViewText(R.id.widget_compact_timer_countdown, timerStatus.countdownText)
-                views.setTextViewText(R.id.widget_compact_timer_subtitle, timerStatus.scheduleSubtitle)
+                    // Left: Calories & Deficit
+                    rv.setTextViewText(R.id.widget_compact_cal_value, calText)
+                    rv.setTextViewText(R.id.widget_compact_net_badge, deficitText)
+                    rv.setTextViewText(R.id.widget_compact_cal_remaining, remainingLabel)
+                    rv.setTextColor(R.id.widget_compact_cal_remaining, remainingColor)
+                    rv.setTextViewText(R.id.widget_compact_cal_target, targetLabel)
+
+                    val barBmp = WidgetEnergyBarRenderer.render(
+                        segments = energy?.barSegments,
+                        widthPx = leftWidthPx.roundToInt(),
+                        heightPx = (7f * dm.density).roundToInt(),
+                        isDark = isDark,
+                        isRtl = isRtl
+                    )
+                    rv.setImageViewBitmap(R.id.widget_compact_cal_progress, barBmp)
+
+                    // Right: Fasting Timer
+                    rv.setTextViewText(R.id.widget_compact_timer_headline, timerStatus.headline)
+                    rv.setTextViewText(R.id.widget_compact_timer_countdown, timerStatus.countdownText)
+                    rv.setTextViewText(R.id.widget_compact_timer_subtitle, timerStatus.scheduleSubtitle)
+
+                    rv
+                }
 
                 appWidgetManager.updateAppWidget(widgetId, views)
             }

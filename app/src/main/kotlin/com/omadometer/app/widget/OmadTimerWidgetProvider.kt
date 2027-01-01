@@ -125,56 +125,78 @@ class OmadTimerWidgetProvider : AppWidgetProvider() {
 
             for (widgetId in appWidgetIds) {
                 val options = appWidgetManager.getAppWidgetOptions(widgetId)
-                val bounds = WidgetLayoutSizing.resolveBoundsDp(
+                val views = WidgetLayoutSizing.buildResponsiveRemoteViews(
                     context = context,
                     options = options,
                     defaultWidthDp = 140,
                     defaultHeightDp = 76
-                )
-                val heightScale = (bounds.heightDp / 76f).coerceIn(0.95f, 1.38f)
-                val availWidthPx = (bounds.widthDp - 20f).coerceAtLeast(80f) * dm.density
+                ) { bounds ->
+                    val heightScale = (bounds.heightDp / 80f).coerceIn(0.65f, 1.25f)
+                    val availWidthPx = (bounds.widthDp - 20f).coerceAtLeast(80f) * dm.density
+                    val availH = (bounds.heightDp - 16f).coerceAtLeast(32f)
 
-                val headlineSizeSp = WidgetLayoutSizing.fitSingleLineSp(
-                    text = timerStatus.headline,
-                    maxSp = (11f * heightScale).coerceAtMost(14f),
-                    minSp = 7.5f,
-                    isBold = false,
-                    dm = dm,
-                    availWidthPx = availWidthPx
-                )
-                val countdownSizeSp = WidgetLayoutSizing.fitSingleLineSp(
-                    text = timerStatus.countdownText,
-                    maxSp = (14.5f * heightScale).coerceAtMost(20f),
-                    minSp = 7.5f,
-                    isBold = true,
-                    dm = dm,
-                    availWidthPx = availWidthPx
-                )
-                val subtitleSizeSp = WidgetLayoutSizing.fitSingleLineSp(
-                    text = timerStatus.scheduleSubtitle,
-                    maxSp = (10f * heightScale).coerceAtMost(13f),
-                    minSp = 7f,
-                    isBold = false,
-                    dm = dm,
-                    availWidthPx = availWidthPx
-                )
+                    val headlineSizeDp = WidgetLayoutSizing.capSizeToFitHeightDp(
+                        sizeDp = WidgetLayoutSizing.fitSingleLineDp(
+                            text = timerStatus.headline,
+                            maxDp = (11f * heightScale).coerceAtMost(14f),
+                            minDp = 6.5f,
+                            isBold = false,
+                            dm = dm,
+                            availWidthPx = availWidthPx
+                        ),
+                        minDp = 6.5f,
+                        isBold = false,
+                        maxLineHeightDp = availH * (1.0f / 3.35f),
+                        dm = dm
+                    )
+                    val countdownSizeDp = WidgetLayoutSizing.capSizeToFitHeightDp(
+                        sizeDp = WidgetLayoutSizing.fitSingleLineDp(
+                            text = timerStatus.countdownText,
+                            maxDp = (14.5f * heightScale).coerceAtMost(20f),
+                            minDp = 7.5f,
+                            isBold = true,
+                            dm = dm,
+                            availWidthPx = availWidthPx
+                        ),
+                        minDp = 7.5f,
+                        isBold = true,
+                        maxLineHeightDp = availH * (1.35f / 3.35f),
+                        dm = dm
+                    )
+                    val subtitleSizeDp = WidgetLayoutSizing.capSizeToFitHeightDp(
+                        sizeDp = WidgetLayoutSizing.fitSingleLineDp(
+                            text = timerStatus.scheduleSubtitle,
+                            maxDp = (10f * heightScale).coerceAtMost(13f),
+                            minDp = 6.5f,
+                            isBold = false,
+                            dm = dm,
+                            availWidthPx = availWidthPx
+                        ),
+                        minDp = 6.5f,
+                        isBold = false,
+                        maxLineHeightDp = availH * (1.0f / 3.35f),
+                        dm = dm
+                    )
 
-                val layoutRes = if (isRtl) R.layout.widget_timer_only_rtl else R.layout.widget_timer_only
-                val views = RemoteViews(context.packageName, layoutRes)
-                views.setOnClickPendingIntent(R.id.widget_timer_only_root, pendingIntent)
+                    val layoutRes = if (isRtl) R.layout.widget_timer_only_rtl else R.layout.widget_timer_only
+                    val rv = RemoteViews(context.packageName, layoutRes)
+                    rv.setOnClickPendingIntent(R.id.widget_timer_only_root, pendingIntent)
 
-                views.setInt(R.id.widget_timer_only_bg, "setBackgroundResource", cardBg)
-                views.setTextViewTextSize(R.id.widget_timer_only_headline, TypedValue.COMPLEX_UNIT_SP, headlineSizeSp)
-                views.setTextViewTextSize(R.id.widget_timer_only_countdown, TypedValue.COMPLEX_UNIT_SP, countdownSizeSp)
-                views.setTextViewTextSize(R.id.widget_timer_only_subtitle, TypedValue.COMPLEX_UNIT_SP, subtitleSizeSp)
+                    rv.setInt(R.id.widget_timer_only_bg, "setBackgroundResource", cardBg)
+                    rv.setTextViewTextSize(R.id.widget_timer_only_headline, TypedValue.COMPLEX_UNIT_DIP, headlineSizeDp)
+                    rv.setTextViewTextSize(R.id.widget_timer_only_countdown, TypedValue.COMPLEX_UNIT_DIP, countdownSizeDp)
+                    rv.setTextViewTextSize(R.id.widget_timer_only_subtitle, TypedValue.COMPLEX_UNIT_DIP, subtitleSizeDp)
 
-                views.setTextColor(R.id.widget_timer_only_headline, secondaryText)
-                views.setTextColor(R.id.widget_timer_only_countdown, primaryText)
-                views.setTextColor(R.id.widget_timer_only_subtitle, secondaryText)
+                    rv.setTextColor(R.id.widget_timer_only_headline, secondaryText)
+                    rv.setTextColor(R.id.widget_timer_only_countdown, primaryText)
+                    rv.setTextColor(R.id.widget_timer_only_subtitle, secondaryText)
 
-                views.setTextViewText(R.id.widget_timer_only_headline, timerStatus.headline)
-                views.setTextViewText(R.id.widget_timer_only_countdown, timerStatus.countdownText)
-                views.setTextViewText(R.id.widget_timer_only_subtitle, timerStatus.scheduleSubtitle)
+                    rv.setTextViewText(R.id.widget_timer_only_headline, timerStatus.headline)
+                    rv.setTextViewText(R.id.widget_timer_only_countdown, timerStatus.countdownText)
+                    rv.setTextViewText(R.id.widget_timer_only_subtitle, timerStatus.scheduleSubtitle)
+
+                    rv
+                }
 
                 appWidgetManager.updateAppWidget(widgetId, views)
             }

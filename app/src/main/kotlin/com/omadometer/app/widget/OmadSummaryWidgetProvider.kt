@@ -117,13 +117,10 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
             val isDark = OmadWidgetRefresher.isDeviceDark(context)
             val cardBg = if (isDark) R.drawable.widget_bg_card_dark else R.drawable.widget_bg_card_light
             val innerBg = if (isDark) R.drawable.widget_bg_inner_dark else R.drawable.widget_bg_inner_light
-            val chipBg = if (isDark) R.drawable.widget_bg_chip_dark else R.drawable.widget_bg_chip_light
 
             val primaryText = Color.parseColor(if (isDark) "#DFE4E2" else "#171D1C")
             val secondaryText = Color.parseColor(if (isDark) "#BEC9C6" else "#3F4947")
             val accentText = Color.parseColor(if (isDark) "#81D5CB" else "#0E6B63")
-            val chipText = Color.parseColor(if (isDark) "#A7F3EA" else "#00201D")
-            val errorText = Color.parseColor(if (isDark) "#FFB4AB" else "#BA1A1A")
             val trackColor = Color.parseColor(if (isDark) "#2F3A38" else "#C7D6D2")
 
             val proteinColor = Color.parseColor("#1976D2")
@@ -134,7 +131,6 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
             val dm = context.resources.displayMetrics
             val isRtl = AppLocaleHelper.resolveEffectiveLanguage(context, settings.languagePreference).isRtl
             val localizedCtx = AppLocaleHelper.localizedContext(context, settings.languagePreference)
-            val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
             val caloriesLabelText = localizedCtx.getString(R.string.metric_calories_eaten)
             val proteinLabelText = localizedCtx.getString(R.string.metric_protein)
             val carbsLabelText = localizedCtx.getString(R.string.metric_carbs)
@@ -198,219 +194,292 @@ class OmadSummaryWidgetProvider : AppWidgetProvider() {
                 else -> localizedCtx.getString(R.string.metric_target_lose_kcal, d)
             }
 
+            val anyEnergy = visibility.showBaseline || visibility.showActivity || visibility.showDailyDeficit
+            val anyMacros = visibility.showProtein || visibility.showCarbs || visibility.showFat
+            val dynamicMacros = EnergyBalanceCalculator.computeDynamicMacroTargets(targets, burned)
+
             for (widgetId in appWidgetIds) {
                 val options = appWidgetManager.getAppWidgetOptions(widgetId)
-                val bounds = WidgetLayoutSizing.resolveBoundsDp(
+                val views = WidgetLayoutSizing.buildResponsiveRemoteViews(
                     context = context,
                     options = options,
                     defaultWidthDp = 300,
                     defaultHeightDp = 172
-                )
-                val heightScale = ((bounds.heightDp / 176f) / fontScale).coerceIn(0.76f, 1.24f)
-                val innerPx = (bounds.widthDp - 24f).coerceAtLeast(160f) * dm.density
-                val gapPx = 8f * dm.density
+                ) { bounds ->
+                    val heightScale = (bounds.heightDp / 180f).coerceIn(0.65f, 1.2f)
+                    val innerPx = (bounds.widthDp - 24f).coerceAtLeast(160f) * dm.density
+                    val gapPx = 8f * dm.density
 
-                val calLabelSp = (11f * heightScale).coerceIn(8.5f, 13f)
-                val calRemainingSp = WidgetLayoutSizing.fitAsymmetricRowLeftSp(
-                    leftText = calRemainingLabel,
-                    rightText = caloriesLabelText,
-                    leftMaxSp = (12f * heightScale).coerceIn(9f, 14f),
-                    rightSp = calLabelSp,
-                    leftMinSp = 8.5f,
-                    leftBold = true,
-                    rightBold = false,
-                    dm = dm,
-                    availWidthPx = innerPx,
-                    gapPx = gapPx
-                )
-                val calValueSp = WidgetLayoutSizing.fitAsymmetricRowLeftSp(
-                    leftText = calValueText,
-                    rightText = calTargetLabel,
-                    leftMaxSp = (18f * heightScale).coerceIn(13.5f, 22f),
-                    rightSp = (10f * heightScale).coerceIn(8f, 12f),
-                    leftMinSp = 11.5f,
-                    leftBold = true,
-                    rightBold = false,
-                    dm = dm,
-                    availWidthPx = innerPx,
-                    gapPx = gapPx
-                )
-                val calTargetSp = (10f * heightScale).coerceIn(8f, 12f)
-
-                val macroLabelSp = (10f * heightScale).coerceIn(8f, 12f)
-                val macroValueSp = (12.5f * heightScale).coerceIn(9.5f, 15.5f)
-                val macroTargetSp = (10f * heightScale).coerceIn(8f, 12f)
-
-                val energyLabelSp = (9.5f * heightScale).coerceIn(7.5f, 11.5f)
-                val energyCellInnerPx = ((innerPx / 3f) - 18f * dm.density).coerceAtLeast(60f)
-                val deficitValueSp = WidgetLayoutSizing.fitSingleLineSp(
-                    text = deficitValueText,
-                    maxSp = (11.5f * heightScale).coerceIn(8.5f, 14f),
-                    minSp = 7f,
-                    isBold = true,
-                    dm = dm,
-                    availWidthPx = energyCellInnerPx
-                )
-                val energyValueSp = (11.5f * heightScale).coerceIn(8.5f, 14f)
-                val energySubtitleSp = (9f * heightScale).coerceIn(7f, 11f)
-                val deficitSubtitleSp = WidgetLayoutSizing.fitSingleLineSp(
-                    text = deficitSubtitleText,
-                    maxSp = energySubtitleSp,
-                    minSp = 6.5f,
-                    isBold = false,
-                    dm = dm,
-                    availWidthPx = energyCellInnerPx
-                )
-
-                val layoutRes = if (isRtl) R.layout.widget_omad_summary_rtl else R.layout.widget_omad_summary
-                val views = RemoteViews(context.packageName, layoutRes)
-                views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
-
-                views.setInt(R.id.widget_nutrition_card, "setBackgroundResource", cardBg)
-                views.setInt(R.id.widget_baseline_col, "setBackgroundResource", innerBg)
-                views.setInt(R.id.widget_activity_col, "setBackgroundResource", innerBg)
-                views.setInt(R.id.widget_deficit_col, "setBackgroundResource", innerBg)
-                views.setInt(R.id.widget_protein_col, "setBackgroundResource", innerBg)
-                views.setInt(R.id.widget_carbs_col, "setBackgroundResource", innerBg)
-                views.setInt(R.id.widget_fat_col, "setBackgroundResource", innerBg)
-
-                views.setTextViewTextSize(R.id.widget_calories_label, TypedValue.COMPLEX_UNIT_SP, calLabelSp)
-                views.setTextViewTextSize(R.id.widget_calories_value, TypedValue.COMPLEX_UNIT_SP, calValueSp)
-                views.setTextViewTextSize(R.id.widget_calories_remaining, TypedValue.COMPLEX_UNIT_SP, calRemainingSp)
-                views.setTextViewTextSize(R.id.widget_calories_target, TypedValue.COMPLEX_UNIT_SP, calTargetSp)
-                views.setTextViewTextSize(R.id.widget_baseline_label, TypedValue.COMPLEX_UNIT_SP, energyLabelSp)
-                views.setTextViewTextSize(R.id.widget_baseline_value, TypedValue.COMPLEX_UNIT_SP, energyValueSp)
-                views.setTextViewTextSize(R.id.widget_baseline_subtitle, TypedValue.COMPLEX_UNIT_SP, energySubtitleSp)
-                views.setTextViewTextSize(R.id.widget_activity_label, TypedValue.COMPLEX_UNIT_SP, energyLabelSp)
-                views.setTextViewTextSize(R.id.widget_activity_value, TypedValue.COMPLEX_UNIT_SP, energyValueSp)
-                views.setTextViewTextSize(R.id.widget_activity_subtitle, TypedValue.COMPLEX_UNIT_SP, energySubtitleSp)
-                views.setTextViewTextSize(R.id.widget_deficit_label, TypedValue.COMPLEX_UNIT_SP, energyLabelSp)
-                views.setTextViewTextSize(R.id.widget_deficit_value, TypedValue.COMPLEX_UNIT_SP, deficitValueSp)
-                views.setTextViewTextSize(R.id.widget_deficit_subtitle, TypedValue.COMPLEX_UNIT_SP, deficitSubtitleSp)
-                views.setTextViewTextSize(R.id.widget_protein_label, TypedValue.COMPLEX_UNIT_SP, macroLabelSp)
-                views.setTextViewTextSize(R.id.widget_protein_value, TypedValue.COMPLEX_UNIT_SP, macroValueSp)
-                views.setTextViewTextSize(R.id.widget_protein_target, TypedValue.COMPLEX_UNIT_SP, macroTargetSp)
-                views.setTextViewTextSize(R.id.widget_carbs_label, TypedValue.COMPLEX_UNIT_SP, macroLabelSp)
-                views.setTextViewTextSize(R.id.widget_carbs_value, TypedValue.COMPLEX_UNIT_SP, macroValueSp)
-                views.setTextViewTextSize(R.id.widget_carbs_target, TypedValue.COMPLEX_UNIT_SP, macroTargetSp)
-                views.setTextViewTextSize(R.id.widget_fat_label, TypedValue.COMPLEX_UNIT_SP, macroLabelSp)
-                views.setTextViewTextSize(R.id.widget_fat_value, TypedValue.COMPLEX_UNIT_SP, macroValueSp)
-                views.setTextViewTextSize(R.id.widget_fat_target, TypedValue.COMPLEX_UNIT_SP, macroTargetSp)
-
-                views.setTextColor(R.id.widget_calories_label, secondaryText)
-                views.setTextColor(R.id.widget_calories_value, primaryText)
-                views.setTextColor(R.id.widget_calories_target, secondaryText)
-                views.setTextColor(R.id.widget_baseline_label, accentText)
-                views.setTextColor(R.id.widget_baseline_value, if (restingVal != null) primaryText else secondaryText)
-                views.setTextColor(R.id.widget_baseline_subtitle, secondaryText)
-                views.setTextColor(R.id.widget_activity_label, burnColor)
-                views.setTextColor(R.id.widget_activity_value, primaryText)
-                views.setTextColor(R.id.widget_activity_subtitle, secondaryText)
-                views.setTextColor(R.id.widget_deficit_label, deficitAccentColor)
-                views.setTextColor(R.id.widget_deficit_value, deficitAccentColor)
-                views.setTextColor(R.id.widget_deficit_subtitle, secondaryText)
-                views.setTextColor(R.id.widget_protein_value, primaryText)
-                views.setTextColor(R.id.widget_protein_target, secondaryText)
-                views.setTextColor(R.id.widget_carbs_value, primaryText)
-                views.setTextColor(R.id.widget_carbs_target, secondaryText)
-                views.setTextColor(R.id.widget_fat_value, primaryText)
-                views.setTextColor(R.id.widget_fat_target, secondaryText)
-
-                views.setTextViewText(R.id.widget_calories_label, caloriesLabelText)
-                views.setTextViewText(R.id.widget_protein_label, proteinLabelText)
-                views.setTextViewText(R.id.widget_carbs_label, carbsLabelText)
-                views.setTextViewText(R.id.widget_fat_label, fatLabelText)
-
-                // Calories Eaten
-                views.setViewVisibility(
-                    R.id.widget_calories_section,
-                    if (visibility.showCalories) View.VISIBLE else View.GONE
-                )
-                if (visibility.showCalories) {
-                    views.setTextViewText(R.id.widget_calories_value, calValueText)
-                    views.setTextViewText(R.id.widget_calories_remaining, calRemainingLabel)
-                    views.setTextColor(R.id.widget_calories_remaining, calRemainingColor)
-                    views.setTextViewText(R.id.widget_calories_target, calTargetLabel)
-                    val barBmp = WidgetEnergyBarRenderer.render(
-                        segments = energy?.barSegments,
-                        widthPx = innerPx.roundToInt(),
-                        heightPx = (7f * dm.density).roundToInt(),
-                        isDark = isDark,
-                        isRtl = isRtl
+                    var calLabelDp = (11f * heightScale).coerceIn(7.5f, 13f)
+                    var calRemainingDp = WidgetLayoutSizing.fitAsymmetricRowLeftDp(
+                        leftText = calRemainingLabel,
+                        rightText = caloriesLabelText,
+                        leftMaxDp = (12f * heightScale).coerceIn(8f, 14f),
+                        rightDp = calLabelDp,
+                        leftMinDp = 7.5f,
+                        leftBold = true,
+                        rightBold = false,
+                        dm = dm,
+                        availWidthPx = innerPx,
+                        gapPx = gapPx
                     )
-                    views.setImageViewBitmap(R.id.widget_calories_progress, barBmp)
+                    var calValueDp = WidgetLayoutSizing.fitAsymmetricRowLeftDp(
+                        leftText = calValueText,
+                        rightText = calTargetLabel,
+                        leftMaxDp = (18f * heightScale).coerceIn(11f, 22f),
+                        rightDp = (10f * heightScale).coerceIn(7f, 12f),
+                        leftMinDp = 9.5f,
+                        leftBold = true,
+                        rightBold = false,
+                        dm = dm,
+                        availWidthPx = innerPx,
+                        gapPx = gapPx
+                    )
+                    var calTargetDp = (10f * heightScale).coerceIn(7f, 12f)
+
+                    var macroLabelDp = (10f * heightScale).coerceIn(7f, 12f)
+                    var macroValueDp = (12.5f * heightScale).coerceIn(8.5f, 15.5f)
+                    var macroTargetDp = (10f * heightScale).coerceIn(7f, 12f)
+
+                    var energyLabelDp = (9.5f * heightScale).coerceIn(7f, 11.5f)
+                    val energyCellInnerPx = ((innerPx / 3f) - 18f * dm.density).coerceAtLeast(60f)
+                    var deficitValueDp = WidgetLayoutSizing.fitSingleLineDp(
+                        text = deficitValueText,
+                        maxDp = (11.5f * heightScale).coerceIn(7.5f, 14f),
+                        minDp = 6.5f,
+                        isBold = true,
+                        dm = dm,
+                        availWidthPx = energyCellInnerPx
+                    )
+                    var energyValueDp = (11f * heightScale).coerceIn(7.5f, 14f)
+                    var energySubtitleDp = (9f * heightScale).coerceIn(6.5f, 11f)
+                    var deficitSubtitleDp = WidgetLayoutSizing.fitSingleLineDp(
+                        text = deficitSubtitleText,
+                        maxDp = energySubtitleDp,
+                        minDp = 6f,
+                        isBold = false,
+                        dm = dm,
+                        availWidthPx = energyCellInnerPx
+                    )
+
+                    val innerH = (bounds.heightDp - 16f).coerceAtLeast(80f)
+                    val calRow1H = maxOf(
+                        WidgetLayoutSizing.measureLineHeightDp(calLabelDp, false, dm),
+                        WidgetLayoutSizing.measureLineHeightDp(calRemainingDp, true, dm)
+                    )
+                    val calRow2H = maxOf(
+                        WidgetLayoutSizing.measureLineHeightDp(calValueDp, true, dm),
+                        WidgetLayoutSizing.measureLineHeightDp(calTargetDp, false, dm)
+                    )
+                    var actualCalH = calRow1H + calRow2H + 11f
+                    if (visibility.showCalories && (anyEnergy || anyMacros) && actualCalH > innerH * 0.36f) {
+                        val maxTextSum = (innerH * 0.36f - 11f).coerceAtLeast(16f)
+                        val calVScale = (maxTextSum / (calRow1H + calRow2H)).coerceIn(0.55f, 1f)
+                        calLabelDp = (calLabelDp * calVScale).coerceAtLeast(6.5f)
+                        calRemainingDp = (calRemainingDp * calVScale).coerceAtLeast(6.5f)
+                        calValueDp = (calValueDp * calVScale).coerceAtLeast(8.5f)
+                        calTargetDp = (calTargetDp * calVScale).coerceAtLeast(6.5f)
+                        actualCalH = maxOf(
+                            WidgetLayoutSizing.measureLineHeightDp(calLabelDp, false, dm),
+                            WidgetLayoutSizing.measureLineHeightDp(calRemainingDp, true, dm)
+                        ) + maxOf(
+                            WidgetLayoutSizing.measureLineHeightDp(calValueDp, true, dm),
+                            WidgetLayoutSizing.measureLineHeightDp(calTargetDp, false, dm)
+                        ) + 11f
+                    }
+
+                    val remH = (innerH -
+                        (if (visibility.showCalories) actualCalH else 0f) -
+                        (if (anyEnergy) 5f else 0f) -
+                        (if (anyMacros) 6f else 0f)).coerceAtLeast(40f)
+                    val wSum = (if (anyEnergy) 0.95f else 0f) + (if (anyMacros) 1.15f else 0f)
+
+                    if (anyEnergy && wSum > 0f) {
+                        val energyAvailTextH = (remH * (0.95f / wSum) - 6f).coerceAtLeast(22f)
+                        val energyVScale = WidgetLayoutSizing.computeVerticalScaleToFit(
+                            lineHeightsDp = listOf(
+                                WidgetLayoutSizing.measureLineHeightDp(energyLabelDp, true, dm),
+                                WidgetLayoutSizing.measureLineHeightDp(maxOf(energyValueDp, deficitValueDp), true, dm),
+                                WidgetLayoutSizing.measureLineHeightDp(maxOf(energySubtitleDp, deficitSubtitleDp), false, dm)
+                            ),
+                            availHeightDp = energyAvailTextH,
+                            minScale = 0.50f
+                        )
+                        if (energyVScale < 1f) {
+                            energyLabelDp = (energyLabelDp * energyVScale).coerceAtLeast(6f)
+                            energyValueDp = (energyValueDp * energyVScale).coerceAtLeast(6.5f)
+                            deficitValueDp = (deficitValueDp * energyVScale).coerceAtLeast(6f)
+                            energySubtitleDp = (energySubtitleDp * energyVScale).coerceAtLeast(5.5f)
+                            deficitSubtitleDp = (deficitSubtitleDp * energyVScale).coerceAtLeast(5.5f)
+                        }
+                    }
+
+                    if (anyMacros && wSum > 0f) {
+                        val macroAvailTextH = (remH * (1.15f / wSum) - 16f).coerceAtLeast(22f)
+                        val macroVScale = WidgetLayoutSizing.computeVerticalScaleToFit(
+                            lineHeightsDp = listOf(
+                                WidgetLayoutSizing.measureLineHeightDp(macroLabelDp, true, dm),
+                                WidgetLayoutSizing.measureLineHeightDp(macroValueDp, true, dm),
+                                WidgetLayoutSizing.measureLineHeightDp(macroTargetDp, false, dm)
+                            ),
+                            availHeightDp = macroAvailTextH,
+                            minScale = 0.50f
+                        )
+                        if (macroVScale < 1f) {
+                            macroLabelDp = (macroLabelDp * macroVScale).coerceAtLeast(6f)
+                            macroValueDp = (macroValueDp * macroVScale).coerceAtLeast(7f)
+                            macroTargetDp = (macroTargetDp * macroVScale).coerceAtLeast(6f)
+                        }
+                    }
+
+                    val layoutRes = if (isRtl) R.layout.widget_omad_summary_rtl else R.layout.widget_omad_summary
+                    val rv = RemoteViews(context.packageName, layoutRes)
+                    rv.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+
+                    rv.setInt(R.id.widget_nutrition_card, "setBackgroundResource", cardBg)
+                    rv.setInt(R.id.widget_baseline_col, "setBackgroundResource", innerBg)
+                    rv.setInt(R.id.widget_activity_col, "setBackgroundResource", innerBg)
+                    rv.setInt(R.id.widget_deficit_col, "setBackgroundResource", innerBg)
+                    rv.setInt(R.id.widget_protein_col, "setBackgroundResource", innerBg)
+                    rv.setInt(R.id.widget_carbs_col, "setBackgroundResource", innerBg)
+                    rv.setInt(R.id.widget_fat_col, "setBackgroundResource", innerBg)
+
+                    rv.setTextViewTextSize(R.id.widget_calories_label, TypedValue.COMPLEX_UNIT_DIP, calLabelDp)
+                    rv.setTextViewTextSize(R.id.widget_calories_value, TypedValue.COMPLEX_UNIT_DIP, calValueDp)
+                    rv.setTextViewTextSize(R.id.widget_calories_remaining, TypedValue.COMPLEX_UNIT_DIP, calRemainingDp)
+                    rv.setTextViewTextSize(R.id.widget_calories_target, TypedValue.COMPLEX_UNIT_DIP, calTargetDp)
+                    rv.setTextViewTextSize(R.id.widget_baseline_label, TypedValue.COMPLEX_UNIT_DIP, energyLabelDp)
+                    rv.setTextViewTextSize(R.id.widget_baseline_value, TypedValue.COMPLEX_UNIT_DIP, energyValueDp)
+                    rv.setTextViewTextSize(R.id.widget_baseline_subtitle, TypedValue.COMPLEX_UNIT_DIP, energySubtitleDp)
+                    rv.setTextViewTextSize(R.id.widget_activity_label, TypedValue.COMPLEX_UNIT_DIP, energyLabelDp)
+                    rv.setTextViewTextSize(R.id.widget_activity_value, TypedValue.COMPLEX_UNIT_DIP, energyValueDp)
+                    rv.setTextViewTextSize(R.id.widget_activity_subtitle, TypedValue.COMPLEX_UNIT_DIP, energySubtitleDp)
+                    rv.setTextViewTextSize(R.id.widget_deficit_label, TypedValue.COMPLEX_UNIT_DIP, energyLabelDp)
+                    rv.setTextViewTextSize(R.id.widget_deficit_value, TypedValue.COMPLEX_UNIT_DIP, deficitValueDp)
+                    rv.setTextViewTextSize(R.id.widget_deficit_subtitle, TypedValue.COMPLEX_UNIT_DIP, deficitSubtitleDp)
+                    rv.setTextViewTextSize(R.id.widget_protein_label, TypedValue.COMPLEX_UNIT_DIP, macroLabelDp)
+                    rv.setTextViewTextSize(R.id.widget_protein_value, TypedValue.COMPLEX_UNIT_DIP, macroValueDp)
+                    rv.setTextViewTextSize(R.id.widget_protein_target, TypedValue.COMPLEX_UNIT_DIP, macroTargetDp)
+                    rv.setTextViewTextSize(R.id.widget_carbs_label, TypedValue.COMPLEX_UNIT_DIP, macroLabelDp)
+                    rv.setTextViewTextSize(R.id.widget_carbs_value, TypedValue.COMPLEX_UNIT_DIP, macroValueDp)
+                    rv.setTextViewTextSize(R.id.widget_carbs_target, TypedValue.COMPLEX_UNIT_DIP, macroTargetDp)
+                    rv.setTextViewTextSize(R.id.widget_fat_label, TypedValue.COMPLEX_UNIT_DIP, macroLabelDp)
+                    rv.setTextViewTextSize(R.id.widget_fat_value, TypedValue.COMPLEX_UNIT_DIP, macroValueDp)
+                    rv.setTextViewTextSize(R.id.widget_fat_target, TypedValue.COMPLEX_UNIT_DIP, macroTargetDp)
+
+                    rv.setTextColor(R.id.widget_calories_label, secondaryText)
+                    rv.setTextColor(R.id.widget_calories_value, primaryText)
+                    rv.setTextColor(R.id.widget_calories_target, secondaryText)
+                    rv.setTextColor(R.id.widget_baseline_label, accentText)
+                    rv.setTextColor(R.id.widget_baseline_value, if (restingVal != null) primaryText else secondaryText)
+                    rv.setTextColor(R.id.widget_baseline_subtitle, secondaryText)
+                    rv.setTextColor(R.id.widget_activity_label, burnColor)
+                    rv.setTextColor(R.id.widget_activity_value, primaryText)
+                    rv.setTextColor(R.id.widget_activity_subtitle, secondaryText)
+                    rv.setTextColor(R.id.widget_deficit_label, deficitAccentColor)
+                    rv.setTextColor(R.id.widget_deficit_value, deficitAccentColor)
+                    rv.setTextColor(R.id.widget_deficit_subtitle, secondaryText)
+                    rv.setTextColor(R.id.widget_protein_value, primaryText)
+                    rv.setTextColor(R.id.widget_protein_target, secondaryText)
+                    rv.setTextColor(R.id.widget_carbs_value, primaryText)
+                    rv.setTextColor(R.id.widget_carbs_target, secondaryText)
+                    rv.setTextColor(R.id.widget_fat_value, primaryText)
+                    rv.setTextColor(R.id.widget_fat_target, secondaryText)
+
+                    rv.setTextViewText(R.id.widget_calories_label, caloriesLabelText)
+                    rv.setTextViewText(R.id.widget_protein_label, proteinLabelText)
+                    rv.setTextViewText(R.id.widget_carbs_label, carbsLabelText)
+                    rv.setTextViewText(R.id.widget_fat_label, fatLabelText)
+
+                    // Calories Eaten
+                    rv.setViewVisibility(
+                        R.id.widget_calories_section,
+                        if (visibility.showCalories) View.VISIBLE else View.GONE
+                    )
+                    if (visibility.showCalories) {
+                        rv.setTextViewText(R.id.widget_calories_value, calValueText)
+                        rv.setTextViewText(R.id.widget_calories_remaining, calRemainingLabel)
+                        rv.setTextColor(R.id.widget_calories_remaining, calRemainingColor)
+                        rv.setTextViewText(R.id.widget_calories_target, calTargetLabel)
+                        val barBmp = WidgetEnergyBarRenderer.render(
+                            segments = energy?.barSegments,
+                            widthPx = innerPx.roundToInt(),
+                            heightPx = (7f * dm.density).roundToInt(),
+                            isDark = isDark,
+                            isRtl = isRtl
+                        )
+                        rv.setImageViewBitmap(R.id.widget_calories_progress, barBmp)
+                    }
+
+                    // Energy Balance Row
+                    rv.setViewVisibility(R.id.widget_energy_row, if (anyEnergy) View.VISIBLE else View.GONE)
+                    rv.setViewVisibility(R.id.widget_baseline_col, if (visibility.showBaseline) View.VISIBLE else View.GONE)
+                    rv.setViewVisibility(R.id.widget_activity_col, if (visibility.showActivity) View.VISIBLE else View.GONE)
+                    rv.setViewVisibility(R.id.widget_deficit_col, if (visibility.showDailyDeficit) View.VISIBLE else View.GONE)
+                    rv.setTextViewText(R.id.widget_baseline_label, baselineLabelText)
+                    rv.setTextViewText(R.id.widget_baseline_value, baselineValueText)
+                    rv.setTextViewText(R.id.widget_baseline_subtitle, baselineSubtitleText)
+                    rv.setTextViewText(R.id.widget_activity_label, activityLabelText)
+                    rv.setTextViewText(R.id.widget_activity_value, activityValueText)
+                    rv.setTextViewText(R.id.widget_activity_subtitle, activitySubtitleText)
+                    rv.setTextViewText(R.id.widget_deficit_label, deficitLabelText)
+                    rv.setTextViewText(R.id.widget_deficit_value, deficitValueText)
+                    rv.setTextViewText(R.id.widget_deficit_subtitle, deficitSubtitleText)
+
+                    // Macros
+                    rv.setViewVisibility(
+                        R.id.widget_macros_row,
+                        if (anyMacros) View.VISIBLE else View.GONE
+                    )
+                    rv.setViewVisibility(
+                        R.id.widget_protein_col,
+                        if (visibility.showProtein) View.VISIBLE else View.GONE
+                    )
+                    rv.setViewVisibility(
+                        R.id.widget_carbs_col,
+                        if (visibility.showCarbs) View.VISIBLE else View.GONE
+                    )
+                    rv.setViewVisibility(
+                        R.id.widget_fat_col,
+                        if (visibility.showFat) View.VISIBLE else View.GONE
+                    )
+
+                    updateMacroColumn(
+                        localizedCtx = localizedCtx,
+                        views = rv,
+                        valueId = R.id.widget_protein_value,
+                        targetId = R.id.widget_protein_target,
+                        progressId = R.id.widget_protein_progress,
+                        consumedGrams = consumed.proteinGrams,
+                        targetGrams = dynamicMacros.proteinGrams,
+                        accentColor = proteinColor,
+                        trackColor = trackColor
+                    )
+                    updateMacroColumn(
+                        localizedCtx = localizedCtx,
+                        views = rv,
+                        valueId = R.id.widget_carbs_value,
+                        targetId = R.id.widget_carbs_target,
+                        progressId = R.id.widget_carbs_progress,
+                        consumedGrams = consumed.carbsGrams,
+                        targetGrams = dynamicMacros.carbsGrams,
+                        accentColor = carbsColor,
+                        trackColor = trackColor
+                    )
+                    updateMacroColumn(
+                        localizedCtx = localizedCtx,
+                        views = rv,
+                        valueId = R.id.widget_fat_value,
+                        targetId = R.id.widget_fat_target,
+                        progressId = R.id.widget_fat_progress,
+                        consumedGrams = consumed.fatGrams,
+                        targetGrams = dynamicMacros.fatGrams,
+                        accentColor = fatColor,
+                        trackColor = trackColor
+                    )
+
+                    rv
                 }
-
-                // Energy Balance Row
-                val anyEnergy = visibility.showBaseline || visibility.showActivity || visibility.showDailyDeficit
-                views.setViewVisibility(R.id.widget_energy_row, if (anyEnergy) View.VISIBLE else View.GONE)
-                views.setViewVisibility(R.id.widget_baseline_col, if (visibility.showBaseline) View.VISIBLE else View.GONE)
-                views.setViewVisibility(R.id.widget_activity_col, if (visibility.showActivity) View.VISIBLE else View.GONE)
-                views.setViewVisibility(R.id.widget_deficit_col, if (visibility.showDailyDeficit) View.VISIBLE else View.GONE)
-                views.setTextViewText(R.id.widget_baseline_label, baselineLabelText)
-                views.setTextViewText(R.id.widget_baseline_value, baselineValueText)
-                views.setTextViewText(R.id.widget_baseline_subtitle, baselineSubtitleText)
-                views.setTextViewText(R.id.widget_activity_label, activityLabelText)
-                views.setTextViewText(R.id.widget_activity_value, activityValueText)
-                views.setTextViewText(R.id.widget_activity_subtitle, activitySubtitleText)
-                views.setTextViewText(R.id.widget_deficit_label, deficitLabelText)
-                views.setTextViewText(R.id.widget_deficit_value, deficitValueText)
-                views.setTextViewText(R.id.widget_deficit_subtitle, deficitSubtitleText)
-
-                // Macros
-                val anyMacros = visibility.showProtein || visibility.showCarbs || visibility.showFat
-                views.setViewVisibility(
-                    R.id.widget_macros_row,
-                    if (anyMacros) View.VISIBLE else View.GONE
-                )
-                views.setViewVisibility(
-                    R.id.widget_protein_col,
-                    if (visibility.showProtein) View.VISIBLE else View.GONE
-                )
-                views.setViewVisibility(
-                    R.id.widget_carbs_col,
-                    if (visibility.showCarbs) View.VISIBLE else View.GONE
-                )
-                views.setViewVisibility(
-                    R.id.widget_fat_col,
-                    if (visibility.showFat) View.VISIBLE else View.GONE
-                )
-
-                val dynamicMacros = EnergyBalanceCalculator.computeDynamicMacroTargets(targets, burned)
-
-                updateMacroColumn(
-                    localizedCtx = localizedCtx,
-                    views = views,
-                    valueId = R.id.widget_protein_value,
-                    targetId = R.id.widget_protein_target,
-                    progressId = R.id.widget_protein_progress,
-                    consumedGrams = consumed.proteinGrams,
-                    targetGrams = dynamicMacros.proteinGrams,
-                    accentColor = proteinColor,
-                    trackColor = trackColor
-                )
-                updateMacroColumn(
-                    localizedCtx = localizedCtx,
-                    views = views,
-                    valueId = R.id.widget_carbs_value,
-                    targetId = R.id.widget_carbs_target,
-                    progressId = R.id.widget_carbs_progress,
-                    consumedGrams = consumed.carbsGrams,
-                    targetGrams = dynamicMacros.carbsGrams,
-                    accentColor = carbsColor,
-                    trackColor = trackColor
-                )
-                updateMacroColumn(
-                    localizedCtx = localizedCtx,
-                    views = views,
-                    valueId = R.id.widget_fat_value,
-                    targetId = R.id.widget_fat_target,
-                    progressId = R.id.widget_fat_progress,
-                    consumedGrams = consumed.fatGrams,
-                    targetGrams = dynamicMacros.fatGrams,
-                    accentColor = fatColor,
-                    trackColor = trackColor
-                )
 
                 appWidgetManager.updateAppWidget(widgetId, views)
             }

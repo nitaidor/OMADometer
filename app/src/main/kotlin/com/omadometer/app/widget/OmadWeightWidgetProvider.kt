@@ -178,170 +178,190 @@ class OmadWeightWidgetProvider : AppWidgetProvider() {
             }
 
             val dm = context.resources.displayMetrics
-            val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
 
             for (widgetId in appWidgetIds) {
                 val options = appWidgetManager.getAppWidgetOptions(widgetId)
-                val bounds = WidgetLayoutSizing.resolveBoundsDp(
+                val views = WidgetLayoutSizing.buildResponsiveRemoteViews(
                     context = context,
                     options = options,
                     defaultWidthDp = 130,
                     defaultHeightDp = 76
-                )
-                val isWide = bounds.widthDp >= 210
-                val showDesiredInBottomBar = isWide && chipPrimaryText != null && chipDesiredInlineText != null
-                val showTopGoal = !isWide && topGoalText != null
-                val heightScale = ((bounds.heightDp / 76f) / fontScale).coerceIn(0.8f, 1.35f)
+                ) { bounds ->
+                    val isWide = bounds.widthDp >= 210
+                    val showDesiredInBottomBar = isWide && chipPrimaryText != null && chipDesiredInlineText != null
+                    val showTopGoal = !isWide && topGoalText != null
+                    val heightScale = (bounds.heightDp / 82f).coerceIn(0.65f, 1.2f)
 
-                val availRowPx = (bounds.widthDp - (if (isWide) 22f else 18f)).coerceAtLeast(80f) * dm.density
-                val chipAvailPx = (availRowPx - 16f * dm.density).coerceAtLeast(60f)
+                    val availRowPx = (bounds.widthDp - (if (isWide) 22f else 18f)).coerceAtLeast(80f) * dm.density
+                    val chipPadHDp = 8f
+                    val chipAvailPx = (availRowPx - chipPadHDp * 2f * dm.density).coerceAtLeast(60f)
 
-                var labelSizeSp = if (showTopGoal) {
-                    WidgetLayoutSizing.fitRowFontSizeSp(
-                        leftText = currentWeightLabel,
-                        rightText = topGoalText,
-                        maxSp = (11.5f * heightScale).coerceAtMost(14f),
-                        minSp = 7.5f,
-                        isBold = false,
-                        dm = dm,
-                        availWidthPx = availRowPx,
-                        gapPx = 6f * dm.density,
-                        leftBold = false,
-                        rightBold = false
-                    )
-                } else {
-                    WidgetLayoutSizing.fitSingleLineSp(
-                        text = currentWeightLabel,
-                        maxSp = (11.5f * heightScale).coerceAtMost(14f),
-                        minSp = 7.5f,
-                        isBold = false,
-                        dm = dm,
-                        availWidthPx = availRowPx
-                    )
-                }
-                var valueSizeSp = WidgetLayoutSizing.fitSingleLineSp(
-                    text = combinedCurrentText,
-                    maxSp = (16.5f * heightScale).coerceAtMost(21f),
-                    minSp = 8.5f,
-                    isBold = true,
-                    dm = dm,
-                    availWidthPx = availRowPx
-                )
-                var timestampSizeSp = if (timestampText != null) {
-                    WidgetLayoutSizing.fitSingleLineSp(
-                        text = timestampText,
-                        maxSp = ((if (isWide) 11f else 10f) * heightScale).coerceAtMost(13.5f),
-                        minSp = 7.5f,
-                        isBold = false,
-                        dm = dm,
-                        availWidthPx = availRowPx
-                    )
-                } else {
-                    10f
-                }
-                var chipSizeSp = when {
-                    showDesiredInBottomBar -> {
-                        WidgetLayoutSizing.fitRowFontSizeSp(
-                            leftText = chipPrimaryText,
-                            rightText = chipDesiredInlineText,
-                            maxSp = (12.5f * heightScale).coerceAtMost(15f),
-                            minSp = 7.5f,
-                            isBold = true,
+                    var labelSizeDp = if (showTopGoal) {
+                        WidgetLayoutSizing.fitRowFontSizeDp(
+                            leftText = currentWeightLabel,
+                            rightText = topGoalText,
+                            maxDp = (10.5f * heightScale).coerceIn(7f, 12.5f),
+                            minDp = 7f,
+                            isBold = false,
                             dm = dm,
-                            availWidthPx = chipAvailPx,
+                            availWidthPx = availRowPx,
                             gapPx = 6f * dm.density,
-                            leftBold = true,
+                            leftBold = false,
                             rightBold = false
                         )
-                    }
-                    chipPrimaryText != null -> {
-                        WidgetLayoutSizing.fitSingleLineSp(
-                            text = chipPrimaryText,
-                            maxSp = (12f * heightScale).coerceAtMost(15f),
-                            minSp = 8.5f,
-                            isBold = true,
+                    } else {
+                        WidgetLayoutSizing.fitSingleLineDp(
+                            text = currentWeightLabel,
+                            maxDp = (10.5f * heightScale).coerceIn(7f, 12.5f),
+                            minDp = 7f,
+                            isBold = false,
                             dm = dm,
-                            availWidthPx = chipAvailPx
+                            availWidthPx = availRowPx
                         )
                     }
-                    else -> 11f
-                }
-
-                // Prevent vertical clipping on 480dpi / 540dpi single-row (3x1, 4x1) widgets
-                val availTextHeightDp = (bounds.heightDp - 24f).coerceAtLeast(36f)
-                val sumSp = labelSizeSp +
-                    valueSizeSp +
-                    (if (timestampText != null) timestampSizeSp else 0f) +
-                    (if (chipPrimaryText != null) chipSizeSp else 0f)
-                val estHeightDp = sumSp * 1.28f * fontScale
-                if (estHeightDp > availTextHeightDp) {
-                    val vScale = (availTextHeightDp / estHeightDp).coerceIn(0.65f, 1f)
-                    labelSizeSp = (labelSizeSp * vScale).coerceAtLeast(7f)
-                    valueSizeSp = (valueSizeSp * vScale).coerceAtLeast(8.5f)
-                    timestampSizeSp = (timestampSizeSp * vScale).coerceAtLeast(7f)
-                    chipSizeSp = (chipSizeSp * vScale).coerceAtLeast(if (showDesiredInBottomBar) 7.5f else 8.5f)
-                }
-
-                val chipInlineSizeSp = (chipSizeSp * 0.92f).coerceAtLeast(7f)
-                val padHPx = ((if (isWide) 10f else 8f) * dm.density).toInt()
-                val padVPx = (6f * dm.density).toInt()
-
-                val layoutRes = if (isRtl) R.layout.widget_weight_goal_rtl else R.layout.widget_weight_goal
-                val views = RemoteViews(context.packageName, layoutRes)
-                views.setOnClickPendingIntent(R.id.widget_weight_root, pendingIntent)
-
-                views.setInt(R.id.widget_weight_bg, "setBackgroundResource", cardBg)
-                views.setInt(R.id.widget_weight_remaining_chip, "setBackgroundResource", chipBg)
-                views.setViewPadding(R.id.widget_weight_content, padHPx, padVPx, padHPx, padVPx)
-
-                views.setTextViewTextSize(R.id.widget_weight_current_label, TypedValue.COMPLEX_UNIT_SP, labelSizeSp)
-                views.setTextViewTextSize(R.id.widget_weight_goal_label, TypedValue.COMPLEX_UNIT_SP, labelSizeSp)
-                views.setTextViewTextSize(R.id.widget_weight_current_value, TypedValue.COMPLEX_UNIT_SP, valueSizeSp)
-                views.setTextViewTextSize(R.id.widget_weight_timestamp, TypedValue.COMPLEX_UNIT_SP, timestampSizeSp)
-                views.setTextViewTextSize(R.id.widget_weight_remaining_text_centered, TypedValue.COMPLEX_UNIT_SP, chipSizeSp)
-                views.setTextViewTextSize(R.id.widget_weight_remaining_text_start, TypedValue.COMPLEX_UNIT_SP, chipSizeSp)
-                views.setTextViewTextSize(R.id.widget_weight_desired_inline, TypedValue.COMPLEX_UNIT_SP, chipInlineSizeSp)
-
-                views.setTextColor(R.id.widget_weight_current_label, secondaryText)
-                views.setTextColor(R.id.widget_weight_goal_label, secondaryText)
-                views.setTextColor(R.id.widget_weight_current_value, primaryText)
-                views.setTextColor(R.id.widget_weight_timestamp, secondaryText)
-                views.setTextColor(R.id.widget_weight_remaining_text_centered, chipText)
-                views.setTextColor(R.id.widget_weight_remaining_text_start, chipText)
-                views.setTextColor(R.id.widget_weight_desired_inline, chipInlineColor)
-
-                views.setTextViewText(R.id.widget_weight_current_label, currentWeightLabel)
-                if (showTopGoal) {
-                    views.setViewVisibility(R.id.widget_weight_goal_label, View.VISIBLE)
-                    views.setTextViewText(R.id.widget_weight_goal_label, topGoalText)
-                } else {
-                    views.setViewVisibility(R.id.widget_weight_goal_label, View.GONE)
-                }
-                views.setTextViewText(R.id.widget_weight_current_value, combinedCurrentText)
-
-                if (timestampText != null) {
-                    views.setViewVisibility(R.id.widget_weight_timestamp, View.VISIBLE)
-                    views.setTextViewText(R.id.widget_weight_timestamp, timestampText)
-                } else {
-                    views.setViewVisibility(R.id.widget_weight_timestamp, View.GONE)
-                }
-
-                if (chipPrimaryText != null) {
-                    views.setViewVisibility(R.id.widget_weight_remaining_chip, View.VISIBLE)
-                    if (showDesiredInBottomBar) {
-                        views.setViewVisibility(R.id.widget_weight_remaining_text_centered, View.GONE)
-                        views.setViewVisibility(R.id.widget_weight_remaining_text_start, View.VISIBLE)
-                        views.setTextViewText(R.id.widget_weight_remaining_text_start, chipPrimaryText)
-                        views.setViewVisibility(R.id.widget_weight_desired_inline, View.VISIBLE)
-                        views.setTextViewText(R.id.widget_weight_desired_inline, chipDesiredInlineText)
+                    var valueSizeDp = WidgetLayoutSizing.fitSingleLineDp(
+                        text = combinedCurrentText,
+                        maxDp = (15f * heightScale).coerceIn(8.5f, 18.5f),
+                        minDp = 8f,
+                        isBold = true,
+                        dm = dm,
+                        availWidthPx = availRowPx
+                    )
+                    var timestampSizeDp = if (timestampText != null) {
+                        WidgetLayoutSizing.fitSingleLineDp(
+                            text = timestampText,
+                            maxDp = ((if (isWide) 10f else 9.5f) * heightScale).coerceIn(7f, 12f),
+                            minDp = 6.5f,
+                            isBold = false,
+                            dm = dm,
+                            availWidthPx = availRowPx
+                        )
                     } else {
-                        views.setViewVisibility(R.id.widget_weight_remaining_text_centered, View.VISIBLE)
-                        views.setTextViewText(R.id.widget_weight_remaining_text_centered, chipPrimaryText)
-                        views.setViewVisibility(R.id.widget_weight_remaining_text_start, View.GONE)
-                        views.setViewVisibility(R.id.widget_weight_desired_inline, View.GONE)
+                        9.5f
                     }
-                } else {
-                    views.setViewVisibility(R.id.widget_weight_remaining_chip, View.GONE)
+                    var chipSizeDp = when {
+                        showDesiredInBottomBar -> {
+                            WidgetLayoutSizing.fitRowFontSizeDp(
+                                leftText = chipPrimaryText,
+                                rightText = chipDesiredInlineText,
+                                maxDp = (11.5f * heightScale).coerceIn(7.5f, 13.5f),
+                                minDp = 7f,
+                                isBold = true,
+                                dm = dm,
+                                availWidthPx = chipAvailPx,
+                                gapPx = 6f * dm.density,
+                                leftBold = true,
+                                rightBold = false
+                            )
+                        }
+                        chipPrimaryText != null -> {
+                            WidgetLayoutSizing.fitSingleLineDp(
+                                text = chipPrimaryText,
+                                maxDp = (11f * heightScale).coerceIn(7.5f, 13.5f),
+                                minDp = 7f,
+                                isBold = true,
+                                dm = dm,
+                                availWidthPx = chipAvailPx
+                            )
+                        }
+                        else -> 10.5f
+                    }
+
+                    val padVDp = if (bounds.heightDp < 74) 4f else 5.5f
+                    val chipPadVDp = if (bounds.heightDp < 74) 2.5f else 3.5f
+                    val fixedVerticalDp = padVDp * 2f +
+                        (if (chipPrimaryText != null) chipPadVDp * 2f + 2f else 0f) +
+                        (if (timestampText != null) 2f else 1f) +
+                        2f
+                    val availTextHeightDp = (bounds.heightDp - fixedVerticalDp).coerceAtLeast(28f)
+                    val lineHeights = buildList {
+                        add(WidgetLayoutSizing.measureLineHeightDp(labelSizeDp, false, dm))
+                        add(WidgetLayoutSizing.measureLineHeightDp(valueSizeDp, true, dm))
+                        if (timestampText != null) {
+                            add(WidgetLayoutSizing.measureLineHeightDp(timestampSizeDp, false, dm))
+                        }
+                        if (chipPrimaryText != null) {
+                            add(WidgetLayoutSizing.measureLineHeightDp(chipSizeDp, true, dm))
+                        }
+                    }
+                    val vScale = WidgetLayoutSizing.computeVerticalScaleToFit(
+                        lineHeightsDp = lineHeights,
+                        availHeightDp = availTextHeightDp,
+                        minScale = 0.50f
+                    )
+                    if (vScale < 1f) {
+                        labelSizeDp = (labelSizeDp * vScale).coerceAtLeast(6.5f)
+                        valueSizeDp = (valueSizeDp * vScale).coerceAtLeast(8f)
+                        timestampSizeDp = (timestampSizeDp * vScale).coerceAtLeast(6.5f)
+                        chipSizeDp = (chipSizeDp * vScale).coerceAtLeast(7f)
+                    }
+
+                    val chipInlineSizeDp = (chipSizeDp * 0.92f).coerceAtLeast(6.5f)
+                    val padHPx = ((if (isWide) 10f else 8f) * dm.density).toInt()
+                    val padVPx = (padVDp * dm.density).toInt()
+                    val chipPadHPx = (chipPadHDp * dm.density).toInt()
+                    val chipPadVPx = (chipPadVDp * dm.density).toInt()
+
+                    val layoutRes = if (isRtl) R.layout.widget_weight_goal_rtl else R.layout.widget_weight_goal
+                    val rv = RemoteViews(context.packageName, layoutRes)
+                    rv.setOnClickPendingIntent(R.id.widget_weight_root, pendingIntent)
+
+                    rv.setInt(R.id.widget_weight_bg, "setBackgroundResource", cardBg)
+                    rv.setInt(R.id.widget_weight_remaining_chip, "setBackgroundResource", chipBg)
+                    rv.setViewPadding(R.id.widget_weight_content, padHPx, padVPx, padHPx, padVPx)
+                    rv.setViewPadding(R.id.widget_weight_remaining_chip, chipPadHPx, chipPadVPx, chipPadHPx, chipPadVPx)
+
+                    rv.setTextViewTextSize(R.id.widget_weight_current_label, TypedValue.COMPLEX_UNIT_DIP, labelSizeDp)
+                    rv.setTextViewTextSize(R.id.widget_weight_goal_label, TypedValue.COMPLEX_UNIT_DIP, labelSizeDp)
+                    rv.setTextViewTextSize(R.id.widget_weight_current_value, TypedValue.COMPLEX_UNIT_DIP, valueSizeDp)
+                    rv.setTextViewTextSize(R.id.widget_weight_timestamp, TypedValue.COMPLEX_UNIT_DIP, timestampSizeDp)
+                    rv.setTextViewTextSize(R.id.widget_weight_remaining_text_centered, TypedValue.COMPLEX_UNIT_DIP, chipSizeDp)
+                    rv.setTextViewTextSize(R.id.widget_weight_remaining_text_start, TypedValue.COMPLEX_UNIT_DIP, chipSizeDp)
+                    rv.setTextViewTextSize(R.id.widget_weight_desired_inline, TypedValue.COMPLEX_UNIT_DIP, chipInlineSizeDp)
+
+                    rv.setTextColor(R.id.widget_weight_current_label, secondaryText)
+                    rv.setTextColor(R.id.widget_weight_goal_label, secondaryText)
+                    rv.setTextColor(R.id.widget_weight_current_value, primaryText)
+                    rv.setTextColor(R.id.widget_weight_timestamp, secondaryText)
+                    rv.setTextColor(R.id.widget_weight_remaining_text_centered, chipText)
+                    rv.setTextColor(R.id.widget_weight_remaining_text_start, chipText)
+                    rv.setTextColor(R.id.widget_weight_desired_inline, chipInlineColor)
+
+                    rv.setTextViewText(R.id.widget_weight_current_label, currentWeightLabel)
+                    if (showTopGoal) {
+                        rv.setViewVisibility(R.id.widget_weight_goal_label, View.VISIBLE)
+                        rv.setTextViewText(R.id.widget_weight_goal_label, topGoalText)
+                    } else {
+                        rv.setViewVisibility(R.id.widget_weight_goal_label, View.GONE)
+                    }
+                    rv.setTextViewText(R.id.widget_weight_current_value, combinedCurrentText)
+
+                    if (timestampText != null) {
+                        rv.setViewVisibility(R.id.widget_weight_timestamp, View.VISIBLE)
+                        rv.setTextViewText(R.id.widget_weight_timestamp, timestampText)
+                    } else {
+                        rv.setViewVisibility(R.id.widget_weight_timestamp, View.GONE)
+                    }
+
+                    if (chipPrimaryText != null) {
+                        rv.setViewVisibility(R.id.widget_weight_remaining_chip, View.VISIBLE)
+                        if (showDesiredInBottomBar) {
+                            rv.setViewVisibility(R.id.widget_weight_remaining_text_centered, View.GONE)
+                            rv.setViewVisibility(R.id.widget_weight_remaining_text_start, View.VISIBLE)
+                            rv.setTextViewText(R.id.widget_weight_remaining_text_start, chipPrimaryText)
+                            rv.setViewVisibility(R.id.widget_weight_desired_inline, View.VISIBLE)
+                            rv.setTextViewText(R.id.widget_weight_desired_inline, chipDesiredInlineText)
+                        } else {
+                            rv.setViewVisibility(R.id.widget_weight_remaining_text_centered, View.VISIBLE)
+                            rv.setTextViewText(R.id.widget_weight_remaining_text_centered, chipPrimaryText)
+                            rv.setViewVisibility(R.id.widget_weight_remaining_text_start, View.GONE)
+                            rv.setViewVisibility(R.id.widget_weight_desired_inline, View.GONE)
+                        }
+                    } else {
+                        rv.setViewVisibility(R.id.widget_weight_remaining_chip, View.GONE)
+                    }
+
+                    rv
                 }
 
                 appWidgetManager.updateAppWidget(widgetId, views)

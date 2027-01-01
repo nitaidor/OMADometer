@@ -164,83 +164,102 @@ class OmadCaloriesWidgetProvider : AppWidgetProvider() {
                 localizedCtx.getString(R.string.metric_tap_to_configure)
             }
             val dm = context.resources.displayMetrics
-            val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
 
             for (widgetId in appWidgetIds) {
                 val options = appWidgetManager.getAppWidgetOptions(widgetId)
-                val bounds = WidgetLayoutSizing.resolveBoundsDp(
+                val views = WidgetLayoutSizing.buildResponsiveRemoteViews(
                     context = context,
                     options = options,
                     defaultWidthDp = 280,
                     defaultHeightDp = 76
-                )
-                val heightScale = ((bounds.heightDp / 76f) / fontScale).coerceIn(0.85f, 1.38f)
-                val isNarrow = bounds.widthDp < 165
-                val availWidthPx = (bounds.widthDp - 24f).coerceAtLeast(60f) * dm.density
-                val gapPx = (if (isNarrow) 4f else 6f) * dm.density
-                val badgePadHDp = if (isNarrow) 4f else 6f
+                ) { bounds ->
+                    val heightScale = (bounds.heightDp / 80f).coerceIn(0.65f, 1.25f)
+                    val isNarrow = bounds.widthDp < 165
+                    val availWidthPx = (bounds.widthDp - 24f).coerceAtLeast(60f) * dm.density
+                    val gapPx = (if (isNarrow) 4f else 6f) * dm.density
+                    val badgePadHDp = if (isNarrow) 4f else 6f
 
-                val (calValueSp, netBadgeSp) = WidgetLayoutSizing.fitPairedRowSp(
-                    leftText = calText,
-                    rightText = deficitText,
-                    leftMaxSp = (15.5f * heightScale).coerceIn(11f, 21f),
-                    leftPreferredMinSp = if (isNarrow) 11f else 12f,
-                    leftMinSp = 8.5f,
-                    rightMaxSp = (10f * heightScale).coerceIn(8.5f, 13f),
-                    rightMinSp = 6.5f,
-                    leftBold = true,
-                    rightBold = true,
-                    dm = dm,
-                    availWidthPx = availWidthPx,
-                    gapPx = gapPx,
-                    rightExtraPx = (badgePadHDp * 2f) * dm.density
-                )
-                val bottomSizeSp = WidgetLayoutSizing.fitRowFontSizeSp(
-                    leftText = remainingLabel,
-                    rightText = targetLabel,
-                    maxSp = (10.5f * heightScale).coerceIn(8f, 13.5f),
-                    minSp = 5.5f,
-                    isBold = false,
-                    dm = dm,
-                    availWidthPx = availWidthPx,
-                    gapPx = (if (isNarrow) 6f else 8f) * dm.density,
-                    leftBold = true,
-                    rightBold = false
-                )
+                    var (calValueDp, netBadgeDp) = WidgetLayoutSizing.fitPairedRowDp(
+                        leftText = calText,
+                        rightText = deficitText,
+                        leftMaxDp = (15.5f * heightScale).coerceIn(11f, 21f),
+                        leftPreferredMinDp = if (isNarrow) 11f else 12f,
+                        leftMinDp = 8f,
+                        rightMaxDp = (10f * heightScale).coerceIn(8.5f, 13f),
+                        rightMinDp = 6.5f,
+                        leftBold = true,
+                        rightBold = true,
+                        dm = dm,
+                        availWidthPx = availWidthPx,
+                        gapPx = gapPx,
+                        rightExtraPx = (badgePadHDp * 2f) * dm.density
+                    )
+                    var bottomSizeDp = WidgetLayoutSizing.fitRowFontSizeDp(
+                        leftText = remainingLabel,
+                        rightText = targetLabel,
+                        maxDp = (10.5f * heightScale).coerceIn(8f, 13.5f),
+                        minDp = 5.5f,
+                        isBold = false,
+                        dm = dm,
+                        availWidthPx = availWidthPx,
+                        gapPx = (if (isNarrow) 6f else 8f) * dm.density,
+                        leftBold = true,
+                        rightBold = false
+                    )
 
-                val layoutRes = if (isRtl) R.layout.widget_calories_only_rtl else R.layout.widget_calories_only
-                val views = RemoteViews(context.packageName, layoutRes)
-                views.setOnClickPendingIntent(R.id.widget_cal_root, pendingIntent)
+                    val availTextH = (bounds.heightDp - 31f).coerceAtLeast(24f)
+                    val topH = maxOf(
+                        WidgetLayoutSizing.measureLineHeightDp(calValueDp, true, dm),
+                        WidgetLayoutSizing.measureLineHeightDp(netBadgeDp, true, dm) + 4f
+                    )
+                    val bottomH = WidgetLayoutSizing.measureLineHeightDp(bottomSizeDp, true, dm)
+                    val vScale = WidgetLayoutSizing.computeVerticalScaleToFit(
+                        lineHeightsDp = listOf(topH, bottomH),
+                        availHeightDp = availTextH,
+                        minScale = 0.55f
+                    )
+                    if (vScale < 1f) {
+                        calValueDp = (calValueDp * vScale).coerceAtLeast(8f)
+                        netBadgeDp = (netBadgeDp * vScale).coerceAtLeast(6.5f)
+                        bottomSizeDp = (bottomSizeDp * vScale).coerceAtLeast(5.5f)
+                    }
 
-                views.setInt(R.id.widget_cal_bg, "setBackgroundResource", cardBg)
-                views.setInt(R.id.widget_cal_net_badge, "setBackgroundResource", chipBg)
-                val badgePadHPx = (badgePadHDp * dm.density).toInt()
-                val badgePadVPx = (2f * dm.density).toInt()
-                views.setViewPadding(R.id.widget_cal_net_badge, badgePadHPx, badgePadVPx, badgePadHPx, badgePadVPx)
+                    val layoutRes = if (isRtl) R.layout.widget_calories_only_rtl else R.layout.widget_calories_only
+                    val rv = RemoteViews(context.packageName, layoutRes)
+                    rv.setOnClickPendingIntent(R.id.widget_cal_root, pendingIntent)
 
-                views.setTextViewTextSize(R.id.widget_cal_value, TypedValue.COMPLEX_UNIT_SP, calValueSp)
-                views.setTextViewTextSize(R.id.widget_cal_net_badge, TypedValue.COMPLEX_UNIT_SP, netBadgeSp)
-                views.setTextViewTextSize(R.id.widget_cal_remaining, TypedValue.COMPLEX_UNIT_SP, bottomSizeSp)
-                views.setTextViewTextSize(R.id.widget_cal_target, TypedValue.COMPLEX_UNIT_SP, bottomSizeSp)
+                    rv.setInt(R.id.widget_cal_bg, "setBackgroundResource", cardBg)
+                    rv.setInt(R.id.widget_cal_net_badge, "setBackgroundResource", chipBg)
+                    val badgePadHPx = (badgePadHDp * dm.density).toInt()
+                    val badgePadVPx = (2f * dm.density).toInt()
+                    rv.setViewPadding(R.id.widget_cal_net_badge, badgePadHPx, badgePadVPx, badgePadHPx, badgePadVPx)
 
-                views.setTextColor(R.id.widget_cal_value, primaryText)
-                views.setTextColor(R.id.widget_cal_net_badge, deficitBadgeColor)
-                views.setTextColor(R.id.widget_cal_target, secondaryText)
+                    rv.setTextViewTextSize(R.id.widget_cal_value, TypedValue.COMPLEX_UNIT_DIP, calValueDp)
+                    rv.setTextViewTextSize(R.id.widget_cal_net_badge, TypedValue.COMPLEX_UNIT_DIP, netBadgeDp)
+                    rv.setTextViewTextSize(R.id.widget_cal_remaining, TypedValue.COMPLEX_UNIT_DIP, bottomSizeDp)
+                    rv.setTextViewTextSize(R.id.widget_cal_target, TypedValue.COMPLEX_UNIT_DIP, bottomSizeDp)
 
-                views.setTextViewText(R.id.widget_cal_value, calText)
-                views.setTextViewText(R.id.widget_cal_net_badge, deficitText)
-                views.setTextViewText(R.id.widget_cal_remaining, remainingLabel)
-                views.setTextColor(R.id.widget_cal_remaining, remainingColor)
-                views.setTextViewText(R.id.widget_cal_target, targetLabel)
+                    rv.setTextColor(R.id.widget_cal_value, primaryText)
+                    rv.setTextColor(R.id.widget_cal_net_badge, deficitBadgeColor)
+                    rv.setTextColor(R.id.widget_cal_target, secondaryText)
 
-                val barBmp = WidgetEnergyBarRenderer.render(
-                    segments = energy?.barSegments,
-                    widthPx = availWidthPx.roundToInt(),
-                    heightPx = (7f * dm.density).roundToInt(),
-                    isDark = isDark,
-                    isRtl = isRtl
-                )
-                views.setImageViewBitmap(R.id.widget_cal_progress, barBmp)
+                    rv.setTextViewText(R.id.widget_cal_value, calText)
+                    rv.setTextViewText(R.id.widget_cal_net_badge, deficitText)
+                    rv.setTextViewText(R.id.widget_cal_remaining, remainingLabel)
+                    rv.setTextColor(R.id.widget_cal_remaining, remainingColor)
+                    rv.setTextViewText(R.id.widget_cal_target, targetLabel)
+
+                    val barBmp = WidgetEnergyBarRenderer.render(
+                        segments = energy?.barSegments,
+                        widthPx = availWidthPx.roundToInt(),
+                        heightPx = (7f * dm.density).roundToInt(),
+                        isDark = isDark,
+                        isRtl = isRtl
+                    )
+                    rv.setImageViewBitmap(R.id.widget_cal_progress, barBmp)
+
+                    rv
+                }
 
                 appWidgetManager.updateAppWidget(widgetId, views)
             }
