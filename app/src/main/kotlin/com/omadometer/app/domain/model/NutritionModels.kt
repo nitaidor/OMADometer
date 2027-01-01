@@ -137,6 +137,9 @@ data class BuiltInAiConfig(
         } else {
             username.isNotBlank() && hasPassword
         }
+
+    val isUsable: Boolean
+        get() = isConfigured && validationStatus != ApiKeyValidationStatus.INVALID
 }
 
 data class NutritionTotals(

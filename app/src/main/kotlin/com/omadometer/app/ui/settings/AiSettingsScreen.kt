@@ -65,6 +65,7 @@ import com.omadometer.app.data.subscription.SubscriptionPlanOffer
 import com.omadometer.app.data.subscription.SubscriptionUiState
 import com.omadometer.app.domain.model.AiAccessMode
 import com.omadometer.app.domain.model.AiProvider
+import com.omadometer.app.domain.model.ApiKeyValidationStatus
 import com.omadometer.app.domain.model.BuiltInAiConfig
 import com.omadometer.app.ui.components.AutoFitSingleLineText
 
@@ -186,8 +187,9 @@ fun AiSettingsScreen(
                                 onClick = {
                                     userPickedTab = true
                                     selectedTab = mode
-                                    val hasBuiltInConfigured = settings.builtInAi.isConfigured ||
-                                        subscriptionState.isSubscribed
+                                    val hasBuiltInConfigured = settings.builtInAi.isUsable ||
+                                        (subscriptionState.isSubscribed &&
+                                            settings.builtInAi.validationStatus != ApiKeyValidationStatus.INVALID)
                                     if (shouldPersistAiModeSelection(
                                             targetMode = mode,
                                             hasBuiltInConfigured = hasBuiltInConfigured,

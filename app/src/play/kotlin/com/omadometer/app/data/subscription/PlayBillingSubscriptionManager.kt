@@ -458,6 +458,9 @@ class PlayBillingSubscriptionManager(
             if (currentSettings.builtInAi.hasPlaySubscription) {
                 settingsRepository.clearPlaySubscriptionToken()
             }
+            if (currentSettings.aiAccessMode == AiAccessMode.BUILT_IN && currentSettings.apiKeys.isNotEmpty()) {
+                settingsRepository.updateAiAccessMode(AiAccessMode.BYOK)
+            }
             _uiState.update {
                 it.copy(
                     isLoading = false,

@@ -414,6 +414,7 @@ class SettingsRepository(
             prefs.remove(Keys.BUILT_IN_STATUS_MSG)
             prefs.remove(Keys.BUILT_IN_DAILY_USED)
             prefs.remove(Keys.BUILT_IN_DAILY_LIMIT)
+            fallbackToByokIfAvailable(prefs)
         }
     }
 
@@ -444,6 +445,7 @@ class SettingsRepository(
             prefs.remove(Keys.BUILT_IN_STATUS_MSG)
             prefs.remove(Keys.BUILT_IN_DAILY_USED)
             prefs.remove(Keys.BUILT_IN_DAILY_LIMIT)
+            fallbackToByokIfAvailable(prefs)
         }
     }
 
@@ -479,6 +481,20 @@ class SettingsRepository(
             if (dailyLimit != null && dailyLimit > 0) {
                 prefs[Keys.BUILT_IN_DAILY_LIMIT] = dailyLimit
             }
+            if (status == ApiKeyValidationStatus.INVALID) {
+                fallbackToByokIfAvailable(prefs)
+            }
+        }
+    }
+
+    private fun fallbackToByokIfAvailable(prefs: MutablePreferences) {
+        val records = decodeKeyRecords(prefs[Keys.API_KEYS_JSON])
+        if (records.isEmpty()) return
+        val currentMode = prefs[Keys.AI_ACCESS_MODE]
+            ?.let { raw -> runCatching { AiAccessMode.valueOf(raw) }.getOrNull() }
+            ?: defaultAiAccessMode(hasSavedByokKeys = true)
+        if (currentMode == AiAccessMode.BUILT_IN) {
+            prefs[Keys.AI_ACCESS_MODE] = AiAccessMode.BYOK.name
         }
     }
 

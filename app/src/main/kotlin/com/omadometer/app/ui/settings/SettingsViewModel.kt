@@ -397,7 +397,7 @@ class SettingsViewModel(
             val updated = settingsRepository.getCurrentSettings()
             if (updated.aiAccessMode == AiAccessMode.BYOK &&
                 updated.apiKeys.isEmpty() &&
-                updated.builtInAi.isConfigured
+                updated.builtInAi.isUsable
             ) {
                 settingsRepository.updateAiAccessMode(AiAccessMode.BUILT_IN)
             }
