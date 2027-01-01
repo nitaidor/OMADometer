@@ -150,7 +150,7 @@ fun AboutOmadometerDialog(
                     Text(
                         text = stringResource(R.string.about_description),
                         style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Start,
+                        textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.fillMaxWidth()
                     )

@@ -780,7 +780,7 @@
 
     <!-- About & Updates Dialogs -->
     <string name="about_version_label">גרסה %s</string>
-    <string name="about_description">מעקב תזונה מקורי ל-Android, טיימר צום ובן לוויה ל-OMAD.</string>
+    <string name="about_description">אפליקציית אנדרואיד למעקב תזונה, טיימר צום ו-OMAD.</string>
     <string name="about_privacy_policy">מדיניות פרטיות</string>
     <string name="about_terms_of_use">תנאי שימוש</string>
     <string name="about_medical_ai_disclaimer">OMADometer מיועד למטרות מידע כללי ומעקב אישי בלבד ואינו מהווה ייעוץ רפואי. הערכות תזונה וסיכומים יומיים שנוצרים על ידי AI עשויים להיות לא מדויקים. יש להתייעץ עם גורם רפואי מוסמך לפני ביצוע שינויים תזונתיים או רפואיים.</string>
