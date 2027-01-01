@@ -53,6 +53,7 @@ import com.omadometer.app.data.backup.RestoreResult
 import com.omadometer.app.data.preferences.AppSettings
 import com.omadometer.app.domain.model.ThemePreference
 import com.omadometer.app.ui.components.AutoFitSingleLineText
+import com.omadometer.app.ui.consent.LegalConsentScreen
 import com.omadometer.app.ui.theme.OMADometerTheme
 import com.omadometer.app.ui.theme.isDeviceSystemInDarkTheme
 import com.omadometer.app.ui.theme.syncApplicationNightMode
@@ -113,9 +114,10 @@ class MainActivity : ComponentActivity() {
                         syncApplicationNightMode(this@MainActivity, pref)
                     }
             }
-            val settings by settingsRepo.settingsFlow.collectAsStateWithLifecycle(
-                initialValue = AppSettings(languagePreference = initialLang)
+            val loadedSettingsOrNull by settingsRepo.settingsFlow.collectAsStateWithLifecycle(
+                initialValue = null
             )
+            val settings = loadedSettingsOrNull ?: AppSettings(languagePreference = initialLang)
             val systemLocale = remember(settings.languagePreference, configChangeTick) { AppLocaleHelper.systemLocale() }
             val effectiveLang = settings.languagePreference.resolveEffective(systemLocale)
             val targetLocale = settings.languagePreference.toJavaLocale(systemLocale)
@@ -216,6 +218,16 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
                             }
+                        } else if (loadedSettingsOrNull == null) {
+                            Box(modifier = Modifier.fillMaxSize())
+                        } else if (!settings.hasAcceptedCurrentLegalConsent) {
+                            LegalConsentScreen(
+                                onAgree = {
+                                    lifecycleScope.launch {
+                                        settingsRepo.recordLegalConsentAccepted()
+                                    }
+                                }
+                            )
                         } else {
                             MainNavigation(
                                 onApplyStagedRestore = { dirPath, fileName ->

@@ -161,8 +161,12 @@ data class AppSettings(
     val weightPanYear: Float = 0f,
     val weightPeriodMode: TimePeriodMode = TimePeriodMode.WEEK,
     val calendarPeriodMode: TimePeriodMode = TimePeriodMode.MONTH,
-    val backupConfig: BackupConfig = BackupConfig()
+    val backupConfig: BackupConfig = BackupConfig(),
+    val legalConsentVersion: Int = 0
 ) {
+    val hasAcceptedCurrentLegalConsent: Boolean
+        get() = legalConsentVersion >= SettingsRepository.CURRENT_LEGAL_CONSENT_VERSION
+
     val hasActiveAiCredential: Boolean
         get() = when (aiAccessMode) {
             AiAccessMode.BUILT_IN -> builtInAi.isConfigured
@@ -258,6 +262,8 @@ class SettingsRepository(
         val BACKUP_LAST_MANUAL_MS = longPreferencesKey("backup_last_manual_ms")
         val BACKUP_LAST_ERROR = stringPreferencesKey("backup_last_error")
         val BACKUP_NEXT_TRIGGER_MS = longPreferencesKey("backup_next_trigger_ms")
+        val LEGAL_CONSENT_VERSION = intPreferencesKey("legal_consent_version")
+        val LEGAL_CONSENT_ACCEPTED_AT_MS = longPreferencesKey("legal_consent_accepted_at_ms")
     }
 
     val settingsFlow: Flow<AppSettings> = dataStore.data.map { prefs ->
@@ -372,6 +378,17 @@ class SettingsRepository(
 
     suspend fun updateAiAccessMode(mode: AiAccessMode) {
         dataStore.edit { prefs -> prefs[Keys.AI_ACCESS_MODE] = mode.name }
+    }
+
+    suspend fun recordLegalConsentAccepted(
+        version: Int = CURRENT_LEGAL_CONSENT_VERSION,
+        acceptedAtEpochMs: Long = System.currentTimeMillis()
+    ) {
+        dataStore.edit { prefs ->
+            val existing = prefs[Keys.LEGAL_CONSENT_VERSION] ?: 0
+            prefs[Keys.LEGAL_CONSENT_VERSION] = maxOf(existing, version)
+            prefs[Keys.LEGAL_CONSENT_ACCEPTED_AT_MS] = acceptedAtEpochMs
+        }
     }
 
     suspend fun saveBuiltInCredentials(username: String, plainPassword: String) {
@@ -1061,7 +1078,8 @@ class SettingsRepository(
             weightPanYear = weightPanYear,
             weightPeriodMode = weightPeriodMode,
             calendarPeriodMode = calendarPeriodMode,
-            backupConfig = backupConfig
+            backupConfig = backupConfig,
+            legalConsentVersion = prefs[Keys.LEGAL_CONSENT_VERSION] ?: 0
         )
     }
 
@@ -1111,5 +1129,9 @@ class SettingsRepository(
         } else {
             prefs.remove(key)
         }
+    }
+
+    companion object {
+        const val CURRENT_LEGAL_CONSENT_VERSION = 1
     }
 }

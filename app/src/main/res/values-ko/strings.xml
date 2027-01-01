@@ -774,6 +774,12 @@
     <string name="about_privacy_policy">개인정보 처리방침</string>
     <string name="about_terms_of_use">이용약관</string>
     <string name="about_medical_ai_disclaimer">OMADometer는 일반적인 정보 제공 및 개인 기록 관리 목적으로만 제공되며 의학적 조언이 아닙니다. AI가 생성한 영양 추정치 및 일일 요약은 부정확할 수 있습니다. 식단이나 의학적 변경을 하기 전에 자격을 갖춘 의료 전문가와 상담하세요.</string>
+    <string name="legal_consent_title">OMADometer에 오신 것을 환영합니다</string>
+    <string name="legal_consent_subtitle">시작하기 전에 아래 안내를 확인하고 동의해 주세요.</string>
+    <string name="legal_consent_disclaimer_title">건강 및 AI 면책 조항</string>
+    <string name="legal_consent_checkbox_age_health">본인은 만 18세 이상이며, OMADometer가 의학적 조언이 아님을 이해합니다.</string>
+    <string name="legal_consent_checkbox_terms_privacy">이용약관 및 개인정보처리방침을 읽었으며 이에 동의합니다.</string>
+    <string name="legal_consent_action_continue">계속</string>
     <string name="about_view_github">GitHub에서 보기</string>
     <string name="about_license_footer">MIT 라이선스로 배포됨 \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">업데이트 확인 중...</string>

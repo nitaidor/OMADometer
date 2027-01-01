@@ -806,6 +806,23 @@ fun DailySummaryScreen(
                                 Text(stringResource(R.string.daily_summary_action_regenerate))
                             }
                         }
+                    }
+
+                    // Medical & AI disclaimer footer
+                    item {
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = stringResource(R.string.about_medical_ai_disclaimer),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
+                            )
+                        }
                         Spacer(modifier = Modifier.height(16.dp))
                     }
                 }

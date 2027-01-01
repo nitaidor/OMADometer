@@ -89,7 +89,7 @@ private val BrandBlue = Color(0xFF3577F6)
 private val UpToDateGreen = Color(0xFF34D399)
 
 @Composable
-private fun OmadBadgeIcon(modifier: Modifier = Modifier) {
+internal fun OmadBadgeIcon(modifier: Modifier = Modifier) {
     Surface(
         shape = CircleShape,
         color = Color.Black,

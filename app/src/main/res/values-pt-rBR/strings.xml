@@ -782,6 +782,12 @@
     <string name="about_privacy_policy">Política de Privacidade</string>
     <string name="about_terms_of_use">Termos de Uso</string>
     <string name="about_medical_ai_disclaimer">O OMADometer destina-se apenas a fins informativos gerais e de acompanhamento pessoal, e não constitui aconselhamento médico. As estimativas nutricionais e os resumos diários gerados por IA podem ser imprecisos. Consulte um profissional de saúde qualificado antes de fazer alterações alimentares ou médicas.</string>
+    <string name="legal_consent_title">Bem-vindo ao OMADometer</string>
+    <string name="legal_consent_subtitle">Antes de começar, revise o aviso abaixo e confirme sua concordância.</string>
+    <string name="legal_consent_disclaimer_title">Aviso de Saúde e IA</string>
+    <string name="legal_consent_checkbox_age_health">Confirmo que tenho pelo menos 18 anos e entendo que o OMADometer não é aconselhamento médico.</string>
+    <string name="legal_consent_checkbox_terms_privacy">Li e concordo com os Termos de Uso e a Política de Privacidade.</string>
+    <string name="legal_consent_action_continue">Continuar</string>
     <string name="about_view_github">Ver no GitHub</string>
     <string name="about_license_footer">Publicado sob a licença MIT \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">Verificando atualizações...</string>

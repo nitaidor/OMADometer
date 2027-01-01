@@ -87,4 +87,19 @@ class DefaultAiAccessModeTest {
             )
         )
     }
+
+    @Test
+    fun hasAcceptedCurrentLegalConsent_checksAgainstCurrentVersion() {
+        assertFalse(AppSettings(legalConsentVersion = 0).hasAcceptedCurrentLegalConsent)
+        assertTrue(
+            AppSettings(
+                legalConsentVersion = SettingsRepository.CURRENT_LEGAL_CONSENT_VERSION
+            ).hasAcceptedCurrentLegalConsent
+        )
+        assertTrue(
+            AppSettings(
+                legalConsentVersion = SettingsRepository.CURRENT_LEGAL_CONSENT_VERSION + 1
+            ).hasAcceptedCurrentLegalConsent
+        )
+    }
 }

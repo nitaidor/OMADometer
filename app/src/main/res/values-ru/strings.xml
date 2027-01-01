@@ -798,6 +798,12 @@
     <string name="about_privacy_policy">Политика конфиденциальности</string>
     <string name="about_terms_of_use">Условия использования</string>
     <string name="about_medical_ai_disclaimer">OMADometer предназначен исключительно для общей информации и личного отслеживания и не является медицинской консультацией. Оценки пищевой ценности и дневные сводки, созданные ИИ, могут быть неточными. Проконсультируйтесь с квалифицированным врачом перед изменением рациона или лечения.</string>
+    <string name="legal_consent_title">Добро пожаловать в OMADometer</string>
+    <string name="legal_consent_subtitle">Перед началом работы ознакомьтесь с уведомлением ниже и подтвердите согласие.</string>
+    <string name="legal_consent_disclaimer_title">Отказ от ответственности (здоровье и ИИ)</string>
+    <string name="legal_consent_checkbox_age_health">Я подтверждаю, что мне исполнилось 18 лет, и понимаю, что OMADometer не заменяет медицинскую консультацию.</string>
+    <string name="legal_consent_checkbox_terms_privacy">Я прочитал(а) и принимаю Условия использования и Политику конфиденциальности.</string>
+    <string name="legal_consent_action_continue">Продолжить</string>
     <string name="about_view_github">Открыть на GitHub</string>
     <string name="about_license_footer">Выпущено под лицензией MIT \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">Проверка обновлений...</string>

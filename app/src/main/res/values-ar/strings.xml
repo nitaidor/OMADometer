@@ -808,6 +808,12 @@
     <string name="about_privacy_policy">سياسة الخصوصية</string>
     <string name="about_terms_of_use">شروط الاستخدام</string>
     <string name="about_medical_ai_disclaimer">OMADometer مخصص لأغراض المعلومات العامة والتتبع الشخصي فقط ولا يُعد نصيحة طبية. قد تكون التقديرات الغذائية والملخصات اليومية المُنشأة بالذكاء الاصطناعي غير دقيقة. استشر مختصًا مؤهلًا في الرعاية الصحية قبل إجراء تغييرات غذائية أو طبية.</string>
+    <string name="legal_consent_title">مرحبًا بك في OMADometer</string>
+    <string name="legal_consent_subtitle">قبل البدء، يُرجى مراجعة الإشعار أدناه وتأكيد موافقتك.</string>
+    <string name="legal_consent_disclaimer_title">إخلاء مسؤولية الصحة والذكاء الاصطناعي</string>
+    <string name="legal_consent_checkbox_age_health">أؤكد أن عمري 18 عامًا على الأقل وأفهم أن OMADometer لا يُعد نصيحة طبية.</string>
+    <string name="legal_consent_checkbox_terms_privacy">لقد قرأت شروط الاستخدام وسياسة الخصوصية وأوافق عليهما.</string>
+    <string name="legal_consent_action_continue">متابعة</string>
     <string name="about_view_github">العرض على GitHub</string>
     <string name="about_license_footer">صدر بموجب رخصة MIT \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">جاري التحقق من التحديثات...</string>

@@ -79,6 +79,11 @@ fun AiSettingsScreen(
     val settings = state.settings
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val openExternalUrl: (String) -> Unit = { url ->
+        runCatching {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }
+    }
     val app = context.applicationContext as OmadApplication
     val subscriptionManager = app.container.subscriptionManager
     val subscriptionState by subscriptionManager.uiState.collectAsStateWithLifecycle()
@@ -304,16 +309,11 @@ fun AiSettingsScreen(
                         }
                     }
                 }
-                if (BuildConfig.IS_PLAY_DISTRIBUTION) {
-                    item {
-                        PlaySubscriptionInfoCard(
-                            onOpenUrl = { url ->
-                                runCatching {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                                }
-                            }
-                        )
-                    }
+                item {
+                    AiLegalLinksCard(
+                        showRenewalDisclosure = BuildConfig.IS_PLAY_DISTRIBUTION,
+                        onOpenUrl = openExternalUrl
+                    )
                 }
             } else {
                 item {
@@ -328,6 +328,12 @@ fun AiSettingsScreen(
                 }
                 item {
                     ByokFreeGeminiGuideCard()
+                }
+                item {
+                    AiLegalLinksCard(
+                        showRenewalDisclosure = false,
+                        onOpenUrl = openExternalUrl
+                    )
                 }
             }
         }
@@ -630,7 +636,8 @@ private fun PlaySubscriptionCard(
 }
 
 @Composable
-private fun PlaySubscriptionInfoCard(
+private fun AiLegalLinksCard(
+    showRenewalDisclosure: Boolean,
     onOpenUrl: (String) -> Unit
 ) {
     Surface(
@@ -642,11 +649,13 @@ private fun PlaySubscriptionInfoCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = stringResource(R.string.play_sub_renewal_disclosure),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            if (showRenewalDisclosure) {
+                Text(
+                    text = stringResource(R.string.play_sub_renewal_disclosure),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

@@ -784,6 +784,12 @@
     <string name="about_privacy_policy">מדיניות פרטיות</string>
     <string name="about_terms_of_use">תנאי שימוש</string>
     <string name="about_medical_ai_disclaimer">OMADometer מיועד למטרות מידע כללי ומעקב אישי בלבד ואינו מהווה ייעוץ רפואי. הערכות תזונה וסיכומים יומיים שנוצרים על ידי AI עשויים להיות לא מדויקים. יש להתייעץ עם גורם רפואי מוסמך לפני ביצוע שינויים תזונתיים או רפואיים.</string>
+    <string name="legal_consent_title">ברוכים הבאים ל-OMADometer</string>
+    <string name="legal_consent_subtitle">לפני שמתחילים, אנא קראו את ההודעה שלהלן ואשרו את הסכמתכם.</string>
+    <string name="legal_consent_disclaimer_title">הבהרה רפואית ו-AI</string>
+    <string name="legal_consent_checkbox_age_health">אני מאשר/ת שגילי לפחות 18 ומבין/ה ש-OMADometer אינו מהווה ייעוץ רפואי.</string>
+    <string name="legal_consent_checkbox_terms_privacy">קראתי ואני מסכים/ה לתנאי השימוש ולמדיניות הפרטיות.</string>
+    <string name="legal_consent_action_continue">המשך</string>
     <string name="about_view_github">הצגה ב-GitHub</string>
     <string name="about_license_footer">מופץ תחת רישיון MIT \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">בודק עדכונים...</string>
