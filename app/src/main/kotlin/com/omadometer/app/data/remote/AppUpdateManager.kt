@@ -4,6 +4,7 @@ import android.content.Context
 import kotlinx.coroutines.flow.StateFlow
 
 object AppLinks {
+    const val PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.omadometer.app"
     const val REPO_HTML_URL = "https://github.com/nitaidor/OMADometer"
     const val PRIVACY_POLICY_URL = "https://nitaidor.github.io/OMADometer/privacy.html"
     const val TERMS_OF_USE_URL = "https://nitaidor.github.io/OMADometer/terms.html"

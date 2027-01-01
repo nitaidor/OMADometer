@@ -790,6 +790,7 @@
     <string name="legal_consent_checkbox_age_health">אני מאשר/ת שגילי לפחות 18 ומבין/ה ש-OMADometer אינו מהווה ייעוץ רפואי.</string>
     <string name="legal_consent_checkbox_terms_privacy">קראתי ואני מסכים/ה לתנאי השימוש ולמדיניות הפרטיות.</string>
     <string name="legal_consent_action_continue">המשך</string>
+    <string name="about_view_google_play">הצגה ב-Google Play</string>
     <string name="about_view_github">הצגה ב-GitHub</string>
     <string name="about_license_footer">מופץ תחת רישיון MIT \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">בודק עדכונים...</string>

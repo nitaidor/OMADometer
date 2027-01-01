@@ -788,6 +788,7 @@
     <string name="legal_consent_checkbox_age_health">Ich bestätige, dass ich mindestens 18 Jahre alt bin, und verstehe, dass OMADometer keine medizinische Beratung darstellt.</string>
     <string name="legal_consent_checkbox_terms_privacy">Ich habe die Nutzungsbedingungen und die Datenschutzerklärung gelesen und stimme ihnen zu.</string>
     <string name="legal_consent_action_continue">Weiter</string>
+    <string name="about_view_google_play">Bei Google Play ansehen</string>
     <string name="about_view_github">Auf GitHub ansehen</string>
     <string name="about_license_footer">Veröffentlicht unter der MIT-Lizenz \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">Suche nach Updates...</string>

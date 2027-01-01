@@ -819,8 +819,10 @@ fun DailySummaryScreen(
                                 text = stringResource(R.string.about_medical_ai_disclaimer),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
+                                textAlign = TextAlign.Start,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 12.dp)
                             )
                         }
                         Spacer(modifier = Modifier.height(16.dp))

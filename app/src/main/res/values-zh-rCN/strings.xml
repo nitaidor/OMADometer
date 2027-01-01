@@ -780,6 +780,7 @@
     <string name="legal_consent_checkbox_age_health">我确认自己已年满 18 周岁，并理解 OMADometer 不构成医疗建议。</string>
     <string name="legal_consent_checkbox_terms_privacy">我已阅读并同意使用条款和隐私政策。</string>
     <string name="legal_consent_action_continue">继续</string>
+    <string name="about_view_google_play">在 Google Play 上查看</string>
     <string name="about_view_github">在 GitHub 上查看</string>
     <string name="about_license_footer">基于 MIT 许可证发布 \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">正在检查更新...</string>

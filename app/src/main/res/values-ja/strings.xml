@@ -780,6 +780,7 @@
     <string name="legal_consent_checkbox_age_health">私は18歳以上であり、OMADometer が医療上の助言ではないことを理解しています。</string>
     <string name="legal_consent_checkbox_terms_privacy">利用規約およびプライバシーポリシーを読み、同意します。</string>
     <string name="legal_consent_action_continue">続ける</string>
+    <string name="about_view_google_play">Google Play で見る</string>
     <string name="about_view_github">GitHub で見る</string>
     <string name="about_license_footer">MIT ライセンスの下で公開 \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">アップデートを確認中...</string>

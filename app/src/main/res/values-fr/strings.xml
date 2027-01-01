@@ -788,6 +788,7 @@
     <string name="legal_consent_checkbox_age_health">Je confirme avoir au moins 18 ans et je comprends qu\'OMADometer ne constitue pas un avis médical.</string>
     <string name="legal_consent_checkbox_terms_privacy">J\'ai lu et j\'accepte les Conditions d\'utilisation et la Politique de confidentialité.</string>
     <string name="legal_consent_action_continue">Continuer</string>
+    <string name="about_view_google_play">Voir sur Google Play</string>
     <string name="about_view_github">Voir sur GitHub</string>
     <string name="about_license_footer">Publié sous licence MIT \u00B7 \u00A9 2026 Nitai Doron</string>
     <string name="update_checking_title">Recherche de mises à jour...</string>

@@ -146,7 +146,7 @@ fun LegalConsentScreen(
 
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                tonalElevation = 1.dp,
+                tonalElevation = 2.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
