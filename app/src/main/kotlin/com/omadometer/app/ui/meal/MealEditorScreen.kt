@@ -118,7 +118,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun MealEditorScreen(
     viewModel: MealEditorViewModel,
@@ -209,8 +209,8 @@ fun MealEditorScreen(
         val targetId = state.scrollToItemId ?: return@LaunchedEffect
         val itemIndex = state.items.indexOfFirst { it.id == targetId }
         if (itemIndex >= 0) {
-            // +1 because index 0 is the scrollable meal header item.
-            listState.animateScrollToItem(itemIndex + 1)
+            // +3 because indices 0, 1, 2 are top header, unit toggle, and meal total.
+            listState.animateScrollToItem(itemIndex + 3)
             viewModel.consumeScrollTarget()
         }
     }
@@ -710,34 +710,33 @@ fun MealEditorScreen(
 
                 val isEditingQuantity = focusedQtyItemId != null && state.items.any { it.id == focusedQtyItemId }
                 val showPinnedUnitToggle = isImeVisible && isEditingQuantity
+                val toggleContent: @Composable () -> Unit = {
+                    Surface(
+                        color = MaterialTheme.colorScheme.background,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        PortionModeToggleRow(
+                            selectedMode = state.portionViewMode,
+                            detailedLabel = detailedToggleLabel,
+                            onSelect = viewModel::onPortionViewModeChanged,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                        )
+                    }
+                }
 
-                Column(
+                LazyColumn(
+                    state = listState,
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(innerPadding)
+                        .padding(innerPadding),
+                    contentPadding = PaddingValues(top = 8.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    if (showPinnedUnitToggle) {
-                        Surface(tonalElevation = 2.dp) {
-                            PortionModeToggleRow(
-                                selectedMode = state.portionViewMode,
-                                detailedLabel = detailedToggleLabel,
-                                onSelect = viewModel::onPortionViewModeChanged,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
-                            )
-                        }
-                    }
-
-                    LazyColumn(
-                        state = listState,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                    item(key = "meal_editor_header") {
+                    item(key = "meal_editor_top") {
                         Column(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Row(
@@ -821,54 +820,60 @@ fun MealEditorScreen(
                                     }
                                 }
                             }
+                        }
+                    }
 
-                            if (!showPinnedUnitToggle) {
-                                PortionModeToggleRow(
-                                    selectedMode = state.portionViewMode,
-                                    detailedLabel = detailedToggleLabel,
-                                    onSelect = viewModel::onPortionViewModeChanged
-                                )
-                            }
+                    if (showPinnedUnitToggle) {
+                        stickyHeader(key = "meal_editor_unit_toggle") {
+                            toggleContent()
+                        }
+                    } else {
+                        item(key = "meal_editor_unit_toggle") {
+                            toggleContent()
+                        }
+                    }
 
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                                modifier = Modifier.fillMaxWidth()
+                    item(key = "meal_editor_total") {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
+                                Column {
+                                    Text(
+                                        text = stringResource(R.string.meal_total_card),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                    Text(
+                                        text = stringResource(
+                                            R.string.metric_calories_value,
+                                            PortionRatioEngine.formatCalories(state.totals.calories)
+                                        ),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                                 Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                    modifier = Modifier.weight(1f),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Column {
-                                        Text(
-                                            text = stringResource(R.string.meal_total_card),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                                        )
-                                        Text(
-                                            text = stringResource(
-                                                R.string.metric_calories_value,
-                                                PortionRatioEngine.formatCalories(state.totals.calories)
-                                            ),
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            maxLines = 1,
-                                            softWrap = false,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                    Row(
-                                        modifier = Modifier.weight(1f),
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        MacroBadge(stringResource(R.string.macro_short_p), state.totals.proteinGrams, ProteinAccent, Modifier.weight(1f))
-                                        MacroBadge(stringResource(R.string.macro_short_c), state.totals.carbsGrams, CarbsAccent, Modifier.weight(1f))
-                                        MacroBadge(stringResource(R.string.macro_short_f), state.totals.fatGrams, FatAccent, Modifier.weight(1f))
-                                    }
+                                    MacroBadge(stringResource(R.string.macro_short_p), state.totals.proteinGrams, ProteinAccent, Modifier.weight(1f))
+                                    MacroBadge(stringResource(R.string.macro_short_c), state.totals.carbsGrams, CarbsAccent, Modifier.weight(1f))
+                                    MacroBadge(stringResource(R.string.macro_short_f), state.totals.fatGrams, FatAccent, Modifier.weight(1f))
                                 }
                             }
                         }
@@ -881,6 +886,7 @@ fun MealEditorScreen(
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .padding(horizontal = 16.dp)
                                     .padding(top = 8.dp)
                             ) {
                                 Text(
@@ -906,10 +912,10 @@ fun MealEditorScreen(
                                 },
                                 onQuantityChange = { viewModel.onItemQuantityChanged(item.id, it) },
                                 onRetry = { viewModel.retryAddItem(item.id) },
-                                onRemove = { viewModel.removeItem(item.id) }
+                                onRemove = { viewModel.removeItem(item.id) },
+                                modifier = Modifier.padding(horizontal = 16.dp)
                             )
                         }
-                    }
                     }
                 }
             }
@@ -1003,7 +1009,8 @@ private fun EditableFoodItemRow(
     onQuantityFocusChanged: (Boolean) -> Unit,
     onQuantityChange: (String) -> Unit,
     onRetry: () -> Unit,
-    onRemove: () -> Unit
+    onRemove: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
@@ -1012,7 +1019,7 @@ private fun EditableFoodItemRow(
     Surface(
         shape = RoundedCornerShape(16.dp),
         tonalElevation = 1.dp,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .bringIntoViewRequester(bringIntoViewRequester)
             .testTag("food_row_${item.name}")
