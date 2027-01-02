@@ -33,6 +33,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -140,6 +141,7 @@ fun SavedChartScreen(
     var itemToEdit by remember { mutableStateOf<SavedFoodConversionEntity?>(null) }
     var itemToDelete by remember { mutableStateOf<SavedFoodConversionEntity?>(null) }
     var photoUriToScan by remember { mutableStateOf<Uri?>(null) }
+    var showTextScanDialog by remember { mutableStateOf(false) }
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
     var isSelectionMode by remember { mutableStateOf(false) }
     var showMassDeleteConfirm by remember { mutableStateOf(false) }
@@ -267,6 +269,41 @@ fun SavedChartScreen(
                 Surface(
                     onClick = {
                         showAddChooserSheet = false
+                        showTextScanDialog = true
+                    },
+                    shape = RoundedCornerShape(16.dp),
+                    tonalElevation = 2.dp,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.AutoAwesome,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.saved_chart_add_text),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = stringResource(R.string.saved_chart_add_text_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+                Surface(
+                    onClick = {
+                        showAddChooserSheet = false
                         val hasCameraPerm = ContextCompat.checkSelfPermission(
                             context,
                             Manifest.permission.CAMERA
@@ -350,7 +387,7 @@ fun SavedChartScreen(
     }
 
     photoUriToScan?.let { uri ->
-        SavedFoodPhotoScanDialog(
+        SavedFoodAiScanDialog(
             imageUri = uri,
             isImperial = isImperial,
             isNonEnglish = effectiveLang != AppLanguage.EN,
@@ -366,7 +403,7 @@ fun SavedChartScreen(
                 val base64 = runCatching {
                     app.container.imageStorageHelper.encodePhotoForAi(uri)
                 }.getOrElse { err ->
-                    return@SavedFoodPhotoScanDialog SavedFoodPhotoScanOutcome.Error(
+                    return@SavedFoodAiScanDialog SavedFoodPhotoScanOutcome.Error(
                         message = err.localizedMessage ?: context.getString(R.string.saved_chart_scan_empty_error)
                     )
                 }
@@ -381,6 +418,43 @@ fun SavedChartScreen(
             },
             onSavedSuccess = { count ->
                 photoUriToScan = null
+                scope.launch {
+                    snackbarHostState.showSnackbar(
+                        context.resources.getQuantityString(
+                            R.plurals.saved_chart_saved_count_toast,
+                            count,
+                            count
+                        )
+                    )
+                }
+            }
+        )
+    }
+
+    if (showTextScanDialog) {
+        SavedFoodAiScanDialog(
+            imageUri = null,
+            isImperial = isImperial,
+            isNonEnglish = effectiveLang != AppLanguage.EN,
+            isBuiltInMode = state.settings.aiAccessMode == AiAccessMode.BUILT_IN,
+            existingItems = state.savedChartItems,
+            translations = translations,
+            onDismiss = { showTextScanDialog = false },
+            onOpenAiSettings = {
+                showTextScanDialog = false
+                onOpenAiSettings()
+            },
+            onAnalyze = { mode, text ->
+                viewModel.scanSavedFoodsFromText(
+                    rawFoodsText = text.orEmpty(),
+                    mode = mode
+                )
+            },
+            onSaveSelected = { drafts ->
+                viewModel.saveScannedSavedFoods(drafts)
+            },
+            onSavedSuccess = { count ->
+                showTextScanDialog = false
                 scope.launch {
                     snackbarHostState.showSnackbar(
                         context.resources.getQuantityString(
@@ -795,8 +869,8 @@ private fun SavedConversionRow(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SavedFoodPhotoScanDialog(
-    imageUri: Uri,
+private fun SavedFoodAiScanDialog(
+    imageUri: Uri?,
     isImperial: Boolean,
     isNonEnglish: Boolean,
     isBuiltInMode: Boolean,
@@ -897,7 +971,11 @@ private fun SavedFoodPhotoScanDialog(
         title = {
             Text(
                 stringResource(
-                    if (currentDrafts == null) R.string.saved_chart_scan_photo else R.string.saved_chart_review_title
+                    when {
+                        currentDrafts != null -> R.string.saved_chart_review_title
+                        imageUri != null -> R.string.saved_chart_scan_photo
+                        else -> R.string.saved_chart_add_text
+                    }
                 )
             )
         },
@@ -910,15 +988,17 @@ private fun SavedFoodPhotoScanDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 if (currentDrafts == null) {
-                    AsyncImage(
-                        model = imageUri,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(160.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                    )
+                    if (imageUri != null) {
+                        AsyncImage(
+                            model = imageUri,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(160.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                        )
+                    }
 
                     val modeOptions = listOf(
                         SavedFoodScanMode.SEPARATE to stringResource(R.string.saved_chart_scan_mode_separate),
@@ -943,10 +1023,30 @@ private fun SavedFoodPhotoScanDialog(
                     OutlinedTextField(
                         value = userNote,
                         onValueChange = { userNote = it; errorMessage = null },
-                        label = { Text(stringResource(R.string.saved_chart_scan_notes_label)) },
-                        placeholder = { Text(stringResource(R.string.saved_chart_scan_notes_placeholder)) },
-                        minLines = 2,
-                        maxLines = 4,
+                        label = {
+                            Text(
+                                stringResource(
+                                    if (imageUri != null) {
+                                        R.string.saved_chart_scan_notes_label
+                                    } else {
+                                        R.string.saved_chart_text_input_label
+                                    }
+                                )
+                            )
+                        },
+                        placeholder = {
+                            Text(
+                                stringResource(
+                                    if (imageUri != null) {
+                                        R.string.saved_chart_scan_notes_placeholder
+                                    } else {
+                                        R.string.saved_chart_text_input_placeholder
+                                    }
+                                )
+                            )
+                        },
+                        minLines = if (imageUri != null) 2 else 3,
+                        maxLines = if (imageUri != null) 4 else 6,
                         enabled = !isAnalyzing,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp)
@@ -1122,7 +1222,7 @@ private fun SavedFoodPhotoScanDialog(
                                 }
                             }
                         },
-                        enabled = !isAnalyzing,
+                        enabled = !isAnalyzing && (imageUri != null || userNote.isNotBlank()),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         if (isAnalyzing) {
@@ -1138,7 +1238,15 @@ private fun SavedFoodPhotoScanDialog(
                                 softWrap = false
                             )
                         } else {
-                            Text(stringResource(R.string.saved_chart_analyze_photo))
+                            Text(
+                                stringResource(
+                                    if (imageUri != null) {
+                                        R.string.saved_chart_analyze_photo
+                                    } else {
+                                        R.string.saved_chart_analyze_text
+                                    }
+                                )
+                            )
                         }
                     }
                 } else {

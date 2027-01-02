@@ -503,6 +503,12 @@
     <string name="saved_chart_save_selected_btn">Save Selected (%d)</string>
     <string name="saved_chart_camera_permission_needed">Camera permission is required to take a photo.</string>
     <string name="saved_chart_scan_empty_error">Could not detect any food items in this photo. Please try another photo or add notes.</string>
+    <string name="saved_chart_add_text">Add by Text (AI)</string>
+    <string name="saved_chart_add_text_desc">List foods, recipes, or nutrition facts for AI to estimate</string>
+    <string name="saved_chart_text_input_label">Foods or recipe</string>
+    <string name="saved_chart_text_input_placeholder">e.g. Greek yogurt, sourdough slice, or a homemade smoothie recipe</string>
+    <string name="saved_chart_analyze_text">Analyze Foods</string>
+    <string name="saved_chart_text_empty_error">Could not detect any food items from that text. Please be more specific.</string>
     <plurals name="saved_chart_saved_count_toast">
         <item quantity="one">Saved %d food</item>
         <item quantity="other">Saved %d foods</item>

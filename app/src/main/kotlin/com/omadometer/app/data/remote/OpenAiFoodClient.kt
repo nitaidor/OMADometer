@@ -176,6 +176,30 @@ class OpenAiFoodClient(
         return decodeJson(rawOutput)
     }
 
+    override suspend fun scanSavedFoodsFromText(
+        apiKey: String,
+        rawFoodsText: String,
+        mode: SavedFoodScanMode,
+        provider: AiProvider,
+        targetLanguage: AppLanguage
+    ): SavedFoodScanDto {
+        val userContent = buildJsonArray {
+            add(buildJsonObject {
+                put("type", "text")
+                put("text", AiPrompts.savedFoodTextUser(rawFoodsText, mode))
+            })
+        }
+
+        val rawOutput = executeChatCompletion(
+            apiKey = apiKey,
+            systemInstruction = AiPrompts.savedFoodTextSystem(mode, targetLanguage),
+            userContent = userContent,
+            schemaName = "saved_food_text",
+            schema = GeminiSchemas.savedFoodScanSchema(targetLanguage)
+        )
+        return decodeJson(rawOutput)
+    }
+
     override suspend fun analyzeTextMealList(
         apiKey: String,
         rawFoodsText: String,

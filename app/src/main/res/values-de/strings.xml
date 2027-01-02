@@ -501,6 +501,12 @@
     <string name="saved_chart_save_selected_btn">Auswahl speichern (%d)</string>
     <string name="saved_chart_camera_permission_needed">Zum Aufnehmen eines Fotos ist die Kameraberechtigung erforderlich.</string>
     <string name="saved_chart_scan_empty_error">Auf diesem Foto konnten keine Lebensmittel erkannt werden. Bitte versuche ein anderes Foto oder füge Hinweise hinzu.</string>
+    <string name="saved_chart_add_text">Per Text hinzufügen (KI)</string>
+    <string name="saved_chart_add_text_desc">Liste Lebensmittel, Rezepte oder Nährwerte für die KI-Schätzung auf</string>
+    <string name="saved_chart_text_input_label">Lebensmittel oder Rezept</string>
+    <string name="saved_chart_text_input_placeholder">z. B. Griechischer Joghurt, Sauerteigbrot oder ein Smoothie-Rezept</string>
+    <string name="saved_chart_analyze_text">Lebensmittel analysieren</string>
+    <string name="saved_chart_text_empty_error">Aus diesem Text konnten keine Lebensmittel erkannt werden. Bitte beschreibe sie genauer.</string>
     <plurals name="saved_chart_saved_count_toast">
         <item quantity="one">%d Lebensmittel gespeichert</item>
         <item quantity="other">%d Lebensmittel gespeichert</item>

@@ -503,6 +503,12 @@
     <string name="saved_chart_save_selected_btn">שמירת נבחרים (%d)</string>
     <string name="saved_chart_camera_permission_needed">נדרשת הרשאת מצלמה לצילום תמונה.</string>
     <string name="saved_chart_scan_empty_error">לא ניתן היה לזהות פריטי מזון בתמונה זו. נסה תמונה אחרת או הוסף הערות.</string>
+    <string name="saved_chart_add_text">הוספה לפי טקסט (AI)</string>
+    <string name="saved_chart_add_text_desc">פרט מאכלים, מתכונים או ערכים תזונתיים להערכה על ידי AI</string>
+    <string name="saved_chart_text_input_label">מאכלים או מתכון</string>
+    <string name="saved_chart_text_input_placeholder">לדוגמה: יוגורט יווני, פרוסת לחם מחמצת או מתכון לשייק ביתי</string>
+    <string name="saved_chart_analyze_text">נתח מאכלים</string>
+    <string name="saved_chart_text_empty_error">לא ניתן היה לזהות פריטי מזון מהטקסט הזה. נסה לפרט יותר.</string>
     <plurals name="saved_chart_saved_count_toast">
         <item quantity="one">נשמר מזון %d</item>
         <item quantity="other">נשמרו %d מזונות</item>

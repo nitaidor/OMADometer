@@ -501,6 +501,12 @@
     <string name="saved_chart_save_selected_btn">Salva selezionati (%d)</string>
     <string name="saved_chart_camera_permission_needed">È necessaria l\'autorizzazione alla fotocamera per scattare una foto.</string>
     <string name="saved_chart_scan_empty_error">Impossibile rilevare alimenti in questa foto. Prova un\'altra foto o aggiungi delle note.</string>
+    <string name="saved_chart_add_text">Aggiungi da testo (IA)</string>
+    <string name="saved_chart_add_text_desc">Elenca alimenti, ricette o valori nutrizionali per la stima IA</string>
+    <string name="saved_chart_text_input_label">Alimenti o ricetta</string>
+    <string name="saved_chart_text_input_placeholder">es. Yogurt greco, fetta di pane a lievitazione naturale o ricetta di frullato</string>
+    <string name="saved_chart_analyze_text">Analizza alimenti</string>
+    <string name="saved_chart_text_empty_error">Impossibile rilevare alimenti da questo testo. Sii più specifico.</string>
     <plurals name="saved_chart_saved_count_toast">
         <item quantity="one">Salvato %d alimento</item>
         <item quantity="other">Salvati %d alimenti</item>

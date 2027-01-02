@@ -515,6 +515,12 @@
     <string name="saved_chart_save_selected_btn">حفظ المحدد (%d)</string>
     <string name="saved_chart_camera_permission_needed">إذن الكاميرا مطلوب لالتقاط صورة.</string>
     <string name="saved_chart_scan_empty_error">تعذر اكتشاف أي عناصر طعام في هذه الصورة. يرجى تجربة صورة أخرى أو إضافة ملاحظات.</string>
+    <string name="saved_chart_add_text">إضافة عبر النص (AI)</string>
+    <string name="saved_chart_add_text_desc">اكتب أطعمة أو وصفات أو حقائق غذائية ليقدّرها الذكاء الاصطناعي</string>
+    <string name="saved_chart_text_input_label">أطعمة أو وصفة</string>
+    <string name="saved_chart_text_input_placeholder">مثال: زبادي يوناني، شريحة خبز مخمر، أو وصفة عصير منزلي</string>
+    <string name="saved_chart_analyze_text">تحليل الأطعمة</string>
+    <string name="saved_chart_text_empty_error">تعذر اكتشاف أي أطعمة من هذا النص. يرجى التحديد بشكل أوضح.</string>
     <plurals name="saved_chart_saved_count_toast">
         <item quantity="one">تم حفظ طعام واحد (%d)</item>
         <item quantity="two">تم حفظ طعامين (%d)</item>

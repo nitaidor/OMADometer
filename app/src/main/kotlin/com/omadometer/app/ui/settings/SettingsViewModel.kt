@@ -12,6 +12,7 @@ import com.omadometer.app.data.remote.CloudProxyFoodAiClient
 import com.omadometer.app.data.remote.FoodAiClient
 import com.omadometer.app.data.remote.GeminiApiException
 import com.omadometer.app.data.remote.GeminiErrorKind
+import com.omadometer.app.data.remote.SavedFoodScanDto
 import com.omadometer.app.data.remote.SavedFoodScanMode
 import com.omadometer.app.data.repository.AutoTargetsResult
 import com.omadometer.app.data.repository.AutomaticTargetsManager
@@ -785,8 +786,84 @@ class SettingsViewModel(
             )
         }
 
+        return buildSavedFoodDraftsOutcome(
+            dto = dto,
+            effectiveLang = effectiveLang,
+            emptyErrorResId = R.string.saved_chart_scan_empty_error
+        )
+    }
+
+    suspend fun scanSavedFoodsFromText(
+        rawFoodsText: String,
+        mode: SavedFoodScanMode
+    ): SavedFoodPhotoScanOutcome {
+        val trimmed = rawFoodsText.trim()
+        if (trimmed.isEmpty()) {
+            return SavedFoodPhotoScanOutcome.Error(str(R.string.saved_chart_text_empty_error))
+        }
+
+        val settings = settingsRepository.getCurrentSettings()
+        val sysLocale = AppLocaleHelper.systemLocale()
+        val effectiveLang = settings.languagePreference.resolveEffective(sysLocale)
+        val localizedCtx = settingsRepository.currentLocalizedContext()
+        val keyPair = settingsRepository.getActiveApiKeyWithProvider()
+        if (!settings.hasActiveAiCredential || keyPair == null) {
+            return SavedFoodPhotoScanOutcome.Error(
+                message = AiErrorLocalizer.localizeException(
+                    context = localizedCtx,
+                    error = GeminiApiException(
+                        kind = GeminiErrorKind.MISSING_API_KEY,
+                        message = "Missing AI credential"
+                    ),
+                    isBuiltInMode = settings.aiAccessMode == AiAccessMode.BUILT_IN
+                ),
+                needsAiSettings = true
+            )
+        }
+
+        val dto = try {
+            foodAiClient.scanSavedFoodsFromText(
+                apiKey = keyPair.second,
+                rawFoodsText = trimmed,
+                mode = mode,
+                provider = keyPair.first,
+                targetLanguage = effectiveLang
+            )
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (e: GeminiApiException) {
+            syncKeyStatusAfterLanguageError(settings, e.kind, e.message)
+            return SavedFoodPhotoScanOutcome.Error(
+                message = AiErrorLocalizer.localizeException(
+                    context = localizedCtx,
+                    error = e,
+                    isBuiltInMode = settings.aiAccessMode == AiAccessMode.BUILT_IN
+                ),
+                needsAiSettings = e.kind == GeminiErrorKind.UNAUTHORIZED
+            )
+        } catch (e: Exception) {
+            return SavedFoodPhotoScanOutcome.Error(
+                message = AiErrorLocalizer.localizeNetworkOrServerMessage(
+                    context = localizedCtx,
+                    rawMessage = e.localizedMessage
+                ) ?: str(R.string.saved_chart_text_empty_error)
+            )
+        }
+
+        return buildSavedFoodDraftsOutcome(
+            dto = dto,
+            effectiveLang = effectiveLang,
+            emptyErrorResId = R.string.saved_chart_text_empty_error
+        )
+    }
+
+    private suspend fun buildSavedFoodDraftsOutcome(
+        dto: SavedFoodScanDto,
+        effectiveLang: AppLanguage,
+        emptyErrorResId: Int
+    ): SavedFoodPhotoScanOutcome {
         if (dto.items.isEmpty()) {
-            return SavedFoodPhotoScanOutcome.Error(str(R.string.saved_chart_scan_empty_error))
+            return SavedFoodPhotoScanOutcome.Error(str(emptyErrorResId))
         }
 
         val existingByNorm = foodConversionRepository.getAllList().associateBy { it.normalizedName }
@@ -832,7 +909,7 @@ class SettingsViewModel(
         }
 
         if (drafts.isEmpty()) {
-            return SavedFoodPhotoScanOutcome.Error(str(R.string.saved_chart_scan_empty_error))
+            return SavedFoodPhotoScanOutcome.Error(str(emptyErrorResId))
         }
         return SavedFoodPhotoScanOutcome.Success(drafts)
     }

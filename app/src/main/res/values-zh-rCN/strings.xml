@@ -497,6 +497,12 @@
     <string name="saved_chart_save_selected_btn">保存所选（%d）</string>
     <string name="saved_chart_camera_permission_needed">拍照需要相机权限。</string>
     <string name="saved_chart_scan_empty_error">未能在这张照片中识别到任何食物，请尝试其他照片或添加说明。</string>
+    <string name="saved_chart_add_text">通过文本添加 (AI)</string>
+    <string name="saved_chart_add_text_desc">输入食物、食谱或营养成分信息，由 AI 估算</string>
+    <string name="saved_chart_text_input_label">食物或食谱</string>
+    <string name="saved_chart_text_input_placeholder">例如：希腊酸奶、酸面包片或自制果昔食谱</string>
+    <string name="saved_chart_analyze_text">分析食物</string>
+    <string name="saved_chart_text_empty_error">无法从该文本中识别出任何食物，请描述得更具体。</string>
     <plurals name="saved_chart_saved_count_toast">
         <item quantity="other">已保存 %d 项食物</item>
     </plurals>

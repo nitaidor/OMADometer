@@ -509,6 +509,12 @@
     <string name="saved_chart_save_selected_btn">Сохранить выбранные (%d)</string>
     <string name="saved_chart_camera_permission_needed">Для съёмки фото требуется разрешение на доступ к камере.</string>
     <string name="saved_chart_scan_empty_error">Не удалось распознать продукты на этом фото. Попробуйте другое фото или добавьте примечания.</string>
+    <string name="saved_chart_add_text">Добавить текстом (ИИ)</string>
+    <string name="saved_chart_add_text_desc">Укажите продукты, рецепты или данные КБЖУ для оценки ИИ</string>
+    <string name="saved_chart_text_input_label">Продукты или рецепт</string>
+    <string name="saved_chart_text_input_placeholder">напр. Греческий йогурт, ломтик хлеба на закваске или рецепт смузи</string>
+    <string name="saved_chart_analyze_text">Анализировать продукты</string>
+    <string name="saved_chart_text_empty_error">Не удалось распознать продукты по этому тексту. Опишите подробнее.</string>
     <plurals name="saved_chart_saved_count_toast">
         <item quantity="one">Сохранён %d продукт</item>
         <item quantity="few">Сохранено %d продукта</item>

@@ -497,6 +497,12 @@
     <string name="saved_chart_save_selected_btn">선택 항목 저장 (%d)</string>
     <string name="saved_chart_camera_permission_needed">사진을 찍으려면 카메라 권한이 필요합니다.</string>
     <string name="saved_chart_scan_empty_error">이 사진에서 음식을 감지하지 못했습니다. 다른 사진을 시도하거나 메모를 추가해 주세요.</string>
+    <string name="saved_chart_add_text">텍스트로 추가 (AI)</string>
+    <string name="saved_chart_add_text_desc">음식, 레시피 또는 영양 정보를 입력해 AI로 추정</string>
+    <string name="saved_chart_text_input_label">음식 또는 레시피</string>
+    <string name="saved_chart_text_input_placeholder">예: 그릭 요거트, 사워도우 빵 한 조각 또는 수제 스무디 레시피</string>
+    <string name="saved_chart_analyze_text">음식 분석</string>
+    <string name="saved_chart_text_empty_error">해당 텍스트에서 음식을 감지하지 못했습니다. 더 구체적으로 입력해 주세요.</string>
     <plurals name="saved_chart_saved_count_toast">
         <item quantity="other">음식 %d개 저장됨</item>
     </plurals>

@@ -92,6 +92,14 @@ interface FoodAiClient {
         targetLanguage: AppLanguage = AppLanguage.EN
     ): SavedFoodScanDto = SavedFoodScanDto(emptyList())
 
+    suspend fun scanSavedFoodsFromText(
+        apiKey: String,
+        rawFoodsText: String,
+        mode: SavedFoodScanMode = SavedFoodScanMode.SEPARATE,
+        provider: AiProvider = AiProvider.GEMINI,
+        targetLanguage: AppLanguage = AppLanguage.EN
+    ): SavedFoodScanDto = SavedFoodScanDto(emptyList())
+
     suspend fun analyzeTextMealList(
         apiKey: String,
         rawFoodsText: String,
@@ -241,6 +249,42 @@ internal object AiPrompts {
         } else {
             "$base\n\nAdditional context from the user (apply this to food naming, ingredients, serving size, and nutrition): $trimmed"
         }
+    }
+
+    fun savedFoodTextSystem(
+        mode: SavedFoodScanMode,
+        targetLanguage: AppLanguage = AppLanguage.EN
+    ): String {
+        val modeInstruction = when (mode) {
+            SavedFoodScanMode.SEPARATE ->
+                "MODE: SEPARATE ITEMS. Extract each distinct food item listed in the text as its own separate entry in 'items' (for example, 'Greek yogurt, sourdough slice' -> two items: 'Greek Yogurt' and 'Sourdough Bread')."
+            SavedFoodScanMode.COMBINED ->
+                "MODE: SINGLE COMBINED FOOD. Treat the entire dish, recipe, or product described in the text as ONE single combined food item (for example, 'My protein oats: 50g oats, 1 scoop whey, 200ml almond milk' -> ONE item summing all ingredients). CRITICAL: 'items' MUST contain EXACTLY 1 entry."
+        }
+        val langPrompt = localizedSingleFoodPrompt(targetLanguage)
+        return """
+            You are a nutrition database and food label assistant.
+            The user wants to save food baseline(s) to their personal Saved Foods library from this text. The text may list foods, describe a homemade recipe/combo, or contain pasted nutrition facts specs.
+            $modeInstruction
+            For EVERY returned food item:
+            1. If the user pasted nutrition facts or specs (serving weight/volume, calories, protein, carbs, fat), use those exact values accurately. Otherwise, identify the food/recipe and estimate realistic standard nutrition values.
+            2. Return a clean 1-friendly-unit baseline: set friendly_amount = 1.0 with a natural singular household unit (e.g., 'slice', 'egg', 'cup', 'bowl', 'plate', 'piece', 'serving', 'tbsp') and its exact METRIC weight/volume equivalent in detailed_amount and detailed_unit ('g', 'mg', or 'ml' ONLY; NEVER 'oz', 'lb', 'fl oz', 'kg', or 'l').
+            3. Provide realistic calories, protein_g, carbs_g, and fat_g matching that exact detailed_amount so the app can scale cleanly to per-100g/ml/mg or per-1-oz.
+            4. Ensure friendly_amount > 0 and detailed_amount > 0. Do NOT use em dashes.$langPrompt
+        """.trimIndent()
+    }
+
+    fun savedFoodTextUser(
+        rawFoodsText: String,
+        mode: SavedFoodScanMode
+    ): String {
+        val header = when (mode) {
+            SavedFoodScanMode.SEPARATE ->
+                "Extract each distinct food from this text as a separate Saved Food baseline with 1 friendly unit, exact metric weight/volume ('g', 'mg', or 'ml'), calories, and macronutrients:"
+            SavedFoodScanMode.COMBINED ->
+                "Combine all ingredients or details from this text into ONE single Saved Food baseline (exactly 1 item) with 1 friendly unit, exact metric weight/volume ('g', 'mg', or 'ml'), calories, and macronutrients:"
+        }
+        return "$header\n$rawFoodsText"
     }
 
     fun textBatchSystem(
@@ -590,6 +634,29 @@ class GeminiInteractionsClient(
         val rawOutput = executeInteraction(
             apiKey = apiKey,
             systemInstruction = AiPrompts.savedFoodScanSystem(mode, targetLanguage),
+            input = input,
+            schema = GeminiSchemas.savedFoodScanSchema(targetLanguage)
+        )
+        return decodeJson(rawOutput)
+    }
+
+    override suspend fun scanSavedFoodsFromText(
+        apiKey: String,
+        rawFoodsText: String,
+        mode: SavedFoodScanMode,
+        provider: AiProvider,
+        targetLanguage: AppLanguage
+    ): SavedFoodScanDto {
+        val input = buildJsonArray {
+            add(buildJsonObject {
+                put("type", "text")
+                put("text", AiPrompts.savedFoodTextUser(rawFoodsText, mode))
+            })
+        }
+
+        val rawOutput = executeInteraction(
+            apiKey = apiKey,
+            systemInstruction = AiPrompts.savedFoodTextSystem(mode, targetLanguage),
             input = input,
             schema = GeminiSchemas.savedFoodScanSchema(targetLanguage)
         )

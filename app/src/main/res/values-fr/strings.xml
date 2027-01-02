@@ -501,6 +501,12 @@
     <string name="saved_chart_save_selected_btn">Enregistrer la sélection (%d)</string>
     <string name="saved_chart_camera_permission_needed">L\'autorisation d\'accès à l\'appareil photo est requise pour prendre une photo.</string>
     <string name="saved_chart_scan_empty_error">Impossible de détecter des aliments sur cette photo. Essayez une autre photo ou ajoutez des notes.</string>
+    <string name="saved_chart_add_text">Ajouter par texte (IA)</string>
+    <string name="saved_chart_add_text_desc">Listez des aliments, recettes ou valeurs nutritionnelles pour l\'estimation IA</string>
+    <string name="saved_chart_text_input_label">Aliments ou recette</string>
+    <string name="saved_chart_text_input_placeholder">ex. Yaourt grec, tranche de pain au levain ou recette de smoothie maison</string>
+    <string name="saved_chart_analyze_text">Analyser les aliments</string>
+    <string name="saved_chart_text_empty_error">Impossible de détecter des aliments dans ce texte. Veuillez être plus précis.</string>
     <plurals name="saved_chart_saved_count_toast">
         <item quantity="one">%d aliment enregistré</item>
         <item quantity="other">%d aliments enregistrés</item>

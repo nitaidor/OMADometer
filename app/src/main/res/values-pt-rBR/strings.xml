@@ -501,6 +501,12 @@
     <string name="saved_chart_save_selected_btn">Salvar selecionados (%d)</string>
     <string name="saved_chart_camera_permission_needed">A permissão de câmera é necessária para tirar uma foto.</string>
     <string name="saved_chart_scan_empty_error">Não foi possível detectar nenhum alimento nesta foto. Tente outra foto ou adicione observações.</string>
+    <string name="saved_chart_add_text">Adicionar por texto (IA)</string>
+    <string name="saved_chart_add_text_desc">Liste alimentos, receitas ou dados nutricionais para a IA estimar</string>
+    <string name="saved_chart_text_input_label">Alimentos ou receita</string>
+    <string name="saved_chart_text_input_placeholder">ex.: Iogurte grego, fatia de pão de fermentação natural ou vitamina caseira</string>
+    <string name="saved_chart_analyze_text">Analisar alimentos</string>
+    <string name="saved_chart_text_empty_error">Não foi possível detectar nenhum alimento nesse texto. Seja mais específico.</string>
     <plurals name="saved_chart_saved_count_toast">
         <item quantity="one">%d alimento salvo</item>
         <item quantity="other">%d alimentos salvos</item>
