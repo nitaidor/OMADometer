@@ -39,6 +39,9 @@ import com.omadometer.app.R
 import com.omadometer.app.domain.logic.EnergyBalanceCalculator
 import com.omadometer.app.domain.logic.PortionRatioEngine
 import com.omadometer.app.domain.model.TimePeriodMode
+import com.omadometer.app.ui.theme.CarbsAccent
+import com.omadometer.app.ui.theme.FatAccent
+import com.omadometer.app.ui.theme.ProteinAccent
 import kotlin.math.roundToInt
 
 @Composable
@@ -215,6 +218,9 @@ fun PeriodNutritionAveragesCard(
     avgCaloriesEaten: Double,
     avgActivityCalories: Double,
     avgDailyDeficit: Double?,
+    avgProteinGrams: Double = 0.0,
+    avgCarbsGrams: Double = 0.0,
+    avgFatGrams: Double = 0.0,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -295,6 +301,42 @@ fun PeriodNutritionAveragesCard(
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val avgProteinBase = stringResource(
+                    R.string.metric_grams_value,
+                    PortionRatioEngine.formatMacro(avgProteinGrams)
+                )
+                PeriodStatChip(
+                    label = stringResource(R.string.weight_avg_protein),
+                    value = stringResource(R.string.weight_delta_per_day, avgProteinBase),
+                    valueColor = ProteinAccent,
+                    modifier = Modifier.weight(1f)
+                )
+                val avgCarbsBase = stringResource(
+                    R.string.metric_grams_value,
+                    PortionRatioEngine.formatMacro(avgCarbsGrams)
+                )
+                PeriodStatChip(
+                    label = stringResource(R.string.weight_avg_carbs),
+                    value = stringResource(R.string.weight_delta_per_day, avgCarbsBase),
+                    valueColor = CarbsAccent,
+                    modifier = Modifier.weight(1f)
+                )
+                val avgFatBase = stringResource(
+                    R.string.metric_grams_value,
+                    PortionRatioEngine.formatMacro(avgFatGrams)
+                )
+                PeriodStatChip(
+                    label = stringResource(R.string.weight_avg_fat),
+                    value = stringResource(R.string.weight_delta_per_day, avgFatBase),
+                    valueColor = FatAccent,
                     modifier = Modifier.weight(1f)
                 )
             }

@@ -244,7 +244,10 @@ fun CalendarContent(
                 loggedDaysCount = state.loggedDaysCount,
                 avgCaloriesEaten = state.avgCaloriesEaten,
                 avgActivityCalories = state.avgActivityCalories,
-                avgDailyDeficit = state.avgDailyDeficit
+                avgDailyDeficit = state.avgDailyDeficit,
+                avgProteinGrams = state.avgProteinGrams,
+                avgCarbsGrams = state.avgCarbsGrams,
+                avgFatGrams = state.avgFatGrams
             )
         }
     }
@@ -418,7 +421,10 @@ private fun YearMonthFolderDialog(
                         loggedDaysCount = monthSummary.loggedDaysCount,
                         avgCaloriesEaten = monthSummary.avgCaloriesEaten,
                         avgActivityCalories = monthSummary.avgActivityCalories,
-                        avgDailyDeficit = monthSummary.avgDailyDeficit
+                        avgDailyDeficit = monthSummary.avgDailyDeficit,
+                        avgProteinGrams = monthSummary.avgProteinGrams,
+                        avgCarbsGrams = monthSummary.avgCarbsGrams,
+                        avgFatGrams = monthSummary.avgFatGrams
                     )
                 }
             }

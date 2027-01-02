@@ -43,7 +43,10 @@ data class CalendarMonthSummary(
     val loggedDaysCount: Int,
     val avgCaloriesEaten: Double,
     val avgActivityCalories: Double,
-    val avgDailyDeficit: Double?
+    val avgDailyDeficit: Double?,
+    val avgProteinGrams: Double = 0.0,
+    val avgCarbsGrams: Double = 0.0,
+    val avgFatGrams: Double = 0.0
 )
 
 data class CalendarUiState(
@@ -62,6 +65,9 @@ data class CalendarUiState(
     val avgCaloriesEaten: Double = 0.0,
     val avgActivityCalories: Double = 0.0,
     val avgDailyDeficit: Double? = null,
+    val avgProteinGrams: Double = 0.0,
+    val avgCarbsGrams: Double = 0.0,
+    val avgFatGrams: Double = 0.0,
     val settings: AppSettings = AppSettings()
 )
 
@@ -177,7 +183,10 @@ class CalendarViewModel(
                     loggedDaysCount = avg.loggedDaysCount,
                     avgCaloriesEaten = avg.avgCaloriesEaten,
                     avgActivityCalories = avg.avgActivityCalories,
-                    avgDailyDeficit = avg.avgDailyDeficit
+                    avgDailyDeficit = avg.avgDailyDeficit,
+                    avgProteinGrams = avg.avgProteinGrams,
+                    avgCarbsGrams = avg.avgCarbsGrams,
+                    avgFatGrams = avg.avgFatGrams
                 )
             }
         } else {
@@ -220,6 +229,9 @@ class CalendarViewModel(
             avgCaloriesEaten = periodAverages.avgCaloriesEaten,
             avgActivityCalories = periodAverages.avgActivityCalories,
             avgDailyDeficit = periodAverages.avgDailyDeficit,
+            avgProteinGrams = periodAverages.avgProteinGrams,
+            avgCarbsGrams = periodAverages.avgCarbsGrams,
+            avgFatGrams = periodAverages.avgFatGrams,
             settings = settings
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CalendarUiState())
@@ -228,7 +240,10 @@ class CalendarViewModel(
         val loggedDaysCount: Int,
         val avgCaloriesEaten: Double,
         val avgActivityCalories: Double,
-        val avgDailyDeficit: Double?
+        val avgDailyDeficit: Double?,
+        val avgProteinGrams: Double,
+        val avgCarbsGrams: Double,
+        val avgFatGrams: Double
     )
 
     private fun computePeriodAverages(
@@ -242,9 +257,12 @@ class CalendarViewModel(
     ): PeriodAvgResult {
         val loggedDates = mealsByDate.keys + activitiesByDate.keys
         val days = loggedDates.size
-        val totalEaten = MealRepository.computeTotals(meals).calories
+        val totals = MealRepository.computeTotals(meals)
         val totalBurned = ActivityRepository.computeTotalBurned(activities)
-        val avgEaten = if (days > 0) totalEaten / days else 0.0
+        val avgEaten = if (days > 0) totals.calories / days else 0.0
+        val avgProtein = if (days > 0) totals.proteinGrams / days else 0.0
+        val avgCarbs = if (days > 0) totals.carbsGrams / days else 0.0
+        val avgFat = if (days > 0) totals.fatGrams / days else 0.0
         val avgActivity = if (days > 0) totalBurned / days else 0.0
 
         val deficitValues = loggedDates.mapNotNull { dateIso ->
@@ -261,7 +279,10 @@ class CalendarViewModel(
             loggedDaysCount = days,
             avgCaloriesEaten = avgEaten,
             avgActivityCalories = avgActivity,
-            avgDailyDeficit = deficitValues.takeIf { it.isNotEmpty() }?.average()
+            avgDailyDeficit = deficitValues.takeIf { it.isNotEmpty() }?.average(),
+            avgProteinGrams = avgProtein,
+            avgCarbsGrams = avgCarbs,
+            avgFatGrams = avgFat
         )
     }
 

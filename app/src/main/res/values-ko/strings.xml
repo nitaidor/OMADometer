@@ -265,6 +265,9 @@
     <string name="weight_avg_eaten">평균 섭취</string>
     <string name="weight_avg_activity">평균 활동</string>
     <string name="weight_avg_deficit">평균 결손</string>
+    <string name="weight_avg_protein">평균 단백질</string>
+    <string name="weight_avg_carbs">평균 탄수화물</string>
+    <string name="weight_avg_fat">평균 지방</string>
     <string name="weight_weighins_month">체중 기록 (%s)</string>
     <string name="weight_tap_to_edit">항목을 탭하여 편집</string>
     <string name="weight_none_in_month">%s에 아직 체중 기록이 없습니다. 위의 + 체중 기록을 탭하여 추적을 시작하세요.</string>

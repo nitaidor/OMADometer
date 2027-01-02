@@ -268,6 +268,9 @@
     <string name="weight_avg_eaten">Moy. consommée</string>
     <string name="weight_avg_activity">Moy. activité</string>
     <string name="weight_avg_deficit">Moy. déficit</string>
+    <string name="weight_avg_protein">Moy. protéines</string>
+    <string name="weight_avg_carbs">Moy. glucides</string>
+    <string name="weight_avg_fat">Moy. lipides</string>
     <string name="weight_weighins_month">Pesées (%s)</string>
     <string name="weight_tap_to_edit">Appuyez sur une entrée pour modifier</string>
     <string name="weight_none_in_month">Aucune pesée enregistrée en %s pour l\'instant. Appuyez sur + Se peser ci-dessus pour commencer le suivi.</string>

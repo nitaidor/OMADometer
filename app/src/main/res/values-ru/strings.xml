@@ -274,6 +274,9 @@
     <string name="weight_avg_eaten">Ср. съедено</string>
     <string name="weight_avg_activity">Ср. активность</string>
     <string name="weight_avg_deficit">Ср. дефицит</string>
+    <string name="weight_avg_protein">Ср. белки</string>
+    <string name="weight_avg_carbs">Ср. углеводы</string>
+    <string name="weight_avg_fat">Ср. жиры</string>
     <string name="weight_weighins_month">Взвешивания (%s)</string>
     <string name="weight_tap_to_edit">Нажмите на любую запись, чтобы изменить</string>
     <string name="weight_none_in_month">В %s ещё нет записей веса. Нажмите + Взвеситься выше, чтобы начать отслеживание.</string>

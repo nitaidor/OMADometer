@@ -270,6 +270,9 @@
     <string name="weight_avg_eaten">ממוצע נאכל</string>
     <string name="weight_avg_activity">ממוצע פעילות</string>
     <string name="weight_avg_deficit">ממוצע גירעון</string>
+    <string name="weight_avg_protein">ממוצע חלבון</string>
+    <string name="weight_avg_carbs">ממוצע פחמימות</string>
+    <string name="weight_avg_fat">ממוצע שומן</string>
     <string name="weight_weighins_month">שקילות (%s)</string>
     <string name="weight_tap_to_edit">הקש על כל רשומה לעריכה</string>
     <string name="weight_none_in_month">טרם תועדו שקילות ב-%s. הקש על + שקילה למעלה כדי להתחיל לעקוב.</string>

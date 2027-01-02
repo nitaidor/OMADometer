@@ -270,6 +270,9 @@
     <string name="weight_avg_eaten">Avg Eaten</string>
     <string name="weight_avg_activity">Avg Activity</string>
     <string name="weight_avg_deficit">Avg Deficit</string>
+    <string name="weight_avg_protein">Avg Protein</string>
+    <string name="weight_avg_carbs">Avg Carbs</string>
+    <string name="weight_avg_fat">Avg Fat</string>
     <string name="weight_weighins_month">Weigh-Ins (%s)</string>
     <string name="weight_tap_to_edit">Tap any entry to edit</string>
     <string name="weight_none_in_month">No weigh-ins logged in %s yet. Tap + Weigh In above to start tracking.</string>

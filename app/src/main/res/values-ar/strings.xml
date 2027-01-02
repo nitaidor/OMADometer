@@ -279,6 +279,9 @@
     <string name="weight_avg_eaten">متوسط المتناول</string>
     <string name="weight_avg_activity">متوسط النشاط</string>
     <string name="weight_avg_deficit">متوسط العجز</string>
+    <string name="weight_avg_protein">متوسط البروتين</string>
+    <string name="weight_avg_carbs">متوسط الكربوهيدرات</string>
+    <string name="weight_avg_fat">متوسط الدهون</string>
     <string name="weight_weighins_month">تسجيلات الوزن (%s)</string>
     <string name="weight_tap_to_edit">اضغط على أي سجل للتعديل</string>
     <string name="weight_none_in_month">لا توجد تسجيلات وزن في %s بعد. اضغط على + تسجيل الوزن أعلاه لبدء التتبع.</string>

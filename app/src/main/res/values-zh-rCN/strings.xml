@@ -265,6 +265,9 @@
     <string name="weight_avg_eaten">日均摄入</string>
     <string name="weight_avg_activity">日均活动</string>
     <string name="weight_avg_deficit">日均缺口</string>
+    <string name="weight_avg_protein">日均蛋白质</string>
+    <string name="weight_avg_carbs">日均碳水</string>
+    <string name="weight_avg_fat">日均脂肪</string>
     <string name="weight_weighins_month">称重记录（%s）</string>
     <string name="weight_tap_to_edit">点击任意记录即可编辑</string>
     <string name="weight_none_in_month">%s 尚无称重记录。点击上方“+ 记体重”开始追踪。</string>

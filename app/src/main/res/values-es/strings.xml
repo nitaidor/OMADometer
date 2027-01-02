@@ -268,6 +268,9 @@
     <string name="weight_avg_eaten">Prom. consumido</string>
     <string name="weight_avg_activity">Prom. actividad</string>
     <string name="weight_avg_deficit">Prom. déficit</string>
+    <string name="weight_avg_protein">Prom. proteína</string>
+    <string name="weight_avg_carbs">Prom. carbos</string>
+    <string name="weight_avg_fat">Prom. grasa</string>
     <string name="weight_weighins_month">Pesajes (%s)</string>
     <string name="weight_tap_to_edit">Toca cualquier registro para editar</string>
     <string name="weight_none_in_month">Aún no hay pesajes registrados en %s. Toca + Pesarse arriba para empezar a registrar.</string>
