@@ -790,34 +790,39 @@ fun TodayContent(
                         Text(stringResource(R.string.action_gallery), maxLines = 1, softWrap = false)
                     }
                 }
-                OutlinedButton(
-                    onClick = onLogWithoutPhotoClick,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 38.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    shape = RoundedCornerShape(12.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.Default.EditNote, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.home_log_without_photo_btn))
-                }
-                OutlinedButton(
-                    onClick = onLogActivityClick,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 38.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.LocalFireDepartment,
-                        contentDescription = null,
-                        tint = BurnAccent,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.sheet_log_activity))
+                    OutlinedButton(
+                        onClick = onLogWithoutPhotoClick,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 38.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.EditNote, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(stringResource(R.string.home_log_without_photo_btn), maxLines = 1, softWrap = false)
+                    }
+                    OutlinedButton(
+                        onClick = onLogActivityClick,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 38.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.LocalFireDepartment,
+                            contentDescription = null,
+                            tint = BurnAccent,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(stringResource(R.string.metric_activity), maxLines = 1, softWrap = false)
+                    }
                 }
             }
         }
