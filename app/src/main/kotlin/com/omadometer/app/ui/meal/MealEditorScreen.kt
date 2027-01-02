@@ -151,6 +151,7 @@ fun MealEditorScreen(
     var showDiscardConfirm by remember { mutableStateOf(false) }
     var showSavedFoodsSheet by remember { mutableStateOf(false) }
     var isAddInputFocused by remember { mutableStateOf(false) }
+    var focusedQtyItemId by remember { mutableStateOf<String?>(null) }
 
     val savedFoodsSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val screenHeightDp = LocalConfiguration.current.screenHeightDp
@@ -707,14 +708,33 @@ fun MealEditorScreen(
                     stringResource(R.string.meal_units_detailed_metric)
                 }
 
-                LazyColumn(
-                    state = listState,
+                val isEditingQuantity = focusedQtyItemId != null && state.items.any { it.id == focusedQtyItemId }
+                val showPinnedUnitToggle = isImeVisible && isEditingQuantity
+
+                Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(innerPadding),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                        .padding(innerPadding)
                 ) {
+                    if (showPinnedUnitToggle) {
+                        Surface(tonalElevation = 2.dp) {
+                            PortionModeToggleRow(
+                                selectedMode = state.portionViewMode,
+                                detailedLabel = detailedToggleLabel,
+                                onSelect = viewModel::onPortionViewModeChanged,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                     item(key = "meal_editor_header") {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
@@ -802,35 +822,12 @@ fun MealEditorScreen(
                                 }
                             }
 
-                            key(LocalLayoutDirection.current) {
-                                SingleChoiceSegmentedButtonRow(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .testTag("portion_mode_toggle")
-                                ) {
-                                    val options = listOf(
-                                        PortionViewMode.FRIENDLY to stringResource(R.string.meal_units_friendly),
-                                        PortionViewMode.DETAILED to detailedToggleLabel
-                                    )
-                                    options.forEachIndexed { index, (mode, label) ->
-                                        SegmentedButton(
-                                            selected = state.portionViewMode == mode,
-                                            onClick = { viewModel.onPortionViewModeChanged(mode) },
-                                            icon = {},
-                                            shape = SegmentedButtonDefaults.itemShape(
-                                                index = index,
-                                                count = options.size
-                                            )
-                                        ) {
-                                            AutoFitSingleLineText(
-                                                text = label,
-                                                style = LocalTextStyle.current,
-                                                color = LocalContentColor.current,
-                                                minScale = 0.55f
-                                            )
-                                        }
-                                    }
-                                }
+                            if (!showPinnedUnitToggle) {
+                                PortionModeToggleRow(
+                                    selectedMode = state.portionViewMode,
+                                    detailedLabel = detailedToggleLabel,
+                                    onSelect = viewModel::onPortionViewModeChanged
+                                )
                             }
 
                             Surface(
@@ -900,12 +897,60 @@ fun MealEditorScreen(
                                 item = item,
                                 portionViewMode = state.portionViewMode,
                                 isImperial = state.isImperial,
+                                onQuantityFocusChanged = { focused ->
+                                    if (focused) {
+                                        focusedQtyItemId = item.id
+                                    } else if (focusedQtyItemId == item.id) {
+                                        focusedQtyItemId = null
+                                    }
+                                },
                                 onQuantityChange = { viewModel.onItemQuantityChanged(item.id, it) },
                                 onRetry = { viewModel.retryAddItem(item.id) },
                                 onRemove = { viewModel.removeItem(item.id) }
                             )
                         }
                     }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PortionModeToggleRow(
+    selectedMode: PortionViewMode,
+    detailedLabel: String,
+    onSelect: (PortionViewMode) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    key(LocalLayoutDirection.current) {
+        SingleChoiceSegmentedButtonRow(
+            modifier = modifier
+                .fillMaxWidth()
+                .testTag("portion_mode_toggle")
+        ) {
+            val options = listOf(
+                PortionViewMode.FRIENDLY to stringResource(R.string.meal_units_friendly),
+                PortionViewMode.DETAILED to detailedLabel
+            )
+            options.forEachIndexed { index, (mode, label) ->
+                SegmentedButton(
+                    selected = selectedMode == mode,
+                    onClick = { onSelect(mode) },
+                    icon = {},
+                    shape = SegmentedButtonDefaults.itemShape(
+                        index = index,
+                        count = options.size
+                    )
+                ) {
+                    AutoFitSingleLineText(
+                        text = label,
+                        style = LocalTextStyle.current,
+                        color = LocalContentColor.current,
+                        minScale = 0.55f
+                    )
                 }
             }
         }
@@ -955,6 +1000,7 @@ private fun EditableFoodItemRow(
     item: EditableFoodItem,
     portionViewMode: PortionViewMode,
     isImperial: Boolean,
+    onQuantityFocusChanged: (Boolean) -> Unit,
     onQuantityChange: (String) -> Unit,
     onRetry: () -> Unit,
     onRemove: () -> Unit
@@ -1140,6 +1186,7 @@ private fun EditableFoodItemRow(
                             suffix = { Text(activeUnit) },
                             keyboardType = KeyboardType.Decimal,
                             onFocusChanged = { focused ->
+                                onQuantityFocusChanged(focused)
                                 if (focused) {
                                     scope.launch {
                                         delay(120)

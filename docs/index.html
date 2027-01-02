@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OMADometer - Legal &amp; Support</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
   <meta name="description" content="Privacy Policy, Terms of Use, medical disclaimer, and support for OMADometer.">
   <style>
     :root {
@@ -47,8 +48,19 @@
       padding: 28px;
       margin-bottom: 20px;
     }
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .app-icon {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+    }
     h1 {
-      margin: 0 0 8px;
+      margin: 0;
       font-size: 2rem;
       letter-spacing: -0.02em;
     }
@@ -97,7 +109,10 @@
 <body>
   <main>
     <section class="card">
-      <h1>OMADometer</h1>
+      <div class="title-row">
+        <img src="icon.svg" alt="OMADometer" class="app-icon">
+        <h1>OMADometer</h1>
+      </div>
       <p class="subtitle">Native Android diet tracker, fasting timer, and OMAD companion.</p>
       <div class="links">
         <a class="link-card" href="privacy.html">

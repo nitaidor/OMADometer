@@ -25,7 +25,7 @@ Tracking meals and sticking to an intermittent fasting or One Meal A Day (OMAD) 
 * **Fasting & OMAD Window Timer:** Configure single daily OMAD meal times or up to 5 non-overlapping daily eating windows with independent per-window advance notifications ($5$ to $60$ minutes prior) and a daily weigh-in reminder (automatically skipped for the day if you already weighed in before the reminder time) under **Settings → Schedules & Reminders**.
 * **24-Hour Timeline & Calendar:** Use the dedicated full-screen **Today** 24-hour timeline, or browse **Calendar** in **Week**, **Month**, or **Year** view with period averages (`Avg Eaten`, `Avg Activity`, `Avg Deficit`, `Avg Protein`, `Avg Carbs`, `Avg Fat`). Tap any date for a full day view combining daily nutrition totals, weight, schedule, Daily Summary, and photo thumbnails on the timeline. Past days preserve immutable snapshots of their active schedules and daily targets.
 * **Home Screen Widgets:** Five device-theme-aware home screen widgets (**Nutrition Summary** (3×2–4×2), **Calories & Deficit** (2×1–4×1), **Fasting Timer** (2×1), **Calories & Fasting** (4×1), and **Weight & Goal** (2×1–4×1)) featuring the multi-zone energy balance bar and live deficit status with synchronized updates.
-* **Flexible AI Access (OMADometer AI & BYOK):** Switch between OMADometer AI (powered by Google Gemini, via an OMADometer account on the GitHub APK or a Google Play subscription on the Play flavor, with a daily fair-use allowance) and Bring Your Own Key (BYOK) to store multiple Gemini, Claude, and ChatGPT API keys encrypted on-device with live connection testing (`Valid`, `Invalid`, `Rate Limited`).
+* **Flexible AI Access (OMADometer AI & BYOK):** Switch between OMADometer AI (powered by Google Gemini, with a daily fair-use allowance) and Bring Your Own Key (BYOK) to store multiple Gemini, Claude, and ChatGPT API keys encrypted on-device with live connection testing (`Valid`, `Invalid`, `Rate Limited`).
 * **In-App Bug Reports & Feature Requests:** Submit bug reports or feature ideas directly from Settings, with up to 3 optional screenshots, optional contact info, and opt-in device diagnostics.
 * **Multi-Language & RTL Support:** Full UI localization in **12 languages** (**English**, **עברית**, **العربية**, **Español**, **Português (Brasil)**, **Deutsch**, **Français**, **Русский**, **Italiano**, **日本語**, **한국어**, **简体中文**) plus **System Default**, including full Right-to-Left (RTL) layout for Hebrew and Arabic, localized home screen widgets and notifications, and cached `English -> target` translation of your Saved Foods.
 * **Personalized Dashboard & Display:** Set custom Baseline Burn, Daily Deficit Target (`0` = weight maintenance), and macro goals in either **Grams (g)** or **Percent (%)** (with live budget matching and an expandable **Advanced: Activity Macro Split**), toggle which cards appear on Home and Calendar day views (including Baseline, Activity, Daily Deficit, Fasting Schedule, and Daily Summary), hide the **Today** and/or **Weight** tabs in the Navigation Bar, choose $12$h/$24$h clock, date format, and first day of the week (`System`, `Sunday`, `Monday`, `Saturday`), choose your app language, and switch between System, Light, and Dark themes.
@@ -33,10 +33,13 @@ Tracking meals and sticking to an intermittent fasting or One Meal A Day (OMAD) 
 
 ## Installation
 
-### Option 1: Download Pre-Built APK
+### Option 1: Install from Google Play
+Install OMADometer from the [Google Play Store](https://play.google.com/store/apps/details?id=com.omadometer.app).
+
+### Option 2: Download Pre-Built APK
 Download the latest installable APK directly from the [Releases page](https://github.com/nitaidor/OMADometer/releases/latest).
 
-### Option 2: Build from Source
+### Option 3: Build from Source
 Ensure you have **JDK 17+** and the **Android SDK** (API 37) installed on your system.
 
 1. Clone the repository:
@@ -48,7 +51,7 @@ Ensure you have **JDK 17+** and the **Android SDK** (API 37) installed on your s
    ```bash
    cd OMADometer
    ```
-3. Build the GitHub flavor debug APK:
+3. Build the debug APK:
    ```bash
    .\gradlew.bat assembleGithubDebug  # Windows
    ./gradlew assembleGithubDebug      # Linux / macOS
@@ -62,13 +65,9 @@ The compiled APK will be generated at `app/build/outputs/apk/github/debug/app-gi
   ./gradlew installGithubDebug
   adb shell am start -n com.omadometer.app/.MainActivity
   ```
-* **Run local unit tests (both `github` and `play` flavors):**
+* **Run local unit tests:**
   ```bash
-  ./gradlew testGithubDebugUnitTest testPlayDebugUnitTest
-  ```
-* **Build the Google Play flavor app bundle (`.aab`):**
-  ```bash
-  ./gradlew bundlePlayRelease
+  ./gradlew testGithubDebugUnitTest
   ```
 * **Run instrumented UI & database tests:**
   ```bash
@@ -76,11 +75,12 @@ The compiled APK will be generated at `app/build/outputs/apk/github/debug/app-gi
   ```
 * **Notes for Building from Source:**
 
-  * **Debug Builds Only:** Building a release-signed APK or AAB requires the private `omadometer-release.jks` keystore file, which is excluded from Git for security. If you cloned this repository, use debug builds (`installGithubDebug` or `./gradlew assembleGithubDebug` above); running release tasks without the release keystore falls back to debug signing.
+  * **Debug Builds Only:** Building a release-signed APK requires the private `omadometer-release.jks` keystore file, which is excluded from Git for security. If you cloned this repository, use debug builds (`installGithubDebug` or `./gradlew assembleGithubDebug` above); running release tasks without the release keystore falls back to debug signing.
   * **Offline & BYOK Ready:** Fresh open-source clones build and run cleanly with all offline tracking and Bring Your Own Key (BYOK) AI features working normally. The OMADometer AI service (powered by Google Gemini) and in-app Bug Reports / Feature Requests are only available in official pre-built releases.
 
 ## Privacy & Legal
 
+* **18+ Only & Health Disclaimer:** OMADometer is intended for adults aged **18 and over** only. It is for general informational and personal tracking purposes and is not medical advice. Consult a qualified healthcare professional before making dietary or fasting changes.
 * [Privacy Policy](https://nitaidor.github.io/OMADometer/privacy.html)
 * [Terms of Use & Disclaimers](https://nitaidor.github.io/OMADometer/terms.html)
 * Support: omadometer@gmail.com
