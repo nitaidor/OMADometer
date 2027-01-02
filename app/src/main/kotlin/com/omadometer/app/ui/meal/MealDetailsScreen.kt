@@ -4,7 +4,6 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,9 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarToday
@@ -284,21 +281,16 @@ fun MealDetailsScreen(
             stringResource(R.string.meal_units_detailed_metric)
         }
 
-        BoxWithConstraints(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(innerPadding),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            val headerMaxHeight = (maxHeight * 0.56f).coerceAtLeast(180.dp)
-
-            Column(modifier = Modifier.fillMaxSize()) {
-                // FIXED STICKY TOP SUMMARY SECTION
+            item(key = "meal_details_header") {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = headerMaxHeight)
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Row(
@@ -424,23 +416,14 @@ fun MealDetailsScreen(
                         fontWeight = FontWeight.SemiBold
                     )
                 }
+            }
 
-                // SCROLLABLE FOOD ITEMS LIST
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    items(mealWithItems.items, key = { it.id }) { item ->
-                        ReadOnlyFoodItemCard(
-                            item = item,
-                            viewMode = state.portionViewMode,
-                            isImperial = state.isImperial
-                        )
-                    }
-                }
+            items(mealWithItems.items, key = { it.id }) { item ->
+                ReadOnlyFoodItemCard(
+                    item = item,
+                    viewMode = state.portionViewMode,
+                    isImperial = state.isImperial
+                )
             }
         }
     }

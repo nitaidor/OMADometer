@@ -6,7 +6,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -28,15 +27,15 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
@@ -45,7 +44,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -69,6 +68,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -95,6 +95,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.omadometer.app.OmadApplication
 import com.omadometer.app.R
+import com.omadometer.app.data.local.SavedFoodConversionEntity
 import com.omadometer.app.data.preferences.AppSettings
 import com.omadometer.app.data.repository.FoodTranslationRepository
 import com.omadometer.app.domain.logic.PortionRatioEngine
@@ -149,9 +150,7 @@ fun MealEditorScreen(
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showDiscardConfirm by remember { mutableStateOf(false) }
     var showSavedFoodsSheet by remember { mutableStateOf(false) }
-    var isTitleFocused by remember { mutableStateOf(false) }
     var isAddInputFocused by remember { mutableStateOf(false) }
-    var isItemQtyFocused by remember { mutableStateOf(false) }
 
     val savedFoodsSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val screenHeightDp = LocalConfiguration.current.screenHeightDp
@@ -209,7 +208,8 @@ fun MealEditorScreen(
         val targetId = state.scrollToItemId ?: return@LaunchedEffect
         val itemIndex = state.items.indexOfFirst { it.id == targetId }
         if (itemIndex >= 0) {
-            listState.animateScrollToItem(itemIndex)
+            // +1 because index 0 is the scrollable meal header item.
+            listState.animateScrollToItem(itemIndex + 1)
             viewModel.consumeScrollTarget()
         }
     }
@@ -321,6 +321,7 @@ fun MealEditorScreen(
             onDismissRequest = { showSavedFoodsSheet = false }
         ) {
             var search by remember { mutableStateOf("") }
+            val selectedSaved = remember { mutableStateListOf<SavedFoodConversionEntity>() }
             val savedListState = rememberLazyListState()
             LaunchedEffect(search) {
                 savedListState.scrollToItem(0)
@@ -385,6 +386,7 @@ fun MealEditorScreen(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         items(filtered, key = { it.normalizedName }) { food ->
+                            val isSelected = selectedSaved.any { it.normalizedName == food.normalizedName }
                             val (detAmt, detUnit) = UnitConverter.displayFoodDetailed(
                                 canonicalAmount = food.baselineDetailedAmount,
                                 canonicalUnit = food.detailedUnit,
@@ -392,12 +394,19 @@ fun MealEditorScreen(
                             )
                             Surface(
                                 onClick = {
-                                    showSavedFoodsSheet = false
-                                    viewModel.onAddFoodInputChanged(food.displayName)
-                                    viewModel.submitAddFood()
+                                    if (isSelected) {
+                                        selectedSaved.removeAll { it.normalizedName == food.normalizedName }
+                                    } else {
+                                        selectedSaved.add(food)
+                                    }
                                 },
                                 shape = RoundedCornerShape(10.dp),
-                                tonalElevation = 1.dp,
+                                tonalElevation = if (isSelected) 3.dp else 1.dp,
+                                color = if (isSelected) {
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                                } else {
+                                    MaterialTheme.colorScheme.surface
+                                },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
@@ -422,16 +431,26 @@ fun MealEditorScreen(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = stringResource(
-                                            R.string.metric_calories_value,
-                                            PortionRatioEngine.formatCalories(food.baselineCalories)
-                                        ),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            text = stringResource(
+                                                R.string.metric_calories_value,
+                                                PortionRatioEngine.formatCalories(food.baselineCalories)
+                                            ),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        if (isSelected) {
+                                            Icon(
+                                                imageVector = Icons.Default.Check,
+                                                contentDescription = stringResource(R.string.label_selected),
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -439,13 +458,24 @@ fun MealEditorScreen(
                 }
 
                 Button(
-                    onClick = { showSavedFoodsSheet = false },
+                    onClick = {
+                        if (selectedSaved.isNotEmpty()) {
+                            viewModel.addSavedFoods(selectedSaved.map { it.displayName })
+                        }
+                        showSavedFoodsSheet = false
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text(stringResource(R.string.action_close))
+                    Text(
+                        text = if (selectedSaved.isEmpty()) {
+                            stringResource(R.string.action_close)
+                        } else {
+                            stringResource(R.string.picker_done_count, selectedSaved.size)
+                        }
+                    )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
             }
@@ -515,42 +545,81 @@ fun MealEditorScreen(
         bottomBar = {
             if (showBottomAddBar) {
                 Surface(tonalElevation = 3.dp) {
-                    Row(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         OutlinedTextField(
                             value = state.addFoodInput,
                             onValueChange = viewModel::onAddFoodInputChanged,
+                            label = { Text(stringResource(R.string.meal_add_food_desc)) },
                             placeholder = {
                                 Text(
-                                    text = stringResource(R.string.meal_add_food_placeholder),
-                                    maxLines = 1,
+                                    text = stringResource(R.string.batch_new_foods_placeholder),
+                                    maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                            keyboardActions = KeyboardActions(onDone = { viewModel.submitAddFood() }),
+                            minLines = if (isAddInputFocused || state.addFoodInput.isNotBlank()) 2 else 1,
+                            maxLines = 5,
                             modifier = Modifier
-                                .weight(1f)
+                                .fillMaxWidth()
                                 .onFocusChanged { isAddInputFocused = it.isFocused }
                                 .testTag("add_food_input"),
                             shape = RoundedCornerShape(14.dp)
                         )
-                        FilledIconButton(
-                            onClick = viewModel::submitAddFood,
-                            enabled = state.addFoodInput.isNotBlank(),
-                            modifier = Modifier.testTag("add_food_submit")
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.meal_add_food_desc))
-                        }
-                        if (savedFoods.isNotEmpty()) {
-                            IconButton(onClick = { showSavedFoodsSheet = true }) {
-                                Icon(Icons.Default.MenuBook, contentDescription = stringResource(R.string.meal_saved_foods_desc))
+                            if (savedFoods.isNotEmpty()) {
+                                FilledTonalButton(
+                                    onClick = { showSavedFoodsSheet = true },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 40.dp)
+                                        .testTag("browse_saved_foods_btn"),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    AutoFitSingleLineText(
+                                        text = stringResource(R.string.batch_browse_saved),
+                                        style = LocalTextStyle.current,
+                                        color = LocalContentColor.current,
+                                        minScale = 0.65f
+                                    )
+                                }
+                            }
+                            Button(
+                                onClick = viewModel::submitAddFood,
+                                enabled = state.addFoodInput.isNotBlank(),
+                                modifier = (if (savedFoods.isNotEmpty()) Modifier.weight(1f) else Modifier.fillMaxWidth())
+                                    .heightIn(min = 40.dp)
+                                    .testTag("add_food_submit"),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Add,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                AutoFitSingleLineText(
+                                    text = stringResource(R.string.meal_add_food_desc),
+                                    style = LocalTextStyle.current,
+                                    color = LocalContentColor.current,
+                                    minScale = 0.65f
+                                )
                             }
                         }
                     }
@@ -638,22 +707,105 @@ fun MealEditorScreen(
                     stringResource(R.string.meal_units_detailed_metric)
                 }
 
-                BoxWithConstraints(
+                LazyColumn(
+                    state = listState,
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(innerPadding)
+                        .padding(innerPadding),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    val useCompactHeader = isImeVisible &&
-                        !isTitleFocused &&
-                        (isItemQtyFocused || isAddInputFocused || maxHeight < 440.dp)
+                    item(key = "meal_editor_header") {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (thumbFile != null) {
+                                    AsyncImage(
+                                        model = thumbFile,
+                                        contentDescription = state.mealTitle,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .size(56.dp)
+                                            .clip(RoundedCornerShape(12.dp))
+                                    )
+                                }
+                                OutlinedTextField(
+                                    value = state.mealTitle,
+                                    onValueChange = viewModel::onTitleChanged,
+                                    label = { Text(stringResource(R.string.meal_title_label)) },
+                                    minLines = 1,
+                                    maxLines = 4,
+                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                            }
 
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        if (useCompactHeader) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                AssistChip(
+                                    onClick = { showDatePicker = true },
+                                    label = { Text(dateLabel, maxLines = 1, softWrap = false) },
+                                    leadingIcon = {
+                                        Icon(
+                                            Icons.Default.CalendarToday,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                )
+                                AssistChip(
+                                    onClick = { showTimePicker = true },
+                                    label = { Text(timeLabel, maxLines = 1, softWrap = false) },
+                                    leadingIcon = {
+                                        Icon(
+                                            Icons.Default.Schedule,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                )
+                            }
+
+                            if (state.canRetryWithContext) {
+                                OutlinedButton(
+                                    onClick = { showRetryContextDialog = true },
+                                    enabled = !state.isRetryingAnalysis && !state.isSaving && !state.isDeleting,
+                                    shape = RoundedCornerShape(12.dp),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    if (state.isRetryingAnalysis) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(16.dp),
+                                            strokeWidth = 2.dp
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(stringResource(R.string.meal_reanalyzing))
+                                    } else {
+                                        Icon(
+                                            imageVector = Icons.Default.Refresh,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(stringResource(R.string.meal_retry_with_context_btn))
+                                    }
+                                }
+                            }
+
                             key(LocalLayoutDirection.current) {
                                 SingleChoiceSegmentedButtonRow(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 16.dp, vertical = 6.dp)
                                         .testTag("portion_mode_toggle")
                                 ) {
                                     val options = listOf(
@@ -680,218 +832,78 @@ fun MealEditorScreen(
                                     }
                                 }
                             }
-                        } else {
-                            // FIXED STICKY TOP SECTION
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+                                modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    if (thumbFile != null) {
-                                        AsyncImage(
-                                            model = thumbFile,
-                                            contentDescription = state.mealTitle,
-                                            contentScale = ContentScale.Crop,
-                                            modifier = Modifier
-                                                .size(56.dp)
-                                                .clip(RoundedCornerShape(12.dp))
+                                    Column {
+                                        Text(
+                                            text = stringResource(R.string.meal_total_card),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                                        )
+                                        Text(
+                                            text = stringResource(
+                                                R.string.metric_calories_value,
+                                                PortionRatioEngine.formatCalories(state.totals.calories)
+                                            ),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
-                                    OutlinedTextField(
-                                        value = state.mealTitle,
-                                        onValueChange = viewModel::onTitleChanged,
-                                        label = { Text(stringResource(R.string.meal_title_label)) },
-                                        minLines = 1,
-                                        maxLines = 4,
-                                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .onFocusChanged { isTitleFocused = it.isFocused },
-                                        shape = RoundedCornerShape(12.dp)
-                                    )
-                                }
-
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    AssistChip(
-                                        onClick = { showDatePicker = true },
-                                        label = { Text(dateLabel, maxLines = 1, softWrap = false) },
-                                        leadingIcon = {
-                                            Icon(
-                                                Icons.Default.CalendarToday,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                        }
-                                    )
-                                    AssistChip(
-                                        onClick = { showTimePicker = true },
-                                        label = { Text(timeLabel, maxLines = 1, softWrap = false) },
-                                        leadingIcon = {
-                                            Icon(
-                                                Icons.Default.Schedule,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                        }
-                                    )
-                                }
-
-                                if (state.canRetryWithContext) {
-                                    OutlinedButton(
-                                        onClick = { showRetryContextDialog = true },
-                                        enabled = !state.isRetryingAnalysis && !state.isSaving && !state.isDeleting,
-                                        shape = RoundedCornerShape(12.dp),
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        if (state.isRetryingAnalysis) {
-                                            CircularProgressIndicator(
-                                                modifier = Modifier.size(16.dp),
-                                                strokeWidth = 2.dp
-                                            )
-                                            Spacer(modifier = Modifier.width(8.dp))
-                                            Text(stringResource(R.string.meal_reanalyzing))
-                                        } else {
-                                            Icon(
-                                                imageVector = Icons.Default.Refresh,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                            Text(stringResource(R.string.meal_retry_with_context_btn))
-                                        }
-                                    }
-                                }
-
-                                key(LocalLayoutDirection.current) {
-                                    SingleChoiceSegmentedButtonRow(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .testTag("portion_mode_toggle")
-                                    ) {
-                                        val options = listOf(
-                                            PortionViewMode.FRIENDLY to stringResource(R.string.meal_units_friendly),
-                                            PortionViewMode.DETAILED to detailedToggleLabel
-                                        )
-                                        options.forEachIndexed { index, (mode, label) ->
-                                            SegmentedButton(
-                                                selected = state.portionViewMode == mode,
-                                                onClick = { viewModel.onPortionViewModeChanged(mode) },
-                                                icon = {},
-                                                shape = SegmentedButtonDefaults.itemShape(
-                                                    index = index,
-                                                    count = options.size
-                                                )
-                                            ) {
-                                                AutoFitSingleLineText(
-                                                    text = label,
-                                                    style = LocalTextStyle.current,
-                                                    color = LocalContentColor.current,
-                                                    minScale = 0.55f
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-
-                                Surface(
-                                    shape = RoundedCornerShape(14.dp),
-                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
                                     Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                        verticalAlignment = Alignment.CenterVertically
+                                        modifier = Modifier.weight(1f),
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
-                                        Column {
-                                            Text(
-                                                text = stringResource(R.string.meal_total_card),
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                                            )
-                                            Text(
-                                                text = stringResource(
-                                                    R.string.metric_calories_value,
-                                                    PortionRatioEngine.formatCalories(state.totals.calories)
-                                                ),
-                                                style = MaterialTheme.typography.titleMedium,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                maxLines = 1,
-                                                softWrap = false,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                        Row(
-                                            modifier = Modifier.weight(1f),
-                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                        ) {
-                                            MacroBadge(stringResource(R.string.macro_short_p), state.totals.proteinGrams, ProteinAccent, Modifier.weight(1f))
-                                            MacroBadge(stringResource(R.string.macro_short_c), state.totals.carbsGrams, CarbsAccent, Modifier.weight(1f))
-                                            MacroBadge(stringResource(R.string.macro_short_f), state.totals.fatGrams, FatAccent, Modifier.weight(1f))
-                                        }
+                                        MacroBadge(stringResource(R.string.macro_short_p), state.totals.proteinGrams, ProteinAccent, Modifier.weight(1f))
+                                        MacroBadge(stringResource(R.string.macro_short_c), state.totals.carbsGrams, CarbsAccent, Modifier.weight(1f))
+                                        MacroBadge(stringResource(R.string.macro_short_f), state.totals.fatGrams, FatAccent, Modifier.weight(1f))
                                     }
                                 }
                             }
                         }
+                    }
 
-                        // SCROLLABLE FOOD ITEMS LIST
-                        if (state.items.isEmpty()) {
-                            Box(
+                    if (state.items.isEmpty()) {
+                        item(key = "meal_empty_items") {
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .weight(1f)
-                                    .padding(16.dp),
-                                contentAlignment = Alignment.Center
+                                    .padding(top = 8.dp)
                             ) {
-                                Surface(
-                                    shape = RoundedCornerShape(16.dp),
-                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.meal_empty_items),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(16.dp)
-                                    )
-                                }
+                                Text(
+                                    text = stringResource(R.string.meal_empty_items),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(16.dp)
+                                )
                             }
-                        } else {
-                            LazyColumn(
-                                state = listState,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .weight(1f),
-                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                items(state.items, key = { it.id }) { item ->
-                                    EditableFoodItemRow(
-                                        item = item,
-                                        portionViewMode = state.portionViewMode,
-                                        isImperial = state.isImperial,
-                                        onQuantityFocusChanged = { focused ->
-                                            isItemQtyFocused = focused
-                                        },
-                                        onQuantityChange = { viewModel.onItemQuantityChanged(item.id, it) },
-                                        onRetry = { viewModel.retryAddItem(item.id) },
-                                        onRemove = { viewModel.removeItem(item.id) }
-                                    )
-                                }
-                            }
+                        }
+                    } else {
+                        items(state.items, key = { it.id }) { item ->
+                            EditableFoodItemRow(
+                                item = item,
+                                portionViewMode = state.portionViewMode,
+                                isImperial = state.isImperial,
+                                onQuantityChange = { viewModel.onItemQuantityChanged(item.id, it) },
+                                onRetry = { viewModel.retryAddItem(item.id) },
+                                onRemove = { viewModel.removeItem(item.id) }
+                            )
                         }
                     }
                 }
@@ -943,7 +955,6 @@ private fun EditableFoodItemRow(
     item: EditableFoodItem,
     portionViewMode: PortionViewMode,
     isImperial: Boolean,
-    onQuantityFocusChanged: (Boolean) -> Unit,
     onQuantityChange: (String) -> Unit,
     onRetry: () -> Unit,
     onRemove: () -> Unit
@@ -984,7 +995,9 @@ private fun EditableFoodItemRow(
                             Text(
                                 text = item.name,
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = stringResource(R.string.meal_fetching_ratio),
@@ -1011,7 +1024,9 @@ private fun EditableFoodItemRow(
                         Text(
                             text = item.name,
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = load.message,
@@ -1125,7 +1140,6 @@ private fun EditableFoodItemRow(
                             suffix = { Text(activeUnit) },
                             keyboardType = KeyboardType.Decimal,
                             onFocusChanged = { focused ->
-                                onQuantityFocusChanged(focused)
                                 if (focused) {
                                     scope.launch {
                                         delay(120)

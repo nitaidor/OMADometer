@@ -45,8 +45,8 @@ import org.junit.Rule
 import org.junit.Test
 
 private class FakeFoodAiClient : FoodAiClient {
-    var singleCalls = 0
-    val avocadoGate = CompletableDeferred<Unit>()
+    var batchCalls = 0
+    val avocadoBatchGate = CompletableDeferred<Unit>()
 
     override suspend fun validateApiKey(apiKey: String, provider: AiProvider) =
         ApiKeyCheckResult(ApiKeyValidationStatus.VALID, "Key is valid and ready.")
@@ -67,24 +67,57 @@ private class FakeFoodAiClient : FoodAiClient {
         savedFoodsContext: String?,
         provider: AiProvider,
         targetLanguage: AppLanguage
-    ) = TextBatchMealDto(
-        mealTitle = "Test Meal",
-        items = listOf(
-            TextBatchFoodDto(
-                name = "Cooked Rice",
-                friendlyAmount = 3.0,
-                friendlyUnit = "spoons",
-                detailedAmount = 30.0,
-                detailedUnit = "g",
-                calories = 39.0,
-                proteinG = 0.8,
-                carbsG = 8.4,
-                fatG = 0.1,
-                explicitAmount = 3.0,
-                explicitUnitKind = "friendly"
+    ): TextBatchMealDto {
+        batchCalls++
+        if (batchCalls == 1) {
+            return TextBatchMealDto(
+                mealTitle = "Test Meal",
+                items = listOf(
+                    TextBatchFoodDto(
+                        name = "Cooked Rice",
+                        friendlyAmount = 3.0,
+                        friendlyUnit = "spoons",
+                        detailedAmount = 30.0,
+                        detailedUnit = "g",
+                        calories = 39.0,
+                        proteinG = 0.8,
+                        carbsG = 8.4,
+                        fatG = 0.1,
+                        explicitAmount = 3.0,
+                        explicitUnitKind = "friendly"
+                    )
+                )
+            )
+        }
+        avocadoBatchGate.await()
+        return TextBatchMealDto(
+            mealTitle = "Added Items",
+            items = listOf(
+                TextBatchFoodDto(
+                    name = "Avocado",
+                    friendlyAmount = 1.0,
+                    friendlyUnit = "half",
+                    detailedAmount = 75.0,
+                    detailedUnit = "g",
+                    calories = 120.0,
+                    proteinG = 1.5,
+                    carbsG = 6.0,
+                    fatG = 11.0
+                ),
+                TextBatchFoodDto(
+                    name = "Toast",
+                    friendlyAmount = 1.0,
+                    friendlyUnit = "slice",
+                    detailedAmount = 30.0,
+                    detailedUnit = "g",
+                    calories = 80.0,
+                    proteinG = 3.0,
+                    carbsG = 15.0,
+                    fatG = 1.0
+                )
             )
         )
-    )
+    }
 
     override suspend fun fetchSingleFoodRatio(
         apiKey: String,
@@ -92,11 +125,7 @@ private class FakeFoodAiClient : FoodAiClient {
         savedFoodsContext: String?,
         provider: AiProvider,
         targetLanguage: AppLanguage
-    ): AiFoodRatioDto {
-        singleCalls++
-        avocadoGate.await()
-        return AiFoodRatioDto("Avocado", 1.0, "half", 75.0, "g", 120.0, 1.5, 6.0, 11.0)
-    }
+    ): AiFoodRatioDto = error("Unused in MealEditorScreen add flow")
 
     override suspend fun calculateNutritionTargets(
         apiKey: String,
@@ -142,7 +171,7 @@ class MealEditorScreenTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun cacheHitAdd_isInstant_andCacheMissShowsPerRowSpinner() {
+    fun savedFoodsMultiSelect_isInstant_andBatchAddExpandsMultipleItems() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val db = Room.inMemoryDatabaseBuilder(app, OmadDatabase::class.java)
             .allowMainThreadQueries().build()
@@ -197,30 +226,40 @@ class MealEditorScreenTest {
             composeRule.onNodeWithText("Detailed (g / ml)").performClick()
             composeRule.onNodeWithText("30").assertIsDisplayed()
 
-            // + Add cache hit ("Boiled Egg") -> zero AI call
-            composeRule.onNodeWithTag("add_food_input").performTextReplacement("boiled egg")
-            composeRule.onNodeWithTag("add_food_submit").performClick()
-            composeRule.onNodeWithText("Boiled Egg").assertIsDisplayed()
-            assertEquals(0, fakeAi.singleCalls)
-
-            // + Add cache miss ("Avocado") -> shows per-row spinner while Rice stays editable
-            composeRule.onNodeWithTag("add_food_input").performTextReplacement("Avocado")
-            composeRule.onNodeWithTag("add_food_submit").performClick()
-            composeRule.onNodeWithTag("row_spinner_Avocado").assertIsDisplayed()
-            composeRule.onNodeWithTag("qty_input_Cooked Rice").performTextReplacement("60")
-            composeRule.onAllNodesWithText("78 kcal").onFirst().assertIsDisplayed()
-
-            // Complete AI response -> row becomes ready
-            fakeAi.avocadoGate.complete(Unit)
+            // Pick from Saved Foods sheet -> zero extra AI call
+            composeRule.onNodeWithTag("browse_saved_foods_btn").performClick()
+            composeRule.onNodeWithText("Boiled Egg").performClick()
+            composeRule.onNodeWithText("Done (1 selected)").performClick()
             composeRule.waitUntil(5_000) {
                 try {
-                    composeRule.onNodeWithTag("qty_input_Avocado").assertIsDisplayed()
+                    composeRule.onNodeWithText("Boiled Egg").assertIsDisplayed()
                     true
                 } catch (_: Throwable) {
                     false
                 }
             }
-            assertEquals(1, fakeAi.singleCalls)
+            assertEquals(1, fakeAi.batchCalls)
+
+            // Typed multi-item add -> always calls analyzeTextMealList and shows spinner
+            val batchInput = "Avocado, Toast"
+            composeRule.onNodeWithTag("add_food_input").performTextReplacement(batchInput)
+            composeRule.onNodeWithTag("add_food_submit").performClick()
+            composeRule.onNodeWithTag("row_spinner_$batchInput").assertIsDisplayed()
+            composeRule.onNodeWithTag("qty_input_Cooked Rice").performTextReplacement("60")
+            composeRule.onAllNodesWithText("78 kcal").onFirst().assertIsDisplayed()
+
+            // Complete AI response -> expands single pending row into multiple ready rows
+            fakeAi.avocadoBatchGate.complete(Unit)
+            composeRule.waitUntil(5_000) {
+                try {
+                    composeRule.onNodeWithTag("qty_input_Avocado").assertIsDisplayed()
+                    composeRule.onNodeWithTag("qty_input_Toast").assertIsDisplayed()
+                    true
+                } catch (_: Throwable) {
+                    false
+                }
+            }
+            assertEquals(2, fakeAi.batchCalls)
         } finally {
             runBlocking {
                 settingsRepo.updateMeasurementUnit(prevUnit)
