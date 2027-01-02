@@ -16,7 +16,7 @@ android {
     minSdk = 26
     targetSdk = 36
     versionCode = 20
-    versionName = "1.15.4"
+    versionName = "1.16.0"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
     val localPropsText = providers.fileContents(
